@@ -21,9 +21,10 @@ November 11 shared blue/white redesign.
 - The six public NTT guide pages are generated from `/workspace/ntt-gpu` source;
   the full notebook stays in that repository. Change the
   source articles and `docs/site-assets`, then export; do not edit generated HTML.
-- Beginner explorers use exact SVG/text models with optional local Three.js views.
-  Preserve keyboard controls, readable phone diagrams, lazy 3D loading and
-  WebGL/context-loss fallbacks. These scenes are not GPU measurements.
+- Beginner explorers use two-dimensional SVG diagrams and exact text models.
+  The user removed 3D views on December 2, 2026. Keep keyboard controls, reset,
+  readable phone diagrams and the initial no-JavaScript content. Do not add
+  Three.js/WebGL views or camera controls. Diagrams are not GPU measurements.
 - Review all 25 public pages at desktop and phone widths. Preserve existing publication
   workflows, media assets, content and measured engineering results.
 
