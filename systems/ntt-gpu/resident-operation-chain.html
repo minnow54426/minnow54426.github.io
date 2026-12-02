@@ -10,8 +10,8 @@
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=13cce128524bb2261062d19965fb393c45ee3cad">
-<script type="module" src="assets/visual-lessons.mjs?v=13cce128524bb2261062d19965fb393c45ee3cad"></script>
+<link rel="stylesheet" href="assets/visual-lessons.css?v=0a2247a30e83c8a4ea8a23908e927f488658718c">
+<script type="module" src="assets/visual-lessons.mjs?v=0a2247a30e83c8a4ea8a23908e927f488658718c"></script>
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
 </head>
@@ -33,7 +33,7 @@
     <button class="site-search-button" type="button" aria-haspopup="dialog"><span>⌕</span> Search documentation <kbd>⌘ K</kbd></button>
   </header>
   <main id="site-main" class="site-main">
-    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/docs/resident-operation-chain.md">Detailed notes</a></div>
+    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/docs/resident-operation-chain.md">Detailed notes</a></div>
     <div class="site-reading-layout site-wide">
       <div class="site-page-content"><article class="site-article"><h1>4. Keep intermediate values on the GPU</h1><p>The <strong>host</strong> is the CPU and its memory. The <strong>device</strong> is the GPU and its memory. A resident operation keeps its working arrays on the device. For polynomial multiplication, the GPU can run both forward transforms, the pointwise product and the inverse transform after a single upload of each input. Only the final result needs to come back.</p>
 <p>Step through the same multiplication with both patterns below. Count how many full polynomials cross the boundary. Moving fewer bytes can help latency, which the benchmark measures separately.</p>
@@ -50,7 +50,7 @@
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/13cce128524bb2261062d19965fb393c45ee3cad">13cce12</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/0a2247a30e83c8a4ea8a23908e927f488658718c">0a2247a</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>

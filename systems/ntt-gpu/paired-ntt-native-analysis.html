@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=13cce128524bb2261062d19965fb393c45ee3cad">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=0a2247a30e83c8a4ea8a23908e927f488658718c">
 
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
@@ -33,7 +33,7 @@
     <button class="site-search-button" type="button" aria-haspopup="dialog"><span>⌕</span> Search documentation <kbd>⌘ K</kbd></button>
   </header>
   <main id="site-main" class="site-main">
-    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
+    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
     <div class="site-reading-layout site-wide">
       <div class="site-page-content"><article class="site-article"><h1>5. What the GPU tests showed</h1><p><strong>December 1 · RTX 4080.</strong> Both CUDA implementations matched pinned OpenFHE in the native tests, including 21 cases for Hybrid key switching. They also passed all 56 Compute Sanitizer runs. The timings cover frozen revision <code>cd3b2f2</code> on this card.</p>
 <h2 id="gpu-versus-cpu">GPU versus CPU<a class="headerlink" href="#gpu-versus-cpu" title="Permanent link">¶</a></h2>
@@ -54,9 +54,9 @@ the vertical mark is 1×, where the times are equal.</figcaption></figure>
 <p>Sequential per-tower NativeVector/CRT-FTT; OpenMP and native optimization OFF. Public-call wall time with CPU input and output arrays; transfers and host-facing work included.
 These are different machines and implementations, not a same-host GPU upgrade or
 a comparison with the fastest possible parallel CPU code.</p>
-<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/docs/gpu-cpu-comparison.json">Comparison data</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/src/openfhe_bench.cpp">CPU benchmark code</a>.
+<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/docs/gpu-cpu-comparison.json">Comparison data</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/src/openfhe_bench.cpp">CPU benchmark code</a>.
 Ratios are approximate because the published medians are rounded.</p></div>
 
 <p>For the complete multiplication, 65.687 ÷ 12.431 ≈ <strong>5.28×</strong>: the recorded GPU public call took about one fifth of the CPU baseline’s time. Forward and inverse NTT were about <strong>2.61×</strong> and <strong>2.71×</strong> faster. Pointwise multiplication alone was <strong>0.26×</strong>: the CPU was about <strong>3.81× faster</strong> than that GPU public call.</p>
@@ -71,11 +71,12 @@ Ratios are approximate because the published medians are rounded.</p></div>
 <p>A rotation shifts the slots of an encrypted vector. When several rotations start from the same ciphertext, they can reuse the work that groups its prime towers into digits. This reuse is called <em>hoisting</em>.</p>
 <p>At 65,536 coefficients, one hoisted batch of four shifts was <strong>1.77× faster</strong> than four individual calls with five active prime towers, and <strong>1.74× faster</strong> with three. Both paths produced the exact ciphertext arrays expected by OpenFHE.</p>
 <h2 id="what-comes-next">What comes next<a class="headerlink" href="#what-comes-next" title="Permanent link">¶</a></h2>
-<p>Nsight Systems recorded the NTT and basis-conversion timelines, including the 40-tower case. This instance blocked Nsight Compute hardware counters. The RTX 5090 validation and the <a href="https://github.com/minnow54426/ntt-gpu/blob/13cce128524bb2261062d19965fb393c45ee3cad/include/ntt/host_plan_cache.hpp">CPU table cache’s integration with CUDA</a> are still open.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="index.html">Back to the guide</a></nav></div>
+<p>The next rental will compare CPU and GPU on the <strong>same machine</strong>, with identical seeded inputs. The <a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/scripts/same_host_comparison.py">prepared comparison runner</a> uses two passes in reversed CPU/GPU order, with five warmups and 50 samples per operation. It reports full-call speedups separately from device-only ratios and retains cases where the CPU wins. The CPU baseline uses sequential OpenFHE prime towers; it is not a tuned parallel CPU benchmark. This procedure is prepared offline; <strong>no new comparison has been measured yet</strong>.</p>
+<p>Nsight Systems recorded the NTT and basis-conversion timelines, including the 40-tower case. This instance blocked Nsight Compute hardware counters. The RTX 5090 validation and the <a href="https://github.com/minnow54426/ntt-gpu/blob/0a2247a30e83c8a4ea8a23908e927f488658718c/include/ntt/host_plan_cache.hpp">CPU table cache’s integration with CUDA</a> are still open.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="index.html">Back to the guide</a></nav></div>
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/13cce128524bb2261062d19965fb393c45ee3cad">13cce12</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/0a2247a30e83c8a4ea8a23908e927f488658718c">0a2247a</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>
