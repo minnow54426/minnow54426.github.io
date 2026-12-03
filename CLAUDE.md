@@ -18,14 +18,17 @@ November 11 shared blue/white redesign.
 - The NTT notebook shares the portfolio's Sunlit Paper colors, Anton headings
   and Space Grotesk body font. Preserve readable math/code, section navigation
   and the expanded directory. Current English research and GPU results remain.
-- The six public NTT guide pages are generated from `/workspace/ntt-gpu` source;
+- The seven public NTT guide pages are generated from `/workspace/ntt-gpu` source;
   the full notebook stays in that repository. Change the
   source articles and `docs/site-assets`, then export; do not edit generated HTML.
+- The detailed CUDA kernel page reuses `docs/cuda-kernel-design.md` directly.
+  Keep its source links pinned to the exported revision, its section sidebar,
+  and its static 2D memory diagram. Distinguish derived traffic from measured timings.
 - Beginner explorers use two-dimensional SVG diagrams and exact text models.
   The user removed 3D views on December 2, 2026. Keep keyboard controls, reset,
   readable phone diagrams and the initial no-JavaScript content. Do not add
   Three.js/WebGL views or camera controls. Diagrams are not GPU measurements.
-- Review all 25 public pages at desktop and phone widths. Preserve existing publication
+- Review all 26 public pages at desktop and phone widths. Preserve existing publication
   workflows, media assets, content and measured engineering results.
 
 ---

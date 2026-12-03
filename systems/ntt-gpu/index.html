@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=0a2247a30e83c8a4ea8a23908e927f488658718c">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=e76a76a64ddee627c2fc8e4f9cc32a90cad999a8">
 
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
@@ -21,7 +21,7 @@
   <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">N<span>×</span></span>
     <span>ntt-gpu<small>Beginner guide</small></span></a>
   <div class="site-nav-label">Documentation <span>Index</span></div>
-  <nav class="site-navigation" aria-label="Documentation"><div class="site-nav-group"><p>Start here</p><a href="index.html" aria-current="page">Overview</a><a href="butterfly-explained.html">1. NTT and butterflies</a><a href="ntt-65536-work-distribution.html">2. How GPU threads share the work</a><a href="cuda-buffer-dataflow.html">3. Why a polynomial has several copies</a><a href="resident-operation-chain.html">4. Keep intermediate values on the GPU</a><a href="paired-ntt-native-analysis.html">5. What the GPU tests showed</a></div></nav>
+  <nav class="site-navigation" aria-label="Documentation"><div class="site-nav-group"><p>Start here</p><a href="index.html" aria-current="page">Overview</a><a href="butterfly-explained.html">1. NTT and butterflies</a><a href="ntt-65536-work-distribution.html">2. How GPU threads share the work</a><a href="cuda-buffer-dataflow.html">3. Why a polynomial has several copies</a><a href="resident-operation-chain.html">4. Keep intermediate values on the GPU</a><a href="cuda-kernel-design.html">5. Inside the CUDA kernels</a><a href="paired-ntt-native-analysis.html">6. What the GPU tests showed</a></div></nav>
   <div class="site-sidebar-bottom"><a class="site-personal-home" style="margin:0 0 14px" href="../../index.html#code">← Systems from Scratch</a><span class="site-status-dot"></span> Building in the open
     <a href="https://github.com/minnow54426/ntt-gpu">GitHub repository</a></div>
 </aside>
@@ -42,14 +42,14 @@
 <p>CKKS allows calculations on encrypted data. It uses polynomials, and the number-theoretic
 transform helps multiply them. OpenFHE is the library this project aims to accelerate.</p>
 <h2 id="visual-guides">Start here</h2>
-<ol><li><a href="butterfly-explained.html">NTT and butterflies</a><p>Turn polynomial multiplication into matching pairs of values.</p></li><li><a href="ntt-65536-work-distribution.html">How GPU threads share the work</a><p>Find the two array positions assigned to a thread.</p></li><li><a href="cuda-buffer-dataflow.html">Why a polynomial has several copies</a><p>See how CKKS stores a polynomial under several primes.</p></li><li><a href="resident-operation-chain.html">Keep intermediate values on the GPU</a><p>Follow a multiplication and count its CPU–GPU transfers.</p></li><li><a href="paired-ntt-native-analysis.html">What the GPU tests showed</a><p>See what ran faster on the RTX 4080 and what the tests checked.</p></li></ol>
-<p><a href="https://github.com/minnow54426/ntt-gpu/tree/0a2247a30e83c8a4ea8a23908e927f488658718c/docs">Engineering notebook</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/tree/0a2247a30e83c8a4ea8a23908e927f488658718c/docs/journal">Daily progress</a></p>
+<ol><li><a href="butterfly-explained.html">NTT and butterflies</a><p>Turn polynomial multiplication into matching pairs of values.</p></li><li><a href="ntt-65536-work-distribution.html">How GPU threads share the work</a><p>Find the two array positions assigned to a thread.</p></li><li><a href="cuda-buffer-dataflow.html">Why a polynomial has several copies</a><p>See how CKKS stores a polynomial under several primes.</p></li><li><a href="resident-operation-chain.html">Keep intermediate values on the GPU</a><p>Follow a multiplication and count its CPU–GPU transfers.</p></li><li><a href="cuda-kernel-design.html">Inside the CUDA kernels</a><p>Follow the two-pass NTT, memory layout and exact arithmetic into our CUDA implementation.</p></li><li><a href="paired-ntt-native-analysis.html">What the GPU tests showed</a><p>See what ran faster on the RTX 4080 and what the tests checked.</p></li></ol>
+<p><a href="https://github.com/minnow54426/ntt-gpu/tree/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs">Engineering notebook</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/tree/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs/journal">Daily progress</a></p>
 </section></div>
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/0a2247a30e83c8a4ea8a23908e927f488658718c">0a2247a</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8">e76a76a</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>

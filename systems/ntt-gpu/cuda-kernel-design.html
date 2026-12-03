@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Follow the two-pass NTT, memory layout and exact arithmetic into our CUDA implementation.">
+<link rel="canonical" href="https://minnow54426.github.io/systems/ntt-gpu/cuda-kernel-design.html">
+<title>5. Inside the CUDA kernels · ntt-gpu</title>
+
+
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/sunlit-paper.css">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=e76a76a64ddee627c2fc8e4f9cc32a90cad999a8">
+
+<script defer src="search-index.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body class="site-body site-beginner" data-search-index="search-index.json">
+<a class="site-skip" href="#site-main">Skip to content</a>
+<aside class="site-sidebar" id="site-sidebar">
+  <a class="site-brand" href="index.html"><span class="site-mark" aria-hidden="true">N<span>×</span></span>
+    <span>ntt-gpu<small>Beginner guide</small></span></a>
+  <div class="site-nav-label">Documentation <span>Index</span></div>
+  <nav class="site-navigation" aria-label="Documentation"><div class="site-nav-group"><p>Start here</p><a href="index.html">Overview</a><a href="butterfly-explained.html">1. NTT and butterflies</a><a href="ntt-65536-work-distribution.html">2. How GPU threads share the work</a><a href="cuda-buffer-dataflow.html">3. Why a polynomial has several copies</a><a href="resident-operation-chain.html">4. Keep intermediate values on the GPU</a><a href="cuda-kernel-design.html" aria-current="page">5. Inside the CUDA kernels</a><a href="paired-ntt-native-analysis.html">6. What the GPU tests showed</a></div></nav>
+  <div class="site-sidebar-bottom"><a class="site-personal-home" style="margin:0 0 14px" href="../../index.html#code">← Systems from Scratch</a><span class="site-status-dot"></span> Building in the open
+    <a href="https://github.com/minnow54426/ntt-gpu">GitHub repository</a></div>
+</aside>
+<div class="site-workspace">
+  <header class="site-topbar">
+    <button class="site-menu-button" type="button" aria-controls="site-sidebar" aria-expanded="false">☰ <span>Menu</span></button>
+    <div class="site-breadcrumb"><a href="index.html">Notebook</a><span>/</span>Start here</div>
+    <button class="site-contents-button" type="button" aria-controls="site-section-nav" aria-expanded="false">Sections</button>
+    <button class="site-search-button" type="button" aria-haspopup="dialog"><span>⌕</span> Search documentation <kbd>⌘ K</kbd></button>
+  </header>
+  <main id="site-main" class="site-main">
+    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs/cuda-kernel-design.md">Detailed notes</a></div>
+    <div class="site-reading-layout">
+      <div class="site-page-content"><article class="site-article"><h1>5. Inside the CUDA kernels</h1><div id="inside-the-cuda-kernels" class="site-title-anchor" aria-hidden="true"></div>
+<p>Our kernels turn a polynomial multiplication into small, independent pieces
+of exact modular arithmetic. The main design choice is to <strong>load a group of
+values into shared memory and run several NTT stages before writing it back</strong>.
+This reduces repeated visits to the GPU's main memory.</p>
+<p>This guide follows <strong>N = 65,536</strong> and the default <code>group_twiddle_ct</code> schedule.
+It explains the implementation in the linked source, rather than a proposed
+replacement. Read <a href="butterfly-explained.html">NTT and butterflies</a> first if the
+transform is new to you. The <a href="ntt-65536-work-distribution.html">thread explorer</a>
+lets you inspect the addresses used below.</p>
+<h2 id="what-the-kernels-must-preserve">What the kernels must preserve<a class="headerlink" href="#what-the-kernels-must-preserve" title="Permanent link">¶</a></h2>
+<p>A coefficient array represents a polynomial in the ring modulo <code>x^N + 1</code>
+and a prime <code>q</code>. Reducing by <code>x^N + 1</code> means <code>x^N = -1</code>: high-degree terms
+wrap around with a minus sign. This is <strong>negacyclic</strong> multiplication.</p>
+<p>The forward NTT changes natural-order coefficients into evaluations in
+<strong>bit-reversed order</strong>. For a 16-bit position, reverse its bits to find the
+corresponding evaluation index. Two transformed inputs share that order,
+so their matching values can be multiplied without an extra permutation.
+The inverse returns natural-order coefficients.</p>
+<p>Every stored number is a <strong>canonical residue</strong>, an integer from <code>0</code> through
+<code>q - 1</code>. Matching OpenFHE means matching these integers and their array
+positions exactly; a numerically close result is insufficient.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/cuda_ntt.hpp">public contract</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/cuda_validation.hpp">parameter and residue validation</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs/openfhe-representation-contract.md">OpenFHE representation</a>.</p>
+<h2 id="what-is-stored-in-memory">What is stored in memory<a class="headerlink" href="#what-is-stored-in-memory" title="Permanent link">¶</a></h2>
+<p>CKKS uses several primes to represent large coefficients. Each prime gets
+one copy of the polynomial's remainders, called a <strong>tower</strong>. A flat array
+places all values for tower 0 first, followed by tower 1, and so on:</p>
+<pre><code class="language-text">values[k * N + i] = position i in prime tower k
+</code></pre>
+<p>Each value occupies eight bytes, even when its prime uses fewer than 64 bits.
+One 65,536-value tower therefore uses <code>65,536 × 8 = 524,288</code> bytes, or
+<strong>512 KiB</strong>. Three towers use <strong>1.5 MiB per polynomial</strong>. This counts the
+data array, not parameters, extra operands or temporary buffers.</p>
+<p>For each tower, setup uploads a forward twiddle table, an inverse table,
+the prime and <code>N^-1 mod q</code>. A <strong>twiddle</strong> is a fixed modular multiplier used
+by a butterfly. Each table has <code>N + 1</code> entries; together, these parameters
+occupy <code>8 × [2(N + 1) + 2] = 1,048,608</code> bytes per tower. They are allocated
+in device global memory, not CUDA's special <code>__constant__</code> memory.</p>
+<p>The synchronous wrapper also owns two operand buffers. The resident API
+allocates buffers for its operation chain and keeps their lifetimes separate
+from the parameter tables. Tables are reused within an existing transform
+or session; a device-wide cache across sessions is not implemented.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L255">setup and buffer layout</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/resident_adapter.inc#L69">resident parameter storage</a>.</p>
+<h2 id="why-the-forward-ntt-uses-two-passes">Why the forward NTT uses two passes<a class="headerlink" href="#why-the-forward-ntt-uses-two-passes" title="Permanent link">¶</a></h2>
+<p>A 65,536-point radix-2 NTT has <strong>16 stages</strong>. The forward pair distance halves
+at each stage: <code>32,768, 16,384, …, 2, 1</code>. Think of the array as 256 rows
+and 256 columns, where position <code>i = row × 256 + column</code>.</p>
+<p>The first eight stages pair values in the <strong>same column</strong>. The last eight
+pair values in the <strong>same row</strong>. Each pass assigns one column or row to a
+block, a cooperating team of 256 GPU threads. A block uses a small shared
+array, accessible to that block's threads, to hold its working values.</p>
+<figure style="margin:24px 0">
+<div class="site-table-scroll" role="region" aria-label="Scrollable forward NTT memory diagram" tabindex="0">
+<svg data-kernel-flow viewBox="0 0 636 180" role="img" aria-labelledby="kernel-flow-title kernel-flow-description" style="display:block;width:100%;min-width:636px;height:auto">
+<title id="kernel-flow-title">One forward NTT inside GPU memory</title>
+<desc id="kernel-flow-description">Global coefficients enter a column pass with eight shared-memory stages, return to a global intermediate array, enter a row pass with eight stages, and finish as bit-reversed evaluations.</desc>
+<defs><marker id="kernel-flow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1f5d3e"/></marker></defs>
+<g stroke="#1f5d3e" stroke-width="2" fill="none" marker-end="url(#kernel-flow-tip)"><path d="M122 84 H134"/><path d="M248 84 H260"/><path d="M374 84 H386"/><path d="M500 84 H512"/></g>
+<g stroke="#1f5d3e" fill="#e3d4b3"><rect x="10" y="34" width="112" height="100" rx="5"/><rect x="262" y="34" width="112" height="100" rx="5"/><rect x="514" y="34" width="112" height="100" rx="5"/></g>
+<g stroke="#1f5d3e" fill="#e0e7d4"><rect x="136" y="34" width="112" height="100" rx="5"/><rect x="388" y="34" width="112" height="100" rx="5"/></g>
+<g fill="#2b1d10" font-family="Space Grotesk, sans-serif" font-size="16" text-anchor="middle">
+<text x="66" y="62">Coefficients</text><text x="66" y="87">Global array</text><text x="66" y="113">512 KiB</text>
+<text x="192" y="62">Column pass</text><text x="192" y="87">Stages 1–8</text><text x="192" y="113">2 KiB / block</text>
+<text x="318" y="62">Intermediate</text><text x="318" y="87">Global array</text><text x="318" y="113">512 KiB</text>
+<text x="444" y="62">Row pass</text><text x="444" y="87">Stages 9–16</text><text x="444" y="113">2 KiB / block</text>
+<text x="570" y="62">Evaluations</text><text x="570" y="87">Global array</text><text x="570" y="113">512 KiB</text>
+</g></svg>
+</div>
+<figcaption>One tower, one forward transform. The global arrays show successive states of the same in-place buffer, not three allocations. Scroll sideways to read the whole diagram on a phone.</figcaption>
+</figure>
+
+<h3 id="column-pass-handle-distant-pairs">Column pass: handle distant pairs<a class="headerlink" href="#column-pass-handle-distant-pairs" title="Permanent link">¶</a></h3>
+<p><code>forward_strided_group_kernel</code> gathers column <code>c</code> into shared memory:</p>
+<pre><code class="language-text">shared[r] = values[k * N + c + 256 * r]
+</code></pre>
+<p>For column 0, those positions are <code>0, 256, 512, …, 65,280</code>. The local pair
+distance goes from 128 down to 1; multiplying by the global stride of 256
+gives distances 32,768 down to 256. After all eight stages, the block writes
+the column back to the same global positions.</p>
+<p>This gather is <strong>strided</strong>: adjacent threads initially access addresses
+2,048 bytes apart. It does not make those accesses contiguous. The benefit
+is reusing the gathered values for eight stages before scattering them.</p>
+<h3 id="row-pass-handle-nearby-pairs">Row pass: handle nearby pairs<a class="headerlink" href="#row-pass-handle-nearby-pairs" title="Permanent link">¶</a></h3>
+<p><code>forward_contiguous_tile_kernel</code> loads row <code>r</code>:</p>
+<pre><code class="language-text">shared[c] = values[k * N + 256 * r + c]
+</code></pre>
+<p>Adjacent threads now load adjacent eight-byte words, a layout that lets
+the GPU combine nearby accesses. Local distances 128 down to 1 are also
+the global distances. The block writes the row back after eight stages.
+There is no physical matrix transpose between passes.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L101">column kernel</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L167">row kernel</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L286">launch sequence</a>.</p>
+<h2 id="how-a-thread-finds-its-butterfly">How a thread finds its butterfly<a class="headerlink" href="#how-a-thread-finds-its-butterfly" title="Permanent link">¶</a></h2>
+<p>Each NTT pass launches a grid of <strong>256 blocks per tower</strong>, with 256 threads
+per block and 256 shared values, or <strong>2 KiB of shared value storage per
+block</strong>. <code>blockIdx.x</code> selects the column or row; <code>blockIdx.y</code> selects the
+prime tower. With three towers, each pass has <code>256 × 3 = 768</code> blocks.
+This is a launch count, not a claim that all blocks run simultaneously.</p>
+<p>There are 128 butterflies per block at each stage. Threads 0–127 each
+handle one pair. Threads 128–255 still help load and store values and
+must reach every barrier. A barrier makes the block wait until all its
+threads have finished that stage's writes.</p>
+<p>For local pair distance <code>d</code>, the stage helper assigns thread <code>p</code>:</p>
+<pre><code class="language-text">group = floor(p / d)
+upper = p + group * d
+lower = upper + d
+global position = origin + stride * local position
+</code></pre>
+<p>Columns use <code>origin = column</code> and <code>stride = 256</code>. Rows use
+<code>origin = row × 256</code> and <code>stride = 1</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Worked case</th>
+<th>Global positions</th>
+<th>Twiddle-table entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 1, column 0, thread 0</td>
+<td>0 and 32,768</td>
+<td><code>T[1]</code></td>
+</tr>
+<tr>
+<td>Stage 9, row 0, thread 0</td>
+<td>0 and 128</td>
+<td><code>T[256]</code></td>
+</tr>
+<tr>
+<td>Stage 9, row 1, thread 0</td>
+<td>256 and 384</td>
+<td><code>T[257]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pairs are disjoint within one stage, so threads do not write each other's
+outputs. <code>__syncthreads()</code> follows the initial load and every stage. The
+second kernel begins after the first in the same stream, giving a boundary
+across blocks. A block barrier alone cannot coordinate different blocks.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/transform_stage.hpp#L43">shared stage helper</a>,
+<a href="ntt-65536-work-distribution.html">address explorer</a>.</p>
+<h2 id="butterfly-equations-and-the-negacyclic-invariant">Butterfly equations and the negacyclic invariant<a class="headerlink" href="#butterfly-equations-and-the-negacyclic-invariant" title="Permanent link">¶</a></h2>
+<p>The default forward butterfly reads two current values <code>u</code> and <code>v</code> and a
+group twiddle <code>w</code>. All arithmetic uses that tower's prime:</p>
+<pre><code class="language-text">t = (w * v) mod q
+upper output = (u + t) mod q
+lower output = (u - t) mod q
+</code></pre>
+<p>The shared multiplication produces both outputs. To see why this preserves
+the polynomial calculation, write the current group as
+<code>P(x) = U(x) + x^D V(x)</code>, where U and V have degree below D.
+Splitting its quotient gives:</p>
+<pre><code class="language-text">x^(2D) - w^2 = (x^D - w)(x^D + w)
+P(x) mod (x^D - w) = U(x) + w V(x)
+P(x) mod (x^D + w) = U(x) - w V(x)
+</code></pre>
+<p>A butterfly computes the matching coefficient of those two remainders.
+At the first stage, <code>2D = N</code> and <code>w^2 = -1</code>, so the parent divisor is
+exactly <code>x^N + 1</code>. Later stages split each resulting remainder again.
+At <code>D = 1</code>, each remainder is a constant: one polynomial evaluation.
+After the first stage, <code>u</code> and <code>v</code> are therefore partial remainder values,
+not untouched original coefficients.</p>
+<p>The <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/transform_stage.hpp#L20">twiddle builder</a> stores
+<code>T[j] = psi^bit_reverse(j, 16) mod q</code>, where <code>psi</code> has order <code>2N</code>.
+For global pair distance <code>D</code>, let <code>m = N / (2D)</code> and let <code>g</code> be the
+global group number. Every pair in that group uses <code>T[m + g]</code>.
+For example, stage 1 uses <code>T[1] = psi^32,768</code>; squaring it gives <code>-1</code>.
+The global group calculation is why different rows can need different
+twiddles even when they use the same local pair distance.</p>
+<p>The older <code>legacy_dif</code> build uses different stage equations and twiddle
+placement, behind the same two-pass launcher. The compile-time
+<code>NTT_CUDA_LEGACY_BUTTERFLY</code> option selects it. Do not mix one schedule's
+tables with the other's helper. Native tests compare each build's final
+arrays with the same reference.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/transform_stage.hpp">default and legacy selection</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/dev_core.hpp">legacy stage bodies</a>.</p>
+<h2 id="how-the-inverse-restores-coefficients">How the inverse restores coefficients<a class="headerlink" href="#how-the-inverse-restores-coefficients" title="Permanent link">¶</a></h2>
+<p>The inverse runs the passes in reverse: row stages first, column stages
+second. Pair distances grow instead of shrinking. With the inverse
+twiddle, the local butterfly is:</p>
+<pre><code class="language-text">upper output = (a + b) mod q
+lower output = ((a - b) * w_inverse) mod q
+</code></pre>
+<p>Adding and subtracting the forward outputs introduces a factor of two.
+The implementation does not divide by two at each stage. Across 16 stages
+the accumulated factor is <code>2^16 = N</code>, so a separate
+<code>inverse_scale_kernel</code> multiplies every value by <code>N^-1 mod q</code> once.</p>
+<p>For N=65,536, a forward NTT uses <strong>two kernel launches</strong>. An inverse uses
+<strong>three</strong>, including scaling. The final scaling has not been fused into
+the preceding pass. The result is a natural-order coefficient array.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L193">inverse row pass</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L132">inverse column pass</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L236">scaling kernel</a>.</p>
+<h2 id="modular-arithmetic-and-its-current-cost">Modular arithmetic and its current cost<a class="headerlink" href="#modular-arithmetic-and-its-current-cost" title="Permanent link">¶</a></h2>
+<p>A 60-bit remainder fits in a 64-bit word, but multiplying two such values
+can need 120 bits. The default NTT calls <code>mul_mod</code>, which calculates a
+128-bit product and remainder. This preserves the full integer product;
+floating-point multiplication would not provide that guarantee.</p>
+<p>GPU lowering of that remainder can involve an emulated instruction sequence.
+The presence of a GPU does not make this arithmetic cheap. Addition and
+subtraction keep results in <code>[0, q)</code>, allowing every subsequent butterfly
+to rely on the same bounds. Preflight requires prime <code>q &lt; 2^63</code>, a valid
+primitive <code>2N</code>-th root and checked array sizes before allocation.</p>
+<p>The default forward transform performs <code>N / 2 = 32,768</code> butterflies per
+stage, each with one twiddle multiplication. Sixteen stages give <strong>524,288
+twiddle multiplications per tower</strong>, excluding table construction. This
+helps explain why modular multiplication is worth profiling even after
+the memory passes have been combined.</p>
+<p>There are faster arithmetic experiments, but their use is specific:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What the current code uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default NTT, pointwise product and inverse scaling</td>
+<td>Reference <code>mul_mod</code> with a 128-bit product and remainder</td>
+</tr>
+<tr>
+<td>Basis conversion's fixed inverse multiplier</td>
+<td>Shoup multiplication with a precomputed quotient</td>
+</tr>
+<tr>
+<td>Other basis-conversion products and Hybrid accumulations</td>
+<td>Reference <code>mul_mod</code></td>
+</tr>
+<tr>
+<td>Barrett candidate</td>
+<td>Separate primitive tests; not selected by timed NTT dispatch</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/mod_arith.hpp">reference arithmetic</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/shoup.hpp">Shoup helper</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/barrett.hpp">Barrett candidate</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/tests/basis_cuda.cu">native primitive tests</a>.</p>
+<h2 id="pointwise-multiplication-and-a-complete-product">Pointwise multiplication and a complete product<a class="headerlink" href="#pointwise-multiplication-and-a-complete-product" title="Permanent link">¶</a></h2>
+<p>The pointwise kernel needs no butterfly communication. Thread <code>index</code>
+updates one value, finds its tower with <code>index / N</code>, and uses that tower's
+prime. A bounds check handles the end of the flat array. There is no
+shared array or block barrier in this kernel.</p>
+<p>For three towers, the flat array has 196,608 values. With 256 threads per
+block, this takes <strong>768 blocks</strong>. Towers never multiply into each other.
+The inverse-scaling kernel uses the same flat mapping.</p>
+<p>A complete product follows this sequence:</p>
+<pre><code class="language-text">upload A and B
+forward(A): column pass, row pass
+forward(B): column pass, row pass
+pointwise(A, B)
+inverse(A): row pass, column pass, scale
+download A
+</code></pre>
+<p>That is <strong>eight kernel launches</strong> at N=65,536. The public <code>multiply</code> call
+combines the operation chain and avoids intermediate CPU round trips; it
+does not fuse all eight launches into one kernel. The resident API reuses
+the same launch helpers on its owned stream, allowing callers to keep
+arrays on the device across more operations. The two forward transforms
+are ordered on that stream, not launched concurrently on separate streams.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L220">pointwise kernel</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L466">public multiply</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/resident_adapter.inc#L172">resident driver</a>.</p>
+<h2 id="basis-conversion-and-hybrid-kernels">Basis conversion and Hybrid kernels<a class="headerlink" href="#basis-conversion-and-hybrid-kernels" title="Permanent link">¶</a></h2>
+<p>The resident adapter adds kernels for changing the prime basis and for
+key switching. These compose with the NTT; they are not additional NTT
+stages.</p>
+<p><strong>Basis conversion</strong> (<code>resident_basis_kernel</code>). One thread produces one coefficient in one target
+tower. It loops over the source towers, scales each source residue by a
+precomputed inverse, multiplies by the source-basis contribution under the
+target prime, and adds modulo that target. This matches the pinned
+OpenFHE <em>approximate CRT</em> formula. Here “approximate” names a particular
+CRT lift; the implementation still uses exact integer residues and checks
+the exact arrays expected by that formula. It does not compute a generic
+exact CRT conversion by reconstructing a huge integer first.</p>
+<p><strong>ModDown correction</strong> (<code>resident_correction_kernel</code>). Another independent-output kernel computes
+<code>(left - right) × inverse_scale mod q</code> using prepacked per-tower constants.
+The runtime arranges the surrounding transforms, basis switch and scaling
+to implement the full operation; the correction kernel alone is not ModDown.</p>
+<p><strong>Hybrid multiply-accumulate</strong> (<code>resident_hybrid_mac_kernel</code>). One thread reads a prepared digit value and
+the two matching evaluation-key values. It updates the two ciphertext
+accumulators with <code>digit × key mod q</code>. The first digit initializes the
+accumulators; later digits add contributions. No inter-thread reduction
+or atomic update is needed for this output ownership scheme.</p>
+<p><strong>Rotation</strong> (<code>resident_hybrid_rotate_kernel</code>). One thread gathers the source evaluation corresponding to its
+destination after the automorphism <code>x -&gt; x^g</code>. The source-index helper
+accounts for bit-reversed ordering. For active Q towers, the <code>b</code> component
+also adds the scaled <code>c0</code> term; the special P towers have a zero residue
+for that term. A CKKS rotation therefore involves key switching and a
+permutation, rather than simply moving array entries by a fixed offset.</p>
+<p><strong>Read the code:</strong> <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/resident_adapter.inc#L17">four resident kernel bodies</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/basis_conversion.hpp#L16">basis formula</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/resident_conversion.hpp">correction, accumulation and rotation helpers</a>,
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs/openfhe-hybrid-operation-graph.md">OpenFHE operation graph</a>.</p>
+<h2 id="what-this-design-saves-and-what-needs-measurement">What this design saves, and what needs measurement<a class="headerlink" href="#what-this-design-saves-and-what-needs-measurement" title="Permanent link">¶</a></h2>
+<p>Counting only useful reads and writes of the value array, one tower's
+forward transform has this traffic:</p>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Value-array traffic at N=65,536</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Write global memory after each of 16 stages</td>
+<td><code>16 × 2 × N × 8</code> = 16 MiB</td>
+</tr>
+<tr>
+<td>Current two shared-memory passes</td>
+<td><code>2 × 2 × N × 8</code> = 2 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>The factor of two in each formula is one read and one write. The comparison
+excludes twiddle loads, shared-memory traffic, transfers, caching and
+hardware transaction sizes. <strong>Eight times fewer useful value-array bytes
+does not establish an eight-times speedup.</strong> Strided gathers, modular
+multiplication, inactive arithmetic lanes, synchronization and host-facing
+work can still limit performance. Shared-memory bank conflicts and achieved
+occupancy need measurement; a 2 KiB shared tile alone does not establish either.</p>
+<p>Host-wall timing of a public call includes uploads, downloads and wrapper
+work. Device-event timing measures a different, resident interval. Neither
+is interchangeable with a complete application benchmark. The
+<a href="paired-ntt-native-analysis.html">results page</a> keeps those boundaries explicit.</p>
+<p>The December 1 RTX 4080 run checked frozen source <code>cd3b2f2</code> with both
+schedules, native OpenFHE comparisons and 56 sanitizer commands. That is
+evidence for that revision and card, not fresh validation of every later
+change or RTX 5090. Hardware counters were blocked on that instance.
+This explanation adds no performance measurements or new kernel dispatch.</p>
+<h2 id="follow-the-code-and-tests">Follow the code and tests<a class="headerlink" href="#follow-the-code-and-tests" title="Permanent link">¶</a></h2>
+<p>Start with the <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/cuda_ntt.hpp">public interface</a>, then read the
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/ntt_kernels.cu#L286">launch helpers</a>, the
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/include/ntt/transform_stage.hpp">shared butterfly stage</a>, and the
+<a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/cuda/resident_adapter.inc">resident adapter</a>. These links point to
+the source revision used to build this page, so the explanation and code
+can be reviewed together.</p>
+<p>The <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/src/device_sim.cpp">CPU schedule simulator</a> checks the indexing
+and stages without a GPU. Native <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/tests/cuda_openfhe_tests.cpp">OpenFHE comparisons</a>
+and <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/tests/openfhe_hybrid_tests.cpp">Hybrid checks</a> exercise the CUDA
+path on hardware. CPU simulation and compilation do not replace those runs.
+Use the <a href="https://github.com/minnow54426/ntt-gpu/blob/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8/docs/next-gpu-rental.md">rental procedure</a> to batch correctness,
+sanitizers, timing and profiling together.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="paired-ntt-native-analysis.html">Next · 6. What the GPU tests showed</a></nav></div><aside class="site-on-this-page" id="site-section-nav" aria-label="On this page"><div class="site-contents-heading"><p>On this page</p><button type="button" class="site-contents-close" aria-label="Close sections">×</button></div><nav class="site-section-links" aria-label="Page sections"><ol><li><a href="#what-the-kernels-must-preserve">What the kernels must preserve</a></li><li><a href="#what-is-stored-in-memory">What is stored in memory</a></li><li><a href="#why-the-forward-ntt-uses-two-passes">Why the forward NTT uses two passes</a></li><li><a href="#how-a-thread-finds-its-butterfly">How a thread finds its butterfly</a></li><li><a href="#butterfly-equations-and-the-negacyclic-invariant">Butterfly equations and the negacyclic invariant</a></li><li><a href="#how-the-inverse-restores-coefficients">How the inverse restores coefficients</a></li><li><a href="#modular-arithmetic-and-its-current-cost">Modular arithmetic and its current cost</a></li><li><a href="#pointwise-multiplication-and-a-complete-product">Pointwise multiplication and a complete product</a></li><li><a href="#basis-conversion-and-hybrid-kernels">Basis conversion and Hybrid kernels</a></li><li><a href="#what-this-design-saves-and-what-needs-measurement">What this design saves, and what needs measurement</a></li><li><a href="#follow-the-code-and-tests">Follow the code and tests</a></li></ol></nav></aside>
+    </div>
+  </main>
+  <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/e76a76a64ddee627c2fc8e4f9cc32a90cad999a8">e76a76a</a></span></footer>
+</div>
+<dialog class="site-search-dialog" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>
+    <button type="button" class="site-search-close" aria-label="Close search">Esc</button></div>
+  <label class="site-visually-hidden" for="site-search-input">Search documentation</label>
+  <input id="site-search-input" type="search" placeholder="Try “butterfly” or “tower”…" autocomplete="off">
+  <p class="site-search-status" role="status">Search this guide.</p>
+  <div class="site-search-results"></div>
+</dialog>
+</body>
+</html>
