@@ -35,6 +35,9 @@ sup{line-height:0}
 .hero::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 78% 52%,#2c315e 0%,transparent 57%)}
 .masthead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;border-bottom:1px solid #ffffff39;padding-block:.92rem;color:var(--hero-muted);font-size:.86rem}
 .masthead strong{font-weight:700;color:#fff0ca}
+.masthead-links{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem}
+.masthead-links a{color:#fff0ca;font-weight:750}
+.masthead-links a:focus-visible{outline-color:var(--gold)}
 .masthead time{font-variant-numeric:tabular-nums}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.62fr);gap:1.4rem;align-items:center;padding-block:clamp(2.2rem,5.4vw,4.9rem)}
 .hero-copy{position:relative;z-index:1}
@@ -133,7 +136,7 @@ article .plain-summary{color:var(--slate)}
 footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .footer-inner{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem 2rem;flex-wrap:wrap;padding-block:1.15rem}
 .footer-inner p{max-width:73ch}
-.footer-inner>a{font-weight:700}
+.footer-links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-weight:700}
 @media(max-width:1040px){
   .wrap{width:calc(100% - 3rem)}
   .shell{grid-template-columns:140px minmax(0,1fr);gap:1.9rem}
@@ -177,7 +180,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 @media print{
   body{background:white;color:black}
   .hero{background:white;color:black;border-color:#777}
-  .hero::before,.cover-art,.contents,.hero-links,.skip,.footer-inner>a{display:none}
+  .hero::before,.cover-art,.contents,.hero-links,.skip,.masthead-links a,.footer-links{display:none}
   .hero h1 span,.masthead strong,.intro,.masthead{color:black}
   .shell,.hero-grid{display:block}
   .wrap{width:100%}
@@ -229,7 +232,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 <a class="skip" href="#main">Skip to the research brief</a>
 <header class="hero">
 <div class="wrap">
-<div class="masthead"><strong>Cryptography research brief</strong><time datetime="2026-12-04">4 December 2026</time></div>
+<div class="masthead"><div class="masthead-links"><a href="../../">Back to homepage</a><strong>Cryptography research brief</strong></div><time datetime="2026-12-04">4 December 2026</time></div>
 <div class="hero-grid">
 <div class="hero-copy">
 <h1>Astonishing AI <span>Research on Cryptography</span></h1>
@@ -352,7 +355,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 </section>
 </main>
 </div>
-<footer><div class="wrap footer-inner"><p>Public research and announcements through 4 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><a href="#top">Back to top</a></div></footer>
+<footer><div class="wrap footer-inner"><p>Public research and announcements through 4 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
 
