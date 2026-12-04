@@ -226,13 +226,21 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .rsa-reality .reading-note{color:var(--muted);font-size:.88rem;margin-top:.65rem}
 @media(max-width:680px){.rsa-reality-grid{grid-template-columns:minmax(0,1fr)}}
 
+
+.bitcoin-market-facts{margin:1rem 0 .7rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.bitcoin-market-facts div{padding:.8rem 1rem;background:var(--soft);border-top:2px solid var(--accent);min-width:0}
+.bitcoin-market-facts dt{color:var(--slate);font-size:.85rem}
+.bitcoin-market-facts dd{font:500 clamp(1.45rem,3vw,2.25rem)/1.15 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}
+.market-note{font-size:.9rem;color:var(--muted)}
+#bitcoin-market h3{margin:1rem 0 .28rem}
+@media(max-width:540px){.bitcoin-market-facts{grid-template-columns:1fr}}
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the research brief</a>
 <header class="hero">
 <div class="wrap">
-<div class="masthead"><div class="masthead-links"><a href="../../">Back to homepage</a><strong>Cryptography research brief</strong></div><time datetime="2026-12-04">4 December 2026</time></div>
+<div class="masthead"><div class="masthead-links"><a href="../../">Back to homepage</a><a href="../../research/">Research</a><strong>Cryptography research brief</strong></div><time datetime="2026-12-04">4 December 2026</time></div>
 <div class="hero-grid">
 <div class="hero-copy">
 <h1>Astonishing AI <span>Research on Cryptography</span></h1>
@@ -257,7 +265,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 </div>
 </header>
 <div class="wrap shell">
-<nav class="contents" aria-label="Research brief contents"><p class="nav-title">On this page</p><div class="nav-group"><p>Overview</p><ul><li><a href="#real-world">Real-world impact</a></li><li><a href="#rsa-500-cores">RSA-1024 on 500 cores</a></li><li><a href="#complexity">Time and memory</a></li><li><a href="#overview">Research timeline</a></li></ul></div><div class="nav-group"><p>Read the research</p><ul><li><a href="#rsa">RSA</a></li><li><a href="#lattices">Lattices</a></li><li><a href="#nsa">U.S. NSA statement</a></li></ul></div><div class="nav-group"><p>Background</p><ul><li><a href="#start">Key terms</a></li></ul></div></nav>
+<nav class="contents" aria-label="Research brief contents"><p class="nav-title">On this page</p><div class="nav-group"><p>Overview</p><ul><li><a href="#real-world">Real-world impact</a></li><li><a href="#bitcoin-market">Bitcoin’s price reaction</a></li><li><a href="#rsa-500-cores">RSA-1024 on 500 cores</a></li><li><a href="#complexity">Time and memory</a></li><li><a href="#overview">Research timeline</a></li></ul></div><div class="nav-group"><p>Read the research</p><ul><li><a href="#rsa">RSA</a></li><li><a href="#lattices">Lattices</a></li><li><a href="#nsa">U.S. NSA statement</a></li></ul></div><div class="nav-group"><p>Background</p><ul><li><a href="#start">Key terms</a></li></ul></div></nav>
 <main id="main">
 <section class="results" id="real-world" aria-labelledby="field-heading">
 <h2 id="field-heading">Can these attacks work in practice?</h2>
@@ -304,6 +312,21 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 <p class="refs"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Joint U.S. statement</a><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare, migration announcement</a></p>
 </li>
 </ul>
+</section>
+
+<section class="results" id="bitcoin-market" aria-labelledby="bitcoin-heading">
+<h2 id="bitcoin-heading">Why Bitcoin’s price fell</h2>
+<p class="plain-summary">Bitcoin fell sharply after the U.S. cryptography warning. Investors were reacting to uncertainty about future security, while forced selling added to the drop. The published research did not show that anyone could steal Bitcoin.</p>
+<dl class="bitcoin-market-facts">
+  <div><dt>Bitcoin’s reported low on 3 December 2026</dt><dd>$50,861</dd></div>
+  <div><dt>Forced closures of crypto trades over 24 hours</dt><dd>$1.86 billion</dd></div>
+</dl>
+<p class="market-note">Reuters reported the intraday low and cited CoinGlass for total liquidations across cryptocurrencies. Liquidations are trades that were closed because traders could no longer cover losses. The $1.86 billion was across the crypto market, not a loss on Bitcoin alone.</p>
+<h3>What made investors nervous?</h3>
+<p>Bitcoin uses digital signatures to prove that someone can spend their coins. Its ECDSA and Taproot signatures use an elliptic curve called <strong>secp256k1</strong>. If someone could turn an exposed public key into the matching private key, they could sign a transaction without the owner’s permission. Neither the RSA studies nor Anthropic’s lattice paper demonstrated that. The 2 December U.S. statement did not name Bitcoin or identify which methods were affected.</p>
+<h3>What the market reaction tells us</h3>
+<p>After Anthropic’s 30 November paper, Bitcoin first dipped and then traded back above $61,000 on 1 December, according to CoinDesk. The sharper selloff followed the broader U.S. warning. News reports and traders linked it to security fears, while forced selling and higher interest rates also weighed on the market. Prices show that the headlines mattered to investors, but they do not tell us how much of the fall each factor caused.</p>
+<p class="refs"><a href="https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/">Reuters, 3 December market report</a><a href="https://www.coindesk.com/tech/2026/12/01/bitcoin-reclaims-usd60-000-zcash-jumps-10-as-anthropic-s-encryption-scare-proves-theoretical">CoinDesk, 1 December rebound</a><a href="https://www.coindesk.com/business/2026/12/03/bitcoin-slid-on-a-cryptography-warning-that-never-said-which-systems-were-at-risk">CoinDesk, market drivers and cryptographers’ responses</a><a href="https://bips.dev/340/">Bitcoin’s signature standard, BIP 340</a><a href="https://bips.dev/341/">Taproot spending rules, BIP 341</a><a href="#nsa">U.S. statement summary and sources</a></p>
 </section>
 
 <section class="results" id="complexity" aria-labelledby="comparison-heading">
@@ -355,7 +378,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 </section>
 </main>
 </div>
-<footer><div class="wrap footer-inner"><p>Public research and announcements through 4 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="#top">Back to top</a></nav></div></footer>
+<footer><div class="wrap footer-inner"><p>Public research and announcements through 4 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
 
