@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A beginner’s guide to Big O, P, NP, BPP, and BQP with an interactive growth chart and a puzzle you can verify.">
+<title>Computational Complexity, From Scratch</title>
+<style>
+  :root{color-scheme:light;--paper:#f7f5ed;--ink:#182c2c;--muted:#435950;--line:#bdccc3;--night:#142726;--mint:#a9e8cb;--amber:#ffd184;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,sans-serif;--mono:ui-monospace,monospace}
+  *{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 var(--sans)}
+  a{color:inherit;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}button,input{font:inherit}button{cursor:pointer}
+  :focus-visible{outline:3px solid #32805e;outline-offset:4px}.hero :focus-visible{outline-color:var(--amber)}
+  .skip{position:absolute;top:0;left:1rem;transform:translateY(-150%);padding:.5rem 1rem;background:white;color:var(--ink)}.skip:focus{transform:none}
+  .wrap{width:min(72rem,calc(100% - clamp(2rem,8vw,7rem)));margin-inline:auto}
+  .hero{background:radial-gradient(ellipse at 84% 33%,#244c42,transparent 65%),var(--night);color:#f9fbef}
+  .mast{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;align-items:center;padding:.9rem 0;border-bottom:1px solid #94baa859}
+  .mast a:first-child{font-family:var(--mono);color:var(--mint);margin-right:auto}
+  .hero-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.6rem,4vw,4rem);padding-block:clamp(2.7rem,7vw,6rem)}
+  h1,h2,p{margin:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.03;letter-spacing:-.035em}
+  h1{font-size:clamp(2.75rem,6.3vw,6rem);overflow-wrap:anywhere}h1 span{display:block;color:var(--mint)}
+  .lede{max-width:35ch;margin-top:1rem;color:#d6e7df;font-size:clamp(1rem,2vw,1.2rem)}
+  .jump{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:1rem 0;border-block:1px solid var(--line);margin-block:2rem 0;font-weight:650}
+  .chart{min-width:0;margin:0;border:1px solid #8ebaa376;border-radius:.7rem;background:#101f1f;padding:clamp(.7rem,2vw,1.1rem);color:#e5f6eb}
+  .chart figcaption{font-weight:650}.chart figcaption small{display:block;color:#bdd3c9;font-weight:400}
+  canvas{display:block;width:100%;height:clamp(11rem,28vw,15rem);margin-block:.75rem .3rem}
+  .size{display:grid;grid-template-columns:auto 1fr 3ch;gap:.6rem;align-items:center;font-size:.9rem}.size input{width:100%;min-width:0;accent-color:var(--mint)}.size output{text-align:right;font:600 .95rem var(--mono);color:var(--amber)}
+  .zoom{display:flex;align-items:center;gap:.35rem;margin-top:.55rem;font-size:.8rem}.zoom input{accent-color:var(--mint)}
+  .counts{list-style:none;padding:0;margin:.65rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.15rem .7rem;font-size:.78rem}
+  .counts li{display:flex;gap:.42rem;align-items:baseline;flex-wrap:wrap}.counts li:last-child{grid-column:1/-1}.counts code{color:var(--curve);font-weight:700}.counts span{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .chapter{padding-block:clamp(2rem,5vw,4rem);border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(2.05rem,5vw,3.7rem);margin-bottom:.7rem}h3{font-size:1.1rem;margin:0 0 .4rem;line-height:1.25}
+  .chapter>p{max-width:72ch;color:var(--muted)}.chapter>p+p{margin-top:.8rem}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1.15rem}
+  .card{background:#fffdf6;border:1px solid var(--line);border-radius:.5rem;padding:clamp(.85rem,2vw,1.25rem);min-width:0}
+  .card p+p{margin-top:.55rem}.card code,.callout code{overflow-wrap:anywhere}
+  details{margin-top:.9rem;background:#e9efe5;border-radius:.4rem;padding:.7rem .9rem}summary{font-weight:650;cursor:pointer}details p{margin-top:.45rem}
+  .callout{margin-top:1rem;background:#e3ece2;border-left:4px solid #47866a;padding:.8rem 1rem;display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+  .classes{width:100%;border-collapse:collapse;margin-top:1.15rem;text-align:left;background:#fffdf6}
+  .classes th,.classes td{padding:.72rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}.classes thead{background:#e3ece2}.classes tbody th{font:700 1.1rem var(--mono);color:#15503c}
+  .checklist{border:0;padding:0;margin:.8rem 0 .6rem}.checklist legend{padding:0;margin-bottom:.45rem;font-weight:650}
+  .choices{display:flex;flex-wrap:wrap;gap:.4rem}.choices label{display:flex;align-items:center;gap:.25rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:.4rem;background:white;cursor:pointer}.choices input{accent-color:#287454}
+  .check-button{margin-top:.15rem;background:#1b5444;color:white;border:0;border-radius:.36rem;padding:.4rem .7rem}.check-button:hover{background:#123d31}
+  #check-result{display:block;min-height:1.65em;margin-top:.45rem;font-weight:650}
+  .sources{padding-left:1.25rem;margin-bottom:0}.sources li+li{margin-top:.4rem}
+  footer{padding:1.4rem 0 2.5rem;color:var(--muted)}
+  @media(max-width:740px){.hero-body,.pair{grid-template-columns:1fr}.hero-body{align-items:start}h1{max-width:15ch}.classes th,.classes td{padding:.55rem .46rem}}
+  @media print{.hero{background:white;color:black}.hero h1 span,.lede{color:black}.chart,.jump,.mast{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+<div class="wrap">
+<nav class="mast" aria-label="Site navigation"><a href="../../">wonderon·pathlesspath</a><a href="../../research/">Research</a></nav>
+<div class="hero-body">
+  <div>
+    <h1>Computational <span>Complexity</span></h1>
+    <p class="lede">How quickly does work grow? What makes an answer easy to check? And where do quantum computers change the picture?</p>
+  </div>
+  <figure class="chart" id="growth">
+    <figcaption>How work grows<small id="chart-scale">Step counts on a logarithmic scale. Each horizontal band multiplies work by 10,000.</small></figcaption>
+    <canvas aria-hidden="true"></canvas>
+    <div class="size"><label for="size">Input size n</label><input id="size" type="range" min="2" max="64" value="16"><output id="size-value" for="size">16</output></div>
+    <label class="zoom"><input id="zoom-growth" type="checkbox"> Zoom in on the slower curves</label>
+    <ul class="counts" aria-label="Illustrative step counts">
+      <li style="--curve:#a9bcee"><code>log₂ n</code><span data-count="0">4</span></li>
+      <li style="--curve:#a9e8cb"><code>n</code><span data-count="1">16</span></li>
+      <li style="--curve:#ffda93"><code>n log₂ n</code><span data-count="2">64</span></li>
+      <li style="--curve:#f9ad85"><code>n²</code><span data-count="3">256</span></li>
+      <li style="--curve:#ffa9c6"><code>2ⁿ</code><span data-count="4">65,536</span></li>
+    </ul>
+    <noscript><style>.size,.zoom,canvas{display:none}</style>The values above show counts for n = 16.</noscript>
+  </figure>
+</div>
+</div>
+</header>
+
+<main class="wrap" id="main">
+<nav class="jump" aria-label="On this page">
+  <a href="#big-o">Big O</a><a href="#classes">P, NP, BPP, BQP</a><a href="#verify">Try a verifier</a><a href="#crypto">Cryptography</a><a href="#quiz">Quick check</a>
+</nav>
+<section class="chapter" id="big-o">
+  <h2>Big O describes growth</h2>
+  <p>Start by deciding what <strong>n</strong> measures. For a list, it can be the number of items. For an integer, it is usually the number of bits needed to write it. Count operations for <strong>time</strong> or memory used at once for <strong>space</strong>.</p>
+  <div class="pair">
+    <article class="card"><h3>Scan or split?</h3><p>Checking every item in an unsorted list can take <strong>O(n)</strong> comparisons. Binary search on a sorted list cuts the remaining candidates roughly in half each step, giving <strong>O(log n)</strong> comparisons in the worst case.</p></article>
+    <article class="card"><h3>Pairs or subsets?</h3><p>Checking all pairs takes about <strong>n²/2</strong> checks. Trying every subset takes exactly <strong>2ⁿ</strong> candidates. Add one item and the number of subsets doubles.</p></article>
+  </div>
+  <details><summary>Read the precise meaning of O, Ω, and Θ</summary>
+    <p><strong>O(g(n))</strong> gives an eventual upper bound up to a constant factor. That means the cost is at most <code>c × g(n)</code> for some constant <code>c</code> once <code>n</code> is large enough. <strong>Ω(g(n))</strong> gives an eventual lower bound and <strong>Θ(g(n))</strong> gives both.</p>
+    <p>A cost of <code>3n + 12</code> is <code>Θ(n)</code>. Calling it <code>O(n²)</code> is also true, but gives a looser upper bound. State whether the cost describes the worst case, an average under a specified distribution, or another measure.</p>
+  </details>
+</section>
+
+<section class="chapter" id="classes">
+  <h2>Which problems can we solve?</h2>
+  <p>A <strong>decision problem</strong> asks for yes or no. These classes group such problems by what a solver or verifier can do in <strong>polynomial time</strong>, meaning the running time is bounded by a fixed power of the input length up to a constant factor.</p>
+  <table class="classes">
+    <thead><tr><th scope="col">Class</th><th scope="col">What qualifies</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">P</th><td><strong>Solve with a deterministic classical algorithm.</strong> For example, is the target in this sorted list?</td></tr>
+      <tr><th scope="row">NP</th><td><strong>Verify a short proof of a yes answer.</strong> For example, do some of these numbers add to 19? The proof can be the chosen numbers.</td></tr>
+      <tr><th scope="row">BPP</th><td><strong>Solve with a randomized classical algorithm.</strong> The probability of a wrong answer is at most 1/3 on every input.</td></tr>
+      <tr><th scope="row">BQP</th><td><strong>Solve with a quantum algorithm.</strong> The probability of a wrong answer is at most 1/3 on every input.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span>Proven <code>P ⊆ NP</code></span><span>Proven <code>P ⊆ BPP ⊆ BQP</code></span></div>
+  <details><summary>Where do NP-complete and NP-hard fit?</summary><p>A problem is <strong>NP-hard</strong> if every problem in NP can be translated to it in polynomial time in a way that preserves the answer. An <strong>NP-complete</strong> problem is both NP-hard and in NP. SAT, the question of whether a Boolean formula can be made true, is NP-complete. A polynomial-time classical algorithm for any NP-complete problem would imply <strong>P = NP</strong>.</p></details>
+  <details><summary>What is still unknown?</summary><p><strong>P versus NP</strong> asks whether easy verification always comes with an efficient deterministic classical solver. It is unsolved. It is also unknown whether BQP contains all of NP, or whether every BQP problem is in NP. The inclusions above allow equality.</p><p>NP stands for <strong>nondeterministic polynomial time</strong>. BPP and BQP use bounded error. Independent repetitions and a majority vote can reduce that error while keeping the running time polynomial.</p></details>
+</section>
+
+<section class="chapter" id="verify">
+  <h2>Try checking an answer</h2>
+  <p>Can you choose some of these numbers to make 19? Try a candidate and check it. A verifier only needs to add the chosen numbers and compare the total with 19.</p>
+  <div class="pair">
+    <form class="card" id="subset">
+      <fieldset class="checklist"><legend>Choose numbers that sum to 19</legend>
+        <div class="choices">
+          <label><input type="checkbox" value="3">3</label><label><input type="checkbox" value="5">5</label><label><input type="checkbox" value="7">7</label><label><input type="checkbox" value="9">9</label><label><input type="checkbox" value="11">11</label>
+        </div>
+      </fieldset>
+      <button class="check-button" type="submit">Check my answer</button>
+      <output id="check-result" role="status"></output>
+      <noscript>Add the selected numbers by hand and compare with 19.</noscript>
+    </form>
+    <div class="card"><h3>Finding and checking use different work</h3><p>Five items give 32 possible subsets. Checking one proposed subset takes one pass through the choices. Brute force may try every subset, but that count alone gives no lower bound on what a better algorithm could do.</p><details><summary>Reveal one solution</summary><p>3 + 5 + 11 = 19.</p></details></div>
+  </div>
+</section>
+
+<section class="chapter" id="crypto">
+  <h2>Why cryptography cares</h2>
+  <p>Given a large integer <strong>N</strong>, checking a proposed nontrivial factor takes a division. Finding a factor can be much harder. A yes-or-no version asks whether <em>N has a divisor between 2 and k</em>, for a given bound <em>k</em> smaller than <em>N</em>.</p>
+  <div class="pair">
+    <article class="card"><h3>Count bits</h3><p>Trial division can test candidates up to √N. If N has n bits, √N is on the order of 2<sup>n/2</sup>. A loop that looks small as a function of the integer’s value can grow exponentially as a function of its bit length.</p></article>
+    <article class="card"><h3>Algorithm versus hardware</h3><p>Shor gave a quantum algorithm that factors in time polynomial in the number of input bits. The decision version above is therefore in BQP. That scaling result leaves a separate engineering question about qubits, errors, and time on a real machine.</p></article>
+  </div>
+  <p style="margin-top:1rem"><a href="../ai-assisted-cryptanalysis/">Read the AI and Cryptography guide</a> for examples where operation counts and practical costs tell different parts of the story.</p>
+</section>
+
+<section class="chapter" id="quiz">
+  <h2>Quick check</h2>
+  <details><summary>If n doubles, what happens to n² and 2ⁿ?</summary><p><code>(2n)² = 4n²</code>, so quadratic work quadruples. <code>2^(2n) = (2ⁿ)²</code>, so exponential work is squared.</p></details>
+  <details><summary>Does being in NP rule out being in P?</summary><p>No. Every problem in P is also in NP. The verifier can ignore the proposed proof and solve the problem directly.</p></details>
+  <details><summary>Does BQP cover every NP-complete problem?</summary><p>We do not know. A BQP algorithm for one NP-complete problem would put all of NP in BQP, because polynomial-time classical translations can be performed within BQP.</p></details>
+</section>
+
+<section class="chapter" aria-labelledby="sources">
+  <h2 id="sources">Further reading</h2>
+  <ul class="sources">
+    <li><a href="https://ocw.mit.edu/courses/6-045j-automata-computability-and-complexity-spring-2011/0b80e491a19ac04236f7519129a8ceda_MIT6_045JS11_lec12.pdf">MIT OpenCourseWare, Complexity Theory</a></li>
+    <li><a href="https://www.claymath.org/millennium/p-vs-np/">Clay Mathematics Institute, P versus NP</a></li>
+    <li><a href="https://arxiv.org/abs/0804.3401">John Watrous, Quantum Computational Complexity</a></li>
+    <li><a href="https://arxiv.org/abs/quant-ph/9508027">Peter Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer</a></li>
+  </ul>
+</section>
+</main>
+<footer class="wrap"><a href="../../research/">Back to research</a></footer>
+<script>
+(() => {
+  const chart = document.querySelector('.chart');
+  const canvas = chart.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const input = document.getElementById('size');
+  const zoom = document.getElementById('zoom-growth');
+  const scaleNote = document.getElementById('chart-scale');
+  const labels = [...chart.querySelectorAll('[data-count]')];
+  const colors = labels.map(label => getComputedStyle(label.parentElement).getPropertyValue('--curve').trim());
+  const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
+  const work = [Math.log2, n => n, n => n * Math.log2(n), n => n * n, n => 2 ** n];
+
+  function draw(selected) {
+    if (!context || !canvas.clientWidth || !canvas.clientHeight) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const left = 39, right = width - 9, top = 9, bottom = height - 23;
+    const x = n => left + (right - left) * (n - 2) / 62;
+    const exponentLimit = zoom.checked ? 4 : 20;
+    const exponentStep = zoom.checked ? 1 : 4;
+    const visible = zoom.checked ? work.slice(0, 4) : work;
+    const y = steps => bottom - (bottom - top) * Math.log10(steps) / exponentLimit;
+    const stroke = (points, color, weight) => {
+      context.beginPath();
+      context.moveTo(...points[0]);
+      for (const point of points.slice(1)) context.lineTo(...point);
+      context.strokeStyle = color;
+      context.lineWidth = weight;
+      context.stroke();
+    };
+
+    context.font = '11px monospace';
+    context.fillStyle = '#bed5cb';
+    context.textAlign = 'right';
+    for (let exponent = 0; exponent <= exponentLimit; exponent += exponentStep) {
+      const row = y(10 ** exponent);
+      stroke([[left, row], [right, row]], '#b5dad044', 1);
+      context.fillText(exponent ? '1e' + exponent : '1', left - 5, row + 4);
+    }
+    context.textAlign = 'center';
+    for (const n of [2, 16, 32, 48, 64]) context.fillText(n, x(n), height - 4);
+    stroke([[x(selected), top], [x(selected), bottom]], '#f2d29595', 1);
+
+    visible.forEach((cost, index) => {
+      const coordinates = Array.from({length: 63}, (_, i) => [x(i + 2), y(cost(i + 2))]);
+      stroke(coordinates, colors[index], 1.65);
+      context.beginPath();
+      context.arc(x(selected), y(cost(selected)), 3.2, 0, Math.PI * 2);
+      context.fillStyle = colors[index];
+      context.fill();
+    });
+  }
+
+  function update() {
+    const n = Number(input.value);
+    chart.querySelector('output').value = n;
+    work.forEach((cost, index) => {
+      labels[index].textContent = format.format(index === 4 ? 2n ** BigInt(n) : cost(n));
+    });
+    draw(n);
+  }
+
+  input.addEventListener('input', update);
+  zoom.addEventListener('change', () => {
+    scaleNote.textContent = zoom.checked
+      ? 'The exponential curve is hidden. Each band multiplies work by 10.'
+      : 'Step counts on a logarithmic scale. Each horizontal band multiplies work by 10,000.';
+    draw(Number(input.value));
+  });
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => draw(Number(input.value))).observe(canvas);
+  else window.addEventListener('resize', () => draw(Number(input.value)));
+  update();
+
+  const form = document.getElementById('subset');
+  const result = document.getElementById('check-result');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const chosen = [...form.querySelectorAll('input:checked')].map(input => Number(input.value));
+    if (!chosen.length) {
+      result.value = 'Choose at least one number to check.';
+      return;
+    }
+    const total = chosen.reduce((sum, value) => sum + value, 0);
+    result.value = chosen.join(' + ') + ' = ' + total + (total === 19 ? '. You found a solution.' : '. Try another set.');
+  });
+  form.addEventListener('change', () => { result.value = ''; });
+})();
+</script>
+</body>
+</html>
