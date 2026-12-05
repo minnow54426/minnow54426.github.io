@@ -536,6 +536,13 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 
 <section class="results" id="rsa" aria-labelledby="rsa-heading"><h2 id="rsa-heading">RSA</h2>
 <p class="deck">One study looks at cracking many keys at once. The other looks at what someone can do after briefly using one signing device.</p>
+<div class="evidence-panel" id="rsa-what-was-broken" role="region" aria-labelledby="rsa-evidence-heading">
+<h3 id="rsa-evidence-heading">What was actually broken?</h3>
+<p class="plain-summary">Claude and Devin helped split real RSA challenge numbers below 1,024 bits into their two prime factors.</p>
+<p>In September 2026, Steve Weis used Claude to help factor <strong>RSA-896</strong>, an 896-bit challenge number. Eric Lu at Cognition used Devin to help factor <strong>RSA-260</strong>. That number has 260 decimal digits, or <strong>862 bits</strong>.</p>
+<p>DeepMind’s RSA-1024 lab experiment measured a faster way to <strong>forge a signature</strong> with special access to a signer. In its separate factoring study, the <strong>1/58</strong> figure estimates the work for <em>each extra key after setup</em>. It gives no basis for saying a few hundred CPU cores could crack a single RSA-1024 key in a useful timeframe.</p>
+<p class="refs"><a href="https://saweis.net/posts/rsa-896">Steve Weis’s RSA-896 report</a><a href="https://cognition.com/blog/factoring-rsa-260">Eric Lu’s RSA-260 report</a><a href="#rsa-oracle">DeepMind’s signature experiment</a><a href="#rsa-500-cores">What 500 CPU cores means for one key</a></p>
+</div>
 <div class="evidence-panel" id="rsa-2048-rumor" role="region" aria-labelledby="rsa-rumor-heading">
 <h3 id="rsa-rumor-heading">Did an AI lab break RSA-2048?</h3>
 <p class="plain-summary">The two DeepMind studies on this page are separate from the November RSA-2048 rumor. A practical break of RSA-2048 remained publicly unverified as of 4 December 2026.</p>
