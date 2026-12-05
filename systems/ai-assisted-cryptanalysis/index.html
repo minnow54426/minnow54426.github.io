@@ -217,16 +217,19 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .market-price-chart figcaption{font-weight:750}
 .market-price-chart figcaption span{display:block;font-weight:400;color:var(--hero-muted);font-size:.83rem}
 .market-price-chart canvas{display:block;width:100%;height:clamp(220px,35vw,340px)}
-.market-chart-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .8rem;align-items:center;font-size:.82rem}
-.market-chart-controls input{grid-column:1;grid-row:2;width:100%;min-width:0;height:1.8rem;margin:0;accent-color:var(--gold);cursor:pointer}
-.market-chart-controls output{grid-column:2;grid-row:1 / span 2;text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem}
-.market-chart-controls output time{display:block;color:var(--hero-muted)}
+.market-plot{position:relative}
+.market-plot canvas{cursor:crosshair;touch-action:pan-y pinch-zoom}
+.market-plot canvas:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.market-chart-help{color:#c5d7cf;margin-top:.25rem;font-size:.88rem}
+.market-tooltip{position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:1;max-width:calc(100% - 8px);padding:.38rem .62rem;border:1px solid #709887;border-radius:.3rem;background:#203733;color:#fff7e4;box-shadow:0 .25rem .8rem #08141185;font-size:1rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.market-tooltip strong,.market-tooltip span{display:block}
+.market-tooltip span{margin-top:.12rem;color:#c5d7cf;font-size:.8rem}
 .market-event-key{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.55rem;font-size:.93rem}
 .market-event-key li{display:flex;align-items:baseline;gap:.5rem}
 .market-event-key li>strong{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.8rem}
 .market-event-key time{font-weight:750}
 .market-table-scroll{max-width:100%;overflow-x:auto;margin:.95rem 0}
-.market-table-scroll:focus-visible,.market-chart-controls input:focus-visible{outline:2px solid #9e501e;outline-offset:3px}
+.market-table-scroll:focus-visible{outline:2px solid #9e501e;outline-offset:3px}
 .market-data-table{min-width:37rem;table-layout:auto}
 .market-data-table th,.market-data-table td{padding:.45rem .65rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .market-data-table td,.market-data-table thead th:not(:first-child){text-align:right}
@@ -238,7 +241,6 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .market-prices details .market-table-scroll{margin-inline:.85rem}
 @media(max-width:540px){
   .market-price-chart{padding:.7rem}
-  .market-chart-controls output{font-size:.78rem}
   .market-checkpoints{font-size:.83rem}
   .market-checkpoints th,.market-checkpoints td{padding:.54rem .38rem;overflow-wrap:normal}
 }
@@ -531,8 +533,11 @@ footer a{color:#c7efca}
 <p>Bitcoin stayed near <strong>$59,000</strong> during both news events below. It traded as low as <strong>$50,730.05</strong> on 3 December and <strong>$41,679.00</strong> on 4 December, a further <strong>17.8%</strong> below the previous day’s low.</p>
 <figure class="market-price-chart" id="bitcoin-price-chart" hidden>
   <figcaption>Bitcoin on Coinbase <span>Hourly opening prices in USD, 2 December 12:00 to 5 December 01:00 UTC. The separate dot marks the lowest trade.</span></figcaption>
-  <canvas aria-hidden="true"></canvas>
-  <div class="market-chart-controls"><label for="bitcoin-price-hour">Explore by hour</label><input id="bitcoin-price-hour" type="range" min="0" max="61" value="61"><output for="bitcoin-price-hour"></output></div>
+  <div class="market-plot">
+    <canvas tabindex="0" role="slider" aria-label="Bitcoin price by time" aria-describedby="bitcoin-plot-help"></canvas>
+    <div class="market-tooltip" aria-hidden="true" hidden><strong></strong><span></span></div>
+  </div>
+  <p class="market-chart-help" id="bitcoin-plot-help">Hover or tap the chart to see the price. Use the arrow keys when the chart has focus.</p>
 </figure>
 <ol class="market-event-key" aria-label="News events marked on the chart">
   <li><strong>A</strong><div><time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time> <a href="https://www.reuters.com/legal/litigation/us-says-ai-advances-do-not-pose-immediate-widespread-threat-encryption-2026-12-02/">Reuters reported the U.S. warning.</a> The agencies’ statement is dated 2 December. This timestamp is when Reuters published its coverage. The agencies did not name a specific curve.</div></li>
@@ -4644,8 +4649,12 @@ void main() {
   if (!context) return;
 
   const { prices, events, lowPoint } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
-  const slider = figure.querySelector("input");
-  const output = figure.querySelector("output");
+  const tooltip = figure.querySelector(".market-tooltip");
+  const tooltipPrice = tooltip.querySelector("strong");
+  const tooltipTime = tooltip.querySelector("span");
+  const points = [...prices, lowPoint].sort(([a], [b]) => a - b);
+  let selected = points.length - 1;
+  let showSelection = false;
   const units = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
   const hours = new Intl.DateTimeFormat("en-GB", {
     timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
@@ -4656,21 +4665,31 @@ void main() {
   const bottom = Math.floor(lowPoint[1] / step) * step;
   const top = Math.ceil(Math.max(...prices.map(([,price]) => price)) / step) * step;
 
-  function draw() {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (!width || !height) return;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-
+  function plotArea(width, height) {
     const left = 49;
     const right = width - 10;
     const yTop = 31;
     const yBottom = height - 29;
     const x = time => left + (time - first) / (last - first) * (right - left);
     const y = price => yBottom - (price - bottom) / (top - bottom) * (yBottom - yTop);
+    return { left, right, yTop, yBottom, x, y };
+  }
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.lineWidth = 1;
+    const { left, right, yTop, yBottom, x, y } = plotArea(width, height);
     const line = (x1, y1, x2, y2) => {
       context.beginPath();
       context.moveTo(x1, y1);
@@ -4724,27 +4743,101 @@ void main() {
     context.textAlign = "right";
     context.fillText(units.format(lowPrice), x(lowTime) - 7, y(lowPrice));
 
-    const [time, price] = prices[Number(slider.value)];
+    tooltip.hidden = !showSelection;
+    if (!showSelection) return;
+
+    const [epoch, price] = points[selected];
+    const pointX = x(epoch);
+    const pointY = y(price);
+    context.strokeStyle = "#eef6e85d";
+    context.lineWidth = 1;
+    line(pointX, yTop, pointX, yBottom);
     context.fillStyle = "#fff7e4";
     context.beginPath();
-    context.arc(x(time), y(price), 4.5, 0, Math.PI * 2);
+    context.arc(pointX, pointY, 4.5, 0, Math.PI * 2);
     context.fill();
+
+    const tooltipWidth = tooltip.offsetWidth;
+    const tooltipHeight = tooltip.offsetHeight;
+    const beside = pointX + 12 + tooltipWidth <= width - 4;
+    const tooltipX = Math.max(4, beside ? pointX + 12 : pointX - 12 - tooltipWidth);
+    const above = pointY - 10 - tooltipHeight >= 4;
+    const tooltipY = Math.min(height - tooltipHeight - 4, above ? pointY - 10 - tooltipHeight : pointY + 10);
+    tooltip.style.transform = `translate(${tooltipX}px,${tooltipY}px)`;
   }
 
-  function selectHour() {
-    const [epoch, price] = prices[Number(slider.value)];
-    const date = new Date(epoch * 1000);
-    const time = document.createElement("time");
-    time.dateTime = date.toISOString();
-    time.textContent = hours.format(date) + " UTC";
-    output.replaceChildren(document.createTextNode(units.format(price)), time);
-    slider.setAttribute("aria-valuetext", time.textContent + ", " + units.format(price));
+  function setSelection(index) {
+    selected = index;
+    const point = points[index];
+    const [epoch, price] = point;
+    const isLow = point === lowPoint;
+    const time = hours.format((isLow ? epoch - 150 : epoch) * 1000) + " UTC";
+    const label = isLow ? time + " · five-minute low" : time + " · hourly open";
+    const formattedPrice = units.format(price);
+    tooltipPrice.textContent = formattedPrice;
+    tooltipTime.textContent = label;
+    canvas.setAttribute("aria-valuenow", String(index));
+    canvas.setAttribute("aria-valuetext", formattedPrice + ", " + label);
     draw();
   }
 
+  function showPointAt(event) {
+    const bounds = canvas.getBoundingClientRect();
+    const { left, right, yTop, yBottom, x, y } = plotArea(bounds.width, bounds.height);
+    const relativeX = event.clientX - bounds.left;
+    const relativeY = event.clientY - bounds.top;
+    const isTouch = event.pointerType === "touch";
+    if (relativeX < left - 8 || relativeX > right + 8 || relativeY < yTop - 8 || relativeY > yBottom + 8) {
+      if (!isTouch) clearSelection();
+      return;
+    }
+    const nearLow = Math.hypot(relativeX - x(lowPoint[0]), relativeY - y(lowPoint[1])) <= (isTouch ? 17 : 10);
+    const fraction = Math.max(0, Math.min(1, (relativeX - left) / (right - left)));
+    const point = nearLow ? lowPoint : prices[Math.round(fraction * (prices.length - 1))];
+    const index = points.indexOf(point);
+    if (showSelection && selected === index) return;
+    showSelection = true;
+    setSelection(index);
+  }
+
+  function clearSelection() {
+    if (!showSelection) return;
+    showSelection = false;
+    draw();
+  }
+
+  canvas.setAttribute("aria-valuemin", "0");
+  canvas.setAttribute("aria-valuemax", String(points.length - 1));
   figure.hidden = false;
-  selectHour();
-  slider.addEventListener("input", selectHour);
+  setSelection(selected);
+
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerType !== "touch") showPointAt(event);
+  });
+  canvas.addEventListener("pointerup", showPointAt);
+  canvas.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch" && !canvas.matches(":focus-visible")) clearSelection();
+  });
+  canvas.addEventListener("focus", () => {
+    if (!canvas.matches(":focus-visible")) return;
+    showSelection = true;
+    draw();
+  });
+  canvas.addEventListener("blur", clearSelection);
+  canvas.addEventListener("keydown", event => {
+    const key = event.key;
+    if (key === "Escape") {
+      clearSelection();
+      return;
+    }
+    const offsets = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
+    if (key !== "Home" && key !== "End" && !Object.hasOwn(offsets, key)) return;
+    event.preventDefault();
+    const index = key === "Home" ? 0 : key === "End" ? points.length - 1 :
+      Math.max(0, Math.min(points.length - 1, selected + offsets[key]));
+    showSelection = true;
+    setSelection(index);
+  });
   if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(canvas);
   else window.addEventListener("resize", draw);
 })();
