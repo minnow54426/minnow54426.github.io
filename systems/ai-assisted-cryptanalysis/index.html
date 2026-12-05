@@ -298,7 +298,7 @@ h2{font-size:clamp(2.05rem,4.4vw,3.25rem)}
 .hero h1 span{color:#c7efca}
 .hero .intro{font-size:clamp(1.06rem,2vw,1.33rem);max-width:36ch;margin-top:1.5rem;color:#d5e2d7}
 .hero-plate{margin:0;overflow:hidden;border:1px solid #d0e9dd47;border-radius:.8rem;color:#e8f2ea;background:#101e1d}
-.cover-stage{position:relative;aspect-ratio:1.55;background:
+.cover-stage{position:relative;aspect-ratio:1.42;background:
   radial-gradient(ellipse at 50% 46%,#254a41 0%,#132828 47%,#0c181b 85%)}
 .cover-reset:focus-visible{outline:2px solid #ffb45f;outline-offset:-3px}
 .cover-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
@@ -308,11 +308,13 @@ h2{font-size:clamp(2.05rem,4.4vw,3.25rem)}
 .cover-point:hover,.cover-point:focus-visible{background:#365d50;z-index:3;outline:2px solid #ffc47d;outline-offset:2px}
 .cover-point:active{cursor:grabbing}
 .cover-point[data-point="B"]{color:#d7faff;border-color:#8dd9e7}
-.cover-sum{position:absolute;z-index:1;transform:translate(-50%,5px);pointer-events:none;white-space:nowrap;
+.cover-marker{position:absolute;z-index:2;transform:translateX(-50%);pointer-events:none;white-space:nowrap;
   padding:.15rem .35rem;border-radius:.3rem;color:#132b20;background:#baf6c5;font:700 .71rem/1.2 var(--mono)}
+.cover-crossing{color:#102622;background:#98e8eb}
 .cover-actions{display:flex;gap:.4rem}
-.cover-result{color:#baf6c5;font:600 .75rem/1.4 var(--mono);display:block;margin-top:.42rem}
-.cover-result[hidden]{display:none}
+.cover-values{display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin-top:.42rem;font:600 .75rem/1.4 var(--mono)}
+.cover-intersection{color:#98e8eb}
+.cover-result{color:#baf6c5}
 
 .cover-caption{padding:.68rem .9rem .74rem;border-top:1px solid #c8e8d633}
 .cover-title,.cover-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .65rem}
@@ -396,7 +398,7 @@ footer a{color:#c7efca}
   .hero-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;padding-block:2rem 1.25rem}
   .hero h1{font-size:clamp(2.8rem,11.8vw,4.5rem)}
   .hero .intro{margin-top:.95rem}
-  .cover-stage{aspect-ratio:1.48}
+  .cover-stage{aspect-ratio:1.34}
   .cover-caption{padding:.6rem .7rem}
   .hero-date{font-size:.68rem;margin-bottom:.85rem}
   .chapter-index a{padding:.8rem .45rem .7rem}
@@ -450,14 +452,18 @@ footer a{color:#c7efca}
 <canvas class="cover-construction" aria-hidden="true"></canvas>
 <button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
 <button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
-<span class="cover-sum" aria-hidden="true" hidden>A + B</span>
+<span class="cover-marker cover-crossing" aria-hidden="true" hidden>C</span>
+<span class="cover-marker cover-sum" aria-hidden="true" hidden>A + B</span>
 </div>
 <figcaption class="cover-caption">
 <div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
 <p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
-<output class="cover-result" aria-live="off" hidden></output>
+<div class="cover-values" hidden>
+<output class="cover-intersection" aria-live="off"></output>
+<output class="cover-result" aria-live="off"></output>
+</div>
 <div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
-<p class="cover-note">Follow the line through A and B to its third crossing. Flip that point across the horizontal axis to get A + B.</p>
+<p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
 </figcaption>
 </figure>
 </div>
@@ -5050,10 +5056,14 @@ void main() {
   const fitSum = plate.querySelector("[data-fit-sum]");
   const construction = stage.querySelector(".cover-construction");
   const handles = Array.from(stage.querySelectorAll(".cover-point"));
+  const crossingLabel = stage.querySelector(".cover-crossing");
+  const intersection = plate.querySelector(".cover-intersection");
   const sumLabel = stage.querySelector(".cover-sum");
   const result = plate.querySelector(".cover-result");
   const root = -Math.cbrt(7);
-  const baseHeight = 4.32;
+  const baseX = 6;
+  const baseY = 10;
+  const margin = { left: 30, right: 27, top: 24, bottom: 24 };
   const orange = "#ffb45f";
   const mint = "#a2e8d3";
   function sampleCurve(height) {
@@ -5065,19 +5075,19 @@ void main() {
     });
   }
 
-  let curve = sampleCurve(baseHeight);
-  const initialPoints = [curve[252], curve[366]];
+  let curve = sampleCurve(baseY);
+  const initialPoints = [curve[275], curve[45]];
   const points = initialPoints.slice();
   let zoom = 1;
   let drag = null;
 
-  function plotScale(width, height) {
-    return Math.min(width / 10.5, height / 10.9) / zoom;
-  }
-
   function projector(width, height) {
-    const scale = plotScale(width, height);
-    return ([x, y]) => [width / 2 + scale * x, height / 2 - scale * y];
+    const spanX = width - margin.left - margin.right;
+    const spanY = height - margin.top - margin.bottom;
+    return ([x, y]) => [
+      margin.left + spanX * (1 + x / (baseX * zoom)) / 2,
+      margin.top + spanY * (1 - y / (baseY * zoom)) / 2,
+    ];
   }
 
   function prepareCanvas(canvas) {
@@ -5100,7 +5110,8 @@ void main() {
     if (!surface) return;
     const { context, width, height } = surface;
     const project = projector(width, height);
-    const radius = 4.8 * zoom;
+    const limitX = baseX * zoom;
+    const limitY = baseY * zoom;
 
     function stroke(points, color, weight) {
       const projected = points.map(point => project(point));
@@ -5114,23 +5125,33 @@ void main() {
       context.stroke();
     }
 
-    for (let i = -9; i <= 9; i++) {
-      const value = i * zoom / 2;
-      const edge = Math.sqrt(radius ** 2 - value ** 2);
-      const color = i === 0 ? "#a2e8d391" : "#85dbc537";
-      stroke([[value, -edge], [value, edge]], color, 1);
-      stroke([[-edge, value], [edge, value]], color, 1);
+    context.font = "11px monospace";
+    for (let x = -baseX; x <= baseX; x++) {
+      const value = x * zoom;
+      const [px, bottom] = project([value, -limitY]);
+      stroke([[value, -limitY], [value, limitY]], x === 0 ? "#a2e8d3a0" : "#85dbc537", 1);
+      if (x % 2 === 0) {
+        context.fillStyle = "#b6d1c9";
+        context.textAlign = "center";
+        context.fillText(String(value), px, bottom + 15);
+      }
     }
-    context.beginPath();
-    context.arc(width / 2, height / 2, radius * plotScale(width, height), 0, Math.PI * 2);
-    context.strokeStyle = "#85dbc56e";
-    context.stroke();
-    const [right, axisY] = project([radius, 0]);
-    const [axisX, top] = project([0, radius]);
+    for (let y = -baseY; y <= baseY; y += 2) {
+      const value = y * zoom;
+      const [left, py] = project([-limitX, value]);
+      stroke([[-limitX, value], [limitX, value]], y === 0 ? "#a2e8d3a0" : "#85dbc537", 1);
+      if (Math.abs(y) % 4 === 0 || Math.abs(y) === baseY) {
+        context.fillStyle = "#b6d1c9";
+        context.textAlign = "right";
+        context.fillText(String(value), left - 6, py + 4);
+      }
+    }
+    const [right, middle] = project([limitX, 0]);
+    const [center, top] = project([0, limitY]);
     context.fillStyle = mint;
-    context.font = "12px monospace";
-    context.fillText("x", right + 5, axisY + 12);
-    context.fillText("y", axisX + 8, top + 10);
+    context.textAlign = "left";
+    context.fillText("x", right + 8, middle + 4);
+    context.fillText("y", center + 5, top - 7);
     stroke(curve, "#ffb45f24", 10);
     stroke(curve, "#ffb45f46", 6);
     stroke(curve, orange, 3);
@@ -5158,8 +5179,8 @@ void main() {
     const { context, width, height } = surface;
     const project = projector(width, height);
     const sum = addPoints();
-    const inFrame = sum.point && Math.hypot(...sum.point) <= 4.74 * zoom
-      && Math.abs(sum.point[1]) <= baseHeight * zoom;
+    const inFrame = sum.point && Math.abs(sum.point[0]) <= baseX * zoom
+      && Math.abs(sum.point[1]) <= baseY * zoom;
     const inputPixels = points.map(point => project(point));
     const close = Math.hypot(inputPixels[0][0] - inputPixels[1][0], inputPixels[0][1] - inputPixels[1][1]) < 31;
 
@@ -5171,6 +5192,24 @@ void main() {
       context.strokeStyle = color;
       context.setLineDash(dash);
       context.stroke();
+    }
+
+    function mark(point, label, color, hollow) {
+      const [x, y] = project(point);
+      context.beginPath();
+      context.arc(x, y, 5, 0, Math.PI * 2);
+      context.fillStyle = hollow ? "#101e1d" : color;
+      context.fill();
+      if (hollow) {
+        context.strokeStyle = color;
+        context.lineWidth = 2;
+        context.setLineDash([]);
+        context.stroke();
+      }
+      // Put the two labels on opposite sides of their points, even when C and A + B coincide.
+      const above = point[1] > 0 || (point[1] === 0 && hollow);
+      label.style.left = Math.max(28, Math.min(width - 28, x)) + "px";
+      label.style.top = Math.max(1, Math.min(height - 18, y + (above ? -25 : 8))) + "px";
     }
 
     if (sum.point) {
@@ -5186,16 +5225,11 @@ void main() {
         onLine(extent(Math.max(0, separation, thirdDistance) + .6 * zoom)), "#98e8eb");
       if (inFrame) {
         line(sum.third, sum.point, "#baf6c5", [4, 4]);
-        const [px, py] = project(sum.point);
-        context.beginPath();
-        context.arc(px, py, 5, 0, Math.PI * 2);
-        context.fillStyle = "#baf6c5";
-        context.fill();
-        sumLabel.style.left = px + "px";
-        sumLabel.style.top = Math.min(py, height - 25) + "px";
+        mark(sum.third, crossingLabel, "#98e8eb", true);
+        mark(sum.point, sumLabel, "#baf6c5", false);
       }
     } else {
-      line([points[0][0], -5 * zoom], [points[0][0], 5 * zoom], "#98e8eb");
+      line([points[0][0], -baseY * zoom], [points[0][0], baseY * zoom], "#98e8eb");
     }
 
     handles.forEach((handle, index) => {
@@ -5204,7 +5238,10 @@ void main() {
       handle.style.top = y + "px";
       handle.setAttribute("aria-label", "Move point " + handle.dataset.point + " " + formatPoint(points[index]) + " along the curve");
     });
+    crossingLabel.hidden = !inFrame;
     sumLabel.hidden = !inFrame;
+    intersection.hidden = !sum.third;
+    if (sum.third) intersection.textContent = "C ≈ " + formatPoint(sum.third);
     fitSum.disabled = !sum.point || inFrame;
     result.textContent = sum.point
       ? "A + B ≈ " + formatPoint(sum.point) + (sum.doubling ? " · tangent at A" : "") + (inFrame ? "" : " · outside this view")
@@ -5213,7 +5250,7 @@ void main() {
 
   function setZoom(level) {
     zoom = level;
-    curve = sampleCurve(baseHeight * zoom);
+    curve = sampleCurve(baseY * zoom);
     drawCurve();
     requestDraw();
   }
@@ -5284,11 +5321,11 @@ void main() {
   reset.addEventListener("click", resetView);
   fitSum.addEventListener("click", () => {
     const { point } = addPoints();
-    if (point) setZoom(Math.max(zoom, Math.hypot(...point) / 4.15));
+    if (point) setZoom(Math.ceil(Math.max(Math.abs(point[0]) / 5.4, Math.abs(point[1]) / 9)));
   });
   handles.forEach(handle => { handle.hidden = false; });
   fitSum.hidden = false;
-  result.hidden = false;
+  plate.querySelector(".cover-values").hidden = false;
   reset.hidden = false;
   plate.querySelector(".cover-instructions").hidden = false;
 
