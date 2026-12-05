@@ -297,13 +297,23 @@ h2{font-size:clamp(2.05rem,4.4vw,3.25rem)}
 .hero h1{font-size:clamp(3.25rem,6.9vw,6.75rem);max-width:14ch;line-height:.93;letter-spacing:-.055em}
 .hero h1 span{color:#c7efca}
 .hero .intro{font-size:clamp(1.06rem,2vw,1.33rem);max-width:36ch;margin-top:1.5rem;color:#d5e2d7}
-.hero-plate{margin:0;overflow:hidden;border:1px solid #d0e9dd47;position:relative;background:
-  radial-gradient(ellipse at 54% 47%,#244e40 0%,#122621 76%)}
-.cover-stage{position:relative;aspect-ratio:1.32}
-.cover-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-.hero-plate[data-rendering="three"] .cover-fallback,.hero-plate[data-rendering="static"] .cover-3d{visibility:hidden}
-.cover-caption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .7rem;padding:.65rem .85rem;border-top:1px solid #c8e8d633;color:#b6d9c7;font:500 .76rem/1.35 var(--mono)}
-.cover-caption strong{color:#cef2d9;font-weight:500;white-space:nowrap}
+.hero-plate{margin:0;overflow:hidden;border:1px solid #d0e9dd47;border-radius:.8rem;color:#e8f2ea;background:#101e1d}
+.cover-stage{position:relative;aspect-ratio:1.55;background:
+  radial-gradient(ellipse at 50% 46%,#254a41 0%,#132828 47%,#0c181b 85%);touch-action:pan-y}
+.cover-stage[tabindex]{cursor:grab}
+.cover-stage.is-dragging{cursor:grabbing}
+.cover-stage:focus-visible,.cover-reset:focus-visible{outline:2px solid #ffb45f;outline-offset:-3px}
+.cover-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.hero-plate[data-rendering="three"] .cover-fallback,.hero-plate[data-rendering="fallback"] .cover-3d{visibility:hidden}
+.cover-caption{padding:.68rem .9rem .74rem;border-top:1px solid #c8e8d633}
+.cover-title,.cover-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .65rem}
+.cover-title a,.cover-title strong{font:600 .84rem/1.35 var(--mono);color:#ffc47d}
+.cover-title a{text-underline-offset:.2em}
+.cover-note{color:#c6d7cf;font-size:.82rem;line-height:1.35;margin:.35rem 0 0}
+.cover-controls{color:#c6d7cf;font-size:.78rem}
+.cover-reset{padding:.22rem .5rem;color:#e8f2ea;background:#263b34;border:1px solid #8dac9b70;border-radius:.25rem;font:inherit;cursor:pointer}
+.cover-reset:hover{background:#345248}
+.cover-instructions:not([hidden])+.cover-reset{margin-block:.35rem}
 .chapter-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #c8e8d64d;padding-bottom:1.8rem}
 .chapter-index a{position:relative;display:grid;align-content:start;gap:.4rem;min-width:0;padding:1.2rem 1.05rem 1rem;text-decoration:none;color:#f2f3dd;border-top:3px solid var(--index-color)}
 .chapter-index a+a{border-left:1px solid #c8e8d630}
@@ -376,8 +386,8 @@ footer a{color:#c7efca}
   .hero-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;padding-block:2rem 1.25rem}
   .hero h1{font-size:clamp(2.8rem,11.8vw,4.5rem)}
   .hero .intro{margin-top:.95rem}
-  .cover-stage{aspect-ratio:1.7}
-  .cover-caption{font-size:.68rem;padding:.52rem .68rem}
+  .cover-stage{aspect-ratio:1.48}
+  .cover-caption{padding:.6rem .7rem}
   .hero-date{font-size:.68rem;margin-bottom:.85rem}
   .chapter-index a{padding:.8rem .45rem .7rem}
   .chapter-index a:first-child{padding-left:.15rem}
@@ -424,11 +434,15 @@ footer a{color:#c7efca}
 <h1>AI and <span>Cryptography</span></h1>
 <p class="intro">What AI research has shown about RSA, elliptic curves, and lattice cryptography.</p>
 </div>
-<figure class="hero-plate" id="cryptography-plate" data-rendering="static">
-<div class="cover-stage" role="img" aria-label="A mint elliptic curve on a coordinate grid. A gold line intersects the curve at three points, and a dashed line reflects the rightmost point across the horizontal axis.">
+<figure class="hero-plate" id="cryptography-plate" data-rendering="fallback">
+<div class="cover-stage" role="group" aria-label="Rotatable plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
 <canvas class="cover-fallback" aria-hidden="true"></canvas>
 </div>
-<figcaption class="cover-caption"><span>Elliptic curve over the real numbers</span><strong>y² = x³ − x + 1</strong></figcaption>
+<figcaption class="cover-caption">
+<div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
+<p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
+<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag or use arrow keys to rotate.</span><button class="cover-reset" type="button" hidden>Reset view</button></div>
+</figcaption>
 </figure>
 </div>
 <nav class="chapter-index" aria-label="Cryptography topics">
@@ -5016,24 +5030,46 @@ void main() {
   const plate = document.getElementById("cryptography-plate");
   const stage = plate.querySelector(".cover-stage");
   const fallback = stage.querySelector("canvas");
-  const root = -1.324717957244746;
-  const end = 2.38;
-  const teal = "#96f4ca";
-  const gold = "#ffcb7d";
-  const curve = Array.from({ length: 161 }, (_, index) => {
-    const t = (index - 80) / 80;
+  const reset = plate.querySelector("button");
+  const root = -Math.cbrt(7);
+  const end = Math.cbrt(4.32 ** 2 - 7);
+  const orange = "#ffb45f";
+  const mint = "#a2e8d3";
+  const curve = Array.from({ length: 201 }, (_, index) => {
+    const t = (index - 100) / 100;
     const x = root + (end - root) * t * t;
-    return [x, Math.sign(t) * Math.sqrt(Math.max(0, x ** 3 - x + 1))];
+    return [x, Math.sign(t) * Math.sqrt(Math.max(0, x ** 3 + 7))];
   });
-
-  const marks = [[-1, 1], [0, 1], [1, 1], [1, -1]];
+  const marks = [[1, Math.sqrt(8)], [1, -Math.sqrt(8)]];
+  const radius = 4.8;
   const grid = [];
-  for (let x = -3; x <= 4; x += .5) grid.push([[x, -4], [x, 4]]);
-  for (let y = -4; y <= 4; y += .5) grid.push([[-3, y], [4, y]]);
-  const axes = [[[-3, 0], [4, 0]], [[0, -4], [0, 4]]];
-  const chord = [[-2.17, 1], [3.16, 1]];
-  const reflection = [[1, -1], [1, 1]];
+  for (let i = -9; i <= 9; i++) {
+    const value = i / 2;
+    const edge = Math.sqrt(radius ** 2 - value ** 2);
+    grid.push([[value, -edge], [value, edge]], [[-edge, value], [edge, value]]);
+  }
+  const axes = [[[-radius, 0], [radius, 0]], [[0, -radius], [0, radius]]];
+  function circle(size) {
+    return Array.from({ length: 129 }, (_, index) => {
+      const angle = index * Math.PI / 64;
+      return [size * Math.cos(angle), size * Math.sin(angle)];
+    });
+  }
+  const rim = circle(radius);
+  const base = circle(radius + .25);
+  const initialPitch = -.27;
+  const initialYaw = -.42;
+  let pitch = initialPitch;
+  let yaw = initialYaw;
+  let drag = null;
+  let fit = drawFallback;
   let draw = drawFallback;
+
+  function frameSize(width, height) {
+    const aspect = width / height;
+    const vertical = Math.max(5.45, 5.25 / aspect);
+    return { aspect, vertical };
+  }
 
   function drawFallback() {
     const context = fallback.getContext("2d");
@@ -5041,29 +5077,50 @@ void main() {
     const height = stage.clientHeight;
     if (!context || !width || !height) return;
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    fallback.width = Math.round(width * ratio);
-    fallback.height = Math.round(height * ratio);
-    const scale = Math.min(width / 8, height / 8.1) * ratio;
-    context.setTransform(scale, 0, 0, -scale, fallback.width / 2 - .48 * scale, fallback.height / 2);
-    function stroke(points, color, weight) {
+    const w = Math.round(width * ratio);
+    const h = Math.round(height * ratio);
+    if (fallback.width !== w) fallback.width = w;
+    if (fallback.height !== h) fallback.height = h;
+    context.clearRect(0, 0, w, h);
+    const scale = h / (2 * frameSize(width, height).vertical);
+    const sinPitch = Math.sin(pitch);
+    const cosPitch = Math.cos(pitch);
+    const sinYaw = Math.sin(yaw);
+    const cosYaw = Math.cos(yaw);
+
+    function project([x, y], z) {
+      const depth = y * sinPitch + z * cosPitch;
+      return [w / 2 + scale * (x * cosYaw + depth * sinYaw),
+        h / 2 - scale * (y * cosPitch - z * sinPitch)];
+    }
+
+    function stroke(points, z, color, weight) {
+      const projected = points.map(point => project(point, z));
       context.beginPath();
-      context.moveTo(...points[0]);
-      points.slice(1).forEach(point => context.lineTo(...point));
+      context.moveTo(...projected[0]);
+      projected.slice(1).forEach(point => context.lineTo(...point));
       context.strokeStyle = color;
-      context.lineWidth = weight;
+      context.lineWidth = weight * scale;
+      context.lineJoin = "round";
+      context.lineCap = "round";
       context.stroke();
     }
-    grid.forEach(line => stroke(line, "#95d5be2b", .02));
-    axes.forEach(line => stroke(line, "#95d5be71", .025));
-    stroke(chord, gold, .026);
-    context.setLineDash([.1, .09]);
-    stroke(reflection, gold, .022);
+
+    stroke(base, -.66, "#85dbc52e", .035);
+    stroke(rim, -.66, "#85dbc524", .025);
+    grid.forEach(line => stroke(line, 0, "#85dbc537", .018));
+    stroke(rim, 0, "#85dbc56e", .027);
+    axes.forEach(line => stroke(line, .015, "#a2e8d391", .025));
+    context.setLineDash([.1 * scale, .12 * scale]);
+    stroke(marks, .045, "#a2e8d3b3", .027);
     context.setLineDash([]);
-    stroke(curve, teal, .072);
-    marks.forEach(([x, y], index) => {
+    stroke(curve, .07, "#ffb45f22", .25);
+    stroke(curve, .07, "#ffb45f3e", .15);
+    stroke(curve, .07, orange, .085);
+    marks.forEach(point => {
       context.beginPath();
-      context.arc(x, y, .095, 0, 2 * Math.PI);
-      context.fillStyle = index === marks.length - 1 ? teal : gold;
+      context.arc(...project(point, .115), .105 * scale, 0, 2 * Math.PI);
+      context.fillStyle = mint;
       context.fill();
     });
   }
@@ -5085,108 +5142,146 @@ void main() {
     const scene = new Scene();
     const plot = new Group();
     const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 40);
-    scene.add(plot, new AmbientLight(0xc0e8d2, 2.2));
-    const key = new DirectionalLight(0xffeed6, 2.8);
+    camera.position.z = 14;
+    scene.add(plot, new AmbientLight(0xc3e5e2, 1.8));
+    const key = new DirectionalLight(0xffecce, 3.1);
     key.position.set(-3, 5, 7);
     scene.add(key);
-    plot.position.x = -.43;
-    plot.rotation.set(-.18, -.35, -.12);
 
     const geometry = (points, depth) =>
       new BufferGeometry().setFromPoints(points.map(([x, y]) => new Vector3(x, y, depth)));
-    const segments = (pairs, color, opacity, depth) => new LineSegments(
-      geometry(pairs.flat(), depth),
-      new LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false })
+    const lineMaterial = (color, opacity) =>
+      new LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    plot.add(
+      new LineSegments(geometry(grid.flat(), 0), lineMaterial(mint, .21)),
+      new LineSegments(geometry(axes.flat(), .015), lineMaterial(mint, .49)),
+      new Line(geometry(rim, 0), lineMaterial(mint, .55)),
+      new Line(geometry(rim, -.66), lineMaterial(mint, .17)),
+      new Line(geometry(base, -.66), lineMaterial(mint, .28)),
     );
-    plot.add(segments(grid, 0x95d5be, .27, -.045), segments(axes, 0x95d5be, .52, -.02));
-    plot.add(segments(grid.filter((_, index) => index % 2 === 0), 0x8fdcb8, .09, -.56));
 
-    const path = new CatmullRomCurve3(curve.map(([x, y]) => new Vector3(x, y, .035)));
-    const ribbon = new Mesh(new TubeGeometry(path, 200, .056, 10), new MeshStandardMaterial({
-      color: teal, emissive: 0x245d44, emissiveIntensity: .7, roughness: .31, metalness: .16,
+    const path = new CatmullRomCurve3(curve.map(([x, y]) => new Vector3(x, y, .07)));
+    const tube = new Mesh(new TubeGeometry(path, 200, .06, 12), new MeshStandardMaterial({
+      color: orange, emissive: 0xc15a13, emissiveIntensity: .8, roughness: .31, metalness: .13,
     }));
-    const glow = new Mesh(new TubeGeometry(path, 160, .115, 8), new MeshBasicMaterial({
-      color: teal, opacity: .15, transparent: true, depthWrite: false,
+    const glow = new Mesh(new TubeGeometry(path, 180, .125, 8), new MeshBasicMaterial({
+      color: orange, opacity: .14, transparent: true, depthWrite: false,
     }));
-    plot.add(ribbon, glow);
-    const additionLine = new Line(geometry(chord, .04), new LineBasicMaterial({ color: gold }));
-    const mirrorLine = new Line(geometry(reflection, .06), new LineDashedMaterial({
-      color: gold, dashSize: .075, gapSize: .085, transparent: true, opacity: .75,
+    const mirrorLine = new Line(geometry(marks, .045), new LineDashedMaterial({
+      color: mint, dashSize: .1, gapSize: .12, transparent: true, opacity: .72,
     })).computeLineDistances();
-    plot.add(additionLine, mirrorLine);
+    plot.add(tube, glow, mirrorLine);
 
-    const nodeGeometry = new SphereGeometry(.105, 16, 12);
-    const warmNode = new MeshStandardMaterial({ color: gold, emissive: 0x855126, roughness: .31 });
-    const coolNode = new MeshStandardMaterial({ color: teal, emissive: 0x276145, roughness: .27 });
-    marks.forEach(([x, y], index) => {
-      const node = new Mesh(nodeGeometry, index === marks.length - 1 ? coolNode : warmNode);
+    const nodeGeometry = new SphereGeometry(.111, 16, 12);
+    const nodeMaterial = new MeshStandardMaterial({ color: mint, emissive: 0x28796e, roughness: .26 });
+    marks.forEach(([x, y]) => {
+      const node = new Mesh(nodeGeometry, nodeMaterial);
       node.position.set(x, y, .115);
       plot.add(node);
     });
 
-    let inContext = true;
-    let frame = 0;
     function render() {
-      frame = 0;
-      if (inContext) renderer.render(scene, camera);
+      plot.rotation.set(pitch, yaw, 0, "YXZ");
+      renderer.render(scene, camera);
     }
-    function requestDraw() {
-      if (!frame && inContext) frame = requestAnimationFrame(render);
-    }
-    function fit() {
-      if (!inContext) return drawFallback();
+
+    function resize() {
       const width = stage.clientWidth;
       const height = stage.clientHeight;
       if (!width || !height) return;
-      const aspect = width / height;
-      const vertical = Math.max(3.98, 3.92 / aspect);
+      const { aspect, vertical } = frameSize(width, height);
       camera.left = -vertical * aspect;
       camera.right = vertical * aspect;
       camera.top = vertical;
       camera.bottom = -vertical;
-      camera.position.z = 12;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
       renderer.setSize(width, height, false);
       requestDraw();
     }
 
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    stage.addEventListener("pointermove", event => {
-      if (reducedMotion.matches || event.pointerType === "touch" || !inContext) return;
-      const bounds = stage.getBoundingClientRect();
-      plot.rotation.x = -.18 + ((event.clientY - bounds.top) / bounds.height - .5) * .25;
-      plot.rotation.y = -.35 + ((event.clientX - bounds.left) / bounds.width - .5) * .38;
-      requestDraw();
-    });
-    stage.addEventListener("pointerleave", () => {
-      plot.rotation.set(-.18, -.35, -.12);
-      requestDraw();
-    });
     canvas.addEventListener("webglcontextlost", event => {
       event.preventDefault();
-      inContext = false;
-      plate.dataset.rendering = "static";
-      drawFallback();
+      plate.dataset.rendering = "fallback";
+      fit = draw = drawFallback;
+      requestDraw();
     });
     canvas.addEventListener("webglcontextrestored", () => {
-      inContext = true;
       plate.dataset.rendering = "three";
+      fit = resize;
+      draw = render;
       fit();
     });
     stage.appendChild(canvas);
     plate.dataset.rendering = "three";
-    draw = fit;
+    fit = resize;
+    draw = render;
   }
+
+  let frame = 0;
+  function requestDraw() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      draw();
+    });
+  }
+
+  function rotate(horizontal, vertical) {
+    yaw = (yaw + horizontal) % (2 * Math.PI);
+    pitch = Math.max(-1.38, Math.min(1.38, pitch + vertical));
+    requestDraw();
+  }
+
+  function resetView() {
+    pitch = initialPitch;
+    yaw = initialYaw;
+    requestDraw();
+  }
+
+  stage.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    stage.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    stage.classList.add("is-dragging");
+  });
+  stage.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    rotate((event.clientX - drag.x) * .012, (event.clientY - drag.y) * .012);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  stage.addEventListener("lostpointercapture", event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    stage.classList.remove("is-dragging");
+  });
+  const arrows = {
+    ArrowLeft: [-.15, 0], ArrowRight: [.15, 0],
+    ArrowUp: [0, -.15], ArrowDown: [0, .15],
+  };
+  stage.addEventListener("keydown", event => {
+    if (event.key === "Home") {
+      event.preventDefault();
+      resetView();
+    } else if (Object.hasOwn(arrows, event.key)) {
+      event.preventDefault();
+      rotate(...arrows[event.key]);
+    }
+  });
+  reset.addEventListener("click", resetView);
+  stage.tabIndex = 0;
+  reset.hidden = false;
+  plate.querySelector(".cover-instructions").hidden = false;
 
   try {
     if (typeof guideThree !== "undefined") mountThree();
   } catch {
-    plate.dataset.rendering = "static";
+    plate.dataset.rendering = "fallback";
   }
-  draw();
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(stage);
-  else window.addEventListener("resize", () => draw());
+  fit();
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => fit()).observe(stage);
+  else window.addEventListener("resize", () => fit());
 })();
 </script>
 <script>
