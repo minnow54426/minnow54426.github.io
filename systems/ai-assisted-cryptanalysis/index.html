@@ -391,7 +391,7 @@ footer a{color:#c7efca}
 <a class="skip" href="#main">Skip to the research brief</a>
 <header class="hero">
 <div class="wrap">
-<div class="masthead"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a></div><a class="mast-timeline" href="#overview">Research timeline</a></div>
+<div class="masthead"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#nsa">NSA statement</a></div><a class="mast-timeline" href="#overview">Research timeline</a></div>
 <div class="hero-grid">
 <div class="hero-copy">
 <p class="hero-date">Research brief <time datetime="2026-12-04">4 December 2026</time></p>
@@ -482,7 +482,7 @@ footer a{color:#c7efca}
 <p class="refs"><a href="https://words.filippo.io/nsa-advisory/">Valsorda’s reading of the advisory</a><a href="https://bips.dev/340/">Bitcoin’s secp256k1 signature specification</a><a href="#nsa">U.S. statement and Cloudflare’s response</a></p>
 </div>
 <section class="overview chapter-subsection" id="nsa" aria-labelledby="nsa-heading">
-<h3 id="nsa-heading">What the U.S. NSA announced</h3>
+<h3 id="nsa-heading">The U.S. NSA announcement on 2 December</h3>
 <p class="plain-summary">U.S. agencies said AI companies had found weaknesses in some ways people protect data today, with no immediate widespread threat.</p><p class="date-strip"><time class="date" datetime="2026-12-02">2 Dec 2026 · Joint U.S. government statement</time></p><p class="industry-summary"><strong>Who should pay attention.</strong> Cloudflare moved its deadline for upgrading to quantum-resistant protection from 2029 to 2027.</p>
 <div class="evidence-panel" id="cloudflare-response" role="region" aria-labelledby="cloudflare-heading">
 <h4 id="cloudflare-heading">What Cloudflare’s CEO said</h4>
@@ -519,20 +519,20 @@ footer a{color:#c7efca}
 </section>
 <section class="results chapter-subsection" id="bitcoin-market" aria-labelledby="bitcoin-heading">
 <h3 id="bitcoin-heading">Bitcoin’s price after the warning</h3>
-<p class="plain-summary">Bitcoin fell sharply in the hours after the U.S. cryptography warning. Market reports cited security fears and forced selling. No public evidence showed that Bitcoin’s signatures had been broken.</p>
+<p class="plain-summary">Bitcoin fell sharply after the U.S. cryptography warning, then dropped again on 4 December. Market reports cited security fears and forced selling. No public evidence showed that Bitcoin’s signatures had been broken.</p>
 <dl class="bitcoin-market-facts">
   <div><dt>Bitcoin’s Coinbase low on 3 December 2026</dt><dd>$50,730.05</dd></div>
-  <div><dt>Forced closures of crypto trades over 24 hours</dt><dd>$1.86 billion</dd></div>
+  <div><dt>Bitcoin’s Coinbase low on 4 December 2026</dt><dd>$41,679.00</dd></div>
 </dl>
-<p class="market-note">Reuters cited CoinGlass for total liquidations across cryptocurrencies. Liquidations are trades that were closed because traders could no longer cover losses. The $1.86 billion was across the crypto market, not a loss on Bitcoin alone.</p>
+<p class="market-note">Reuters cited $1.86 billion in forced trade closures across cryptocurrencies over 24 hours on 3 December. That figure covers the wider crypto market.</p>
 
 <div class="market-prices" id="bitcoin-price-data">
 <h4>Bitcoin’s price around the public statements</h4>
-<p>Bitcoin stayed near <strong>$59,000</strong> during both news events below. The biggest hourly drop in the two-day window began more than five hours after the Cloudflare post. On 3 December, Bitcoin traded as low as <strong>$50,730.05</strong> on Coinbase.</p>
+<p>Bitcoin stayed near <strong>$59,000</strong> during both news events below. It traded as low as <strong>$50,730.05</strong> on 3 December and <strong>$41,679.00</strong> on 4 December, a further <strong>17.8%</strong> below the previous day’s low.</p>
 <figure class="market-price-chart" id="bitcoin-price-chart" hidden>
-  <figcaption>Bitcoin on Coinbase <span>Hourly opening prices in USD</span></figcaption>
+  <figcaption>Bitcoin on Coinbase <span>Hourly opening prices in USD, 2 December 12:00 to 5 December 01:00 UTC. The separate dot marks the lowest trade.</span></figcaption>
   <canvas aria-hidden="true"></canvas>
-  <div class="market-chart-controls"><label for="bitcoin-price-hour">Explore by hour</label><input id="bitcoin-price-hour" type="range" min="0" max="48" value="16"><output for="bitcoin-price-hour"></output></div>
+  <div class="market-chart-controls"><label for="bitcoin-price-hour">Explore by hour</label><input id="bitcoin-price-hour" type="range" min="0" max="61" value="61"><output for="bitcoin-price-hour"></output></div>
 </figure>
 <ol class="market-event-key" aria-label="News events marked on the chart">
   <li><strong>A</strong><div><time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time> <a href="https://www.reuters.com/legal/litigation/us-says-ai-advances-do-not-pose-immediate-widespread-threat-encryption-2026-12-02/">Reuters reported the U.S. warning.</a> The agencies’ statement is dated 2 December. This timestamp is when Reuters published its coverage. The agencies did not name a specific curve.</div></li>
@@ -579,20 +579,23 @@ footer a{color:#c7efca}
 <tbody>
   <tr><th scope="row">2 Dec 16:25–16:30</th><td>$59,490.49 → $59,528.70</td><td>Up 0.06% in the five minutes containing the Reuters report.</td></tr>
   <tr><th scope="row">3 Dec 03:40–03:45</th><td>$59,332.09 → $59,287.70</td><td>Down 0.07% in the five minutes containing Prince’s post.</td></tr>
-  <tr><th scope="row">3 Dec 09:00–10:00</th><td>$55,785.71 → $52,908.51</td><td>The price fell 5.16% in the busiest hour shown. About 6,118 BTC traded on Coinbase.</td></tr>
+  <tr><th scope="row">3 Dec 09:00–10:00</th><td>$55,785.71 → $52,908.51</td><td>The price fell 5.16% in this hour. About 6,118 BTC traded on Coinbase.</td></tr>
   <tr><th scope="row">3 Dec 12:55–13:00</th><td>$50,730.05</td><td>The day’s Coinbase low, down 14.45% from the 04:00 opening price of $59,297.86.</td></tr>
   <tr><th scope="row">3 Dec 16:00</th><td>$54,602.01</td><td>Opening price after a partial rebound of 7.63% from the low.</td></tr>
   <tr><th scope="row">3 Dec 21:00</th><td>$52,449.00</td><td>The hour opened 11.5% below the 04:00 opening price.</td></tr>
-  <tr><th scope="row">4 Dec 12:00</th><td>$51,028.47</td><td>Opening price at the end of the chart.</td></tr>
+  <tr><th scope="row">4 Dec 12:00</th><td>$51,028.47</td><td>The hour opened above $51,000 before the next leg of the selloff.</td></tr>
+  <tr><th scope="row">4 Dec 18:00–19:00</th><td>$50,078.24 → $48,918.23</td><td>Coinbase’s BTC–USD price fell below $50,000.</td></tr>
+  <tr><th scope="row">4 Dec 23:05–23:10</th><td>$41,679.00</td><td>Lowest trade in the chart window, down 21.0% from the 4 December opening price. About 10,962 BTC traded during the 23:00 hour.</td></tr>
+  <tr><th scope="row">5 Dec 01:00</th><td>$43,929.26</td><td>Opening price at the end of the chart, 5.4% above the low.</td></tr>
 </tbody>
 </table>
 </div>
 <details>
-<summary>See all 48 hourly prices and trading volumes</summary>
+<summary>See all 61 completed hours of prices and trading volume</summary>
 <p>Each row covers the hour starting at the time shown. “BTC traded” counts the amount bought and sold on Coinbase’s BTC–USD market. Add eight hours for Shanghai time.</p>
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="Coinbase BTC–USD · 2–4 December 2026">
+<div class="market-table-scroll" tabindex="0" role="region" aria-label="Coinbase BTC–USD · 2–5 December 2026">
 <table class="market-data-table">
-<caption>Coinbase BTC–USD · 2–4 December 2026</caption>
+<caption>Coinbase BTC–USD · 2–5 December 2026</caption>
 <thead><tr><th scope="col">Start (UTC)</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">BTC traded</th></tr></thead>
 <tbody>
   <tr><th scope="row"><time datetime="2026-12-02T12:00:00Z">02 Dec 12:00</time></th><td>$59,955.42</td><td>$60,085.36</td><td>$59,867.79</td><td>$59,950.00</td><td>370.96</td></tr>
@@ -643,19 +646,32 @@ footer a{color:#c7efca}
   <tr><th scope="row"><time datetime="2026-12-04T09:00:00Z">04 Dec 09:00</time></th><td>$51,066.35</td><td>$51,165.32</td><td>$50,330.05</td><td>$50,409.74</td><td>1,077.28</td></tr>
   <tr><th scope="row"><time datetime="2026-12-04T10:00:00Z">04 Dec 10:00</time></th><td>$50,406.15</td><td>$51,799.00</td><td>$50,291.45</td><td>$51,163.35</td><td>1,265.64</td></tr>
   <tr><th scope="row"><time datetime="2026-12-04T11:00:00Z">04 Dec 11:00</time></th><td>$51,169.28</td><td>$51,341.20</td><td>$50,873.40</td><td>$51,029.68</td><td>841.10</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T12:00:00Z">04 Dec 12:00</time></th><td>$51,028.47</td><td>$52,468.56</td><td>$50,970.90</td><td>$51,894.45</td><td>1,080.56</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T13:00:00Z">04 Dec 13:00</time></th><td>$51,893.39</td><td>$52,686.05</td><td>$51,667.37</td><td>$51,795.84</td><td>1,436.74</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T14:00:00Z">04 Dec 14:00</time></th><td>$51,797.77</td><td>$52,235.83</td><td>$50,947.05</td><td>$51,394.40</td><td>2,347.65</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T15:00:00Z">04 Dec 15:00</time></th><td>$51,394.41</td><td>$51,640.22</td><td>$50,641.32</td><td>$51,057.58</td><td>2,830.02</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T16:00:00Z">04 Dec 16:00</time></th><td>$51,053.62</td><td>$51,389.00</td><td>$50,465.69</td><td>$50,611.21</td><td>2,735.80</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T17:00:00Z">04 Dec 17:00</time></th><td>$50,611.21</td><td>$50,742.28</td><td>$50,005.00</td><td>$50,078.25</td><td>2,588.63</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T18:00:00Z">04 Dec 18:00</time></th><td>$50,078.24</td><td>$50,178.69</td><td>$48,824.21</td><td>$48,918.23</td><td>5,496.16</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T19:00:00Z">04 Dec 19:00</time></th><td>$48,917.52</td><td>$49,630.52</td><td>$48,533.00</td><td>$48,678.00</td><td>3,977.59</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T20:00:00Z">04 Dec 20:00</time></th><td>$48,678.00</td><td>$48,858.27</td><td>$47,410.00</td><td>$48,707.14</td><td>7,108.03</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T21:00:00Z">04 Dec 21:00</time></th><td>$48,707.17</td><td>$48,795.41</td><td>$47,722.47</td><td>$47,968.98</td><td>3,922.04</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T22:00:00Z">04 Dec 22:00</time></th><td>$47,966.71</td><td>$48,664.10</td><td>$44,700.00</td><td>$45,944.17</td><td>7,682.39</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-04T23:00:00Z">04 Dec 23:00</time></th><td>$45,937.68</td><td>$46,111.15</td><td>$41,679.00</td><td>$45,442.63</td><td>10,961.86</td></tr>
+  <tr><th scope="row"><time datetime="2026-12-05T00:00:00Z">05 Dec 00:00</time></th><td>$45,429.12</td><td>$45,871.34</td><td>$43,843.01</td><td>$43,927.23</td><td>4,683.75</td></tr>
 </tbody>
 </table>
 </div>
 </details>
 <p class="market-note">Coinbase prices cover a single exchange. Reuters reported Bitcoin trading at $50,861 at one point on 3 December. The two sources can capture different prices or moments in the same selloff.</p>
-<p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-12-02T12:00:00Z&amp;end=2026-12-04T12:00:00Z">Coinbase hourly data</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-02T16:00:00Z&amp;end=2026-12-02T17:00:00Z">Coinbase around the Reuters report</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T03:15:00Z&amp;end=2026-12-03T04:15:00Z">Coinbase around the Cloudflare post</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T12:00:00Z&amp;end=2026-12-03T13:00:00Z">Coinbase around the 3 Dec low</a></p>
+<p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-12-02T12:00:00Z&amp;end=2026-12-05T01:00:00Z">Coinbase hourly data</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-02T16:00:00Z&amp;end=2026-12-02T17:00:00Z">Coinbase around the Reuters report</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T03:15:00Z&amp;end=2026-12-03T04:15:00Z">Coinbase around the Cloudflare post</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T12:00:00Z&amp;end=2026-12-03T13:00:00Z">Coinbase around the 3 Dec low</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-04T22:00:00Z&amp;end=2026-12-05T00:00:00Z">Coinbase around the 4 Dec low</a></p>
 </div>
-<script type="application/json" id="bitcoin-price-series">{"prices":[[1796212800,59955.42],[1796216400,59949.99],[1796220000,59773.42],[1796223600,59537.43],[1796227200,59638.32],[1796230800,59683.68],[1796234400,59490.02],[1796238000,59336.56],[1796241600,59733.3],[1796245200,59582.48],[1796248800,59090.88],[1796252400,59135.62],[1796256000,58857.37],[1796259600,59188.7],[1796263200,59452.25],[1796266800,59233.4],[1796270400,59297.86],[1796274000,58615.86],[1796277600,56731.4],[1796281200,56886.35],[1796284800,56057.38],[1796288400,55785.71],[1796292000,52909.19],[1796295600,52795.56],[1796299200,52398.04],[1796302800,51300],[1796306400,52388.9],[1796310000,52707.83],[1796313600,54602.01],[1796317200,53991.09],[1796320800,52733.76],[1796324400,51763.36],[1796328000,51263.18],[1796331600,52449],[1796335200,53658.91],[1796338800,53629.07],[1796342400,52753.08],[1796346000,52777.43],[1796349600,52441.3],[1796353200,51908.78],[1796356800,51941.53],[1796360400,51557.54],[1796364000,51419.01],[1796367600,51380.09],[1796371200,50508.39],[1796374800,51066.35],[1796378400,50406.15],[1796382000,51169.28],[1796385600,51028.47]],"events":[[1796228836,"A"],[1796269309,"B"]]}</script>
+<script type="application/json" id="bitcoin-price-series">{"prices":[[1796212800,59955.42],[1796216400,59949.99],[1796220000,59773.42],[1796223600,59537.43],[1796227200,59638.32],[1796230800,59683.68],[1796234400,59490.02],[1796238000,59336.56],[1796241600,59733.3],[1796245200,59582.48],[1796248800,59090.88],[1796252400,59135.62],[1796256000,58857.37],[1796259600,59188.7],[1796263200,59452.25],[1796266800,59233.4],[1796270400,59297.86],[1796274000,58615.86],[1796277600,56731.4],[1796281200,56886.35],[1796284800,56057.38],[1796288400,55785.71],[1796292000,52909.19],[1796295600,52795.56],[1796299200,52398.04],[1796302800,51300],[1796306400,52388.9],[1796310000,52707.83],[1796313600,54602.01],[1796317200,53991.09],[1796320800,52733.76],[1796324400,51763.36],[1796328000,51263.18],[1796331600,52449],[1796335200,53658.91],[1796338800,53629.07],[1796342400,52753.08],[1796346000,52777.43],[1796349600,52441.3],[1796353200,51908.78],[1796356800,51941.53],[1796360400,51557.54],[1796364000,51419.01],[1796367600,51380.09],[1796371200,50508.39],[1796374800,51066.35],[1796378400,50406.15],[1796382000,51169.28],[1796385600,51028.47],[1796389200,51893.39],[1796392800,51797.77],[1796396400,51394.41],[1796400000,51053.62],[1796403600,50611.21],[1796407200,50078.24],[1796410800,48917.52],[1796414400,48678],[1796418000,48707.17],[1796421600,47966.71],[1796425200,45937.68],[1796428800,45429.12],[1796432400,43929.26]],"events":[[1796228836,"A"],[1796269309,"B"]],"lowPoint":[1796425650,41679]}</script>
 <h4>What made investors nervous?</h4>
 <p>Bitcoin uses digital signatures to prove that someone can spend their coins. Its ECDSA and Taproot signatures use an elliptic curve called <strong>secp256k1</strong>. If someone could turn an exposed public key into the matching private key, they could sign a transaction without the owner’s permission. Neither the RSA studies nor Anthropic’s lattice paper demonstrated that. The 2 December U.S. statement did not name Bitcoin or identify which methods were affected.</p>
 <h4>What the market reaction tells us</h4>
-<p>After Anthropic’s 30 November paper, Bitcoin first dipped and then traded back above $61,000 on 1 December, according to CoinDesk. The sharper selloff followed the broader U.S. warning. News reports and traders linked it to security fears, while forced selling and higher interest rates also weighed on the market. The price data shows when the fall accelerated. The size of each factor’s contribution is unknown.</p>
-<p class="refs"><a href="https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/">Reuters, 3 December market report</a><a href="https://www.coindesk.com/tech/2026/12/01/bitcoin-reclaims-usd60-000-zcash-jumps-10-as-anthropic-s-encryption-scare-proves-theoretical">CoinDesk, 1 December rebound</a><a href="https://www.coindesk.com/business/2026/12/03/bitcoin-slid-on-a-cryptography-warning-that-never-said-which-systems-were-at-risk">CoinDesk, market drivers and cryptographers’ responses</a><a href="https://bips.dev/340/">Bitcoin’s signature standard, BIP 340</a><a href="https://bips.dev/341/">Taproot spending rules, BIP 341</a><a href="#nsa">U.S. statement summary and sources</a></p>
+<p>After Anthropic’s 30 November paper, Bitcoin first dipped and then traded back above $61,000 on 1 December, according to CoinDesk. The sharper selloff followed the broader U.S. warning. News reports and traders linked it to security fears, while forced selling and higher interest rates also weighed on the market. Reports on the 4 December selloff also noted weak U.S. jobs data and continued liquidations. The price data shows when the fall accelerated. The size of each factor’s contribution is unknown.</p>
+<p class="refs"><a href="https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/">Reuters, 3 December market report</a><a href="https://www.coindesk.com/tech/2026/12/01/bitcoin-reclaims-usd60-000-zcash-jumps-10-as-anthropic-s-encryption-scare-proves-theoretical">CoinDesk, 1 December rebound</a><a href="https://www.coindesk.com/business/2026/12/03/bitcoin-slid-on-a-cryptography-warning-that-never-said-which-systems-were-at-risk">CoinDesk, market drivers and cryptographers’ responses</a><a href="https://www.theblock.co/news/markets/2026-12-04-bitcoin-falls-under-49000-first-time-february-2024-liquidations-near-1-billion-450679">The Block, 4 December market report</a><a href="https://bips.dev/340/">Bitcoin’s signature standard, BIP 340</a><a href="https://bips.dev/341/">Taproot spending rules, BIP 341</a><a href="#nsa">U.S. statement summary and sources</a></p>
 </section>
 </section>
 
@@ -4627,7 +4643,7 @@ void main() {
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const { prices, events } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
+  const { prices, events, lowPoint } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
   const slider = figure.querySelector("input");
   const output = figure.querySelector("output");
   const units = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
@@ -4636,8 +4652,8 @@ void main() {
   });
   const first = prices[0][0];
   const last = prices.at(-1)[0];
-  const step = 2500;
-  const bottom = Math.floor(Math.min(...prices.map(([,price]) => price)) / step) * step;
+  const step = 5000;
+  const bottom = Math.floor(lowPoint[1] / step) * step;
   const top = Math.ceil(Math.max(...prices.map(([,price]) => price)) / step) * step;
 
   function draw() {
@@ -4673,12 +4689,14 @@ void main() {
     }
 
     context.textAlign = "center";
-    for (const hour of [0, 12, 36]) {
+    for (const hour of [0, 12, 36, 60]) {
       const [time] = prices[hour];
       const label = hours.format(time * 1000).split(",")[0];
+      context.textAlign = hour === 60 ? "right" : "center";
       context.fillText(label, x(time), yBottom + 16);
     }
 
+    context.textAlign = "center";
     context.strokeStyle = "#cbbff4";
     context.fillStyle = "#cbbff4";
     context.setLineDash([4, 4]);
@@ -4697,6 +4715,14 @@ void main() {
       else context.lineTo(x(time), y(price));
     });
     context.stroke();
+
+    const [lowTime, lowPrice] = lowPoint;
+    context.fillStyle = "#a6e5cb";
+    context.beginPath();
+    context.arc(x(lowTime), y(lowPrice), 3.4, 0, Math.PI * 2);
+    context.fill();
+    context.textAlign = "right";
+    context.fillText(units.format(lowPrice), x(lowTime) - 7, y(lowPrice));
 
     const [time, price] = prices[Number(slider.value)];
     context.fillStyle = "#fff7e4";
