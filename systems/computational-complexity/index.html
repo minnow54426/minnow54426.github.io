@@ -20,6 +20,9 @@
   h1{font-size:clamp(2.75rem,6.3vw,6rem);overflow-wrap:anywhere}h1 span{display:block;color:var(--mint)}
   .lede{max-width:35ch;margin-top:1rem;color:#d6e7df;font-size:clamp(1rem,2vw,1.2rem)}
   .jump{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:1rem 0;border-block:1px solid var(--line);margin-block:2rem 0;font-weight:650}
+  .puzzle-card{min-width:0;background:#f7f5ed;color:var(--ink);border-radius:.7rem;padding:clamp(.9rem,3vw,1.5rem)}
+  .puzzle-card :focus-visible{outline-color:#32805e}.puzzle-card h2{font-size:clamp(1.7rem,3vw,2.55rem);margin-bottom:.35rem}
+  .puzzle-card p{color:var(--muted)}.puzzle-card details{margin-top:.5rem}
   .chart{min-width:0;margin:0;border:1px solid #8ebaa376;border-radius:.7rem;background:#101f1f;padding:clamp(.7rem,2vw,1.1rem);color:#e5f6eb}
   .chart figcaption{font-weight:650}.chart figcaption small{display:block;color:#bdd3c9;font-weight:400}
   canvas{display:block;width:100%;height:clamp(11rem,28vw,15rem);margin-block:.75rem .3rem}
@@ -27,6 +30,11 @@
   .zoom{display:flex;align-items:center;gap:.35rem;margin-top:.55rem;font-size:.8rem}.zoom input{accent-color:var(--mint)}
   .counts{list-style:none;padding:0;margin:.65rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.15rem .7rem;font-size:.78rem}
   .counts li{display:flex;gap:.42rem;align-items:baseline;flex-wrap:wrap}.counts li:last-child{grid-column:1/-1}.counts code{color:var(--curve);font-weight:700}.counts span{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .growth-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:1rem;margin-top:1.2rem}
+  .growth-notes{display:grid;gap:.75rem}
+  .steps{padding-left:1.4rem;margin-block:.55rem 0}.steps li+li{margin-top:.4rem}
+  .reduction-flow{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin-top:1rem;color:#15503c;font-weight:700}
+  .reduction-flow span:nth-child(odd){padding:.35rem .6rem;background:#e3ece2;border-radius:.35rem}
   .chapter{padding-block:clamp(2rem,5vw,4rem);border-bottom:1px solid var(--line)}
   h2{font-size:clamp(2.05rem,5vw,3.7rem);margin-bottom:.7rem}h3{font-size:1.1rem;margin:0 0 .4rem;line-height:1.25}
   .chapter>p{max-width:72ch;color:var(--muted)}.chapter>p+p{margin-top:.8rem}
@@ -43,7 +51,7 @@
   #check-result{display:block;min-height:1.65em;margin-top:.45rem;font-weight:650}
   .sources{padding-left:1.25rem;margin-bottom:0}.sources li+li{margin-top:.4rem}
   footer{padding:1.4rem 0 2.5rem;color:var(--muted)}
-  @media(max-width:740px){.hero-body,.pair{grid-template-columns:1fr}.hero-body{align-items:start}h1{max-width:15ch}.classes th,.classes td{padding:.55rem .46rem}}
+  @media(max-width:740px){.hero-body,.pair,.growth-layout{grid-template-columns:1fr}.hero-body{align-items:start}h1{max-width:15ch}.classes th,.classes td{padding:.55rem .46rem}}
   @media print{.hero{background:white;color:black}.hero h1 span,.lede{color:black}.chart,.jump,.mast{display:none}}
 </style>
 </head>
@@ -57,6 +65,34 @@
     <h1>Computational <span>Complexity</span></h1>
     <p class="lede">How quickly does work grow? What makes an answer easy to check? And where do quantum computers change the picture?</p>
   </div>
+  <section class="puzzle-card" id="verify" aria-labelledby="puzzle-heading">
+    <h2 id="puzzle-heading">Can you make two equal piles?</h2>
+    <p>Choose what goes in the left pile. Each remaining number goes in the right pile.</p>
+    <form id="subset">
+      <fieldset class="checklist"><legend>Choose the left pile</legend>
+        <div class="choices">
+          <label><input type="checkbox" value="3">3</label><label><input type="checkbox" value="5">5</label><label><input type="checkbox" value="8">8</label><label><input type="checkbox" value="9">9</label><label><input type="checkbox" value="12">12</label><label><input type="checkbox" value="15">15</label>
+        </div>
+      </fieldset>
+      <button class="check-button" type="submit">Check the split</button>
+      <output id="check-result" role="status"></output>
+      <noscript>Add each pile by hand and compare the totals.</noscript>
+      <details><summary>Reveal a split to check</summary><p>Left pile <strong>3 + 8 + 15</strong>. Right pile <strong>5 + 9 + 12</strong>. Add them yourself. <button class="check-button" id="try-split" type="button" hidden>Check this split</button></p></details>
+    </form>
+  </section>
+</div>
+</div>
+</header>
+
+<main class="wrap" id="main">
+<nav class="jump" aria-label="On this page">
+  <a href="#verify">The puzzle</a><a href="#big-o">Big O</a><a href="#classes">P and NP</a><a href="#reductions">Reductions</a><a href="#quantum">BPP and BQP</a><a href="#crypto">Cryptography</a><a href="#quiz">Quick check</a>
+</nav>
+<section class="chapter" id="big-o">
+  <h2>Same numbers, different work</h2>
+  <p>Adding the six numbers takes five additions. Finding the smallest takes five comparisons. Sorting by repeatedly picking the smallest takes 15 comparisons. Trying every assignment to the two piles gives 64 candidates, and each new number doubles that count.</p>
+  <p>Start by deciding what <strong>n</strong> measures. For a list, it can be the number of items. For an integer, it is usually the number of bits needed to write it. Count operations for <strong>time</strong> or memory used at once for <strong>space</strong>.</p>
+  <div class="growth-layout">
   <figure class="chart" id="growth">
     <figcaption>How work grows<small id="chart-scale">Step counts on a logarithmic scale. Each horizontal band multiplies work by 10,000.</small></figcaption>
     <canvas aria-hidden="true"></canvas>
@@ -71,20 +107,10 @@
     </ul>
     <noscript><style>.size,.zoom,canvas{display:none}</style>The values above show counts for n = 16.</noscript>
   </figure>
-</div>
-</div>
-</header>
-
-<main class="wrap" id="main">
-<nav class="jump" aria-label="On this page">
-  <a href="#big-o">Big O</a><a href="#classes">P, NP, BPP, BQP</a><a href="#verify">Try a verifier</a><a href="#crypto">Cryptography</a><a href="#quiz">Quick check</a>
-</nav>
-<section class="chapter" id="big-o">
-  <h2>Big O describes growth</h2>
-  <p>Start by deciding what <strong>n</strong> measures. For a list, it can be the number of items. For an integer, it is usually the number of bits needed to write it. Count operations for <strong>time</strong> or memory used at once for <strong>space</strong>.</p>
-  <div class="pair">
-    <article class="card"><h3>Scan or split?</h3><p>Checking every item in an unsorted list can take <strong>O(n)</strong> comparisons. Binary search on a sorted list cuts the remaining candidates roughly in half each step, giving <strong>O(log n)</strong> comparisons in the worst case.</p></article>
-    <article class="card"><h3>Pairs or subsets?</h3><p>Checking all pairs takes about <strong>n²/2</strong> checks. Trying every subset takes exactly <strong>2ⁿ</strong> candidates. Add one item and the number of subsets doubles.</p></article>
+    <div class="growth-notes">
+      <article class="card"><h3>How much does faster hardware help?</h3><p>With the same time budget and a machine 1,000 times faster, quadratic work lets you process about <strong>32 times as many items</strong>. If the work grows as <code>2ⁿ</code>, you can handle about <strong>10 more items</strong>.</p></article>
+      <article class="card"><h3>A better method changes the curve</h3><p>Selection sort makes roughly <code>n²/2</code> comparisons. Merge sort divides the list, sorts the halves, then merges them, using <code>O(n log n)</code> comparisons. The cost of the first method cannot tell you how fast the best possible method is.</p></article>
+    </div>
   </div>
   <details><summary>Read the precise meaning of O, Ω, and Θ</summary>
     <p><strong>O(g(n))</strong> gives an eventual upper bound up to a constant factor. That means the cost is at most <code>c × g(n)</code> for some constant <code>c</code> once <code>n</code> is large enough. <strong>Ω(g(n))</strong> gives an eventual lower bound and <strong>Θ(g(n))</strong> gives both.</p>
@@ -93,38 +119,54 @@
 </section>
 
 <section class="chapter" id="classes">
-  <h2>Which problems can we solve?</h2>
-  <p>A <strong>decision problem</strong> asks for yes or no. These classes group such problems by what a solver or verifier can do in <strong>polynomial time</strong>, meaning the running time is bounded by a fixed power of the input length up to a constant factor.</p>
+  <h2>Finding an answer and checking it</h2>
+  <p>To <strong>solve</strong> the two-pile puzzle, you need to decide whether any valid split exists. To <strong>verify</strong> a proposed yes answer, you only need to check that each number was used once and that the totals match. The proposed split is the <strong>certificate</strong>.</p>
+  <p>A <strong>decision problem</strong> asks for yes or no. P and NP group such problems by what a solver or verifier can do in <strong>polynomial time</strong>, meaning the running time is bounded by a fixed power of the input length up to a constant factor.</p>
   <table class="classes">
     <thead><tr><th scope="col">Class</th><th scope="col">What qualifies</th></tr></thead>
     <tbody>
       <tr><th scope="row">P</th><td><strong>Solve with a deterministic classical algorithm.</strong> For example, is the target in this sorted list?</td></tr>
-      <tr><th scope="row">NP</th><td><strong>Verify a short proof of a yes answer.</strong> For example, do some of these numbers add to 19? The proof can be the chosen numbers.</td></tr>
+      <tr><th scope="row">NP</th><td><strong>Verify a short proof of a yes answer.</strong> For example, can this list be split into equal piles? The certificate lists which items go in each pile. Every yes instance has a short certificate, and every no instance has no passing certificate.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span>Proven <code>P ⊆ NP</code></span><span>Open <code>P = NP?</code></span></div>
+  <details><summary>What does “nondeterministic” mean?</summary><p>Imagine a mathematical machine that can branch at every left-or-right choice. An input is accepted when at least one branch ends in a valid split. Each branch describes one short certificate. A classical verifier checks one supplied branch, and a deterministic solver in P can decide the answer directly.</p></details>
+</section>
+
+<section class="chapter" id="reductions">
+  <h2>Borrow a solver for another problem</h2>
+  <p>A <strong>reduction</strong> is a fast translation. If every instance of problem A can be translated into problem B while preserving the yes-or-no answer, a fast solver for B also solves A.</p>
+  <div class="reduction-flow" aria-label="Sudoku reduces to graph coloring"><span>Sudoku puzzle</span><span aria-hidden="true">→</span><span>Graph coloring problem</span><span aria-hidden="true">→</span><span>Same yes-or-no answer</span></div>
+  <div class="pair">
+    <article class="card">
+      <h3>Turn Sudoku into coloring</h3>
+      <ol class="steps"><li>Make each cell a dot. Join two dots when their cells share a row, column, or box.</li><li>Let each digit stand for a color. Joined dots must use different colors.</li><li>Keep the given digits fixed. A valid coloring then gives you a valid Sudoku solution.</li></ol>
+      <details><summary>How do we keep given digits fixed?</summary><p>Make a palette of dots, one per digit, and connect all palette dots to each other. If a Sudoku cell starts with 5, connect its dot to every palette dot except 5. It must then take color 5. Complexity questions use Sudoku boards that can grow in size.</p></details>
+    </article>
+    <article class="card">
+      <h3>What makes a problem NP-complete?</h3>
+      <p>A problem is <strong>NP-hard</strong> if every problem in NP reduces to it. It is <strong>NP-complete</strong> if it is NP-hard and also in NP. A polynomial-time solver for even one NP-complete problem would put all of NP in P.</p>
+      <details><summary>Why does SAT represent every NP problem?</summary><p>SAT asks whether a set of true-or-false choices can satisfy a formula. In the Cook–Levin proof, rows of a table describe successive steps of a computation. A formula requires a valid start, legal transitions, and an accepting end. Filling that table is equivalent to finding a satisfying assignment, and the table and formula have polynomial size.</p><p>The video extends this idea to three-coloring and Minesweeper. For Minesweeper the question is whether a partially revealed board has any placement of mines consistent with all its displayed clues.</p></details>
+    </article>
+  </div>
+  <details><summary>Does NP-complete mean every example is difficult?</summary><p>No. The question concerns a single algorithm with a polynomial-time guarantee on all inputs. Particular puzzles can have structure a solver can exploit. And even a proof that P differs from NP would leave open which NP problems require exponential time.</p></details>
+  <details><summary>Why is P versus NP so hard to prove?</summary><p>To prove that an NP problem is outside P, you have to rule out every polynomial-time algorithm for it. One way would be to show that a specific NP problem needs more than a polynomial number of logic gates in a circuit, since any polynomial-time algorithm can be represented using polynomial-size circuits.</p></details>
+</section>
+
+<section class="chapter" id="quantum">
+  <h2>What randomness and quantum computers change</h2>
+  <p>BPP and BQP let a solver make mistakes with a small probability on each input. Both require polynomial time.</p>
+  <table class="classes">
+    <thead><tr><th scope="col">Class</th><th scope="col">What qualifies</th></tr></thead>
+    <tbody>
       <tr><th scope="row">BPP</th><td><strong>Solve with a randomized classical algorithm.</strong> The probability of a wrong answer is at most 1/3 on every input.</td></tr>
       <tr><th scope="row">BQP</th><td><strong>Solve with a quantum algorithm.</strong> The probability of a wrong answer is at most 1/3 on every input.</td></tr>
     </tbody>
   </table>
-  <div class="callout"><span>Proven <code>P ⊆ NP</code></span><span>Proven <code>P ⊆ BPP ⊆ BQP</code></span></div>
-  <details><summary>Where do NP-complete and NP-hard fit?</summary><p>A problem is <strong>NP-hard</strong> if every problem in NP can be translated to it in polynomial time in a way that preserves the answer. An <strong>NP-complete</strong> problem is both NP-hard and in NP. SAT, the question of whether a Boolean formula can be made true, is NP-complete. A polynomial-time classical algorithm for any NP-complete problem would imply <strong>P = NP</strong>.</p></details>
-  <details><summary>What is still unknown?</summary><p><strong>P versus NP</strong> asks whether easy verification always comes with an efficient deterministic classical solver. It is unsolved. It is also unknown whether BQP contains all of NP, or whether every BQP problem is in NP. The inclusions above allow equality.</p><p>NP stands for <strong>nondeterministic polynomial time</strong>. BPP and BQP use bounded error. Independent repetitions and a majority vote can reduce that error while keeping the running time polynomial.</p></details>
-</section>
-
-<section class="chapter" id="verify">
-  <h2>Try checking an answer</h2>
-  <p>Can you choose some of these numbers to make 19? Try a candidate and check it. A verifier only needs to add the chosen numbers and compare the total with 19.</p>
-  <div class="pair">
-    <form class="card" id="subset">
-      <fieldset class="checklist"><legend>Choose numbers that sum to 19</legend>
-        <div class="choices">
-          <label><input type="checkbox" value="3">3</label><label><input type="checkbox" value="5">5</label><label><input type="checkbox" value="7">7</label><label><input type="checkbox" value="9">9</label><label><input type="checkbox" value="11">11</label>
-        </div>
-      </fieldset>
-      <button class="check-button" type="submit">Check my answer</button>
-      <output id="check-result" role="status"></output>
-      <noscript>Add the selected numbers by hand and compare with 19.</noscript>
-    </form>
-    <div class="card"><h3>Finding and checking use different work</h3><p>Five items give 32 possible subsets. Checking one proposed subset takes one pass through the choices. Brute force may try every subset, but that count alone gives no lower bound on what a better algorithm could do.</p><details><summary>Reveal one solution</summary><p>3 + 5 + 11 = 19.</p></details></div>
-  </div>
+  <div class="callout"><span>Proven <code>P ⊆ BPP ⊆ BQP</code></span></div>
+  <details><summary>Could a quantum computer solve all NP problems efficiently?</summary><p>That is open. It is also unknown whether every BQP problem is in NP. Independent repetitions and a majority vote can reduce the error for BPP and BQP while keeping the running time polynomial.</p></details>
+  <details><summary>Can a soap film solve an optimization problem?</summary><p>Stretch a film between pins and it may form a short network. It can also get stuck in a shape that is best among nearby alternatives, even when a shorter network exists. <a href="https://www.scottaaronson.com/papers/npcomplete.pdf">Scott Aaronson’s soap-film example</a> illustrates the difference between a good result on one input and a guarantee for all inputs.</p></details>
+  <details><summary>What would a faster SAT algorithm prove?</summary><p>The Exponential Time Hypothesis concerns a stronger claim than P versus NP. It says 3-SAT requires exponential time in the number of variables in the worst case. An <a href="https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026">OpenAI preprint</a> claims a subexponential algorithm for counting satisfying assignments. Its claimed bound would contradict that hypothesis if the proof holds. The bound is still above polynomial time, so it leaves P versus NP open.</p></details>
 </section>
 
 <section class="chapter" id="crypto">
@@ -147,6 +189,7 @@
 <section class="chapter" aria-labelledby="sources">
   <h2 id="sources">Further reading</h2>
   <ul class="sources">
+    <li><a href="https://www.bilibili.com/video/BV1Ntxr6xE7Y/">漫士沉思录, P versus NP video (Mandarin)</a>. The equal-pile exercise and Sudoku reduction follow its teaching approach.</li>
     <li><a href="https://ocw.mit.edu/courses/6-045j-automata-computability-and-complexity-spring-2011/0b80e491a19ac04236f7519129a8ceda_MIT6_045JS11_lec12.pdf">MIT OpenCourseWare, Complexity Theory</a></li>
     <li><a href="https://www.claymath.org/millennium/p-vs-np/">Clay Mathematics Institute, P versus NP</a></li>
     <li><a href="https://arxiv.org/abs/0804.3401">John Watrous, Quantum Computational Complexity</a></li>
@@ -235,17 +278,30 @@
 
   const form = document.getElementById('subset');
   const result = document.getElementById('check-result');
+  const items = [...form.querySelectorAll('input')];
+  const trySplit = document.getElementById('try-split');
+
+  function checkSplit() {
+    let left = 0;
+    let right = 0;
+    for (const item of items) {
+      if (item.checked) left += Number(item.value);
+      else right += Number(item.value);
+    }
+    result.value = 'Left ' + left + ' · Right ' + right + (left === right ? '. Both piles match.' : '. Try moving a number.');
+  }
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const chosen = [...form.querySelectorAll('input:checked')].map(input => Number(input.value));
-    if (!chosen.length) {
-      result.value = 'Choose at least one number to check.';
-      return;
-    }
-    const total = chosen.reduce((sum, value) => sum + value, 0);
-    result.value = chosen.join(' + ') + ' = ' + total + (total === 19 ? '. You found a solution.' : '. Try another set.');
+    checkSplit();
   });
   form.addEventListener('change', () => { result.value = ''; });
+  trySplit.hidden = false;
+  trySplit.addEventListener('click', () => {
+    const left = new Set(['3', '8', '15']);
+    items.forEach(item => { item.checked = left.has(item.value); });
+    checkSplit();
+  });
 })();
 </script>
 </body>
