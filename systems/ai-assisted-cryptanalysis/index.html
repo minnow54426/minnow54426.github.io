@@ -225,12 +225,14 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .market-chart-legend{display:flex;flex-wrap:wrap;gap:.22rem 1rem;margin:.4rem 0 0;padding:0;list-style:none;color:#d8e8e0;font-size:.86rem}
 .market-chart-legend li{display:inline-flex;align-items:center;gap:.36rem}
 .market-chart-legend li::before{content:"";display:inline-block;width:.95rem;flex:none}
-.market-series-open::before{height:2px;background:#ebc981}
-.market-series-range::before{height:.61rem;background:#507c6c}
-.market-chart-legend .market-series-low::before{width:.5rem;height:.5rem;border-radius:50%;background:#a6e5cb}
+.market-chart-legend .market-series-up::before,.market-chart-legend .market-series-down::before{width:.52rem;height:.72rem;box-sizing:border-box}
+.market-series-up::before{border:1px solid #a6e5cb}
+.market-series-down::before{background:#f4ac99}
 .market-tooltip{position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:1;max-width:calc(100% - 8px);padding:.38rem .62rem;border:1px solid #709887;border-radius:.3rem;background:#203733;color:#fff7e4;box-shadow:0 .25rem .8rem #08141185;font-size:1rem;line-height:1.25;font-variant-numeric:tabular-nums}
-.market-tooltip strong,.market-tooltip span{display:block}
-.market-tooltip span{margin-top:.12rem;color:#c5d7cf;font-size:.8rem}
+.market-tooltip time{display:block;font-weight:700;font-size:.83rem}
+.market-tooltip dl{display:grid;grid-template-columns:auto auto;gap:.13rem .65rem;margin:.28rem 0 0;font-size:.81rem}
+.market-tooltip dt{font-weight:400;color:#c5d7cf}
+.market-tooltip dd{color:#fff7e4;text-align:right;margin:0}
 .market-event-key{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.55rem;font-size:.93rem}
 .market-event-key li{display:flex;align-items:baseline;gap:.5rem}
 .market-event-key li>strong{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.8rem}
@@ -576,18 +578,20 @@ footer a{color:#c7efca}
 <h4>Bitcoin’s price around the public statements</h4>
 <p>Bitcoin stayed near <strong>$59,000</strong> around the first news reports and the first confirmed transfer shown below. It traded as low as <strong>$50,730.05</strong> on 3 December and <strong>$41,679.00</strong> on 4 December, a further <strong>17.8%</strong> below the previous day’s low.</p>
 <figure class="market-price-chart" id="bitcoin-price-chart" hidden>
-  <figcaption>Bitcoin on Coinbase <span>USD · 2 December 12:00 to 5 December 01:00 UTC</span></figcaption>
+  <figcaption>Bitcoin on Coinbase <span>One-hour candlesticks (K-line) · USD · 2 December 12:00 to 5 December 01:00 UTC</span></figcaption>
   <ul class="market-chart-legend" aria-label="Chart legend">
-    <li class="market-series-open">Hourly opening price</li>
-    <li class="market-series-range">Hourly high–low range</li>
-    <li class="market-series-low">Lowest trade</li>
+    <li class="market-series-up">Closed at or above the open</li>
+    <li class="market-series-down">Closed below the open</li>
   </ul>
   <div class="market-plot">
     <canvas tabindex="0" role="slider" aria-label="Bitcoin price by time" aria-describedby="bitcoin-plot-help"></canvas>
-    <div class="market-tooltip" aria-hidden="true" hidden><strong></strong><span></span></div>
+    <div class="market-tooltip" aria-hidden="true" hidden>
+      <time></time>
+      <dl><dt>Open</dt><dd></dd><dt>High</dt><dd></dd><dt>Low</dt><dd></dd><dt>Close</dt><dd></dd></dl>
+    </div>
   </div>
-  <p class="market-chart-help" id="bitcoin-plot-help">Hover or tap for a price. Use the arrow keys when the chart has focus.</p>
-  <p class="market-chart-help">On 4 December, the 23:00 UTC hour opened at <strong>$45,937.68</strong>. The mint dot marks the <strong>$41,679.00</strong> trade recorded in the 23:05–23:10 UTC window.</p>
+  <p class="market-chart-help" id="bitcoin-plot-help">Hover or tap a candle for all four prices. Use the arrow keys when the chart has focus.</p>
+  <p class="market-chart-help">The candle body spans the opening and closing prices. Its thin line reaches the hour’s high and low. The 4 December 23:00 UTC candle shows the <strong>$41,679.00</strong> low at the bottom of its lower wick.</p>
 </figure>
 <ol class="market-event-key" aria-label="News and Bitcoin transfers marked on the chart">
   <li><strong>A</strong><div><time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time> <a href="https://www.reuters.com/legal/litigation/us-says-ai-advances-do-not-pose-immediate-widespread-threat-encryption-2026-12-02/">Reuters reported the U.S. warning.</a> The agencies’ statement is dated 2 December. This timestamp is when Reuters published its coverage. The agencies did not name a specific curve.</div></li>
@@ -722,7 +726,7 @@ footer a{color:#c7efca}
 <p class="market-note">Coinbase prices cover a single exchange. Reuters reported Bitcoin trading at $50,861 at one point on 3 December. The two sources can capture different prices or moments in the same selloff.</p>
 <p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-12-02T12:00:00Z&amp;end=2026-12-05T01:00:00Z">Coinbase hourly data</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-02T16:00:00Z&amp;end=2026-12-02T17:00:00Z">Coinbase around the Reuters report</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T03:15:00Z&amp;end=2026-12-03T04:15:00Z">Coinbase around the Cloudflare post</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T12:00:00Z&amp;end=2026-12-03T13:00:00Z">Coinbase around the 3 Dec low</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-04T22:00:00Z&amp;end=2026-12-05T00:00:00Z">Coinbase around the 4 Dec low</a></p>
 </div>
-<script type="application/json" id="bitcoin-price-series">{"prices":[[1796212800,59955.42],[1796216400,59949.99],[1796220000,59773.42],[1796223600,59537.43],[1796227200,59638.32],[1796230800,59683.68],[1796234400,59490.02],[1796238000,59336.56],[1796241600,59733.3],[1796245200,59582.48],[1796248800,59090.88],[1796252400,59135.62],[1796256000,58857.37],[1796259600,59188.7],[1796263200,59452.25],[1796266800,59233.4],[1796270400,59297.86],[1796274000,58615.86],[1796277600,56731.4],[1796281200,56886.35],[1796284800,56057.38],[1796288400,55785.71],[1796292000,52909.19],[1796295600,52795.56],[1796299200,52398.04],[1796302800,51300],[1796306400,52388.9],[1796310000,52707.83],[1796313600,54602.01],[1796317200,53991.09],[1796320800,52733.76],[1796324400,51763.36],[1796328000,51263.18],[1796331600,52449],[1796335200,53658.91],[1796338800,53629.07],[1796342400,52753.08],[1796346000,52777.43],[1796349600,52441.3],[1796353200,51908.78],[1796356800,51941.53],[1796360400,51557.54],[1796364000,51419.01],[1796367600,51380.09],[1796371200,50508.39],[1796374800,51066.35],[1796378400,50406.15],[1796382000,51169.28],[1796385600,51028.47],[1796389200,51893.39],[1796392800,51797.77],[1796396400,51394.41],[1796400000,51053.62],[1796403600,50611.21],[1796407200,50078.24],[1796410800,48917.52],[1796414400,48678],[1796418000,48707.17],[1796421600,47966.71],[1796425200,45937.68],[1796428800,45429.12],[1796432400,43929.26]],"events":[[1796228836,"A"],[1796269309,"B"],[1796272055,"C"]],"lowPoint":[1796425650,41679],"ranges":[[59867.79,60085.36],[59701.95,59957.85],[59141.67,59856.62],[59147.72,59682.25],[59448.72,60138.08],[59288.34,59708.64],[59263.33,59543.81],[59327.93,59778.17],[59568.09,59779.54],[58866.63,59588.26],[59084.34,59371.68],[58714.77,59167.24],[58857.37,59209.99],[59045.26,59547.3],[59208.95,59565.32],[59179.83,59376.46],[58577.25,59374.66],[56729.64,58699.36],[56000.0,57521.8],[55763.0,57024.84],[55784.52,56354.9],[52033.31,55882.64],[52691.33,53919.76],[52325.19,53082.74],[50730.05,52470.35],[51232.4,52712.36],[52108.83,53684.35],[52391.86,54729.23],[53935.98,55003.61],[52722.72,54173.2],[51398.92,52784.0],[50895.57,51994.54],[51074.31,53392.82],[51902.06,54468.04],[53408.5,54262.74],[52612.83,53725.45],[52493.51,53403.77],[52239.54,53527.59],[51646.41,52590.87],[51907.61,52567.84],[51550.01,52104.38],[51281.64,51845.45],[51182.37,52564.63],[50084.16,51518.66],[50001.0,51551.81],[50330.05,51165.32],[50291.45,51799.0],[50873.4,51341.2],[50970.9,52468.56],[51667.37,52686.05],[50947.05,52235.83],[50641.32,51640.22],[50465.69,51389.0],[50005.0,50742.28],[48824.21,50178.69],[48533.0,49630.52],[47410.0,48858.27],[47722.47,48795.41],[44700.0,48664.1],[41679.0,46111.15],[43843.01,45871.34]]}</script>
+<script type="application/json" id="bitcoin-price-series">{"events":[[1796228836,"A"],[1796269309,"B"],[1796272055,"C"]],"candles":[[1796212800,59955.42,60085.36,59867.79,59950.0],[1796216400,59949.99,59957.85,59701.95,59773.14],[1796220000,59773.42,59856.62,59141.67,59537.44],[1796223600,59537.43,59682.25,59147.72,59638.32],[1796227200,59638.32,60138.08,59448.72,59684.06],[1796230800,59683.68,59708.64,59288.34,59491.74],[1796234400,59490.02,59543.81,59263.33,59336.57],[1796238000,59336.56,59778.17,59327.93,59733.3],[1796241600,59733.3,59779.54,59568.09,59582.48],[1796245200,59582.48,59588.26,58866.63,59090.88],[1796248800,59090.88,59371.68,59084.34,59135.62],[1796252400,59135.62,59167.24,58714.77,58856.59],[1796256000,58857.37,59209.99,58857.37,59188.26],[1796259600,59188.7,59547.3,59045.26,59452.25],[1796263200,59452.25,59565.32,59208.95,59233.4],[1796266800,59233.4,59376.46,59179.83,59297.85],[1796270400,59297.86,59374.66,58577.25,58616.48],[1796274000,58615.86,58699.36,56729.64,56732.49],[1796277600,56731.4,57521.8,56000.0,56888.68],[1796281200,56886.35,57024.84,55763.0,56057.38],[1796284800,56057.38,56354.9,55784.52,55785.92],[1796288400,55785.71,55882.64,52033.31,52908.51],[1796292000,52909.19,53919.76,52691.33,52798.5],[1796295600,52795.56,53082.74,52325.19,52392.65],[1796299200,52398.04,52470.35,50730.05,51294.88],[1796302800,51300,52712.36,51232.4,52391.46],[1796306400,52388.9,53684.35,52108.83,52712.81],[1796310000,52707.83,54729.23,52391.86,54603.11],[1796313600,54602.01,55003.61,53935.98,53991.08],[1796317200,53991.09,54173.2,52722.72,52733.76],[1796320800,52733.76,52784.0,51398.92,51768.79],[1796324400,51763.36,51994.54,50895.57,51261.12],[1796328000,51263.18,53392.82,51074.31,52449.77],[1796331600,52449,54468.04,51902.06,53658.91],[1796335200,53658.91,54262.74,53408.5,53629.11],[1796338800,53629.07,53725.45,52612.83,52752.73],[1796342400,52753.08,53403.77,52493.51,52776.37],[1796346000,52777.43,53527.59,52239.54,52435.41],[1796349600,52441.3,52590.87,51646.41,51908.77],[1796353200,51908.78,52567.84,51907.61,51941.53],[1796356800,51941.53,52104.38,51550.01,51557.53],[1796360400,51557.54,51845.45,51281.64,51420.03],[1796364000,51419.01,52564.63,51182.37,51380.09],[1796367600,51380.09,51518.66,50084.16,50508.95],[1796371200,50508.39,51551.81,50001.0,51069.12],[1796374800,51066.35,51165.32,50330.05,50409.74],[1796378400,50406.15,51799.0,50291.45,51163.35],[1796382000,51169.28,51341.2,50873.4,51029.68],[1796385600,51028.47,52468.56,50970.9,51894.45],[1796389200,51893.39,52686.05,51667.37,51795.84],[1796392800,51797.77,52235.83,50947.05,51394.4],[1796396400,51394.41,51640.22,50641.32,51057.58],[1796400000,51053.62,51389.0,50465.69,50611.21],[1796403600,50611.21,50742.28,50005.0,50078.25],[1796407200,50078.24,50178.69,48824.21,48918.23],[1796410800,48917.52,49630.52,48533.0,48678.0],[1796414400,48678,48858.27,47410.0,48707.14],[1796418000,48707.17,48795.41,47722.47,47968.98],[1796421600,47966.71,48664.1,44700.0,45944.17],[1796425200,45937.68,46111.15,41679.0,45442.63],[1796428800,45429.12,45871.34,43843.01,43927.23]]}</script>
 <h4>What made investors nervous?</h4>
 <p>Bitcoin uses digital signatures to prove that someone can spend their coins. Its ECDSA and Taproot signatures use an elliptic curve called <strong>secp256k1</strong>. If someone could turn an exposed public key into the matching private key, they could sign a transaction without the owner’s permission. Neither the RSA studies nor Anthropic’s lattice paper demonstrated that. The 2 December U.S. statement did not name Bitcoin or identify which methods were affected.</p>
 <h4>What the market reaction tells us</h4>
@@ -4699,22 +4703,23 @@ void main() {
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const { prices, events, lowPoint, ranges } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
+  const { candles, events } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
   const tooltip = figure.querySelector(".market-tooltip");
-  const tooltipPrice = tooltip.querySelector("strong");
-  const tooltipTime = tooltip.querySelector("span");
-  const points = [...prices, lowPoint].sort(([a], [b]) => a - b);
-  let selected = points.length - 1;
+  const tooltipTime = tooltip.querySelector("time");
+  const tooltipValues = tooltip.querySelectorAll("dd");
+  const period = 3600;
+  let selected = candles.length - 1;
   let showSelection = false;
   const units = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD"});
   const hours = new Intl.DateTimeFormat("en-GB", {
     timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
   });
-  const first = prices[0][0];
-  const last = prices.at(-1)[0];
+  const first = candles[0][0];
+  const last = candles.at(-1)[0] + period;
   const step = 5000;
-  const bottom = Math.floor(lowPoint[1] / step) * step;
-  const top = Math.ceil(Math.max(prices.at(-1)[1], ...ranges.map(([, high]) => high)) / step) * step;
+  const lowCandle = candles.reduce((lowest, candle) => candle[3] < lowest[3] ? candle : lowest);
+  const bottom = Math.floor(lowCandle[3] / step) * step;
+  const top = Math.ceil(Math.max(...candles.map(([, , high]) => high)) / step) * step;
 
   function plotArea(width, height) {
     const left = 49;
@@ -4748,13 +4753,6 @@ void main() {
       context.stroke();
     };
 
-    context.fillStyle = "#507c6c88";
-    ranges.forEach(([low, high], index) => {
-      const startX = x(prices[index][0]);
-      const endX = x(prices[index + 1][0]);
-      context.fillRect(startX, y(high), endX - startX, y(low) - y(high));
-    });
-
     context.font = "11px system-ui";
     context.textAlign = "right";
     context.textBaseline = "middle";
@@ -4767,7 +4765,7 @@ void main() {
 
     context.textAlign = "center";
     for (const hour of [0, 12, 36, 60]) {
-      const [time] = prices[hour];
+      const [time] = candles[hour];
       const label = hours.format(time * 1000).split(",")[0];
       context.textAlign = hour === 60 ? "right" : "center";
       context.fillText(label, x(time), yBottom + 16);
@@ -4783,38 +4781,40 @@ void main() {
     }
     context.setLineDash([]);
 
-    context.strokeStyle = "#ebc981";
-    context.lineWidth = 2.5;
-    context.lineJoin = "round";
-    context.beginPath();
-    prices.forEach(([time, price], index) => {
-      if (index === 0) context.moveTo(x(time), y(price));
-      else context.lineTo(x(time), y(price));
-    });
-    context.stroke();
+    const candleWidth = Math.min(10, (right - left) / candles.length * .72);
+    const selectedX = x(candles[selected][0] + period / 2);
+    if (showSelection) {
+      context.strokeStyle = "#eef6e870";
+      line(selectedX, yTop, selectedX, yBottom);
+    }
 
-    const [lowTime, lowPrice] = lowPoint;
-    context.fillStyle = "#a6e5cb";
-    context.beginPath();
-    context.arc(x(lowTime), y(lowPrice), 3.4, 0, Math.PI * 2);
-    context.fill();
+    for (const [time, open, high, low, close] of candles) {
+      const center = x(time + period / 2);
+      const rising = close >= open;
+      context.strokeStyle = context.fillStyle = rising ? "#a6e5cb" : "#f4ac99";
+      line(center, y(high), center, y(low));
+      const bodyY = Math.min(y(open), y(close));
+      const bodyHeight = Math.max(1, Math.abs(y(open) - y(close)));
+      const bodyX = center - candleWidth / 2;
+      if (rising && candleWidth >= 2.5 && bodyHeight >= 2) {
+        context.fillStyle = "#152624";
+        context.fillRect(bodyX, bodyY, candleWidth, bodyHeight);
+        context.strokeRect(bodyX, bodyY, candleWidth, bodyHeight);
+      } else {
+        context.fillRect(bodyX, bodyY, candleWidth, bodyHeight);
+      }
+    }
+
+    const [lowTime, , , lowPrice] = lowCandle;
+    const lowX = x(lowTime + period / 2);
+    context.fillStyle = "#eef6e8";
     context.textAlign = "right";
-    context.fillText(units.format(lowPrice), x(lowTime) - 7, y(lowPrice));
+    context.fillText(units.format(lowPrice), lowX - 6, y(lowPrice));
 
     tooltip.hidden = !showSelection;
     if (!showSelection) return;
-
-    const [epoch, price] = points[selected];
-    const pointX = x(epoch);
-    const pointY = y(price);
-    context.strokeStyle = "#eef6e85d";
-    context.lineWidth = 1;
-    line(pointX, yTop, pointX, yBottom);
-    context.fillStyle = "#fff7e4";
-    context.beginPath();
-    context.arc(pointX, pointY, 4.5, 0, Math.PI * 2);
-    context.fill();
-
+    const pointX = selectedX;
+    const pointY = y(candles[selected][2]);
     const tooltipWidth = tooltip.offsetWidth;
     const tooltipHeight = tooltip.offsetHeight;
     const beside = pointX + 12 + tooltipWidth <= width - 4;
@@ -4826,22 +4826,22 @@ void main() {
 
   function setSelection(index) {
     selected = index;
-    const point = points[index];
-    const [epoch, price] = point;
-    const isLow = point === lowPoint;
-    const time = hours.format((isLow ? epoch - 150 : epoch) * 1000) + " UTC";
-    const label = isLow ? time + " · five-minute low" : time + " · hourly open";
-    const formattedPrice = units.format(price);
-    tooltipPrice.textContent = formattedPrice;
-    tooltipTime.textContent = label;
+    const [epoch, ...prices] = candles[index];
+    const date = new Date(epoch * 1000);
+    const time = hours.format(date) + " UTC";
+    const formatted = prices.map(price => units.format(price));
+    tooltipTime.dateTime = date.toISOString();
+    tooltipTime.textContent = time;
+    tooltipValues.forEach((value, i) => { value.textContent = formatted[i]; });
     canvas.setAttribute("aria-valuenow", String(index));
-    canvas.setAttribute("aria-valuetext", formattedPrice + ", " + label);
+    canvas.setAttribute("aria-valuetext", time + ", " +
+      ["Open", "High", "Low", "Close"].map((label, i) => label + " " + formatted[i]).join(", "));
     draw();
   }
 
   function showPointAt(event) {
     const bounds = canvas.getBoundingClientRect();
-    const { left, right, yTop, yBottom, x, y } = plotArea(bounds.width, bounds.height);
+    const { left, right, yTop, yBottom } = plotArea(bounds.width, bounds.height);
     const relativeX = event.clientX - bounds.left;
     const relativeY = event.clientY - bounds.top;
     const isTouch = event.pointerType === "touch";
@@ -4849,10 +4849,8 @@ void main() {
       if (!isTouch) clearSelection();
       return;
     }
-    const nearLow = Math.hypot(relativeX - x(lowPoint[0]), relativeY - y(lowPoint[1])) <= (isTouch ? 17 : 10);
     const fraction = Math.max(0, Math.min(1, (relativeX - left) / (right - left)));
-    const point = nearLow ? lowPoint : prices[Math.round(fraction * (prices.length - 1))];
-    const index = points.indexOf(point);
+    const index = Math.min(candles.length - 1, Math.floor(fraction * candles.length));
     if (showSelection && selected === index) return;
     showSelection = true;
     setSelection(index);
@@ -4865,7 +4863,7 @@ void main() {
   }
 
   canvas.setAttribute("aria-valuemin", "0");
-  canvas.setAttribute("aria-valuemax", String(points.length - 1));
+  canvas.setAttribute("aria-valuemax", String(candles.length - 1));
   figure.hidden = false;
   setSelection(selected);
 
@@ -4891,8 +4889,8 @@ void main() {
     const offsets = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
     if (key !== "Home" && key !== "End" && !Object.hasOwn(offsets, key)) return;
     event.preventDefault();
-    const index = key === "Home" ? 0 : key === "End" ? points.length - 1 :
-      Math.max(0, Math.min(points.length - 1, selected + offsets[key]));
+    const index = key === "Home" ? 0 : key === "End" ? candles.length - 1 :
+      Math.max(0, Math.min(candles.length - 1, selected + offsets[key]));
     showSelection = true;
     setSelection(index);
   });
