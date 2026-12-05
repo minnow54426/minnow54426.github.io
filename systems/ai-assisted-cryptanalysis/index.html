@@ -475,7 +475,7 @@ footer a{color:#c7efca}
 <section class="results chapter chapter-ecc" id="ecc" aria-labelledby="ecc-heading">
 <header class="chapter-header">
 <div class="chapter-heading"><h2 id="ecc-heading">Elliptic-curve cryptography</h2><p>What the December warning said, what it left open, and how Bitcoin traded around the news.</p></div>
-<nav class="chapter-links" aria-label="Elliptic-curve cryptography section links"><a href="#ecc-evidence">What is known</a><a href="#nsa">U.S. statement</a><a href="#bitcoin-market">Bitcoin prices</a></nav>
+<nav class="chapter-links" aria-label="Elliptic-curve cryptography section links"><a href="#ecc-evidence">What is known</a><a href="#nsa">U.S. statement</a><a href="#dormant-bitcoin">Dormant coins</a><a href="#bitcoin-market">Bitcoin prices</a></nav>
 </header>
 <div class="evidence-panel" id="ecc-evidence" role="region" aria-labelledby="ecc-evidence-heading">
 <h3 id="ecc-evidence-heading">Was a 256-bit curve broken?</h3>
@@ -519,6 +519,43 @@ footer a{color:#c7efca}
 <p>The agencies did not say which security methods or key sizes were affected, or how hard an attack would be. In separate guidance, the NSA asked those who run U.S. National Security Systems to move faster toward protection designed to withstand quantum computers.</p>
 <div class="industry-notes"><h4>Who it matters to and what experts said</h4><p>On 3 December, Cloudflare announced plans to upgrade its products and systems and require key suppliers to protect Cloudflare’s data with quantum-resistant methods. It cited both its own review and the U.S. statement. The NSA’s separate advice applies to U.S. National Security Systems and their suppliers.</p><figure class="source-excerpt"><blockquote cite="https://blog.cloudflare.com/project-quantum-leap/"><p>We are accelerating that plan to complete the work next year, 2027.</p></blockquote><figcaption><a href="https://blog.cloudflare.com/project-quantum-leap/">JP Aumasson, Mari Galicer, Sharon Goldberg and John Graham-Cumming, Cloudflare</a></figcaption></figure><p class="industry-references"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advisory for National Security Systems</a></p></div></div></details><p class="refs"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Joint ONCD, NSA and CISA statement</a><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA post-quantum transition advisory</a></p>
 </section>
+
+<section class="results chapter-subsection" id="dormant-bitcoin" aria-labelledby="dormant-bitcoin-heading">
+<h3 id="dormant-bitcoin-heading">Bitcoin untouched for almost 17 years moved</h3>
+<p class="plain-summary">On 3–4 December 2026 UTC, Bitcoin mining rewards from 2009 and 2010 moved to new addresses after roughly 17 years without being spent.</p>
+<dl class="bitcoin-market-facts">
+  <div><dt>Early addresses in the tracked wave</dt><dd>130</dd></div>
+  <div><dt>Total moved in the tracker snapshot</dt><dd>About 6,500 BTC</dd></div>
+</dl>
+<p>Through block <strong>978,756</strong>, <i>The Defiant</i> found about <strong>4,900 BTC from 98 addresses</strong> in BTCparser. Counting the same kind of entries through block <strong>978,806</strong> brings the snapshot to <strong>75 addresses from 2009 and 55 from 2010</strong>. That is 27 entries on 3 December and 103 on 4 December. A single person can control many addresses.</p>
+<p>The first transfer checked here was recorded at <time datetime="2026-12-03T04:27:35Z"><strong>04:27 UTC on 3 December</strong></time> (12:27 in Shanghai), about 46 minutes after Matthew Prince’s post. The six transactions below each spent a <strong>50 BTC mining reward</strong> and sent the proceeds to a new address. The table links each original reward to its confirmed spend.</p>
+<details class="technique">
+<summary>See six verified early transfers</summary>
+<div class="technique-body">
+<div class="market-table-scroll" tabindex="0" role="region" aria-label="Six verified transfers of early mining rewards">
+<table class="market-data-table">
+<caption>300 BTC in original mining rewards</caption>
+<thead><tr><th scope="col">Reward mined</th><th scope="col">Spent (UTC)</th><th scope="col">Reward</th><th scope="col">Transaction</th></tr></thead>
+<tbody>
+  <tr><th scope="row"><time datetime="2009-12-20">20 Dec 2009</time> · block 30,692</th><td><time datetime="2026-12-03T04:27:35Z">3 Dec 04:27</time> · block 978,573</td><td>50 BTC</td><td><a href="https://mempool.space/tx/c123066c94dab16ce63f845ab05623b98543fa2a8882c013a6ee9c37e7813efb" aria-label="View transaction c123066c in mempool.space">c123066c…</a></td></tr>
+  <tr><th scope="row"><time datetime="2009-12-17">17 Dec 2009</time> · block 30,102</th><td><time datetime="2026-12-03T04:50:00Z">3 Dec 04:50</time> · block 978,576</td><td>50 BTC</td><td><a href="https://mempool.space/tx/f6422ad64e4623109e10df6cc803530f808a0b6f544ca35df17526882dd2eb8a" aria-label="View transaction f6422ad6 in mempool.space">f6422ad6…</a></td></tr>
+  <tr><th scope="row"><time datetime="2010-01-01">1 Jan 2010</time> · block 32,552</th><td><time datetime="2026-12-03T05:28:32Z">3 Dec 05:28</time> · block 978,580</td><td>50 BTC</td><td><a href="https://mempool.space/tx/4d4007e5b4146259046335acf45e5b66264723cae842d35bb5e9aa5a96ad3a5e" aria-label="View transaction 4d4007e5 in mempool.space">4d4007e5…</a></td></tr>
+  <tr><th scope="row"><time datetime="2010-01-01">1 Jan 2010</time> · block 32,512</th><td><time datetime="2026-12-03T05:50:51Z">3 Dec 05:50</time> · block 978,583</td><td>50 BTC</td><td><a href="https://mempool.space/tx/7cf89236c67321d5b8017086ab7d9094e164307cb4e17ec55858a9e88c49fc8b" aria-label="View transaction 7cf89236 in mempool.space">7cf89236…</a></td></tr>
+  <tr><th scope="row"><time datetime="2009-12-20">20 Dec 2009</time> · block 30,629</th><td><time datetime="2026-12-03T05:59:02Z">3 Dec 05:59</time> · block 978,584</td><td>50 BTC</td><td><a href="https://mempool.space/tx/8d27b105b70a3cddd72d017118df01668ba07984b0e9159627bd4901b485c58b" aria-label="View transaction 8d27b105 in mempool.space">8d27b105…</a></td></tr>
+  <tr><th scope="row"><time datetime="2010-01-09">9 Jan 2010</time> · block 33,888</th><td><time datetime="2026-12-03T06:18:45Z">3 Dec 06:18</time> · block 978,586</td><td>50 BTC</td><td><a href="https://mempool.space/tx/b117b640cdc078b90eded0c9d45aab859ebeb4c7de1fa3dcd22ead94c635e7cb" aria-label="View transaction b117b640 in mempool.space">b117b640…</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The amount received can differ slightly from 50 BTC because of transaction fees and small extra inputs. Dates and times come from Bitcoin block timestamps.</p>
+</div>
+</details>
+<h4>Why the change matters for cryptography</h4>
+<p>The six original rewards used <strong>pay-to-public-key (P2PK)</strong>, which put the public key on the blockchain while the coins sat unspent. The new outputs use <strong>pay-to-witness-script-hash (P2WSH)</strong>, a SegWit format that records a short fingerprint of the spending rules. Those rules, which can include public keys, are revealed when the coins are spent. This can reduce how long a new key is exposed if it has never appeared elsewhere. The new addresses still use Bitcoin’s current signature methods.</p>
+<h4>What the transfers tell us</h4>
+<p>A precautionary wallet move fits the pattern, but the blockchain cannot tell us the holders’ motive. Bitquery found no known exchange destination in its earlier <strong>75-reward</strong> sample. That finding covers its sample only. The transactions establish movements of coins. They do not establish sales, theft, a break of Bitcoin’s signatures, or ownership by Satoshi Nakamoto. The timing alone cannot show that these moves caused Bitcoin’s price drop.</p>
+<p class="market-note">Tracker count includes outgoing BTCparser entries of approximately 50 BTC from addresses dated 2009 or 2010, from blocks 978,573 through 978,806. The six examples were verified individually. The tracker total is a snapshot of its watchlist.</p>
+<p class="refs"><a href="https://btcparser.com/1/">BTCparser’s public watchlist</a><a href="https://thedefiant.io/news/blockchains/about-4-900-btc-moves-from-2009-and-2010-addresses">The Defiant’s 98-address snapshot</a><a href="https://halvingreport.com/news/dormant-2009-bitcoin-300-btc-moves-2026">Original reporting on the six transactions</a><a href="https://bitquery.io/investigations/bitcoin-crash-quantum-warning-liquidations">Bitquery’s destination analysis</a><a href="https://bips.dev/141/">SegWit specification, BIP 141</a><a href="#bitcoin-price-data">Compare with the Bitcoin price chart</a></p>
+</section>
 <section class="results chapter-subsection" id="bitcoin-market" aria-labelledby="bitcoin-heading">
 <h3 id="bitcoin-heading">Bitcoin’s price after the warning</h3>
 <p class="plain-summary">Bitcoin fell sharply after the U.S. cryptography warning, then dropped again on 4 December. Market reports cited security fears and forced selling. No public evidence showed that Bitcoin’s signatures had been broken.</p>
@@ -530,7 +567,7 @@ footer a{color:#c7efca}
 
 <div class="market-prices" id="bitcoin-price-data">
 <h4>Bitcoin’s price around the public statements</h4>
-<p>Bitcoin stayed near <strong>$59,000</strong> during both news events below. It traded as low as <strong>$50,730.05</strong> on 3 December and <strong>$41,679.00</strong> on 4 December, a further <strong>17.8%</strong> below the previous day’s low.</p>
+<p>Bitcoin stayed near <strong>$59,000</strong> around the first news reports and the first confirmed transfer shown below. It traded as low as <strong>$50,730.05</strong> on 3 December and <strong>$41,679.00</strong> on 4 December, a further <strong>17.8%</strong> below the previous day’s low.</p>
 <figure class="market-price-chart" id="bitcoin-price-chart" hidden>
   <figcaption>Bitcoin on Coinbase <span>Hourly opening prices in USD, 2 December 12:00 to 5 December 01:00 UTC. The separate dot marks the lowest trade.</span></figcaption>
   <div class="market-plot">
@@ -539,9 +576,10 @@ footer a{color:#c7efca}
   </div>
   <p class="market-chart-help" id="bitcoin-plot-help">Hover or tap the chart to see the price. Use the arrow keys when the chart has focus.</p>
 </figure>
-<ol class="market-event-key" aria-label="News events marked on the chart">
+<ol class="market-event-key" aria-label="News and Bitcoin transfers marked on the chart">
   <li><strong>A</strong><div><time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time> <a href="https://www.reuters.com/legal/litigation/us-says-ai-advances-do-not-pose-immediate-widespread-threat-encryption-2026-12-02/">Reuters reported the U.S. warning.</a> The agencies’ statement is dated 2 December. This timestamp is when Reuters published its coverage. The agencies did not name a specific curve.</div></li>
   <li><strong>B</strong><div><time datetime="2026-12-03T03:41:49Z">3 Dec, 03:41 UTC</time> <a href="https://x.com/eastdakota/status/2128333858798186982">Cloudflare CEO Matthew Prince said to assume RSA and elliptic curves were affected.</a> He later described the briefing as separate from the earlier announcement. <a href="#cloudflare-response">Read his posts and Cloudflare’s response</a>.</div></li>
+  <li><strong>C</strong><div><time datetime="2026-12-03T04:27:35Z">3 Dec, 04:27 UTC</time> <a href="#dormant-bitcoin">An early 50 BTC mining reward moved for the first time.</a> This is the earliest transfer checked for this activity.</div></li>
 </ol>
 <details>
 <summary>See five-minute prices around each news event</summary>
@@ -671,7 +709,7 @@ footer a{color:#c7efca}
 <p class="market-note">Coinbase prices cover a single exchange. Reuters reported Bitcoin trading at $50,861 at one point on 3 December. The two sources can capture different prices or moments in the same selloff.</p>
 <p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-12-02T12:00:00Z&amp;end=2026-12-05T01:00:00Z">Coinbase hourly data</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-02T16:00:00Z&amp;end=2026-12-02T17:00:00Z">Coinbase around the Reuters report</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T03:15:00Z&amp;end=2026-12-03T04:15:00Z">Coinbase around the Cloudflare post</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T12:00:00Z&amp;end=2026-12-03T13:00:00Z">Coinbase around the 3 Dec low</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-04T22:00:00Z&amp;end=2026-12-05T00:00:00Z">Coinbase around the 4 Dec low</a></p>
 </div>
-<script type="application/json" id="bitcoin-price-series">{"prices":[[1796212800,59955.42],[1796216400,59949.99],[1796220000,59773.42],[1796223600,59537.43],[1796227200,59638.32],[1796230800,59683.68],[1796234400,59490.02],[1796238000,59336.56],[1796241600,59733.3],[1796245200,59582.48],[1796248800,59090.88],[1796252400,59135.62],[1796256000,58857.37],[1796259600,59188.7],[1796263200,59452.25],[1796266800,59233.4],[1796270400,59297.86],[1796274000,58615.86],[1796277600,56731.4],[1796281200,56886.35],[1796284800,56057.38],[1796288400,55785.71],[1796292000,52909.19],[1796295600,52795.56],[1796299200,52398.04],[1796302800,51300],[1796306400,52388.9],[1796310000,52707.83],[1796313600,54602.01],[1796317200,53991.09],[1796320800,52733.76],[1796324400,51763.36],[1796328000,51263.18],[1796331600,52449],[1796335200,53658.91],[1796338800,53629.07],[1796342400,52753.08],[1796346000,52777.43],[1796349600,52441.3],[1796353200,51908.78],[1796356800,51941.53],[1796360400,51557.54],[1796364000,51419.01],[1796367600,51380.09],[1796371200,50508.39],[1796374800,51066.35],[1796378400,50406.15],[1796382000,51169.28],[1796385600,51028.47],[1796389200,51893.39],[1796392800,51797.77],[1796396400,51394.41],[1796400000,51053.62],[1796403600,50611.21],[1796407200,50078.24],[1796410800,48917.52],[1796414400,48678],[1796418000,48707.17],[1796421600,47966.71],[1796425200,45937.68],[1796428800,45429.12],[1796432400,43929.26]],"events":[[1796228836,"A"],[1796269309,"B"]],"lowPoint":[1796425650,41679]}</script>
+<script type="application/json" id="bitcoin-price-series">{"prices":[[1796212800,59955.42],[1796216400,59949.99],[1796220000,59773.42],[1796223600,59537.43],[1796227200,59638.32],[1796230800,59683.68],[1796234400,59490.02],[1796238000,59336.56],[1796241600,59733.3],[1796245200,59582.48],[1796248800,59090.88],[1796252400,59135.62],[1796256000,58857.37],[1796259600,59188.7],[1796263200,59452.25],[1796266800,59233.4],[1796270400,59297.86],[1796274000,58615.86],[1796277600,56731.4],[1796281200,56886.35],[1796284800,56057.38],[1796288400,55785.71],[1796292000,52909.19],[1796295600,52795.56],[1796299200,52398.04],[1796302800,51300],[1796306400,52388.9],[1796310000,52707.83],[1796313600,54602.01],[1796317200,53991.09],[1796320800,52733.76],[1796324400,51763.36],[1796328000,51263.18],[1796331600,52449],[1796335200,53658.91],[1796338800,53629.07],[1796342400,52753.08],[1796346000,52777.43],[1796349600,52441.3],[1796353200,51908.78],[1796356800,51941.53],[1796360400,51557.54],[1796364000,51419.01],[1796367600,51380.09],[1796371200,50508.39],[1796374800,51066.35],[1796378400,50406.15],[1796382000,51169.28],[1796385600,51028.47],[1796389200,51893.39],[1796392800,51797.77],[1796396400,51394.41],[1796400000,51053.62],[1796403600,50611.21],[1796407200,50078.24],[1796410800,48917.52],[1796414400,48678],[1796418000,48707.17],[1796421600,47966.71],[1796425200,45937.68],[1796428800,45429.12],[1796432400,43929.26]],"events":[[1796228836,"A"],[1796269309,"B"],[1796272055,"C"]],"lowPoint":[1796425650,41679]}</script>
 <h4>What made investors nervous?</h4>
 <p>Bitcoin uses digital signatures to prove that someone can spend their coins. Its ECDSA and Taproot signatures use an elliptic curve called <strong>secp256k1</strong>. If someone could turn an exposed public key into the matching private key, they could sign a transaction without the owner’s permission. Neither the RSA studies nor Anthropic’s lattice paper demonstrated that. The 2 December U.S. statement did not name Bitcoin or identify which methods were affected.</p>
 <h4>What the market reaction tells us</h4>
@@ -4716,12 +4754,12 @@ void main() {
     }
 
     context.textAlign = "center";
-    context.strokeStyle = "#cbbff4";
-    context.fillStyle = "#cbbff4";
     context.setLineDash([4, 4]);
     for (const [time, label] of events) {
+      const isTransfer = label === "C";
+      context.strokeStyle = context.fillStyle = isTransfer ? "#a6e5cb" : "#cbbff4";
       line(x(time), yTop - 6, x(time), yBottom);
-      context.fillText(label, x(time), yTop - 17);
+      context.fillText(label, x(time), yTop - (isTransfer ? 27 : 13));
     }
     context.setLineDash([]);
 
