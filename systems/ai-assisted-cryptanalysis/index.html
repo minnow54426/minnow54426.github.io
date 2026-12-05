@@ -299,12 +299,21 @@ h2{font-size:clamp(2.05rem,4.4vw,3.25rem)}
 .hero .intro{font-size:clamp(1.06rem,2vw,1.33rem);max-width:36ch;margin-top:1.5rem;color:#d5e2d7}
 .hero-plate{margin:0;overflow:hidden;border:1px solid #d0e9dd47;border-radius:.8rem;color:#e8f2ea;background:#101e1d}
 .cover-stage{position:relative;aspect-ratio:1.55;background:
-  radial-gradient(ellipse at 50% 46%,#254a41 0%,#132828 47%,#0c181b 85%);touch-action:pan-y}
-.cover-stage[tabindex]{cursor:grab}
-.cover-stage.is-dragging{cursor:grabbing}
-.cover-stage:focus-visible,.cover-reset:focus-visible{outline:2px solid #ffb45f;outline-offset:-3px}
+  radial-gradient(ellipse at 50% 46%,#254a41 0%,#132828 47%,#0c181b 85%)}
+.cover-reset:focus-visible{outline:2px solid #ffb45f;outline-offset:-3px}
 .cover-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.hero-plate[data-rendering="three"] .cover-fallback,.hero-plate[data-rendering="fallback"] .cover-3d{visibility:hidden}
+.cover-construction{z-index:1}
+.cover-point{position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:30px;min-height:30px;padding:0 .3rem;
+  color:#fff4db;background:#253c35;border:1px solid #aedacc;border-radius:50%;font:700 .76rem/1 var(--mono);cursor:grab;touch-action:none}
+.cover-point:hover,.cover-point:focus-visible{background:#365d50;z-index:3;outline:2px solid #ffc47d;outline-offset:2px}
+.cover-point:active{cursor:grabbing}
+.cover-point[data-point="B"]{color:#d7faff;border-color:#8dd9e7}
+.cover-sum{position:absolute;z-index:1;transform:translate(-50%,5px);pointer-events:none;white-space:nowrap;
+  padding:.15rem .35rem;border-radius:.3rem;color:#132b20;background:#baf6c5;font:700 .71rem/1.2 var(--mono)}
+.cover-actions{display:flex;gap:.4rem}
+.cover-result{color:#baf6c5;font:600 .75rem/1.4 var(--mono);display:block;margin-top:.42rem}
+.cover-result[hidden]{display:none}
+
 .cover-caption{padding:.68rem .9rem .74rem;border-top:1px solid #c8e8d633}
 .cover-title,.cover-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .65rem}
 .cover-title a,.cover-title strong{font:600 .84rem/1.35 var(--mono);color:#ffc47d}
@@ -312,8 +321,9 @@ h2{font-size:clamp(2.05rem,4.4vw,3.25rem)}
 .cover-note{color:#c6d7cf;font-size:.82rem;line-height:1.35;margin:.35rem 0 0}
 .cover-controls{color:#c6d7cf;font-size:.78rem}
 .cover-reset{padding:.22rem .5rem;color:#e8f2ea;background:#263b34;border:1px solid #8dac9b70;border-radius:.25rem;font:inherit;cursor:pointer}
-.cover-reset:hover{background:#345248}
-.cover-instructions:not([hidden])+.cover-reset{margin-block:.35rem}
+.cover-reset:not(:disabled):hover{background:#345248}
+.cover-reset:disabled{opacity:.5;cursor:default}
+.cover-controls{margin-block-start:.45rem}
 .chapter-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #c8e8d64d;padding-bottom:1.8rem}
 .chapter-index a{position:relative;display:grid;align-content:start;gap:.4rem;min-width:0;padding:1.2rem 1.05rem 1rem;text-decoration:none;color:#f2f3dd;border-top:3px solid var(--index-color)}
 .chapter-index a+a{border-left:1px solid #c8e8d630}
@@ -434,14 +444,20 @@ footer a{color:#c7efca}
 <h1>AI and <span>Cryptography</span></h1>
 <p class="intro">What AI research has shown about RSA, elliptic curves, and lattice cryptography.</p>
 </div>
-<figure class="hero-plate" id="cryptography-plate" data-rendering="fallback">
-<div class="cover-stage" role="group" aria-label="Rotatable plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
-<canvas class="cover-fallback" aria-hidden="true"></canvas>
+<figure class="hero-plate" id="cryptography-plate">
+<div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
+<canvas class="cover-curve" aria-hidden="true"></canvas>
+<canvas class="cover-construction" aria-hidden="true"></canvas>
+<button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
+<button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
+<span class="cover-sum" aria-hidden="true" hidden>A + B</span>
 </div>
 <figcaption class="cover-caption">
 <div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
 <p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
-<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag or use arrow keys to rotate.</span><button class="cover-reset" type="button" hidden>Reset view</button></div>
+<output class="cover-result" aria-live="off" hidden></output>
+<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
+<p class="cover-note">Follow the line through A and B to its third crossing. Flip that point across the horizontal axis to get A + B.</p>
 </figcaption>
 </figure>
 </div>
@@ -5029,193 +5045,177 @@ void main() {
 (() => {
   const plate = document.getElementById("cryptography-plate");
   const stage = plate.querySelector(".cover-stage");
-  const fallback = stage.querySelector("canvas");
-  const reset = plate.querySelector("button");
+  const curveCanvas = stage.querySelector(".cover-curve");
+  const reset = plate.querySelector("[data-reset]");
+  const fitSum = plate.querySelector("[data-fit-sum]");
+  const construction = stage.querySelector(".cover-construction");
+  const handles = Array.from(stage.querySelectorAll(".cover-point"));
+  const sumLabel = stage.querySelector(".cover-sum");
+  const result = plate.querySelector(".cover-result");
   const root = -Math.cbrt(7);
-  const end = Math.cbrt(4.32 ** 2 - 7);
+  const baseHeight = 4.32;
   const orange = "#ffb45f";
   const mint = "#a2e8d3";
-  const curve = Array.from({ length: 201 }, (_, index) => {
-    const t = (index - 100) / 100;
-    const x = root + (end - root) * t * t;
-    return [x, Math.sign(t) * Math.sqrt(Math.max(0, x ** 3 + 7))];
-  });
-  const marks = [[1, Math.sqrt(8)], [1, -Math.sqrt(8)]];
-  const radius = 4.8;
-  const grid = [];
-  for (let i = -9; i <= 9; i++) {
-    const value = i / 2;
-    const edge = Math.sqrt(radius ** 2 - value ** 2);
-    grid.push([[value, -edge], [value, edge]], [[-edge, value], [edge, value]]);
-  }
-  const axes = [[[-radius, 0], [radius, 0]], [[0, -radius], [0, radius]]];
-  function circle(size) {
-    return Array.from({ length: 129 }, (_, index) => {
-      const angle = index * Math.PI / 64;
-      return [size * Math.cos(angle), size * Math.sin(angle)];
+  function sampleCurve(height) {
+    const end = Math.cbrt(height ** 2 - 7);
+    return Array.from({ length: 401 }, (_, index) => {
+      const t = (index - 200) / 200;
+      const x = root + (end - root) * t * t;
+      return [x, Math.sign(t) * Math.sqrt(Math.max(0, x ** 3 + 7))];
     });
   }
-  const rim = circle(radius);
-  const base = circle(radius + .25);
-  const initialPitch = -.27;
-  const initialYaw = -.42;
-  let pitch = initialPitch;
-  let yaw = initialYaw;
-  let drag = null;
-  let fit = drawFallback;
-  let draw = drawFallback;
 
-  function frameSize(width, height) {
-    const aspect = width / height;
-    const vertical = Math.max(5.45, 5.25 / aspect);
-    return { aspect, vertical };
+  let curve = sampleCurve(baseHeight);
+  const initialPoints = [curve[252], curve[366]];
+  const points = initialPoints.slice();
+  let zoom = 1;
+  let drag = null;
+
+  function plotScale(width, height) {
+    return Math.min(width / 10.5, height / 10.9) / zoom;
   }
 
-  function drawFallback() {
-    const context = fallback.getContext("2d");
+  function projector(width, height) {
+    const scale = plotScale(width, height);
+    return ([x, y]) => [width / 2 + scale * x, height / 2 - scale * y];
+  }
+
+  function prepareCanvas(canvas) {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-    if (!context || !width || !height) return;
+    const context = canvas.getContext("2d");
+    if (!context || !width || !height) return null;
     const ratio = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
-    if (fallback.width !== w) fallback.width = w;
-    if (fallback.height !== h) fallback.height = h;
-    context.clearRect(0, 0, w, h);
-    const scale = h / (2 * frameSize(width, height).vertical);
-    const sinPitch = Math.sin(pitch);
-    const cosPitch = Math.cos(pitch);
-    const sinYaw = Math.sin(yaw);
-    const cosYaw = Math.cos(yaw);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    context.setTransform(w / width, 0, 0, h / height, 0, 0);
+    context.clearRect(0, 0, width, height);
+    return { context, width, height };
+  }
 
-    function project([x, y], z) {
-      const depth = y * sinPitch + z * cosPitch;
-      return [w / 2 + scale * (x * cosYaw + depth * sinYaw),
-        h / 2 - scale * (y * cosPitch - z * sinPitch)];
-    }
+  function drawCurve() {
+    const surface = prepareCanvas(curveCanvas);
+    if (!surface) return;
+    const { context, width, height } = surface;
+    const project = projector(width, height);
+    const radius = 4.8 * zoom;
 
-    function stroke(points, z, color, weight) {
-      const projected = points.map(point => project(point, z));
+    function stroke(points, color, weight) {
+      const projected = points.map(point => project(point));
       context.beginPath();
       context.moveTo(...projected[0]);
       projected.slice(1).forEach(point => context.lineTo(...point));
       context.strokeStyle = color;
-      context.lineWidth = weight * scale;
+      context.lineWidth = weight;
       context.lineJoin = "round";
       context.lineCap = "round";
       context.stroke();
     }
 
-    stroke(base, -.66, "#85dbc52e", .035);
-    stroke(rim, -.66, "#85dbc524", .025);
-    grid.forEach(line => stroke(line, 0, "#85dbc537", .018));
-    stroke(rim, 0, "#85dbc56e", .027);
-    axes.forEach(line => stroke(line, .015, "#a2e8d391", .025));
-    context.setLineDash([.1 * scale, .12 * scale]);
-    stroke(marks, .045, "#a2e8d3b3", .027);
-    context.setLineDash([]);
-    stroke(curve, .07, "#ffb45f22", .25);
-    stroke(curve, .07, "#ffb45f3e", .15);
-    stroke(curve, .07, orange, .085);
-    marks.forEach(point => {
-      context.beginPath();
-      context.arc(...project(point, .115), .105 * scale, 0, 2 * Math.PI);
-      context.fillStyle = mint;
-      context.fill();
-    });
+    for (let i = -9; i <= 9; i++) {
+      const value = i * zoom / 2;
+      const edge = Math.sqrt(radius ** 2 - value ** 2);
+      const color = i === 0 ? "#a2e8d391" : "#85dbc537";
+      stroke([[value, -edge], [value, edge]], color, 1);
+      stroke([[-edge, value], [edge, value]], color, 1);
+    }
+    context.beginPath();
+    context.arc(width / 2, height / 2, radius * plotScale(width, height), 0, Math.PI * 2);
+    context.strokeStyle = "#85dbc56e";
+    context.stroke();
+    const [right, axisY] = project([radius, 0]);
+    const [axisX, top] = project([0, radius]);
+    context.fillStyle = mint;
+    context.font = "12px monospace";
+    context.fillText("x", right + 5, axisY + 12);
+    context.fillText("y", axisX + 8, top + 10);
+    stroke(curve, "#ffb45f24", 10);
+    stroke(curve, "#ffb45f46", 6);
+    stroke(curve, orange, 3);
   }
 
-  function mountThree() {
-    const {
-      AmbientLight, BufferGeometry, CatmullRomCurve3, DirectionalLight, Group, Line,
-      LineBasicMaterial, LineDashedMaterial, LineSegments, Mesh, MeshBasicMaterial,
-      MeshStandardMaterial, OrthographicCamera, Scene, SphereGeometry, TubeGeometry,
-      Vector3, WebGLRenderer,
-    } = guideThree;
-    const canvas = document.createElement("canvas");
-    canvas.className = "cover-3d";
-    canvas.setAttribute("aria-hidden", "true");
-    const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-    if (!context) return;
-    const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-    renderer.setClearColor(0x000000, 0);
-    const scene = new Scene();
-    const plot = new Group();
-    const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 40);
-    camera.position.z = 14;
-    scene.add(plot, new AmbientLight(0xc3e5e2, 1.8));
-    const key = new DirectionalLight(0xffecce, 3.1);
-    key.position.set(-3, 5, 7);
-    scene.add(key);
+  function addPoints() {
+    const [[x, y], [otherX, otherY]] = points;
+    const doubling = x === otherX && y === otherY;
+    if (x === otherX && (y !== otherY || Math.abs(y) < 1e-10)) return { doubling };
+    const slope = doubling ? (3 * x * x) / (2 * y) : (otherY - y) / (otherX - x);
+    const sumX = slope * slope - x - otherX;
+    const thirdY = y + slope * (sumX - x);
+    return { point: [sumX, -thirdY], third: [sumX, thirdY], slope, doubling };
+  }
 
-    const geometry = (points, depth) =>
-      new BufferGeometry().setFromPoints(points.map(([x, y]) => new Vector3(x, y, depth)));
-    const lineMaterial = (color, opacity) =>
-      new LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
-    plot.add(
-      new LineSegments(geometry(grid.flat(), 0), lineMaterial(mint, .21)),
-      new LineSegments(geometry(axes.flat(), .015), lineMaterial(mint, .49)),
-      new Line(geometry(rim, 0), lineMaterial(mint, .55)),
-      new Line(geometry(rim, -.66), lineMaterial(mint, .17)),
-      new Line(geometry(base, -.66), lineMaterial(mint, .28)),
-    );
+  function formatPoint(point) {
+    return "(" + point.map(value => Number(value.toPrecision(4)).toLocaleString("en-US", {
+      maximumFractionDigits: 4,
+    })).join(", ") + ")";
+  }
 
-    const path = new CatmullRomCurve3(curve.map(([x, y]) => new Vector3(x, y, .07)));
-    const tube = new Mesh(new TubeGeometry(path, 200, .06, 12), new MeshStandardMaterial({
-      color: orange, emissive: 0xc15a13, emissiveIntensity: .8, roughness: .31, metalness: .13,
-    }));
-    const glow = new Mesh(new TubeGeometry(path, 180, .125, 8), new MeshBasicMaterial({
-      color: orange, opacity: .14, transparent: true, depthWrite: false,
-    }));
-    const mirrorLine = new Line(geometry(marks, .045), new LineDashedMaterial({
-      color: mint, dashSize: .1, gapSize: .12, transparent: true, opacity: .72,
-    })).computeLineDistances();
-    plot.add(tube, glow, mirrorLine);
+  function drawConstruction() {
+    const surface = prepareCanvas(construction);
+    if (!surface) return;
+    const { context, width, height } = surface;
+    const project = projector(width, height);
+    const sum = addPoints();
+    const inFrame = sum.point && Math.hypot(...sum.point) <= 4.74 * zoom
+      && Math.abs(sum.point[1]) <= baseHeight * zoom;
+    const inputPixels = points.map(point => project(point));
+    const close = Math.hypot(inputPixels[0][0] - inputPixels[1][0], inputPixels[0][1] - inputPixels[1][1]) < 31;
 
-    const nodeGeometry = new SphereGeometry(.111, 16, 12);
-    const nodeMaterial = new MeshStandardMaterial({ color: mint, emissive: 0x28796e, roughness: .26 });
-    marks.forEach(([x, y]) => {
-      const node = new Mesh(nodeGeometry, nodeMaterial);
-      node.position.set(x, y, .115);
-      plot.add(node);
-    });
-
-    function render() {
-      plot.rotation.set(pitch, yaw, 0, "YXZ");
-      renderer.render(scene, camera);
+    function line(start, end, color, dash = []) {
+      context.beginPath();
+      context.moveTo(...project(start));
+      context.lineTo(...project(end));
+      context.lineWidth = 1.5;
+      context.strokeStyle = color;
+      context.setLineDash(dash);
+      context.stroke();
     }
 
-    function resize() {
-      const width = stage.clientWidth;
-      const height = stage.clientHeight;
-      if (!width || !height) return;
-      const { aspect, vertical } = frameSize(width, height);
-      camera.left = -vertical * aspect;
-      camera.right = vertical * aspect;
-      camera.top = vertical;
-      camera.bottom = -vertical;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
-      renderer.setSize(width, height, false);
-      requestDraw();
+    if (sum.point) {
+      // Bound the visible secant or tangent without sending distant points to the canvas.
+      const [[x, y], [otherX, otherY]] = points;
+      const unit = Math.hypot(1, sum.slope);
+      const direction = [1 / unit, sum.slope / unit];
+      const separation = (otherX - x) * direction[0] + (otherY - y) * direction[1];
+      const thirdDistance = (sum.third[0] - x) * direction[0] + (sum.third[1] - y) * direction[1];
+      const extent = value => Math.max(-12 * zoom, Math.min(12 * zoom, value));
+      const onLine = distance => [x + distance * direction[0], y + distance * direction[1]];
+      line(onLine(extent(Math.min(0, separation, thirdDistance) - .6 * zoom)),
+        onLine(extent(Math.max(0, separation, thirdDistance) + .6 * zoom)), "#98e8eb");
+      if (inFrame) {
+        line(sum.third, sum.point, "#baf6c5", [4, 4]);
+        const [px, py] = project(sum.point);
+        context.beginPath();
+        context.arc(px, py, 5, 0, Math.PI * 2);
+        context.fillStyle = "#baf6c5";
+        context.fill();
+        sumLabel.style.left = px + "px";
+        sumLabel.style.top = Math.min(py, height - 25) + "px";
+      }
+    } else {
+      line([points[0][0], -5 * zoom], [points[0][0], 5 * zoom], "#98e8eb");
     }
 
-    canvas.addEventListener("webglcontextlost", event => {
-      event.preventDefault();
-      plate.dataset.rendering = "fallback";
-      fit = draw = drawFallback;
-      requestDraw();
+    handles.forEach((handle, index) => {
+      const [x, y] = inputPixels[index];
+      handle.style.left = x + (close ? (index === 0 ? -15 : 15) : 0) + "px";
+      handle.style.top = y + "px";
+      handle.setAttribute("aria-label", "Move point " + handle.dataset.point + " " + formatPoint(points[index]) + " along the curve");
     });
-    canvas.addEventListener("webglcontextrestored", () => {
-      plate.dataset.rendering = "three";
-      fit = resize;
-      draw = render;
-      fit();
-    });
-    stage.appendChild(canvas);
-    plate.dataset.rendering = "three";
-    fit = resize;
-    draw = render;
+    sumLabel.hidden = !inFrame;
+    fitSum.disabled = !sum.point || inFrame;
+    result.textContent = sum.point
+      ? "A + B ≈ " + formatPoint(sum.point) + (sum.doubling ? " · tangent at A" : "") + (inFrame ? "" : " · outside this view")
+      : "A + B = ∞ · point at infinity";
+  }
+
+  function setZoom(level) {
+    zoom = level;
+    curve = sampleCurve(baseHeight * zoom);
+    drawCurve();
+    requestDraw();
   }
 
   let frame = 0;
@@ -5223,65 +5223,82 @@ void main() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      draw();
+      drawConstruction();
     });
   }
 
-  function rotate(horizontal, vertical) {
-    yaw = (yaw + horizontal) % (2 * Math.PI);
-    pitch = Math.max(-1.38, Math.min(1.38, pitch + vertical));
-    requestDraw();
+  function resetView() {
+    points.splice(0, points.length, ...initialPoints);
+    setZoom(1);
   }
 
-  function resetView() {
-    pitch = initialPitch;
-    yaw = initialYaw;
-    requestDraw();
+  function nearestSample(target, projection) {
+    let nearest = 0;
+    let best = Infinity;
+    curve.forEach((point, index) => {
+      const [x, y] = projection(point);
+      const distance = (target[0] - x) ** 2 + (target[1] - y) ** 2;
+      if (distance < best) {
+        best = distance;
+        nearest = index;
+      }
+    });
+    return nearest;
   }
 
   stage.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0 || drag) return;
-    stage.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    stage.classList.add("is-dragging");
+    const index = handles.indexOf(event.target);
+    if (index < 0 || !event.isPrimary || event.button !== 0 || drag) return;
+    event.target.setPointerCapture(event.pointerId);
+    const bounds = stage.getBoundingClientRect();
+    const anchor = projector(stage.clientWidth, stage.clientHeight)(points[index]);
+    drag = { id: event.pointerId, index,
+      offsetX: event.clientX - bounds.left - anchor[0],
+      offsetY: event.clientY - bounds.top - anchor[1] };
   });
   stage.addEventListener("pointermove", event => {
     if (drag?.id !== event.pointerId) return;
-    rotate((event.clientX - drag.x) * .012, (event.clientY - drag.y) * .012);
-    drag.x = event.clientX;
-    drag.y = event.clientY;
+    const bounds = stage.getBoundingClientRect();
+    const target = [event.clientX - bounds.left - drag.offsetX, event.clientY - bounds.top - drag.offsetY];
+    const index = nearestSample(target, projector(stage.clientWidth, stage.clientHeight));
+    points[drag.index] = curve[index];
+    requestDraw();
   });
   stage.addEventListener("lostpointercapture", event => {
-    if (drag?.id !== event.pointerId) return;
-    drag = null;
-    stage.classList.remove("is-dragging");
+    if (drag?.id === event.pointerId) drag = null;
   });
-  const arrows = {
-    ArrowLeft: [-.15, 0], ArrowRight: [.15, 0],
-    ArrowUp: [0, -.15], ArrowDown: [0, .15],
-  };
+  const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 1, ArrowDown: -1 };
   stage.addEventListener("keydown", event => {
+    const index = handles.indexOf(event.target);
+    if (index < 0) return;
     if (event.key === "Home") {
       event.preventDefault();
       resetView();
     } else if (Object.hasOwn(arrows, event.key)) {
       event.preventDefault();
-      rotate(...arrows[event.key]);
+      const current = nearestSample(points[index], point => point);
+      points[index] = curve[Math.max(0, Math.min(curve.length - 1, current + arrows[event.key]))];
+      requestDraw();
     }
   });
   reset.addEventListener("click", resetView);
-  stage.tabIndex = 0;
+  fitSum.addEventListener("click", () => {
+    const { point } = addPoints();
+    if (point) setZoom(Math.max(zoom, Math.hypot(...point) / 4.15));
+  });
+  handles.forEach(handle => { handle.hidden = false; });
+  fitSum.hidden = false;
+  result.hidden = false;
   reset.hidden = false;
   plate.querySelector(".cover-instructions").hidden = false;
 
-  try {
-    if (typeof guideThree !== "undefined") mountThree();
-  } catch {
-    plate.dataset.rendering = "fallback";
+  function resizePlot() {
+    drawCurve();
+    requestDraw();
   }
-  fit();
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => fit()).observe(stage);
-  else window.addEventListener("resize", () => fit());
+  resizePlot();
+  if (typeof ResizeObserver === "function") new ResizeObserver(resizePlot).observe(stage);
+  else window.addEventListener("resize", resizePlot);
 })();
 </script>
 <script>
