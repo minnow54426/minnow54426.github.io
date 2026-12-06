@@ -494,20 +494,18 @@ footer a{color:#c7efca}
 .editorial-hero a:focus-visible{outline-color:#f3ca81}
 .wrap.digest-shell{display:block;padding-block:clamp(.75rem,3.5vw,2.25rem) 2.5rem}
 .digest-shell main>section.digest-topic{
-  display:grid;grid-template-columns:minmax(13rem,.4fr) minmax(0,1fr);align-items:start;
-  column-gap:clamp(1.35rem,5vw,4.1rem);margin:0;padding-block:clamp(1.45rem,3vw,2.8rem);
+  margin:0;padding-block:clamp(1.45rem,3vw,2.8rem);
   border-top:1px solid var(--rule)
 }
 .digest-shell main>section.digest-topic:first-child{border-top:0}
-.topic-title{border-inline-start:4px solid var(--chapter-rule);padding-inline-start:.85rem}
+.topic-title{border-inline-start:4px solid var(--chapter-rule);padding-inline-start:.85rem;margin-bottom:clamp(.9rem,2vw,1.35rem)}
 .topic-title h2,.digest-references h2{font-size:clamp(1.8rem,4vw,2.75rem);line-height:1.07;margin-bottom:0}
-.topic-body,.topic-intro{min-width:0}
 .summary-points{margin:0;padding-inline-start:1.28rem}
-.topic-intro>.summary-points{max-width:72ch}
+.topic-intro>.summary-points{max-width:90ch}
 .summary-points>li+li{margin-top:.45rem}
 .topic-intro .summary-points>li::marker{color:var(--chapter-rule)}
 .reading-summary .summary-points>li::marker{color:#aad8bf}
-.topic-drawers{margin-top:.85rem}
+.topic-drawers{margin-top:clamp(.95rem,2vw,1.4rem)}
 .digest-drawer{margin-block:.48rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--card)}
 .digest-drawer>summary{min-height:46px;padding:.62rem .82rem;color:var(--accent);background:transparent;font-size:1rem;font-weight:700}
 .digest-drawer>summary:hover,.digest-drawer[open]>summary{background:var(--soft)}
@@ -519,13 +517,12 @@ footer a{color:#c7efca}
 .digest-references .reader-detail-body>section>h2{font-size:clamp(1.25rem,3vw,1.65rem)}
 @media(max-width:760px){
   .editorial-lead{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "curve" "evidence";gap:1.15rem}
-  .digest-shell main>section.digest-topic{grid-template-columns:minmax(0,1fr);row-gap:.88rem}
   .digest-nav{gap:.12rem .22rem}
   .digest-nav a{padding-inline:.48rem;font-size:.9rem}
 }
 @media print{
   .digest-nav,.editorial-hero .masthead,.editorial-hero::before{display:none}
-  .editorial-lead,.digest-shell main>section.digest-topic{display:block}
+  .editorial-lead{display:block}
   .editorial-hero .reading-summary{background:#fff;box-shadow:none}
   .editorial-hero .reading-summary h2,.editorial-hero .reading-summary p,.evidence-link{color:#111}
 }
