@@ -201,12 +201,14 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .rsa-reality{margin:.95rem 0 1.2rem;padding:clamp(1rem,3vw,1.45rem);background:#faf7ee;border:1px solid #ded3b8;border-top:3px solid #c49849;border-radius:.38rem;scroll-margin-top:1rem}
 .rsa-reality>h3{font-size:clamp(1.45rem,3vw,2.2rem);margin:0 0 .5rem}
 .rsa-reality>p{max-width:78ch}
-.rsa-reality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.85rem}
-.rsa-reality-grid>div{padding:.7rem .85rem;background:var(--card);border:1px solid var(--rule);border-radius:.28rem}
-.rsa-reality-grid h4{margin:0 0 .35rem;color:var(--accent)}
-.rsa-reality aside,.rsa-reality .refs{margin-top:.8rem}
-.rsa-reality .reading-note{color:var(--muted);font-size:.88rem;margin-top:.65rem}
-@media(max-width:680px){.rsa-reality-grid{grid-template-columns:minmax(0,1fr)}}
+.rsa-reality-points{max-width:88ch;margin:0;padding-inline-start:1.25rem}
+.rsa-reality-points>li{padding-inline-start:.2rem}
+.rsa-reality-points>li+li{border-top:1px solid var(--rule);margin-top:.75rem;padding-top:.75rem}
+.rsa-reality-points>li::marker{color:var(--accent)}
+.rsa-reality-points h4{margin:0 0 .2rem;color:var(--accent);font-size:1rem}
+.rsa-reality-points p{margin:0}
+.rsa-reality .refs{margin-top:.8rem}
+.rsa-reality .reading-note{color:var(--muted);font-size:.88rem;margin-top:.9rem}
 
 
 .bitcoin-market-facts{margin:1rem 0 .7rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
@@ -607,15 +609,25 @@ footer a{color:#c7efca}
 <details class="technique reader-detail">
 <summary>500-core estimate, storage assumptions, and lab benchmark</summary>
 <div class="reader-detail-body">
-<div class="rsa-reality-grid">
-<div><h4>1/58 means cheaper extra keys in the model</h4>
-<p>The shared setup is priced at about the work of factoring one key with the ordinary method. The 1/58 estimate only kicks in for additional same-size keys after that work. The authors did not build this version of the attack. They estimate about 2<sup>75</sup> stored pairs. If a pair used 16 bytes, that would be about <strong>600 billion terabytes</strong>. This is an illustration of scale using an assumed record size, not measured disk use.</p></div>
-<div><h4>What 500 cores means for one key</h4>
-<p>DeepMind estimated <strong>500,000 to 1,000,000 CPU-core-years</strong> to factor the particular 1024-bit number used in its signing study. Dividing that estimate by 500 gives <strong>1,000 to 2,000 years</strong> even if all 500 cores could work at the assumed speed with no time lost coordinating them. This is a comparison of scale from that paper, not a general forecast for every RSA-1024 key or machine.</p></div>
-</div>
-<h4 id="rsa-signature-benchmark">Where the lower CPU time really helped</h4>
-<p>DeepMind did run the <strong>signature test</strong> and cut its total work from <strong>1,380 to 391 CPU-core-years</strong>. Its 3.2-day run kept about <strong>45,000 cores busy on average</strong> and relied on access to a service that would perform raw RSA signing. That is a real reduction in computing work for that test. The researchers forged a signature while the private key remained unknown.</p>
-<p class="reading-note">A CPU chip may contain several cores. A CPU-core-year measures total work, so it is different from the number of calendar years the clock shows.</p>
+<ul class="rsa-reality-points">
+  <li>
+    <h4>500-core estimate for one key</h4>
+    <p>Factoring the RSA-1024 example was estimated at <strong>500,000–1,000,000 CPU-core-years</strong>. With 500 cores running at the assumed speed and no time lost coordinating them, that works out to <strong>1,000–2,000 years</strong>.</p>
+  </li>
+  <li>
+    <h4>One-time setup and the 1/58 estimate</h4>
+    <p>The setup costs about as much work as factoring one key the usual way. After setup, each additional key of the same size costs about <strong>1/58</strong> as much in DeepMind’s model.</p>
+  </li>
+  <li>
+    <h4>Storage estimate</h4>
+    <p>The model calls for about <strong>2<sup>75</sup> stored pairs</strong>. At an assumed 16 bytes per pair, that would be about <strong>600 billion terabytes</strong>. The researchers did their calculations on paper.</p>
+  </li>
+  <li>
+    <h4 id="rsa-signature-benchmark">Measured signature lab test</h4>
+    <p>In a separate lab test with access to a raw RSA signing service, DeepMind cut the work to forge a signature from <strong>1,380 to 391 CPU-core-years</strong>. The run took <strong>3.2 days</strong>, with about <strong>45,000 cores</strong> busy on average. The private key remained unknown.</p>
+  </li>
+</ul>
+<p class="reading-note">One CPU-core-year is the work one core does in one year. It counts total work across all the cores.</p>
 <p class="refs"><a href="https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf">Fan Factories, §5 and scope discussion (PDF)</a><a href="https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf">Modular Roots, 1024-bit experiment and factoring estimate (PDF)</a></p>
 </div>
 </details>
@@ -667,7 +679,17 @@ footer a{color:#c7efca}
 <details class="technique reader-detail" id="ecc-cube-root">
 <summary>What the cube-root claim on X means</summary>
 <div class="reader-detail-body">
-<p>On <time datetime="2026-12-04T18:38:32Z">4 December 2026</time>, <a href="https://x.com/nic_carter/status/2128921915037294766">Nic Carter discussed the cost on X</a> under a hypothesis from <a href="https://www.linkedin.com/posts/alfredmenezes_the-recent-nsa-statements-prioritize-the-share-7534562437266681856-ojvW/">cryptographer Alfred Menezes</a>. The usual generic estimate grows as the square root of the number of possible private keys, <strong>O(<var>n</var><sup>1/2</sup>)</strong>. The hypothesis is that an undisclosed method might grow as the cube root, <strong>O(<var>n</var><sup>1/3</sup>)</strong>.</p>
+<figure class="post-card">
+  <div class="post-byline">
+    <span class="post-initials" aria-hidden="true">NC</span>
+    <div><strong>Nic Carter</strong><span>@nic_carter</span></div>
+    <span class="post-platform">Post on X</span>
+  </div>
+  <p class="post-context">Excerpt from a post estimating the cost of a hypothetical P-256 attack</p>
+  <blockquote cite="https://x.com/nic_carter/status/2128921915037294766"><p>… what it would actually cost to break a P256 curve with brute force if there is a cube root speedup …</p></blockquote>
+  <figcaption><time datetime="2026-12-04T18:38:32Z">4 Dec 2026 · 18:38 UTC</time><a href="https://x.com/nic_carter/status/2128921915037294766">View original on X</a></figcaption>
+</figure>
+<p>Carter’s estimate builds on a hypothesis from <a href="https://www.linkedin.com/posts/alfredmenezes_the-recent-nsa-statements-prioritize-the-share-7534562437266681856-ojvW/">cryptographer Alfred Menezes</a>. The usual generic estimate grows as the square root of the number of possible private keys, <strong>O(<var>n</var><sup>1/2</sup>)</strong>. The hypothesis is that an undisclosed method might grow as the cube root, <strong>O(<var>n</var><sup>1/3</sup>)</strong>.</p>
 <p>For P-256, that would take the rough operation count from <strong>2<sup>128</sup></strong> down to <strong>2<sup>85</sup></strong>. Those figures describe how the work scales. The actual cost, any setup, and whether the method would apply to Bitcoin’s secp256k1 are unknown. Menezes called it speculation, and neither public disclosure gives an algorithm or confirms that speedup.</p>
 <p class="refs"><a href="https://www.cryptrec.go.jp/exreport/cryptrec-ex-1054-2000.pdf#page=18">Square-root baseline (CRYPTREC §4.2)</a><a href="#nsa">2 December U.S. announcement</a><a href="#anthropic-openai-statement">5 December joint statement</a></p>
 </div>
