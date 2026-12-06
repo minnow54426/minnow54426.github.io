@@ -232,7 +232,7 @@ table {
   font: 400 .95rem/1.4 var(--sans); font-variant-numeric: tabular-nums;
 }
 table caption { text-align: left; margin-bottom: .4rem; font-weight: 750 }
-th, td { vertical-align: top; text-align: left; padding: .57rem .68rem; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere }
+th, td { vertical-align: top; text-align: left; padding: .65rem .8rem; border-bottom: 1px solid var(--rule); overflow-wrap: break-word }
 thead { border-block: 1px solid var(--ink); background: var(--soft) }
 tbody th { font-weight: 720 }
 .curve-comparison { table-layout: fixed }
@@ -244,6 +244,15 @@ tbody th { font-weight: 720 }
 .compact-label { display: none }
 .comparison-scroll, .pqc-table-wrap { max-width: 100%; overflow: auto }
 .pqc-table-wrap table { min-width: 29rem }
+.pqc-size table { table-layout: auto; min-width: 45rem }
+.pqc-size th, .pqc-size td { overflow-wrap: normal; word-break: normal }
+.pqc-size thead th, .pqc-size tbody th { white-space: nowrap }
+.pqc-size tbody th { padding-inline-end: 1.5rem }
+.pqc-size td { white-space: nowrap; text-align: right }
+.pqc-size thead th:not(:first-child) { text-align: right }
+.pqc-size caption { white-space: normal }
+.reader-detail-body p { text-wrap: pretty; overflow-wrap: break-word }
+
 .pqc-scroll-hint { color: var(--muted); font-family: var(--sans); margin-top: var(--s2) }
 .pqc-bench, .pqc-takeaways, .industry-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); margin-top: var(--s3) }
 .pqc-command { overflow: auto; padding: .65rem; background: var(--soft) }
@@ -809,7 +818,6 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
       <caption>Key exchange bytes sent in both directions</caption>
       <thead><tr><th scope="col">Method</th><th scope="col">First share</th><th scope="col">Reply share</th><th scope="col">Total on wire</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Finite-field DH (ffdhe3072)</th><td>384</td><td>384</td><td>768</td></tr>
         <tr><th scope="row">X25519 (elliptic-curve DH)</th><td>32</td><td>32</td><td>64</td></tr>
         <tr class="pqc-new"><th scope="row">ML-KEM-512</th><td>800</td><td>768</td><td>1,568</td></tr>
         <tr class="pqc-new"><th scope="row">ML-KEM-768</th><td>1,184</td><td>1,088</td><td>2,272</td></tr>
@@ -817,7 +825,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
       </tbody>
     </table>
   </div>
-  <p class="pqc-note">These are one exchange’s share bytes, excluding certificates, TLS fields and packet headers. X25519 uses a 32-byte private input. Expanded ML-KEM decapsulation keys are 1,632, 2,400 and 3,168 bytes, respectively. Both X25519 and each ML-KEM parameter set produce a 32-byte result before the protocol derives traffic keys. The KEM establishes a secret. TLS separately authenticates the peer and uses symmetric encryption for application data. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203, table 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc7748.html">X25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc7919.html">Finite-field DH</a></p>
+  <p class="pqc-note">These are one exchange’s share bytes, excluding certificates, TLS fields and packet headers. X25519 uses a 32-byte private input. Expanded ML-KEM decapsulation keys are 1,632, 2,400 and 3,168 bytes, respectively. Both X25519 and each ML-KEM parameter set produce a 32-byte result before the protocol derives traffic keys. The KEM establishes a secret. TLS separately authenticates the peer and uses symmetric encryption for application data. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203, table 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc7748.html">X25519</a></p>
 
 
 </div>
