@@ -575,6 +575,17 @@ footer a{color:#c7efca}
 }
 .point-cards p{margin:0;line-height:1.54}
 .topic-drawers{margin-top:clamp(.95rem,2.5vw,1.65rem)}
+.chapter-takeaways{
+  margin-top:clamp(1.1rem,2.8vw,2rem);padding:clamp(.9rem,2.3vw,1.45rem);
+  border:1px solid var(--rule);border-inline-start:4px solid var(--chapter-rule);
+  border-radius:.4rem;background:var(--chapter-background)
+}
+.chapter-takeaways h3{margin:0 0 .55rem;font-size:clamp(1.25rem,2.6vw,1.7rem)}
+.chapter-takeaways ul{margin:0;padding-inline-start:1.25rem}
+.chapter-takeaways li{max-width:82ch;line-height:1.5}
+.chapter-takeaways li+li{margin-top:.48rem}
+.chapter-takeaways li::marker{color:var(--accent)}
+
 .pqc-statement{margin-top:clamp(1.35rem,4vw,2.8rem)}
 .pqc-statement>h3{margin-bottom:.85rem}
 .digest-drawer{margin-block:.55rem;border:1px solid var(--rule);border-radius:.4rem;background:var(--card)}
@@ -746,6 +757,14 @@ footer a:hover{color:#fff}
 </div>
 </details>
 </div>
+<section class="chapter-takeaways" id="rsa-takeaways" aria-labelledby="rsa-takeaways-heading">
+  <h3 id="rsa-takeaways-heading">RSA takeaways</h3>
+  <ul>
+    <li><strong>Smaller RSA challenge numbers were factored.</strong> AI helped with the 862-bit and 896-bit challenges.</li>
+    <li><strong>The RSA-1024 lab test forged a signature.</strong> It required access to a signer, and the private key stayed unknown.</li>
+    <li><strong>The 1/58 estimate applies after setup.</strong> The setup costs about as much work as factoring one key the usual way.</li>
+  </ul>
+</section>
 </div>
 </section>
 <section class="results chapter chapter-ecc digest-topic" id="ecc" aria-labelledby="ecc-heading">
@@ -936,6 +955,14 @@ footer a:hover{color:#fff}
 </div>
 </details>
 </div>
+<section class="chapter-takeaways" id="ecc-takeaways" aria-labelledby="ecc-takeaways-heading">
+  <h3 id="ecc-takeaways-heading">Elliptic curves takeaways</h3>
+  <ul>
+    <li><strong>The affected curves remain unnamed.</strong> The U.S. and company statements gave no curve names or key sizes.</li>
+    <li><strong>The square-root to cube-root speedup is a hypothesis.</strong> The public statements give no algorithm or benchmark that confirms it.</li>
+    <li><strong>Bitcoin’s signing curve has no public break in the evidence reviewed.</strong> The price drop and dormant coin movements cannot establish one.</li>
+  </ul>
+</section>
 </div>
 </section>
 <section class="results chapter chapter-lattice digest-topic" id="lattices" aria-labelledby="lattices-heading">
@@ -989,6 +1016,13 @@ footer a:hover{color:#fff}
 </div>
 </details>
 </div>
+<section class="chapter-takeaways" id="lattices-takeaways" aria-labelledby="lattices-takeaways-heading">
+  <h3 id="lattices-takeaways-heading">Lattices takeaways</h3>
+  <ul>
+    <li><strong>The new quantum method improves how work grows for certain large problems.</strong> Its advantage appears in the mathematical model.</li>
+    <li><strong>The estimated cost is higher at today’s standard settings.</strong> Independent reviewers estimated higher costs than existing methods for the ML-KEM and ML-DSA settings they studied.</li>
+  </ul>
+</section>
 </div>
 </section>
 <section class="results chapter chapter-pqc digest-topic" id="pqc-migration" aria-labelledby="pqc-heading">
@@ -1153,6 +1187,14 @@ taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
 </div>
 </details>
 </div>
+<section class="chapter-takeaways" id="pqc-migration-takeaways" aria-labelledby="pqc-migration-takeaways-heading">
+  <h3 id="pqc-migration-takeaways-heading">Post-quantum migration takeaways</h3>
+  <ul>
+    <li><strong>Plan for two upgrades.</strong> Moving key exchange to post-quantum protection and changing how signatures are verified can happen on different schedules.</li>
+    <li><strong>Budget for more data.</strong> In the examples above, post-quantum signatures and hybrid key exchange both send more bytes.</li>
+    <li><strong>Read company deadlines with their scope.</strong> Anthropic and OpenAI target the first half of 2027 for their own migration. Google and Microsoft have scoped 2029 targets.</li>
+  </ul>
+</section>
 </div>
 </section>
 </main>
