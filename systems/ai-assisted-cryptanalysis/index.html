@@ -494,6 +494,15 @@ footer a{color:#c7efca}
   max-width:39ch;margin-top:clamp(1rem,2.3vw,1.75rem)
 }
 .digest-hero .hero-date{color:var(--workspace-muted);font-size:.79rem;margin-bottom:1.15rem}
+.beginner-summary{
+  max-width:46ch;margin-top:1rem;padding:.75rem .9rem;
+  color:var(--workspace-ink);background:#211c36;
+  border:1px solid #b7a4ed70;border-inline-start:3px solid var(--workspace-lime);
+  border-radius:.3rem;font-size:1rem;line-height:1.45
+}
+.beginner-summary strong{display:block;margin-bottom:.23rem;color:var(--workspace-lime)}
+@media print{.beginner-summary,.beginner-summary strong{background:#fff;color:#111}}
+
 .hero-reading-link{
   display:inline-flex;align-items:center;gap:1rem;min-height:48px;margin-top:1.2rem;
   padding:.48rem .95rem;border:1px solid var(--workspace-lime);border-radius:4px;
@@ -633,6 +642,7 @@ footer a:hover{color:#fff}
 <p class="hero-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
 <h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
 <p class="intro">What researchers demonstrated, what remains unverified, and how companies are moving to post-quantum cryptography.</p>
+<p class="beginner-summary"><strong>For beginners</strong> AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
 <a class="hero-reading-link" href="#research-topics">Explore the research <span aria-hidden="true">↓</span></a>
 </div>
 <figure class="hero-plate" id="cryptography-plate">
