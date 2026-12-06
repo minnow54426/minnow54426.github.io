@@ -91,7 +91,7 @@ button, summary { touch-action: manipulation }
   line-height: 1.26; font-style: italic; color: var(--muted);
 }
 .beginner-summary {
-  display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--s3);
+  display: block;
   margin-top: var(--s4); max-width: 63rem; padding: .9rem 0 .8rem;
   border-block: 1px solid var(--rule); font-size: 1.12rem;
 }
@@ -344,9 +344,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <div class="digest-hero">
 <p class="hero-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
 <h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
-<p class="intro">What researchers demonstrated, what remains unverified, and how companies are moving to post-quantum cryptography.</p>
-<p class="beginner-summary"><strong>For beginners</strong> AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
-<a class="hero-reading-link" href="#research-topics">Explore the research <span aria-hidden="true">↓</span></a>
+<p class="beginner-summary">AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
 </div>
 <figure class="hero-plate" id="cryptography-plate">
 <div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
