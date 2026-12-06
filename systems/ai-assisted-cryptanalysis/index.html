@@ -655,7 +655,7 @@ footer a{color:#c7efca}
 <div class="topic-intro">
 <ul class="summary-points">
   <li><strong>2 December.</strong> U.S. agencies said AI labs found weaknesses in some cryptography and urged a faster transition. The public statement left the affected algorithms unnamed.</li>
-  <li id="anthropic-openai-statement"><strong>5 December.</strong> Anthropic and OpenAI said they independently found mathematical weaknesses while testing unreleased models. They said the findings were separate from Anthropic’s lattice research and did not affect NIST’s post-quantum standards. <a href="https://www.anthropic.com/news/joint-statement-cryptography">Read the joint statement on Anthropic’s blog</a>.</li>
+  <li><strong>5 December.</strong> Anthropic and OpenAI linked their findings to the U.S. announcement. <a href="#anthropic-openai-statement">See the joint statement summary</a>.</li>
   <li>Bitcoin’s price fell and some old coins moved around the same time.</li>
   <li>Public evidence still hasn’t shown a break of Bitcoin’s secp256k1 curve.</li>
 </ul>
@@ -1037,12 +1037,30 @@ footer a{color:#c7efca}
 <div class="topic-intro">
 <ul class="summary-points">
   <li>Companies are upgrading how connections establish secrets and how users and devices check signatures. Those two changes can roll out at different speeds.</li>
-  <li><strong>Company targets.</strong> OpenAI and Anthropic aim for the first half of 2027 for their own systems. Cloudflare targets the end of 2027. Google and Microsoft have scoped 2029 targets.</li>
+  <li><strong>Company targets.</strong> Cloudflare targets the end of 2027. Google and Microsoft have scoped 2029 targets.</li>
   <li><strong>Signatures.</strong> Ed25519 uses 64 bytes per signature. ML-DSA-44 uses 2,420 bytes.</li>
   <li><strong>TLS key exchange.</strong> X25519 uses 64 bytes for its two key shares. The X25519 and ML-KEM-768 hybrid uses 2,336 bytes.</li>
   <li><strong>X Money.</strong> The company says its browser connections use hybrid key exchange and classical P-384 certificates. <a href="https://x.com/xmoney/status/2129282497926283285">Original X Money post</a>.</li>
 </ul>
 </div>
+<section class="pqc-statement" aria-labelledby="anthropic-openai-statement">
+  <h3 id="anthropic-openai-statement">Anthropic and OpenAI’s joint statement</h3>
+  <ul class="summary-points">
+    <li><strong>What they found.</strong> Both labs independently discovered weaknesses in the math behind some existing cryptography while testing unreleased models.</li>
+    <li><strong>Who they told.</strong> Both reported their findings to the U.S. government, which referred to them in its 2 December announcement.</li>
+    <li><strong>What’s affected.</strong> The labs said NIST’s post-quantum standards are unaffected. They described these findings as separate from Anthropic’s published lattice research.</li>
+    <li><strong>What they’re changing.</strong> Both moved their own migration target to the first half of 2027, with critical systems scheduled to finish earlier.</li>
+  </ul>
+  <p class="refs"><a href="https://www.anthropic.com/news/joint-statement-cryptography">Original joint statement on Anthropic’s blog</a></p>
+  <details class="technique reader-detail digest-drawer">
+    <summary>What the labs disclosed and what they kept private</summary>
+    <div class="reader-detail-body">
+      <p>In their joint statement on 5 December 2026, the labs said the weaknesses had always been present in the underlying math. They said there was no immediate threat to the public.</p>
+      <p>The statement leaves the affected algorithms and key sizes unnamed. The labs withheld the methods and exact discovery dates, restricted access to the findings, and said they were strengthening safeguards around their models.</p>
+      <p class="refs"><a href="https://www.anthropic.com/news/joint-statement-cryptography">Read the joint statement on Anthropic’s blog</a><a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">OpenAI’s copy</a><a href="#nsa">2 December U.S. announcement</a></p>
+    </div>
+  </details>
+</section>
 <div class="topic-drawers">
 <details class="technique reader-detail digest-drawer">
 <summary>Company roadmaps and announcements</summary>
