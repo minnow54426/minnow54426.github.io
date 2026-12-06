@@ -433,13 +433,38 @@ footer a{color:#c7efca}
 .reader-detail-body .market-table-scroll{margin-inline:0}
 #bitcoin-market .market-prices{margin-bottom:.75rem}
 @media(max-width:540px){.reading-summary .reading-key{padding-left:1rem}}
+
+.chapter-pqc{--accent:#235b4b;--soft:#e2efe5;--chapter-background:#e8f0e6;--chapter-rule:#518674}
+.chapter-pqc h3{margin-top:1.55rem}
+.pqc-takeaways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:1rem 0 1.35rem}
+.pqc-takeaways>div{border:1px solid var(--rule);border-top:3px solid var(--chapter-rule);background:var(--card);padding:.78rem .85rem}
+.pqc-takeaways p{color:var(--muted);margin:.25rem 0 0}
+.pqc-table-wrap{max-width:100%;overflow:auto;margin:.8rem 0 .62rem}
+.pqc-table-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pqc-table-wrap table{table-layout:auto}
+.pqc-table-wrap th,.pqc-table-wrap td{padding:.62rem .7rem}
+.pqc-table-wrap caption{font-size:.95rem}
+.pqc-roadmaps{min-width:36rem}.pqc-roadmaps th:first-child{width:19%}.pqc-roadmaps th:nth-child(2){width:36%}
+.pqc-size table{min-width:28rem}
+.pqc-note{color:var(--muted);font-size:.9rem}
+.pqc-scroll-hint{display:none}
+.pqc-new th,.pqc-new td{background:#e8f2eb}
+.pqc-size td,.pqc-bench td{font-variant-numeric:tabular-nums}
+.pqc-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.pqc-command{overflow:auto;max-width:100%;padding:.6rem;background:#edf3ea}
+@media(max-width:600px){
+  .pqc-takeaways,.pqc-bench{grid-template-columns:1fr}
+  .pqc-scroll-hint{display:block;margin-top:.35rem}
+  .pqc-size table{min-width:0;font-size:.8rem}
+  .pqc-size th,.pqc-size td{padding:.46rem .27rem}
+}
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the research brief</a>
 <header class="hero">
 <div class="wrap">
-<div class="masthead"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#nsa">NSA statement</a></div><a class="mast-timeline" href="#overview">Research timeline</a></div>
+<div class="masthead"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#nsa">NSA statement</a><a href="#pqc-migration">PQC migration</a></div><a class="mast-timeline" href="#overview">Research timeline</a></div>
 <div class="hero-grid">
 <div class="hero-copy">
 <p class="hero-date">Research brief <time datetime="2026-12-04">4 December 2026</time></p>
@@ -482,6 +507,7 @@ footer a{color:#c7efca}
 <li><a class="rsa-link" href="#rsa">RSA</a></li>
 <li><a class="ecc-link" href="#ecc">Elliptic curves</a></li>
 <li><a class="lattice-link" href="#lattices">Lattices</a></li>
+<li><a href="#pqc-migration">PQC migration</a></li>
 <li><a href="#complexity">Time and memory</a></li>
 <li><a href="#overview">Timeline</a></li>
 <li><a href="#start">Key terms</a></li>
@@ -941,6 +967,129 @@ footer a{color:#c7efca}
 </section>
 
 
+<section class="results chapter chapter-pqc" id="pqc-migration" aria-labelledby="pqc-heading">
+  <header class="chapter-header">
+    <div class="chapter-heading"><h2 id="pqc-heading">The move to post-quantum cryptography</h2><p>What companies have shipped, what they plan to change, and what the replacements cost.</p></div>
+    <nav class="chapter-links" aria-label="Post-quantum migration section"><a href="#pqc-roadmaps">Company roadmaps</a><a href="#pqc-signatures">Signatures</a><a href="#pqc-exchange">Key exchange</a><a href="#pqc-performance">Performance</a></nav>
+  </header>
+  <p class="plain-summary">Moving to post-quantum cryptography (PQC) means updating <strong>how systems agree on a secret</strong> and <strong>how they prove who they are</strong>. Many products have shipped the first change. The second also requires updating the people, devices, and services that check signatures.</p>
+  <div class="pqc-takeaways">
+    <div><strong>Keep today’s traffic private</strong><p>Recorded traffic could be decrypted later if its classical key exchange is broken. Hybrid TLS combines a classical exchange with a post-quantum KEM to establish the connection’s secret.</p></div>
+    <div><strong>Keep tomorrow’s software and identities trustworthy</strong><p>Post-quantum signatures protect trust in software updates, device firmware and certificates. Updating the signer only helps once the systems that check its signatures understand the new format.</p></div>
+  </div>
+
+  <h3 id="pqc-roadmaps">Company migration plans</h3>
+  <p class="pqc-note">Public statements reviewed through <time datetime="2026-12-06">6 December 2026</time>. Dates are company targets, with different scopes. The <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">2 December industry statement</a> backed the <a href="#nsa">U.S. guidance</a>. Product rollouts and deadlines come from the separate sources below.</p>
+  <p class="pqc-note pqc-scroll-hint">Swipe the table to see the rollout targets.</p>
+  <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Company migration plans, scroll horizontally if needed">
+    <table class="pqc-roadmaps">
+      <caption>What has shipped and what comes next</caption>
+      <thead><tr><th scope="col">Company</th><th scope="col">Available or disclosed</th><th scope="col">Public target and scope</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">OpenAI and Anthropic</th><td>On 5 Dec 2026, both said they had independently found weaknesses in some existing cryptography and reported them to the U.S. government. They did not identify the affected algorithms or specify a product-by-product deployment.</td><td><strong>First half of 2027</strong> for their own systems, with critical systems earlier. The companies said their findings leave NIST PQC standards unaffected and are separate from Anthropic’s published lattice research. <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">Joint statement</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic copy</a></td></tr>
+        <tr><th scope="row">Cloudflare</th><td>PQ key exchange is already deployed between compatible visitors and Cloudflare. Cloudflare also reports PQ key exchange and private-CA PQ authentication for its connections to origin servers.</td><td><strong>End of 2027</strong> for products and internal infrastructure. Its 3 Dec roadmap targets an internal CA that supports PQC by end-2026, readiness to issue Merkle Tree Certificates in Q1 2027, and support for PQ-authenticated TLS, SSH and signed tokens across internal and customer-facing interfaces in Q2. <a href="https://blog.cloudflare.com/project-quantum-leap/">Roadmap</a></td></tr>
+        <tr><th scope="row">Google and Google Cloud</th><td>Chrome and supported Google traffic use PQ key exchange. Google Cloud reports generally available ML-KEM, ML-DSA and SLH-DSA in Cloud KMS, and hybrid TLS support on application and proxy load balancers.</td><td><strong>2029</strong> is the migration target. Google Cloud’s roadmap covers traffic, authentication and signing, key management and hardware-backed trust. Product milestones depend on service readiness. <a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">Google timeline</a> · <a href="https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap">Cloud roadmap</a></td></tr>
+        <tr><th scope="row">Microsoft</th><td>Microsoft reports platform support for ML-KEM and ML-DSA. Its Windows Server 2025 certificate service made ML-DSA certificate issuance generally available in May 2026.</td><td><strong>2029 goal for critical products and services</strong>. Priorities include TLS 1.3 and network upgrades, easier key rotation and algorithm changes for stored data, and modernizing certificate, identity and code-signing trust chains. <a href="https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/">Accelerated plan</a> · <a href="https://techcommunity.microsoft.com/blog/microsoft-security-blog/new-windows-features-to-secure-todays-data-in-a-post-quantum-world/4523370">Windows update</a></td></tr>
+        <tr><th scope="row">Amazon Web Services</th><td>AWS reported in December that a majority of its API endpoints already support PQC. AWS KMS supports ML-DSA for signing and ML-KEM for establishing secrets.</td><td><strong>Phased rollout</strong>, starting with exposure on untrusted networks and accelerating its endpoint work. Some changes are automatic and others require customers to opt in or update clients. The linked December update gives no AWS-wide completion date. <a href="https://aws.amazon.com/blogs/security/aws-post-quantum-cryptography-migration-plan/">Migration plan</a> · <a href="https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/">December update</a> · <a href="https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html">KMS support</a></td></tr>
+        <tr><th scope="row">Apple</th><td>iMessage began rolling out PQ3 in 2024 with iOS 17.4 and the corresponding platform releases. It uses post-quantum protection both when a chat starts and when it refreshes keys.</td><td><strong>Product rollout</strong> for compatible iMessage clients. The PQ3 announcement covers messaging key establishment and refresh, with classical authentication in its published design. It gives no company-wide deadline. <a href="https://security.apple.com/blog/imessage-pq3/">PQ3 design and rollout</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pqc-note">When a vendor says it supports PQC, check the exact product, endpoint, client version and connection path. A browser-to-edge upgrade still leaves the edge-to-origin connection and certificate authentication to check separately.</p>
+
+  <h3 id="pqc-signatures">Signing a message or update</h3>
+  <p>A private key signs a message. A public key checks the signature and detects changes. Switching from Ed25519 to ML-DSA-44 grows the signature from <strong>64 to 2,420 bytes</strong>, about <strong>38×</strong>. That matters when many signatures travel with certificates or are stored with records and updates.</p>
+  <div class="pqc-table-wrap pqc-size" role="region" tabindex="0" aria-label="Signature sizes, scroll horizontally if needed">
+    <table>
+      <caption>Signature sizes in bytes</caption>
+      <thead><tr><th scope="col">Algorithm</th><th scope="col">Public key</th><th scope="col">Private key</th><th scope="col">Signature</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">RSA-2048</th><td>256-byte modulus + exponent</td><td>Varies by encoding</td><td>256</td></tr>
+        <tr><th scope="row">ECDSA P-256</th><td>65 uncompressed or 33 compressed</td><td>32-byte scalar</td><td>64 raw</td></tr>
+        <tr><th scope="row">Ed25519</th><td>32</td><td>32-byte seed</td><td>64</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-DSA-44</th><td>1,312</td><td>2,560 expanded</td><td>2,420</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-DSA-65</th><td>1,952</td><td>4,032 expanded</td><td>3,309</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-DSA-87</th><td>2,592</td><td>4,896 expanded</td><td>4,627</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pqc-note">Sizes exclude certificate wrappers and protocol fields. TLS encodes ECDSA signatures in variable-length DER, rather than as a fixed 64-byte pair. NIST permits storing a 32-byte seed for ML-DSA and deriving the expanded key when needed. The ML-DSA parameter sets are NIST categories 2, 3 and 5, respectively. These rows compare formats used in practice, with different security targets. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf">FIPS 204, table 2</a> · <a href="https://www.rfc-editor.org/rfc/rfc8032.html">Ed25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3">TLS signature encoding</a> · <a href="https://www.rfc-editor.org/rfc/rfc8017.html">RSA</a></p>
+
+  <h3 id="pqc-exchange">Establishing a shared secret</h3>
+  <p>With classical Diffie–Hellman (DH), both sides send a public share and use the other side’s share to derive the same secret. With a <strong>key-encapsulation mechanism (KEM)</strong>, one side sends a public encapsulation key. The other creates a secret and sends back a ciphertext. The owner of the private key recovers the same secret from that ciphertext.</p>
+  <div class="pqc-table-wrap pqc-size" role="region" tabindex="0" aria-label="Key exchange sizes, scroll horizontally if needed">
+    <table>
+      <caption>Key exchange bytes sent in both directions</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">First share</th><th scope="col">Reply share</th><th scope="col">Total on wire</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Finite-field DH (ffdhe3072)</th><td>384</td><td>384</td><td>768</td></tr>
+        <tr><th scope="row">X25519 (elliptic-curve DH)</th><td>32</td><td>32</td><td>64</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-KEM-512</th><td>800</td><td>768</td><td>1,568</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-KEM-768</th><td>1,184</td><td>1,088</td><td>2,272</td></tr>
+        <tr class="pqc-new"><th scope="row">ML-KEM-1024</th><td>1,568</td><td>1,568</td><td>3,136</td></tr>
+        <tr class="pqc-new"><th scope="row">TLS hybrid X25519MLKEM768</th><td>1,216</td><td>1,120</td><td>2,336</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="pqc-note">These are one exchange’s share bytes, excluding certificates, TLS fields and packet headers. X25519 uses a 32-byte private input. Expanded ML-KEM decapsulation keys are 1,632, 2,400 and 3,168 bytes, respectively. Both X25519 and each ML-KEM parameter set produce a 32-byte result before the protocol derives traffic keys. In TLS the hybrid uses both secrets. The extra <strong>2,272 bytes</strong> can affect packet counts, without requiring an additional round trip when the client offers the matching share up front. The KEM establishes a secret. TLS separately authenticates the peer and uses symmetric encryption for application data. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203, table 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc7748.html">X25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc7919.html">Finite-field DH</a> · <a href="https://www.rfc-editor.org/rfc/rfc10024.html">TLS hybrid, §4</a></p>
+
+  <h3 id="pqc-performance">What the CPU costs on one machine</h3>
+  <p>In this run, ML-DSA-44 signing took about <strong>16× as long</strong> as Ed25519 signing, while verification took about <strong>110 µs</strong> for each. For key exchange, a larger message can also affect connection setup, especially on slow or lossy links.</p>
+  <p class="pqc-note">Measured with OpenSSL 3.5.9 on one logical CPU of an AMD EPYC 9V74 host. Values are rounded microseconds per operation from a two-second benchmark per operation (lower is faster). Signing and verification use keys already in memory. This measures library calls with short inputs and excludes network, certificate parsing, device storage, HSMs and cloud API calls.</p>
+  <div class="pqc-bench">
+    <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Signature benchmark">
+      <table>
+        <caption>Sign and verify (µs)</caption>
+        <thead><tr><th scope="col">Algorithm</th><th scope="col">Sign</th><th scope="col">Verify</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">RSA-2048</th><td>252</td><td>17</td></tr>
+          <tr><th scope="row">ECDSA P-256</th><td>20</td><td>65</td></tr>
+          <tr><th scope="row">Ed25519</th><td>38</td><td>110</td></tr>
+          <tr class="pqc-new"><th scope="row">ML-DSA-44</th><td>608</td><td>111</td></tr>
+          <tr class="pqc-new"><th scope="row">ML-DSA-65</th><td>1,013</td><td>178</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Key exchange benchmark">
+      <table>
+        <caption>Key exchange operations (µs)</caption>
+        <thead><tr><th scope="col">Operation</th><th scope="col">Time</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">3072-bit finite-field DH derive, one side</th><td>763</td></tr>
+          <tr><th scope="row">X25519 derive, one side</th><td>33</td></tr>
+          <tr class="pqc-new"><th scope="row">ML-KEM-768 key generation</th><td>44</td></tr>
+          <tr class="pqc-new"><th scope="row">ML-KEM-768 encapsulate</th><td>31</td></tr>
+          <tr class="pqc-new"><th scope="row">ML-KEM-768 decapsulate</th><td>47</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="pqc-note">X25519 derives once on each side. The KEM example shows three different operations spread across two sides. These rows are per-operation measurements. A TLS connection also generates ephemeral keys, negotiates algorithms and validates certificates.</p>
+  <details class="technique reader-detail">
+    <summary>Reproduce the benchmark and see what to test in production</summary>
+    <div class="reader-detail-body">
+      <pre class="pqc-command"><code>taskset -c 0 openssl speed -elapsed -seconds 2 \
+  -signature-algorithms -kem-algorithms \
+  rsa2048 ecdsap256 ed25519 ecdhx25519 \
+  ML-DSA-44 ML-DSA-65 ML-KEM-768
+taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
+      <p>The table uses OpenSSL’s legacy RSA, ECDSA, Ed25519, finite-field DH and ECDH rows and its named ML-DSA and ML-KEM rows. It converts observed operations per second to microseconds per operation. Different libraries, CPU instruction sets, messages, signing randomness and hardware security modules can change the results.</p>
+      <p>Measure full handshakes under realistic packet loss and slow connections. Track negotiated groups, the share of sessions that fall back to classical exchange, p95 handshake latency, packet counts and failures. For signatures, measure signing and verification separately, and check full certificate-chain size, firmware space and support in old verifiers.</p>
+    </div>
+  </details>
+  <details class="technique reader-detail">
+    <summary>How to stage a migration</summary>
+    <div class="reader-detail-body">
+      <ol>
+        <li><strong>Find where cryptography lives.</strong> Inventory TLS endpoints, certificate issuers, code signing, firmware, identity tokens, key stores and third-party connections. Assign an owner to each.</li>
+        <li><strong>Prioritize by exposure and lifetime.</strong> Pilot standardized hybrid key exchange where sensitive traffic may be recorded. Start updating trust anchors and long-lived signing systems early because devices and old verifiers can take years to replace.</li>
+        <li><strong>Roll out in stages.</strong> Test clients, proxies and hardware. Track negotiation and certificate failures, rehearse rollback with a measured fallback policy, and retire old algorithms once policy and compatibility allow it.</li>
+      </ol>
+      <p class="refs"><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST transition guidance</a><a href="https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/">Microsoft readiness priorities</a></p>
+    </div>
+  </details>
+</section>
+
 <section class="results" id="complexity" aria-labelledby="comparison-heading">
 <h2 id="comparison-heading">Time and memory</h2>
 <p class="plain-summary">The RSA studies found ways to save computing work. The lattice study found a method whose cost grows more slowly as certain problems get bigger.</p>
@@ -964,7 +1113,7 @@ footer a{color:#c7efca}
 <details class="technique reader-detail">
 <summary>See research dates and announcements</summary>
 <div class="reader-detail-body">
-<p>All dates are in 2026. Tap a result to read what happened and see the source.</p><table class="timeline" aria-label="Research milestones and announcements"><thead><tr><th scope="col">Date</th><th scope="col">Organization and result</th><th scope="col">What the date marks</th></tr></thead><tbody><tr><th scope="row"><time datetime="2026-09-09">9 Sep</time></th><td><strong>Cognition</strong><br><a href="#rsa-what-was-broken">Devin helps factor RSA-260 (862 bits)</a></td><td>Factoring report published</td></tr><tr><th scope="row"><time datetime="2026-09-19">19 Sep</time></th><td><strong>Steve Weis using Anthropic’s Claude</strong><br><a href="#rsa-what-was-broken">RSA-896 factored</a></td><td>Challenge number factored</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-fan">RSA batch factoring</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-oracle">Making a fake RSA signature</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-30">30 Nov</time></th><td><strong>Anthropic</strong><br><a href="#module-lwe">A new quantum attack on grid-based math</a></td><td>Technical papers released</td></tr><tr><th scope="row"><time datetime="2026-12-02">2 Dec</time></th><td><strong>U.S. NSA, ONCD and CISA</strong><br><a href="#nsa">Statement on AI discoveries affecting cryptography</a></td><td>Joint government announcement</td></tr></tbody></table>
+<p>All dates are in 2026. Tap a result to read what happened and see the source.</p><table class="timeline" aria-label="Research milestones and announcements"><thead><tr><th scope="col">Date</th><th scope="col">Organization and result</th><th scope="col">What the date marks</th></tr></thead><tbody><tr><th scope="row"><time datetime="2026-09-09">9 Sep</time></th><td><strong>Cognition</strong><br><a href="#rsa-what-was-broken">Devin helps factor RSA-260 (862 bits)</a></td><td>Factoring report published</td></tr><tr><th scope="row"><time datetime="2026-09-19">19 Sep</time></th><td><strong>Steve Weis using Anthropic’s Claude</strong><br><a href="#rsa-what-was-broken">RSA-896 factored</a></td><td>Challenge number factored</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-fan">RSA batch factoring</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-oracle">Making a fake RSA signature</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-30">30 Nov</time></th><td><strong>Anthropic</strong><br><a href="#module-lwe">A new quantum attack on grid-based math</a></td><td>Technical papers released</td></tr><tr><th scope="row"><time datetime="2026-12-02">2 Dec</time></th><td><strong>U.S. NSA, ONCD and CISA</strong><br><a href="#nsa">Statement on AI discoveries affecting cryptography</a></td><td>Joint government announcement</td></tr><tr><th scope="row"><time datetime="2026-12-05">5 Dec</time></th><td><a href="#pqc-roadmaps">OpenAI and Anthropic confirm separate discoveries and accelerate migration</a></td><td>Joint statement targets the first half of 2027 for their own systems, with critical systems earlier.</td></tr></tbody></table>
 </div>
 </details>
 </section>
@@ -986,7 +1135,7 @@ footer a{color:#c7efca}
 </section>
 </main>
 </div>
-<footer><div class="wrap footer-inner"><p>Public research and announcements through 4 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
+<footer><div class="wrap footer-inner"><p>Public research and announcements through 6 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
 
