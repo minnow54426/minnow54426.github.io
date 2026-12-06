@@ -458,70 +458,54 @@ footer a{color:#c7efca}
   .pqc-size table{min-width:0;font-size:.8rem}
   .pqc-size th,.pqc-size td{padding:.46rem .27rem}
 }
+
+/* The reading path keeps the findings visible and opens supporting material on demand. */
+.digest-hero{padding-block:clamp(2rem,5.5vw,4.5rem) 1.55rem}
+.digest-hero h1{max-width:none;font-size:clamp(2.55rem,7.2vw,5.9rem)}
+.digest-hero .intro{max-width:58ch;margin-top:.85rem}
+.digest-nav{display:flex;flex-wrap:wrap;gap:.25rem .5rem;padding-bottom:1.1rem}
+.digest-nav a{display:inline-flex;align-items:center;min-height:40px;padding:.25rem .65rem;border:1px solid #c8e8d65e;border-radius:.28rem;color:#f2f3dd;text-decoration:none;font-weight:650}
+.digest-nav a:hover{background:#d5edde20}
+.wrap.digest-shell{display:block;max-width:64rem;padding-block:clamp(1.15rem,4vw,2.8rem) 2.5rem}
+.digest-shell main>section{margin-bottom:clamp(1.55rem,4.5vw,3.05rem)}
+.digest-topic{border-top:2px solid var(--chapter-rule);padding-top:.95rem}
+.digest-topic>h2,.digest-references>h2,.digest-shell .reading-summary h2{font-size:clamp(1.7rem,4.6vw,2.65rem);margin-bottom:.42rem}
+.digest-topic>p,.digest-facts,.digest-shell .reading-summary>p{max-width:72ch}
+.digest-key{border-inline-start:3px solid var(--chapter-rule);padding:.35rem .7rem;background:var(--chapter-background)}
+.digest-facts{margin:.55rem 0 .75rem;padding-left:1.25rem}
+.digest-facts li+li{margin-top:.2rem}
+.digest-drawer{margin-block:.55rem}
+.digest-drawer>summary{padding:.62rem .75rem}
+.digest-drawer>div>article:first-child,.digest-drawer>div>.chapter-subsection:first-child{margin-top:0}
+.digest-drawer .hero-plate{width:min(100%,44rem);margin-inline:auto}
+.digest-drawer .pqc-roadmaps{width:100%}
+.digest-references{border-top:1px solid var(--rule);padding-top:.8rem}
+.digest-references .reader-detail-body>section+section{margin-top:1rem}
+.digest-references .reader-detail-body>section>h2{font-size:clamp(1.25rem,3vw,1.65rem)}
+@media(max-width:600px){.digest-nav a{font-size:.86rem;padding-inline:.5rem}}
+@media print{.digest-nav{display:none}}
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the research brief</a>
 <header class="hero">
 <div class="wrap">
-<div class="masthead"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#nsa">NSA statement</a><a href="#pqc-migration">PQC migration</a></div><a class="mast-timeline" href="#overview">Research timeline</a></div>
-<div class="hero-grid">
-<div class="hero-copy">
-<p class="hero-date">Research brief <time datetime="2026-12-04">4 December 2026</time></p>
+<nav class="masthead" aria-label="Site navigation"><div class="masthead-links"><a href="../../">Homepage</a><a href="../../research/">Research</a></div></nav>
+<div class="digest-hero">
+<p class="hero-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
 <h1>AI and <span>Cryptography</span></h1>
-<p class="intro">What AI research has shown about RSA, elliptic curves, and lattice cryptography.</p>
+<p class="intro">What researchers demonstrated, what remains unverified, and how companies are moving to post-quantum cryptography.</p>
 </div>
-<figure class="hero-plate" id="cryptography-plate">
-<div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
-<canvas class="cover-curve" aria-hidden="true"></canvas>
-<canvas class="cover-construction" aria-hidden="true"></canvas>
-<button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
-<button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
-<span class="cover-marker cover-crossing" aria-hidden="true" hidden>C</span>
-<span class="cover-marker cover-sum" aria-hidden="true" hidden>A + B</span>
-</div>
-<figcaption class="cover-caption">
-<div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
-<p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
-<div class="cover-values" hidden>
-<output class="cover-intersection" aria-live="off"></output>
-<output class="cover-result" aria-live="off"></output>
-</div>
-<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
-<p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
-</figcaption>
-</figure>
-</div>
-<nav class="chapter-index" aria-label="Cryptography topics">
-<a class="index-rsa" href="#rsa"><strong>RSA</strong><span>Factored numbers, forged signatures, and the RSA-2048 rumor</span></a>
-<a class="index-ecc" href="#ecc"><strong>ECC</strong><span>Elliptic curves, the December warning, and Bitcoin prices</span></a>
-<a class="index-lattice" href="#lattices"><strong>Lattices</strong><span>Anthropic’s quantum research and an interactive 3D grid</span></a>
+<nav class="digest-nav" aria-label="On this page">
+<a href="#rsa">RSA</a><a href="#ecc">Elliptic curves</a><a href="#lattices">Lattices</a><a href="#pqc-migration">PQC migration</a><a href="#reference-details">References</a>
 </nav>
 </div>
 </header>
-<div class="wrap shell">
-<nav class="contents" aria-label="On this page">
-<p class="nav-title">On this page</p>
-<ul class="chapter-nav">
-<li><a href="#real-world">What the evidence shows</a></li>
-<li><a class="rsa-link" href="#rsa">RSA</a></li>
-<li><a class="ecc-link" href="#ecc">Elliptic curves</a></li>
-<li><a class="lattice-link" href="#lattices">Lattices</a></li>
-<li><a href="#pqc-migration">PQC migration</a></li>
-<li><a href="#complexity">Time and memory</a></li>
-<li><a href="#overview">Timeline</a></li>
-<li><a href="#start">Key terms</a></li>
-</ul>
-</nav>
+<div class="wrap shell digest-shell">
 <main id="main">
 <section class="reading-summary" id="real-world" aria-labelledby="field-heading">
 <h2 id="field-heading">What the evidence shows</h2>
-<ul class="reading-key">
-  <li><strong><a href="#rsa">RSA.</a></strong> AI helped factor smaller challenge numbers, and DeepMind sped up a lab forgery using an RSA-1024 signer. A practical RSA-2048 break remains unverified.</li>
-  <li><strong><a href="#ecc">Elliptic curves.</a></strong> A U.S. warning left the affected algorithms unnamed. Early Bitcoin moved and prices fell. A break of Bitcoin’s signing curve remains unverified.</li>
-  <li><strong><a href="#lattices">Lattices.</a></strong> Anthropic found a faster method on paper for some larger problems. Reviewers estimated far higher costs than existing attacks at today’s settings.</li>
-</ul>
-
+<p>AI helped researchers improve some attacks, including an RSA lab test. The public evidence summarized here has yet to establish a practical break of RSA-2048, Bitcoin’s signing curve, or today’s standard lattice-based algorithms.</p>
 <details class="technique reader-detail">
 <summary>Compare the real-world evidence</summary>
 <div class="reader-detail-body">
@@ -554,12 +538,14 @@ footer a{color:#c7efca}
 </div>
 </details>
 </section>
+<section class="results chapter chapter-rsa digest-topic" id="rsa" aria-labelledby="rsa-heading">
+<h2 id="rsa-heading">RSA</h2>
 
-<section class="results chapter chapter-rsa" id="rsa" aria-labelledby="rsa-heading">
-<header class="chapter-header">
-<div class="chapter-heading"><h2 id="rsa-heading">RSA</h2><p>What it takes to recover a key or forge a signature.</p></div>
-<nav class="chapter-links" aria-label="RSA section links"><a href="#rsa-what-was-broken">What was broken</a><a href="#rsa-500-cores">The 500-core question</a><a href="#rsa-2048-rumor">The RSA-2048 rumor</a></nav>
-</header>
+<p>AI helped factor smaller challenge numbers. DeepMind also cut the computing work needed to forge a signature in a lab test with access to an RSA-1024 signer.</p>
+<p class="digest-key"><strong>What 1/58 means.</strong> It is the estimated cost for each additional key after a large shared setup. A few hundred CPU cores would still be far too slow to break a single RSA-1024 key using the estimate on this page.</p>
+<details class="technique reader-detail digest-drawer">
+<summary>RSA experiments, the 500-core estimate, and the RSA-2048 rumor</summary>
+<div class="reader-detail-body">
 <div class="evidence-panel" id="rsa-what-was-broken" role="region" aria-labelledby="rsa-evidence-heading">
 <h3 id="rsa-evidence-heading">What was actually broken?</h3>
 <p class="plain-summary">Claude and Devin helped factor 896-bit and 862-bit challenge numbers. DeepMind’s RSA-1024 lab result involved a signature forgery with special access to the signer.</p>
@@ -633,13 +619,17 @@ footer a{color:#c7efca}
 </div>
 </details>
 </article>
+</div>
+</details>
 </section>
+<section class="results chapter chapter-ecc digest-topic" id="ecc" aria-labelledby="ecc-heading">
+<h2 id="ecc-heading">Elliptic curves and Bitcoin</h2>
 
-<section class="results chapter chapter-ecc" id="ecc" aria-labelledby="ecc-heading">
-<header class="chapter-header">
-<div class="chapter-heading"><h2 id="ecc-heading">Elliptic-curve cryptography</h2><p>What the December warning said, what it left open, and how Bitcoin traded around the news.</p></div>
-<nav class="chapter-links" aria-label="Elliptic-curve cryptography section links"><a href="#ecc-evidence">What is known</a><a href="#nsa">U.S. statement</a><a href="#dormant-bitcoin">Dormant coins</a><a href="#bitcoin-market">Bitcoin prices</a></nav>
-</header>
+<p>On 2 December, U.S. agencies said AI labs found weaknesses in some cryptography and urged a faster transition. The public statement left the affected algorithms unnamed. Bitcoin’s price fell and some old coins moved around the same time.</p>
+<p class="digest-key"><strong>What the market tells us.</strong> The price and transfers show what happened around the news. The public evidence still leaves a break of Bitcoin’s secp256k1 curve unverified.</p>
+<details class="technique reader-detail digest-drawer">
+<summary>NSA announcement and industry response</summary>
+<div class="reader-detail-body">
 <div class="evidence-panel" id="ecc-evidence" role="region" aria-labelledby="ecc-evidence-heading">
 <h3 id="ecc-evidence-heading">Was a 256-bit curve broken?</h3>
 <p class="plain-summary">The U.S. statement left the affected algorithms and key sizes unnamed, and the public material reviewed here gives no demonstrated break of Bitcoin’s signing curve.</p>
@@ -693,7 +683,11 @@ footer a{color:#c7efca}
 <p>The agencies did not say which security methods or key sizes were affected, or how hard an attack would be. In separate guidance, the NSA asked those who run U.S. National Security Systems to move faster toward protection designed to withstand quantum computers.</p>
 <div class="industry-notes"><h4>Who it matters to and what experts said</h4><p>On 3 December, Cloudflare announced plans to upgrade its products and systems and require key suppliers to protect Cloudflare’s data with quantum-resistant methods. It cited both its own review and the U.S. statement. The NSA’s separate advice applies to U.S. National Security Systems and their suppliers.</p><figure class="source-excerpt"><blockquote cite="https://blog.cloudflare.com/project-quantum-leap/"><p>We are accelerating that plan to complete the work next year, 2027.</p></blockquote><figcaption><a href="https://blog.cloudflare.com/project-quantum-leap/">JP Aumasson, Mari Galicer, Sharon Goldberg and John Graham-Cumming, Cloudflare</a></figcaption></figure><p class="industry-references"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advisory for National Security Systems</a></p></div></div></details><p class="refs"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Joint ONCD, NSA and CISA statement</a><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA post-quantum transition advisory</a></p>
 </section>
-
+</div>
+</details>
+<details class="technique reader-detail digest-drawer">
+<summary>Bitcoin price chart and dormant coins</summary>
+<div class="reader-detail-body">
 <section class="results chapter-subsection" id="dormant-bitcoin" aria-labelledby="dormant-bitcoin-heading">
 <h3 id="dormant-bitcoin-heading">Bitcoin untouched for almost 17 years moved</h3>
 <p class="plain-summary">On 3–4 December 2026 UTC, Bitcoin mining rewards from 2009 and 2010 moved to new addresses after roughly 17 years without being spent.</p>
@@ -920,14 +914,41 @@ footer a{color:#c7efca}
 </div>
 </details>
 </section>
+</div>
+</details>
+<details class="technique reader-detail digest-drawer">
+<summary>Try adding points on Bitcoin’s curve</summary>
+<div class="reader-detail-body">
+<figure class="hero-plate" id="cryptography-plate">
+<div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
+<canvas class="cover-curve" aria-hidden="true"></canvas>
+<canvas class="cover-construction" aria-hidden="true"></canvas>
+<button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
+<button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
+<span class="cover-marker cover-crossing" aria-hidden="true" hidden>C</span>
+<span class="cover-marker cover-sum" aria-hidden="true" hidden>A + B</span>
+</div>
+<figcaption class="cover-caption">
+<div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
+<p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
+<div class="cover-values" hidden>
+<output class="cover-intersection" aria-live="off"></output>
+<output class="cover-result" aria-live="off"></output>
+</div>
+<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
+<p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
+</figcaption>
+</figure>
+</div>
+</details>
 </section>
+<section class="results chapter chapter-lattice digest-topic" id="lattices" aria-labelledby="lattices-heading">
+<h2 id="lattices-heading">Lattice cryptography</h2>
 
-<section class="results chapter chapter-lattice" id="lattices" aria-labelledby="lattices-heading">
-<header class="chapter-header">
-<div class="chapter-heading"><h2 id="lattices-heading">Lattice cryptography</h2><p>A new quantum method changes how the work grows for some much larger problems.</p></div>
-<nav class="chapter-links" aria-label="Lattice cryptography section links"><a href="#lattice-view">3D grid</a><a href="#module-lwe">Anthropic’s findings</a><a href="#cirg-review">Independent review</a></nav>
-</header>
-
+<p>Anthropic found a quantum method that scales better for some very large math problems. Independent reviewers estimated it would take far more work than existing methods at today’s ML-KEM and ML-DSA settings.</p>
+<details class="technique reader-detail digest-drawer">
+<summary>Anthropic’s research and the independent review</summary>
+<div class="reader-detail-body">
 <article id="module-lwe"><h3>A better way to solve certain grid problems</h3><p class="plain-summary">Anthropic found a better way for a future quantum computer to solve certain grid-like math problems used in cryptography.</p><p class="date-strip"><time class="date" datetime="2026-11-30">30 Nov 2026 · Anthropic papers released</time></p><p class="plain-summary">Independent reviewers estimated that the method takes far more computing work than existing attacks at today’s ML-KEM and ML-DSA settings.</p>
 
 <details class="technique reader-detail">
@@ -944,8 +965,9 @@ footer a{color:#c7efca}
 </div>
 </details>
 <details class="technique"><summary>Lattice method, parameter assumptions, and paper</summary><div class="technique-body"><p class="research-value"><strong>What improved.</strong> The new method shows that, in theory, <strong>the work can grow much more slowly as each grid block gets bigger</strong>. This gives researchers a new way to check how safe grid-based protection will be over time.</p><p class="industry-summary"><strong>Who should pay attention.</strong> The result gives researchers a new idea to test. The UK’s cybersecurity agency kept its advice about upgrading security unchanged.</p><figure class="source-excerpt"><blockquote cite="https://raw.githubusercontent.com/anthropics/formal-math/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf#page=1"><p>the bounds on their running times are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.</p></blockquote><figcaption><a href="https://raw.githubusercontent.com/anthropics/formal-math/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf#page=1">Anthropic, Galactic quasi-polynomial quantum algorithms for integral and module lattices, abstract, p. 1 (PDF)</a></figcaption></figure><p>Some methods designed to withstand quantum computers use grids made of blocks. Two sizes matter: how big each block is and how many blocks there are.</p><h4>How it works</h4><ol class="steps"><li><strong>Increase one setting at a time</strong><span>The paper makes each block bigger while keeping the number of blocks the same. Under those conditions, the work needed for some problems grows much more slowly.</span></li><li><strong>Check what real standards vary</strong><span>ML-KEM and ML-DSA keep the block size at 256 and use more blocks for higher security levels.</span></li><li><strong>Estimate the cost at those actual settings</strong><span>Independent reviewers say the new method would take far more work than older attacks at the sizes these standards actually use.</span></li></ol><details class="example"><summary>Why do the two settings matter?</summary><p>Think of the pages in a notebook. Adding more lines to each page changes page size. Adding more pages changes how many there are. A method that handles long pages well might still be expensive on a notebook with many pages. The analogy shows why changing one setting does not tell you what happens when you change the other.</p></details><p class="takeaway"><strong>What the team found</strong><span>Independent reviewers estimate it would take far more than <strong>2<sup>1000</sup> quantum steps</strong> to attack even ML-KEM-512 and ML-DSA-44 this way. The paper gives no estimate for a particular CKKS setup.</span></p><div class="industry-notes"><h4>Who it matters to and what experts said</h4><p>The UK agency kept 2031 as its target for moving high-priority systems to protection designed to withstand quantum computers. It also encouraged companies to make it easier to replace their security methods as new research appears.</p><figure class="source-excerpt"><blockquote cite="https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research"><p>Our advice to organisations remains unchanged.</p></blockquote><figcaption><a href="https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research">Ollie Whitehouse, chief technology officer, UK National Cyber Security Centre</a></figcaption></figure><p class="industry-references"><a href="https://cirg.org/statements/1/">Cryptography Incident Review Group’s cost assessment</a></p></div></div></details><p class="refs"><a href="https://github.com/anthropics/formal-math/blob/main/lattices/README.md">Anthropic’s papers and Lean formalizations</a><a href="https://cirg.org/statements/1/">Independent CIRG assessment</a></p></article>
-
-<details class="technique reader-detail">
+</div>
+</details>
+<details class="technique reader-detail digest-drawer">
 <summary>Explore the interactive 3D lattice</summary>
 <div class="reader-detail-body">
 <figure class="lattice-view" id="lattice-view" data-rendering="static" aria-labelledby="lattice-title">
@@ -965,20 +987,20 @@ footer a{color:#c7efca}
 </div>
 </details>
 </section>
+<section class="results chapter chapter-pqc digest-topic" id="pqc-migration" aria-labelledby="pqc-heading">
+<h2 id="pqc-heading">The move to post-quantum cryptography</h2>
 
-
-<section class="results chapter chapter-pqc" id="pqc-migration" aria-labelledby="pqc-heading">
-  <header class="chapter-header">
-    <div class="chapter-heading"><h2 id="pqc-heading">The move to post-quantum cryptography</h2><p>What companies have shipped, what they plan to change, and what the replacements cost.</p></div>
-    <nav class="chapter-links" aria-label="Post-quantum migration section"><a href="#pqc-roadmaps">Company roadmaps</a><a href="#pqc-signatures">Signatures</a><a href="#pqc-exchange">Key exchange</a><a href="#pqc-performance">Performance</a></nav>
-  </header>
-  <p class="plain-summary">Moving to post-quantum cryptography (PQC) means updating <strong>how systems agree on a secret</strong> and <strong>how they prove who they are</strong>. Many products have shipped the first change. The second also requires updating the people, devices, and services that check signatures.</p>
-  <div class="pqc-takeaways">
-    <div><strong>Keep today’s traffic private</strong><p>Recorded traffic could be decrypted later if its classical key exchange is broken. Hybrid TLS combines a classical exchange with a post-quantum KEM to establish the connection’s secret.</p></div>
-    <div><strong>Keep tomorrow’s software and identities trustworthy</strong><p>Post-quantum signatures protect trust in software updates, device firmware and certificates. Updating the signer only helps once the systems that check its signatures understand the new format.</p></div>
-  </div>
-
-  <h3 id="pqc-roadmaps">Company migration plans</h3>
+<p>Companies are upgrading how connections establish secrets and how users and devices check signatures. Those two changes can roll out at different speeds.</p>
+<ul class="digest-facts">
+<li><strong>Company targets.</strong> OpenAI and Anthropic aim for the first half of 2027 for their own systems. Cloudflare targets the end of 2027. Google and Microsoft have scoped 2029 targets.</li>
+<li><strong>Signatures.</strong> Ed25519 uses 64 bytes per signature. ML-DSA-44 uses 2,420 bytes.</li>
+<li><strong>TLS key exchange.</strong> X25519 uses 64 bytes for its two key shares. The X25519 and ML-KEM-768 hybrid uses 2,336 bytes.</li>
+</ul>
+<p><strong>X Money.</strong> The company says its browser connections use hybrid key exchange and classical P-384 certificates. <a href="https://x.com/xmoney/status/2129282497926283285">Original X Money post</a></p>
+<details class="technique reader-detail digest-drawer">
+<summary>Company roadmaps and announcements</summary>
+<div class="reader-detail-body">
+<h3 id="pqc-roadmaps">Company migration plans</h3>
   <p class="pqc-note">Public statements reviewed through <time datetime="2026-12-06">6 December 2026</time>. Dates are company targets, with different scopes. The <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">2 December industry statement</a> backed the <a href="#nsa">U.S. guidance</a>. Product rollouts and deadlines come from the separate sources below.</p>
   <p class="pqc-note pqc-scroll-hint">Swipe the table to see the rollout targets.</p>
   <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Company migration plans, scroll horizontally if needed">
@@ -997,8 +1019,12 @@ footer a{color:#c7efca}
     </table>
   </div>
   <p class="pqc-note">When a vendor says it supports PQC, check the exact product, endpoint, client version and connection path. A browser-to-edge upgrade still leaves the edge-to-origin connection and certificate authentication to check separately.</p>
-
-  <h3 id="pqc-signatures">Signing a message or update</h3>
+</div>
+</details>
+<details class="technique reader-detail digest-drawer">
+<summary>Compare key sizes, signature sizes, and measured speeds</summary>
+<div class="reader-detail-body">
+<h3 id="pqc-signatures">Signing a message or update</h3>
   <p>A private key signs a message. A public key checks the signature and detects changes. Switching from Ed25519 to ML-DSA-44 grows the signature from <strong>64 to 2,420 bytes</strong>, about <strong>38×</strong>. That matters when many signatures travel with certificates or are stored with records and updates.</p>
   <div class="pqc-table-wrap pqc-size" role="region" tabindex="0" aria-label="Signature sizes, scroll horizontally if needed">
     <table>
@@ -1078,7 +1104,17 @@ taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
       <p>Measure full handshakes under realistic packet loss and slow connections. Track negotiated groups, the share of sessions that fall back to classical exchange, p95 handshake latency, packet counts and failures. For signatures, measure signing and verification separately, and check full certificate-chain size, firmware space and support in old verifiers.</p>
     </div>
   </details>
-  <details class="technique reader-detail">
+</div>
+</details>
+<details class="technique reader-detail digest-drawer">
+<summary>What a migration changes</summary>
+<div class="reader-detail-body">
+<p class="plain-summary">Moving to post-quantum cryptography (PQC) means updating <strong>how systems agree on a secret</strong> and <strong>how they prove who they are</strong>. Many products have shipped the first change. The second also requires updating the people, devices, and services that check signatures.</p>
+  <div class="pqc-takeaways">
+    <div><strong>Keep today’s traffic private</strong><p>Recorded traffic could be decrypted later if its classical key exchange is broken. Hybrid TLS combines a classical exchange with a post-quantum KEM to establish the connection’s secret.</p></div>
+    <div><strong>Keep tomorrow’s software and identities trustworthy</strong><p>Post-quantum signatures protect trust in software updates, device firmware and certificates. Updating the signer only helps once the systems that check its signatures understand the new format.</p></div>
+  </div>
+<details class="technique reader-detail digest-drawer">
     <summary>How to stage a migration</summary>
     <div class="reader-detail-body">
       <ol>
@@ -1089,8 +1125,15 @@ taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
       <p class="refs"><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST transition guidance</a><a href="https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/">Microsoft readiness priorities</a></p>
     </div>
   </details>
+</div>
+</details>
 </section>
-
+<section class="digest-references" aria-labelledby="references-heading">
+<h2 id="references-heading">References and background</h2>
+<p><a href="https://mp.weixin.qq.com/s/chDwxiVNW1tDo2ltC94tgQ">Read the WeChat article</a></p>
+<details class="technique reader-detail digest-drawer" id="reference-details">
+<summary>Time and memory, research timeline, and glossary</summary>
+<div class="reader-detail-body">
 <section class="results" id="complexity" aria-labelledby="comparison-heading">
 <h2 id="comparison-heading">Time and memory</h2>
 <p class="plain-summary">The RSA studies found ways to save computing work. The lattice study found a method whose cost grows more slowly as certain problems get bigger.</p>
@@ -1131,6 +1174,9 @@ taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
 <div><dt>Spot a pattern</dt><dd>Notice a pattern that would be unlikely if the results were random.</dd></div>
 <div><dt>Read the cost</dt><dd>2<sup>16</sup> means 65,536. Each extra step in the exponent doubles the count. A CPU-core-year means one processor core working for a year, or the equivalent work spread across cores.</dd></div>
 </dl>
+</div>
+</details>
+</section>
 </div>
 </details>
 </section>
@@ -5495,7 +5541,7 @@ void main() {
     const target = document.getElementById(hash.slice(1));
     if (!target) return;
     let reveal = false;
-    for (let panel = target.parentElement.closest("details"); panel; panel = panel.parentElement.closest("details")) {
+    for (let panel = target.closest("details"); panel; panel = panel.parentElement.closest("details")) {
       if (!panel.open) {
         panel.open = true;
         reveal = true;
