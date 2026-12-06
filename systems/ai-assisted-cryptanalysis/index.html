@@ -455,132 +455,137 @@ footer a{color:#c7efca}
   .pqc-size th,.pqc-size td{padding:.46rem .27rem}
 }
 
-/* Research digest layout */
+/* Research workspace */
 :root{
-  --paper:#f5f4ee;--card:#fffefa;--rule:#d6d9dc;--ink:#171e2b;
-  --muted:#485265;--slate:#304058;--accent:#253f77;--soft:#e8eef8;
-  --cover-ink:#eff5ff;--cover-muted:#c1d3ec;--cover-rule:#baccf23d;
+  --paper:#f0f0f5;--card:#fff;--rule:#d8d8e3;--ink:#18172a;
+  --muted:#4f4e66;--slate:#383652;--accent:#4b378b;--soft:#ece7f8;
+  --workspace-ink:#f4f0ff;--workspace-muted:#c9c2de;--workspace-lime:#d3fa84;
 }
 .editorial-hero{
-  isolation:isolate;overflow:hidden;background:#102343;color:var(--cover-ink);
+  background:#171427;color:var(--workspace-ink);overflow:hidden;isolation:isolate;
 }
 .editorial-hero::before{
-  inset:0;opacity:1;pointer-events:none;
   background:
-    radial-gradient(ellipse at 78% 37%,#426ab0 0%,transparent 52%),
-    linear-gradient(122deg,#101c31 12%,#16305a 65%,#101b33);
+    repeating-linear-gradient(90deg,transparent 0 53px,#bba7fa16 53px 54px),
+    repeating-linear-gradient(0deg,transparent 0 53px,#bba7fa13 53px 54px),
+    radial-gradient(ellipse at 83% 37%,#4a3179,transparent 65%);
+  mask-image:linear-gradient(110deg,transparent 3%,#000 65%);
 }
-.editorial-hero::after{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:repeating-linear-gradient(90deg,transparent 0 39px,#bed3fd23 39px 40px);
-  mask-image:linear-gradient(90deg,transparent 5%,#000 80%);
-}
-.editorial-hero .wrap,.wrap.digest-shell{max-width:82rem}
-.editorial-hero .masthead{border-color:var(--cover-rule);padding-block:.65rem;gap:.45rem 1.2rem}
+.editorial-hero .wrap,.wrap.digest-shell,.workspace-bar .wrap{max-width:81rem}
+.editorial-hero .masthead{padding-block:.6rem;border-color:#d4c7f347}
 .masthead .site-name{
-  color:#f3f6fa;text-decoration:none;font-weight:700;font-size:1rem;
-  letter-spacing:-.025em;overflow-wrap:anywhere
+  color:#f5f0ff;font-weight:720;letter-spacing:-.025em;text-decoration:none;overflow-wrap:anywhere
 }
-.editorial-hero .masthead-links a{font-size:.95rem;color:var(--cover-muted)}
+.editorial-hero .masthead-links a{color:var(--workspace-muted)}
 .editorial-lead{
-  display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);
-  align-items:center;gap:clamp(1.4rem,5vw,5rem);
-  padding-block:clamp(2.1rem,6.8vw,6.75rem) clamp(1.9rem,4.7vw,4.25rem)
+  display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);align-items:center;
+  gap:clamp(1.5rem,5vw,4.7rem);padding-block:clamp(1.9rem,5vw,4.6rem)
 }
 .digest-hero{min-width:0;container-type:inline-size}
+.digest-hero h1{
+  max-width:none;margin:0;color:var(--workspace-ink);font-family:var(--sans);
+  font-size:clamp(2.75rem,7vw,7.3rem);font-size:clamp(2.7rem,16.8cqi,7.3rem);
+  font-weight:760;line-height:.88;letter-spacing:-.064em
+}
+.digest-hero .title-connector{color:var(--workspace-muted);font-weight:500}
+.digest-hero .title-subject{display:block;color:var(--workspace-lime);font-weight:800}
+.digest-hero .intro{
+  color:var(--workspace-muted);font-size:clamp(1.08rem,1.8vw,1.32rem);
+  max-width:39ch;margin-top:clamp(1rem,2.3vw,1.75rem)
+}
+.digest-hero .hero-date{color:var(--workspace-muted);font-size:.79rem;margin-bottom:1.15rem}
+.hero-reading-link{
+  display:inline-flex;align-items:center;gap:1rem;min-height:48px;margin-top:1.2rem;
+  padding:.48rem .95rem;border:1px solid var(--workspace-lime);border-radius:4px;
+  background:var(--workspace-lime);color:#1c2c13;font-weight:750;text-decoration:none
+}
+.hero-reading-link:hover{background:#e8ffba}
+.editorial-hero a:focus-visible{outline:2px solid var(--workspace-lime);outline-offset:3px}
 .editorial-lead .hero-plate{
-  margin:0;border:1px solid #c6d8ff59;border-radius:.3rem;
-  background:#0c192d;color:var(--cover-ink);
-  box-shadow:0 20px 52px #050f279e;
+  min-width:0;margin:0;border:1px solid #b7a4ed70;border-radius:.6rem;
+  background:#19152c;color:var(--workspace-ink);box-shadow:0 18px 45px #1009219c
 }
 .editorial-lead .cover-stage{
-  background:
-    radial-gradient(ellipse at 50% 47%,#203d66,transparent 77%),
-    linear-gradient(150deg,#142c4d,#0b172b);
+  background:radial-gradient(ellipse at 50% 41%,#342759,#1a162e 75%)
 }
-.editorial-lead .cover-caption{border-top-color:var(--cover-rule);padding:.85rem clamp(.8rem,1.7vw,1.25rem)}
-.editorial-lead .cover-controls,.editorial-lead .cover-note{color:var(--cover-muted)}
-.editorial-lead .cover-reset{background:#233756;border-color:#8aa8d065}
-.editorial-lead .cover-reset:not(:disabled):hover{background:#314f78}
-.editorial-lead .cover-point{background:#1d3554}
-.editorial-lead .cover-point:hover,.editorial-lead .cover-point:focus-visible{background:#2b4b74}
-.digest-hero h1{
-  max-width:none;margin:0;color:var(--cover-ink);font-family:var(--sans);
-  font-size:clamp(3.2rem,7vw,7.5rem);font-size:clamp(3rem,17cqi,7.5rem);font-weight:500;line-height:.87;letter-spacing:-.073em
+.editorial-lead .cover-caption{padding:.85rem 1rem;border-top-color:#b7a4ed50}
+.editorial-lead .cover-controls,.editorial-lead .cover-note{color:var(--workspace-muted)}
+.editorial-lead .cover-actions{flex-wrap:wrap}
+.editorial-lead .cover-reset{min-height:36px;background:#312648;border-color:#b7a4ed68}
+.editorial-lead .cover-reset:not(:disabled):hover{background:#4a396e}
+.editorial-lead .cover-reset[data-example]{color:#e4fdb7;border-color:#c9eda47d}
+.editorial-lead .cover-point{background:#2d2449}
+.editorial-lead .cover-point:hover,.editorial-lead .cover-point:focus-visible{background:#48376d}
+.workspace-bar{
+  position:sticky;top:0;z-index:4;
+  background:#211b35;border-block:1px solid #7662a56b;
+  scroll-margin-top:0
 }
-.digest-hero h1 span{display:block;color:#d4e3fe;font-weight:780}
-.digest-hero .intro{
-  max-width:38ch;margin-top:clamp(1.05rem,2.4vw,1.85rem);color:var(--cover-muted);
-  font-size:clamp(1.12rem,1.8vw,1.38rem)
-}
-.digest-hero .hero-date{color:#c5d5ed;font-size:.8rem;margin-bottom:clamp(1rem,2.5vw,1.8rem)}
-.hero-reading-link{
-  display:inline-flex;gap:.8rem;align-items:center;min-height:46px;margin-top:1.35rem;
-  padding:.48rem .95rem;background:#e8effc;color:#14284c;border-radius:.2rem;
-  font-weight:720;text-decoration:none
-}
-.hero-reading-link:hover{background:#fff}
-.hero-reading-link span{font-size:1.14em}
 .digest-nav{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  border-block-start:1px solid var(--cover-rule);padding-block-end:1.2rem
+  display:flex;align-items:stretch;gap:.25rem;flex-wrap:wrap;padding-block:.42rem;
 }
 .digest-nav a{
-  display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:54px;
-  padding:.55rem clamp(.55rem,1.7vw,1.4rem);color:var(--cover-ink);
-  text-decoration:none;font-weight:700;font-size:clamp(.94rem,1.45vw,1.13rem);line-height:1.25
+  display:inline-flex;align-items:center;padding:.37rem clamp(.55rem,1.6vw,1.1rem);min-height:42px;
+  color:#e9e0fa;border:1px solid transparent;border-radius:.25rem;
+  font-size:1rem;line-height:1.2;font-weight:700;text-decoration:none
 }
-.digest-nav a+a{border-inline-start:1px solid var(--cover-rule)}
-.digest-nav a span{color:#c1d8ff;transition:transform .2s ease}
-.digest-nav a:hover,.digest-nav a:focus-visible{background:#d6e5ff18}
-.digest-nav a:hover span{transform:translate(.13rem,-.13rem)}
-.editorial-hero a:focus-visible{outline-color:#ffd08a;outline-offset:2px}
-.wrap.digest-shell{display:block;padding-block:clamp(1.6rem,5vw,4.3rem) 2.7rem}
+.digest-nav a:hover{background:#453763}
+.digest-nav a[aria-current]{background:var(--workspace-lime);color:#242e17}
+.digest-nav a:focus-visible{outline:2px solid #e8ffba;outline-offset:1px}
+.wrap.digest-shell{display:block;padding-block:clamp(1.5rem,3.5vw,3.25rem)}
+.digest-shell [id]{scroll-margin-top:5.5rem}
 .digest-shell #real-world{
-  padding:0 0 clamp(1.5rem,4vw,3.25rem);margin:0 0 clamp(1.4rem,4vw,3.25rem);
-  border:0;border-bottom:1px solid var(--rule);background:transparent
+  margin:0 0 clamp(1.5rem,3vw,2.75rem);padding:clamp(1rem,3vw,2rem);
+  border:1px solid #c9c2e0;border-radius:.6rem;background:#e9e4f5
 }
 .reading-summary h2,.topic-title h2{
-  margin:0 0 clamp(.9rem,2.5vw,1.55rem);color:var(--ink);line-height:.99;
-  font-family:var(--sans);font-size:clamp(2.15rem,4.8vw,4.65rem);
-  font-weight:720;letter-spacing:-.057em;text-wrap:balance
+  margin:0;color:var(--ink);font-family:var(--sans);line-height:1.05;
+  font-size:clamp(2.1rem,4.5vw,4.25rem);font-weight:770;letter-spacing:-.048em
 }
-.reading-summary h2{font-size:clamp(2.1rem,4.2vw,3.85rem)}
+.reading-summary h2{font-size:clamp(1.65rem,3.3vw,2.85rem);margin-bottom:.8rem}
 .digest-shell main>section.digest-topic{
-  --chapter-surface:#f0efea;
-  margin:0 0 clamp(1.3rem,3.8vw,3.35rem);padding:clamp(1rem,4vw,3.4rem);
-  border:1px solid var(--rule);border-top:3px solid var(--chapter-rule);
-  background:var(--chapter-surface)
+  margin:0 0 clamp(1.3rem,3.8vw,3.25rem);padding:0 0 clamp(1rem,3.1vw,2.5rem);
+  border:1px solid var(--rule);border-radius:.6rem;background:#f9f9fc
 }
-.digest-shell main>section.chapter-rsa{--chapter-surface:#f2eee5;--chapter-rule:#a7793f}
-.digest-shell main>section.chapter-ecc{--chapter-surface:#e7edf6;--chapter-rule:#5076ac;--accent:#274d7d;--soft:#e3ebf8}
-.digest-shell main>section.chapter-lattice{--chapter-surface:#ebecf4;--chapter-rule:#7574ad}
-.digest-shell main>section.chapter-pqc{--chapter-surface:#e8eee8;--chapter-rule:#5c816f}
+.digest-topic[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .digest-topic:not([hidden]){animation:chapter-appear .23s ease-out}
+  @keyframes chapter-appear{from{opacity:.6}to{opacity:1}}
+}
+.topic-title{
+  margin:0;padding:clamp(1rem,3.1vw,2.5rem);background:var(--chapter-background);
+  border:0;border-bottom:1px solid var(--rule);border-radius:.55rem .55rem 0 0
+}
+.topic-body{padding:clamp(.75rem,2.7vw,2rem) clamp(.75rem,3.1vw,2.5rem) 0}
+.chapter-rsa{--chapter-background:#f6ecd9;--accent:#744800}
+.chapter-ecc{--chapter-background:#e0f0e8;--accent:#205d50}
+.chapter-lattice{--chapter-background:#e7e6f9;--accent:#433580}
+.chapter-pqc{--chapter-background:#e1edfa;--accent:#254d7e}
 .point-cards{
   display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;
   list-style:none;margin:0;padding:0
 }
 .point-cards>li{
-  min-width:0;overflow-wrap:anywhere;padding:clamp(.9rem,2.25vw,1.55rem);
-  background:var(--card);border:1px solid var(--rule);border-radius:.2rem
+  min-width:0;overflow-wrap:anywhere;padding:clamp(.9rem,2vw,1.4rem);
+  background:var(--card);border:1px solid var(--rule);border-radius:.4rem
 }
 .point-cards .point-label,.rsa-reality-points h4{
-  display:block;margin:0 0 .52rem;color:var(--accent);
-  font-size:clamp(1.05rem,1.65vw,1.35rem);line-height:1.16;font-weight:760;letter-spacing:-.015em
+  display:block;margin:0 0 .42rem;color:var(--accent);
+  font-size:clamp(1.03rem,1.65vw,1.3rem);line-height:1.2;font-weight:780
 }
-.point-cards p{margin:0;line-height:1.53}
+.point-cards p{margin:0;line-height:1.54}
 .topic-drawers{margin-top:clamp(.95rem,2.5vw,1.65rem)}
 .pqc-statement{margin-top:clamp(1.35rem,4vw,2.8rem)}
 .pqc-statement>h3{margin-bottom:.85rem}
-.digest-drawer{margin-block:.55rem;border:1px solid var(--rule);border-radius:.2rem;background:var(--card)}
+.digest-drawer{margin-block:.55rem;border:1px solid var(--rule);border-radius:.4rem;background:var(--card)}
 .digest-drawer>summary{min-height:48px;padding:.75rem 1rem;color:var(--accent);background:transparent;font-size:1rem;font-weight:730}
 .digest-drawer>summary:hover,.digest-drawer[open]>summary{background:var(--soft)}
 .digest-drawer>div>article:first-child,.digest-drawer>div>.chapter-subsection:first-child{margin-top:0}
 .digest-drawer .pqc-roadmaps{width:100%}
-footer{background:#142039;color:var(--cover-muted);border-top:0}
-footer a{color:var(--cover-ink)}
+footer{background:#19152a;color:var(--workspace-muted);border-top:0}
+footer a{color:var(--workspace-ink)}
 footer a:hover{color:#fff}
-.footer-inner{padding-block:1.5rem}
+.footer-inner{padding-block:1.45rem}
 @media(min-width:660px){
   .reading-summary>.point-cards,.topic-intro>.point-cards,.pqc-statement>.point-cards,.rsa-reality-points{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topic-intro>.point-cards>li:last-child:nth-child(odd){grid-column:1/-1}
@@ -589,27 +594,20 @@ footer a:hover{color:#fff}
   .chapter-rsa .topic-intro>.point-cards,.chapter-ecc .topic-intro>.point-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
   .chapter-rsa .topic-intro>.point-cards>li:last-child,.chapter-ecc .topic-intro>.point-cards>li:last-child{grid-column:auto}
 }
-@media(max-width:850px){
+@media(max-width:830px){
   .editorial-lead{grid-template-columns:minmax(0,1fr)}
-  .digest-hero h1{font-size:clamp(2.55rem,12.25vw,6.5rem);font-size:clamp(2.55rem,16.5cqi,6.5rem)}
-  .editorial-lead .hero-plate{max-width:43rem;width:100%}
+  .digest-hero h1{font-size:clamp(2.45rem,16.3cqi,6.45rem)}
 }
 @media(max-width:600px){
-  .digest-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
-  .digest-nav a:nth-child(odd){border-inline-start:0}
-  .digest-nav a:nth-child(n+3){border-block-start:1px solid var(--cover-rule)}
-  .digest-nav a{min-height:48px}
-}
-@media(prefers-reduced-motion:reduce){
-  .digest-nav a span{transition:none}
-  .digest-nav a:hover span{transform:none}
+  .digest-nav a{font-size:.93rem}
+  .digest-shell [id]{scroll-margin-top:7rem}
 }
 @media print{
-  .digest-nav,.editorial-hero .masthead,.editorial-hero::before,.editorial-hero::after,.hero-reading-link{display:none}
-  .editorial-lead{display:block}
+  .workspace-bar,.editorial-hero .masthead,.editorial-hero::before,.hero-reading-link{display:none}
+  .editorial-lead,.digest-topic[hidden]{display:block}
+  .digest-topic{animation:none!important}
   .editorial-hero,footer{background:#fff;color:#111}
   .digest-hero h1,.digest-hero h1 span,.digest-hero .intro,.digest-hero .hero-date,footer a{color:#111}
-  .digest-shell main>section.digest-topic{background:#fff}
   .point-cards>li{break-inside:avoid}
 }
 </style>
@@ -622,9 +620,9 @@ footer a:hover{color:#fff}
 <div class="editorial-lead">
 <div class="digest-hero">
 <p class="hero-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
-<h1>AI and <span>Cryptography</span></h1>
+<h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
 <p class="intro">What researchers demonstrated, what remains unverified, and how companies are moving to post-quantum cryptography.</p>
-<a class="hero-reading-link" href="#real-world">Read the findings <span aria-hidden="true">↓</span></a>
+<a class="hero-reading-link" href="#research-topics">Explore the research <span aria-hidden="true">↓</span></a>
 </div>
 <figure class="hero-plate" id="cryptography-plate">
 <div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
@@ -642,19 +640,23 @@ footer a:hover{color:#fff}
 <output class="cover-intersection" aria-live="off"></output>
 <output class="cover-result" aria-live="off"></output>
 </div>
-<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
+<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-example type="button" hidden>Next example</button><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
 <p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
 </figcaption>
 </figure>
 </div>
-<nav class="digest-nav" aria-label="On this page">
-<a href="#rsa">RSA <span aria-hidden="true">↗</span></a>
-<a href="#ecc">Elliptic curves <span aria-hidden="true">↗</span></a>
-<a href="#lattices">Lattices <span aria-hidden="true">↗</span></a>
-<a href="#pqc-migration">PQC migration <span aria-hidden="true">↗</span></a>
-</nav>
 </div>
 </header>
+<div id="research-topics" aria-hidden="true"></div>
+<div class="workspace-bar">
+  <nav class="wrap digest-nav" aria-label="Research topics">
+    <a href="#research-topics">All topics</a>
+    <a href="#rsa">RSA</a>
+    <a href="#ecc">Elliptic curves</a>
+    <a href="#lattices">Lattices</a>
+    <a href="#pqc-migration">PQC migration</a>
+  </nav>
+</div>
 <div class="wrap shell digest-shell">
 <main id="main">
 <section class="reading-summary" id="real-world" aria-labelledby="field-heading">
@@ -5216,6 +5218,7 @@ void main() {
   const stage = plate.querySelector(".cover-stage");
   const curveCanvas = stage.querySelector(".cover-curve");
   const reset = plate.querySelector("[data-reset]");
+  const nextExample = plate.querySelector("[data-example]");
   const fitSum = plate.querySelector("[data-fit-sum]");
   const construction = stage.querySelector(".cover-construction");
   const handles = Array.from(stage.querySelectorAll(".cover-point"));
@@ -5239,8 +5242,10 @@ void main() {
   }
 
   let curve = sampleCurve(baseY);
-  const initialPoints = [curve[275], curve[45]];
-  const points = initialPoints.slice();
+  const examples = [[275, 45], [245, 310], [75, 155], [310, 340]]
+    .map(indices => indices.map(index => curve[index]));
+  const points = examples[0].slice();
+  let exampleIndex = 0;
   let zoom = 1;
   let drag = null;
 
@@ -5427,9 +5432,14 @@ void main() {
     });
   }
 
-  function resetView() {
-    points.splice(0, points.length, ...initialPoints);
+  function showExample(index) {
+    exampleIndex = index;
+    points.splice(0, points.length, ...examples[index]);
     setZoom(1);
+  }
+
+  function resetView() {
+    showExample(0);
   }
 
   function nearestSample(target, projection) {
@@ -5482,6 +5492,7 @@ void main() {
     }
   });
   reset.addEventListener("click", resetView);
+  nextExample.addEventListener("click", () => showExample((exampleIndex + 1) % examples.length));
   fitSum.addEventListener("click", () => {
     const { point } = addPoints();
     if (point) setZoom(Math.ceil(Math.max(Math.abs(point[0]) / 5.4, Math.abs(point[1]) / 9)));
@@ -5490,6 +5501,7 @@ void main() {
   fitSum.hidden = false;
   plate.querySelector(".cover-values").hidden = false;
   reset.hidden = false;
+  nextExample.hidden = false;
   plate.querySelector(".cover-instructions").hidden = false;
 
   function resizePlot() {
@@ -5503,11 +5515,33 @@ void main() {
 </script>
 <script>
 (() => {
+  const topicBar = document.getElementById("research-topics");
+  const topicLinks = [...document.querySelectorAll(".digest-nav a")];
+  const chapters = [...document.querySelectorAll(".digest-topic")];
+  let activeTopic;
+
+  function selectTopic(topic) {
+    if (topic === activeTopic) return false;
+    activeTopic = topic;
+    chapters.forEach(chapter => {
+      chapter.hidden = topic !== topicBar && chapter !== topic;
+    });
+    topicLinks.forEach(link => {
+      if (link.hash === "#" + topic.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    return true;
+  }
+
   function revealLinkedSection(hash) {
-    if (!hash) return;
+    if (!hash) {
+      selectTopic(chapters[0]);
+      return;
+    }
     const target = document.getElementById(hash.slice(1));
     if (!target) return;
-    let reveal = false;
+    const topic = target === topicBar ? topicBar : target.closest(".digest-topic");
+    let reveal = topic ? selectTopic(topic) : false;
     for (let panel = target.closest("details"); panel; panel = panel.parentElement.closest("details")) {
       if (!panel.open) {
         panel.open = true;
@@ -5516,11 +5550,13 @@ void main() {
     }
     if (reveal) requestAnimationFrame(() => target.scrollIntoView());
   }
+  selectTopic(chapters[0]);
   revealLinkedSection(location.hash);
   window.addEventListener("hashchange", () => revealLinkedSection(location.hash));
   document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link && link.hash === location.hash) revealLinkedSection(link.hash);
+    if (link) revealLinkedSection(link.hash);
   });
 })();
 </script>
