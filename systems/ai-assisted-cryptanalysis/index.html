@@ -685,6 +685,14 @@ footer a{color:#c7efca}
 <div class="evidence-panel" id="ecc-evidence" role="region" aria-labelledby="ecc-evidence-heading">
 <h3 id="ecc-evidence-heading">Was a 256-bit curve broken?</h3>
 <p class="plain-summary">The public disclosures leave the affected algorithms and key sizes unnamed. No curve in the table has a publicly demonstrated break tied to these disclosures as of 6 December 2026.</p>
+<details class="technique reader-detail" id="ecc-cube-root">
+<summary>What the cube-root claim on X means</summary>
+<div class="reader-detail-body">
+<p>On <time datetime="2026-12-04T18:38:32Z">4 December 2026</time>, <a href="https://x.com/nic_carter/status/2128921915037294766">Nic Carter discussed the cost on X</a> under a hypothesis from <a href="https://www.linkedin.com/posts/alfredmenezes_the-recent-nsa-statements-prioritize-the-share-7534562437266681856-ojvW/">cryptographer Alfred Menezes</a>. The usual generic estimate grows as the square root of the number of possible private keys, <strong>O(<var>n</var><sup>1/2</sup>)</strong>. The hypothesis is that an undisclosed method might grow as the cube root, <strong>O(<var>n</var><sup>1/3</sup>)</strong>.</p>
+<p>For P-256, that would take the rough operation count from <strong>2<sup>128</sup></strong> down to <strong>2<sup>85</sup></strong>. Those figures describe how the work scales. The actual cost, any setup, and whether the method would apply to Bitcoin’s secp256k1 are unknown. Menezes called it speculation, and neither public disclosure gives an algorithm or confirms that speedup.</p>
+<p class="refs"><a href="https://www.cryptrec.go.jp/exreport/cryptrec-ex-1054-2000.pdf#page=18">Square-root baseline (CRYPTREC §4.2)</a><a href="#nsa">2 December U.S. announcement</a><a href="#anthropic-openai-statement">5 December joint statement</a></p>
+</div>
+</details>
 <details class="technique reader-detail">
 <summary>Compare 256-bit curves, including SM2 and SM9</summary>
 <div class="reader-detail-body">
