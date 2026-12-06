@@ -775,7 +775,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </details>
 <details class="technique reader-detail digest-drawer">
-<summary>Compare key sizes, signature sizes, and measured speeds</summary>
+<summary>Compare key and signature sizes</summary>
 <div class="reader-detail-body">
 <h3 id="pqc-signatures">Signing a message or update</h3>
   <p>A private key signs a message. A public key checks the signature and detects changes. Switching from Ed25519 to ML-DSA-44 grows the signature from <strong>64 to 2,420 bytes</strong>, about <strong>38×</strong>. That matters when many signatures travel with certificates or are stored with records and updates.</p>
@@ -790,11 +790,18 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
         <tr class="pqc-new"><th scope="row">ML-DSA-44</th><td>1,312</td><td>2,560 expanded</td><td>2,420</td></tr>
         <tr class="pqc-new"><th scope="row">ML-DSA-65</th><td>1,952</td><td>4,032 expanded</td><td>3,309</td></tr>
         <tr class="pqc-new"><th scope="row">ML-DSA-87</th><td>2,592</td><td>4,896 expanded</td><td>4,627</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-128s</th><td>32</td><td>64</td><td>7,856</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-128f</th><td>32</td><td>64</td><td>17,088</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-192s</th><td>48</td><td>96</td><td>16,224</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-192f</th><td>48</td><td>96</td><td>35,664</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-256s</th><td>64</td><td>128</td><td>29,792</td></tr>
+        <tr class="pqc-new"><th scope="row">SLH-DSA-SHA2 / SHAKE-256f</th><td>64</td><td>128</td><td>49,856</td></tr>
       </tbody>
     </table>
   </div>
   <p class="pqc-note">Sizes exclude certificate wrappers and protocol fields. TLS encodes ECDSA signatures in variable-length DER, rather than as a fixed 64-byte pair. NIST permits storing a 32-byte seed for ML-DSA and deriving the expanded key when needed. The ML-DSA parameter sets are NIST categories 2, 3 and 5, respectively. These rows compare formats used in practice, with different security targets. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf">FIPS 204, table 2</a> · <a href="https://www.rfc-editor.org/rfc/rfc8032.html">Ed25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3">TLS signature encoding</a> · <a href="https://www.rfc-editor.org/rfc/rfc8017.html">RSA</a></p>
 
+<p class="pqc-note">SLH-DSA uses hash functions. Each row covers the SHA2 and SHAKE variants, which have the same sizes. The 128, 192 and 256 sets target NIST categories 1, 3 and 5. The “s” versions have smaller signatures, and the “f” versions favor faster signing. <a href="https://csrc.nist.gov/pubs/fips/205/final">NIST FIPS 205</a> · <a href="https://www.rfc-editor.org/rfc/rfc9958.html#section-11">RFC 9958, table 3</a></p>
   <h3 id="pqc-exchange">Establishing a shared secret</h3>
   <p>With classical Diffie–Hellman (DH), both sides send a public share and use the other side’s share to derive the same secret. With a <strong>key-encapsulation mechanism (KEM)</strong>, one side sends a public encapsulation key. The other creates a secret and sends back a ciphertext. The owner of the private key recovers the same secret from that ciphertext.</p>
   <div class="pqc-table-wrap pqc-size" role="region" tabindex="0" aria-label="Key exchange sizes, scroll horizontally if needed">
@@ -807,56 +814,12 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
         <tr class="pqc-new"><th scope="row">ML-KEM-512</th><td>800</td><td>768</td><td>1,568</td></tr>
         <tr class="pqc-new"><th scope="row">ML-KEM-768</th><td>1,184</td><td>1,088</td><td>2,272</td></tr>
         <tr class="pqc-new"><th scope="row">ML-KEM-1024</th><td>1,568</td><td>1,568</td><td>3,136</td></tr>
-        <tr class="pqc-new"><th scope="row">TLS hybrid X25519MLKEM768</th><td>1,216</td><td>1,120</td><td>2,336</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="pqc-note">These are one exchange’s share bytes, excluding certificates, TLS fields and packet headers. X25519 uses a 32-byte private input. Expanded ML-KEM decapsulation keys are 1,632, 2,400 and 3,168 bytes, respectively. Both X25519 and each ML-KEM parameter set produce a 32-byte result before the protocol derives traffic keys. In TLS the hybrid uses both secrets. The extra <strong>2,272 bytes</strong> can affect packet counts, without requiring an additional round trip when the client offers the matching share up front. The KEM establishes a secret. TLS separately authenticates the peer and uses symmetric encryption for application data. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203, table 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc7748.html">X25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc7919.html">Finite-field DH</a> · <a href="https://www.rfc-editor.org/rfc/rfc10024.html">TLS hybrid, §4</a></p>
+  <p class="pqc-note">These are one exchange’s share bytes, excluding certificates, TLS fields and packet headers. X25519 uses a 32-byte private input. Expanded ML-KEM decapsulation keys are 1,632, 2,400 and 3,168 bytes, respectively. Both X25519 and each ML-KEM parameter set produce a 32-byte result before the protocol derives traffic keys. The KEM establishes a secret. TLS separately authenticates the peer and uses symmetric encryption for application data. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf">FIPS 203, table 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc7748.html">X25519</a> · <a href="https://www.rfc-editor.org/rfc/rfc7919.html">Finite-field DH</a></p>
 
-  <h3 id="pqc-performance">What the CPU costs on one machine</h3>
-  <p>In this run, ML-DSA-44 signing took about <strong>16× as long</strong> as Ed25519 signing, while verification took about <strong>110 µs</strong> for each. For key exchange, a larger message can also affect connection setup, especially on slow or lossy links.</p>
-  <p class="pqc-note">Measured with OpenSSL 3.5.9 on one logical CPU of an AMD EPYC 9V74 host. Values are rounded microseconds per operation from a two-second benchmark per operation (lower is faster). Signing and verification use keys already in memory. This measures library calls with short inputs and excludes network, certificate parsing, device storage, HSMs and cloud API calls.</p>
-  <div class="pqc-bench">
-    <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Signature benchmark">
-      <table>
-        <caption>Sign and verify (µs)</caption>
-        <thead><tr><th scope="col">Algorithm</th><th scope="col">Sign</th><th scope="col">Verify</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">RSA-2048</th><td>252</td><td>17</td></tr>
-          <tr><th scope="row">ECDSA P-256</th><td>20</td><td>65</td></tr>
-          <tr><th scope="row">Ed25519</th><td>38</td><td>110</td></tr>
-          <tr class="pqc-new"><th scope="row">ML-DSA-44</th><td>608</td><td>111</td></tr>
-          <tr class="pqc-new"><th scope="row">ML-DSA-65</th><td>1,013</td><td>178</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="pqc-table-wrap" role="region" tabindex="0" aria-label="Key exchange benchmark">
-      <table>
-        <caption>Key exchange operations (µs)</caption>
-        <thead><tr><th scope="col">Operation</th><th scope="col">Time</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">3072-bit finite-field DH derive, one side</th><td>763</td></tr>
-          <tr><th scope="row">X25519 derive, one side</th><td>33</td></tr>
-          <tr class="pqc-new"><th scope="row">ML-KEM-768 key generation</th><td>44</td></tr>
-          <tr class="pqc-new"><th scope="row">ML-KEM-768 encapsulate</th><td>31</td></tr>
-          <tr class="pqc-new"><th scope="row">ML-KEM-768 decapsulate</th><td>47</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <p class="pqc-note">X25519 derives once on each side. The KEM example shows three different operations spread across two sides. These rows are per-operation measurements. A TLS connection also generates ephemeral keys, negotiates algorithms and validates certificates.</p>
-  <details class="technique reader-detail">
-    <summary>Reproduce the benchmark and see what to test in production</summary>
-    <div class="reader-detail-body">
-      <pre class="pqc-command"><code>taskset -c 0 openssl speed -elapsed -seconds 2 \
-  -signature-algorithms -kem-algorithms \
-  rsa2048 ecdsap256 ed25519 ecdhx25519 \
-  ML-DSA-44 ML-DSA-65 ML-KEM-768
-taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
-      <p>The table uses OpenSSL’s legacy RSA, ECDSA, Ed25519, finite-field DH and ECDH rows and its named ML-DSA and ML-KEM rows. It converts observed operations per second to microseconds per operation. Different libraries, CPU instruction sets, messages, signing randomness and hardware security modules can change the results.</p>
-      <p>Measure full handshakes under realistic packet loss and slow connections. Track negotiated groups, the share of sessions that fall back to classical exchange, p95 handshake latency, packet counts and failures. For signatures, measure signing and verification separately, and check full certificate-chain size, firmware space and support in old verifiers.</p>
-    </div>
-  </details>
+
 </div>
 </details>
 <details class="technique reader-detail digest-drawer">
