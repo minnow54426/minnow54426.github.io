@@ -233,10 +233,6 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .market-tooltip dl{display:grid;grid-template-columns:auto auto;gap:.13rem .65rem;margin:.28rem 0 0;font-size:.81rem}
 .market-tooltip dt{font-weight:400;color:#c5d7cf}
 .market-tooltip dd{color:#fff7e4;text-align:right;margin:0}
-.market-event-key{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.55rem;font-size:.93rem}
-.market-event-key li{display:flex;align-items:baseline;gap:.5rem}
-.market-event-key li>strong{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.8rem}
-.market-event-key time{font-weight:750}
 .market-table-scroll{max-width:100%;overflow-x:auto;margin:.95rem 0}
 .market-table-scroll:focus-visible{outline:2px solid #9e501e;outline-offset:3px}
 .market-data-table{min-width:37rem;table-layout:auto}
@@ -473,7 +469,10 @@ footer a{color:#c7efca}
 .editorial-hero .masthead{padding-block:.52rem;gap:.4rem 1.2rem}
 .masthead .site-name{font:650 .91rem/1.2 var(--mono);text-decoration:none;color:#d5ebdf;overflow-wrap:anywhere}
 .editorial-hero .masthead-links a{font-size:.95rem}
-.editorial-lead{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(19rem,.82fr);align-items:center;gap:clamp(1.5rem,5vw,4.2rem);padding-block:clamp(2.1rem,6vw,5.3rem) clamp(1.65rem,4vw,3.3rem)}
+.editorial-lead{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(19rem,.95fr);grid-template-areas:"title curve" "evidence curve";align-items:center;column-gap:clamp(1.5rem,5vw,4.2rem);row-gap:1.15rem;padding-block:clamp(2.1rem,6vw,5.3rem) clamp(1.65rem,4vw,3.3rem)}
+.digest-hero{grid-area:title}
+.editorial-lead .hero-plate{grid-area:curve;margin:0}
+.editorial-lead .reading-summary{grid-area:evidence}
 .digest-hero h1{max-width:12ch;font-size:clamp(3rem,7.3vw,6.9rem);line-height:.98;letter-spacing:-.058em}
 .digest-hero h1 span{display:block;color:#b9e9d0}
 .digest-hero .intro{max-width:40ch;margin-top:.85rem;color:#d8e8df}
@@ -509,14 +508,13 @@ footer a{color:#c7efca}
 .digest-drawer>summary{min-height:46px;padding:.62rem .82rem;color:var(--accent);background:transparent;font-size:1rem;font-weight:700}
 .digest-drawer>summary:hover,.digest-drawer[open]>summary{background:var(--soft)}
 .digest-drawer>div>article:first-child,.digest-drawer>div>.chapter-subsection:first-child{margin-top:0}
-.digest-drawer .hero-plate{width:min(100%,44rem);margin-inline:auto}
 .digest-drawer .pqc-roadmaps{width:100%}
 .digest-references{border-top:1px solid var(--rule);padding-top:1.15rem}
 .digest-references>p{margin:.55rem 0 .8rem}
 .digest-references .reader-detail-body>section+section{margin-top:1rem}
 .digest-references .reader-detail-body>section>h2{font-size:clamp(1.25rem,3vw,1.65rem)}
 @media(max-width:760px){
-  .editorial-lead{grid-template-columns:minmax(0,1fr);gap:1.15rem}
+  .editorial-lead{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "curve" "evidence";gap:1.15rem}
   .digest-shell main>section.digest-topic{grid-template-columns:minmax(0,1fr);row-gap:.88rem}
   .digest-nav{gap:.12rem .22rem}
   .digest-nav a{padding-inline:.48rem;font-size:.9rem}
@@ -540,6 +538,26 @@ footer a{color:#c7efca}
 <h1>AI and <span>Cryptography</span></h1>
 <p class="intro">What researchers demonstrated, what remains unverified, and how companies are moving to post-quantum cryptography.</p>
 </div>
+<figure class="hero-plate" id="cryptography-plate">
+<div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
+<canvas class="cover-curve" aria-hidden="true"></canvas>
+<canvas class="cover-construction" aria-hidden="true"></canvas>
+<button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
+<button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
+<span class="cover-marker cover-crossing" aria-hidden="true" hidden>C</span>
+<span class="cover-marker cover-sum" aria-hidden="true" hidden>A + B</span>
+</div>
+<figcaption class="cover-caption">
+<div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
+<p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
+<div class="cover-values" hidden>
+<output class="cover-intersection" aria-live="off"></output>
+<output class="cover-result" aria-live="off"></output>
+</div>
+<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
+<p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
+</figcaption>
+</figure>
 <section class="reading-summary" id="real-world" aria-labelledby="field-heading">
 <h2 id="field-heading">What the evidence shows</h2>
 <ul class="summary-points">
@@ -730,41 +748,6 @@ footer a{color:#c7efca}
   <div><dt>Total moved in the tracker snapshot</dt><dd>About 6,500 BTC</dd></div>
 </dl>
 <p>The transfers are consistent with a precautionary wallet move. The holders’ motives remain unknown.</p>
-<details class="technique reader-detail">
-<summary>Six verified transfers and counting method</summary>
-<div class="reader-detail-body">
-<p>Through block <strong>978,756</strong>, <i>The Defiant</i> found about <strong>4,900 BTC from 98 addresses</strong> in BTCparser. Counting the same kind of entries through block <strong>978,806</strong> brings the snapshot to <strong>75 addresses from 2009 and 55 from 2010</strong>. That is 27 entries on 3 December and 103 on 4 December. A single person can control many addresses.</p>
-<p>The first transfer checked here was recorded at <time datetime="2026-12-03T04:27:35Z"><strong>04:27 UTC on 3 December</strong></time> (12:27 in Shanghai), about 46 minutes after Matthew Prince’s post. The six transactions below each spent a <strong>50 BTC mining reward</strong> and sent the proceeds to a new address. The table links each original reward to its confirmed spend.</p>
-
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="Six verified transfers of early mining rewards">
-<table class="market-data-table">
-<caption>300 BTC in original mining rewards</caption>
-<thead><tr><th scope="col">Reward mined</th><th scope="col">Spent (UTC)</th><th scope="col">Reward</th><th scope="col">Transaction</th></tr></thead>
-<tbody>
-  <tr><th scope="row"><time datetime="2009-12-20">20 Dec 2009</time> · block 30,692</th><td><time datetime="2026-12-03T04:27:35Z">3 Dec 04:27</time> · block 978,573</td><td>50 BTC</td><td><a href="https://mempool.space/tx/c123066c94dab16ce63f845ab05623b98543fa2a8882c013a6ee9c37e7813efb" aria-label="View transaction c123066c in mempool.space">c123066c…</a></td></tr>
-  <tr><th scope="row"><time datetime="2009-12-17">17 Dec 2009</time> · block 30,102</th><td><time datetime="2026-12-03T04:50:00Z">3 Dec 04:50</time> · block 978,576</td><td>50 BTC</td><td><a href="https://mempool.space/tx/f6422ad64e4623109e10df6cc803530f808a0b6f544ca35df17526882dd2eb8a" aria-label="View transaction f6422ad6 in mempool.space">f6422ad6…</a></td></tr>
-  <tr><th scope="row"><time datetime="2010-01-01">1 Jan 2010</time> · block 32,552</th><td><time datetime="2026-12-03T05:28:32Z">3 Dec 05:28</time> · block 978,580</td><td>50 BTC</td><td><a href="https://mempool.space/tx/4d4007e5b4146259046335acf45e5b66264723cae842d35bb5e9aa5a96ad3a5e" aria-label="View transaction 4d4007e5 in mempool.space">4d4007e5…</a></td></tr>
-  <tr><th scope="row"><time datetime="2010-01-01">1 Jan 2010</time> · block 32,512</th><td><time datetime="2026-12-03T05:50:51Z">3 Dec 05:50</time> · block 978,583</td><td>50 BTC</td><td><a href="https://mempool.space/tx/7cf89236c67321d5b8017086ab7d9094e164307cb4e17ec55858a9e88c49fc8b" aria-label="View transaction 7cf89236 in mempool.space">7cf89236…</a></td></tr>
-  <tr><th scope="row"><time datetime="2009-12-20">20 Dec 2009</time> · block 30,629</th><td><time datetime="2026-12-03T05:59:02Z">3 Dec 05:59</time> · block 978,584</td><td>50 BTC</td><td><a href="https://mempool.space/tx/8d27b105b70a3cddd72d017118df01668ba07984b0e9159627bd4901b485c58b" aria-label="View transaction 8d27b105 in mempool.space">8d27b105…</a></td></tr>
-  <tr><th scope="row"><time datetime="2010-01-09">9 Jan 2010</time> · block 33,888</th><td><time datetime="2026-12-03T06:18:45Z">3 Dec 06:18</time> · block 978,586</td><td>50 BTC</td><td><a href="https://mempool.space/tx/b117b640cdc078b90eded0c9d45aab859ebeb4c7de1fa3dcd22ead94c635e7cb" aria-label="View transaction b117b640 in mempool.space">b117b640…</a></td></tr>
-</tbody>
-</table>
-</div>
-<p>The amount received can differ slightly from 50 BTC because of transaction fees and small extra inputs. Dates and times come from Bitcoin block timestamps.</p>
-</div>
-</details>
-
-<details class="technique reader-detail">
-<summary>Public-key exposure, interpretation, and sources</summary>
-<div class="reader-detail-body">
-<h4>Why the change matters for cryptography</h4>
-<p>The six original rewards used <strong>pay-to-public-key (P2PK)</strong>, which put the public key on the blockchain while the coins sat unspent. The new outputs use <strong>pay-to-witness-script-hash (P2WSH)</strong>, a SegWit format that records a short fingerprint of the spending rules. Those rules, which can include public keys, are revealed when the coins are spent. This can reduce how long a new key is exposed if it has never appeared elsewhere. The new addresses still use Bitcoin’s current signature methods.</p>
-<h4>What the transfers tell us</h4>
-<p>A precautionary wallet move fits the pattern, but the blockchain cannot tell us the holders’ motive. Bitquery found no known exchange destination in its earlier <strong>75-reward</strong> sample. That finding covers its sample only. The transactions establish movements of coins. They do not establish sales, theft, a break of Bitcoin’s signatures, or ownership by Satoshi Nakamoto. The timing alone cannot show that these moves caused Bitcoin’s price drop.</p>
-<p class="market-note">Tracker count includes outgoing BTCparser entries of approximately 50 BTC from addresses dated 2009 or 2010, from blocks 978,573 through 978,806. The six examples were verified individually. The tracker total is a snapshot of its watchlist.</p>
-<p class="refs"><a href="https://btcparser.com/1/">BTCparser’s public watchlist</a><a href="https://thedefiant.io/news/blockchains/about-4-900-btc-moves-from-2009-and-2010-addresses">The Defiant’s 98-address snapshot</a><a href="https://halvingreport.com/news/dormant-2009-bitcoin-300-btc-moves-2026">Original reporting on the six transactions</a><a href="https://bitquery.io/investigations/bitcoin-crash-quantum-warning-liquidations">Bitquery’s destination analysis</a><a href="https://bips.dev/141/">SegWit specification, BIP 141</a><a href="#bitcoin-price-data">Compare with the Bitcoin price chart</a></p>
-</div>
-</details>
 </section>
 <section class="results chapter-subsection" id="bitcoin-market" aria-labelledby="bitcoin-heading">
 <h3 id="bitcoin-heading">Bitcoin’s price after the warning</h3>
@@ -778,7 +761,7 @@ footer a{color:#c7efca}
 <div class="market-prices" id="bitcoin-price-data">
 <h4>Bitcoin’s price around the public statements</h4>
 <figure class="market-price-chart" id="bitcoin-price-chart" hidden>
-  <figcaption>Bitcoin on Coinbase <span>One-hour candlesticks (K-line) · USD · 2 December 12:00 to 5 December 01:00 UTC</span></figcaption>
+  <figcaption>Bitcoin on Coinbase <span>Hourly candlesticks · USD · 28 Nov 00:00 to 6 Dec 01:00 UTC</span></figcaption>
   <ul class="market-chart-legend" aria-label="Chart legend">
     <li class="market-series-up">Closed at or above the open</li>
     <li class="market-series-down">Closed below the open</li>
@@ -792,150 +775,9 @@ footer a{color:#c7efca}
   </div>
   <p class="market-chart-help" id="bitcoin-plot-help">Hover or tap a candle for all four prices. Use the arrow keys when the chart has focus.</p>
 </figure>
-<ol class="market-event-key" aria-label="Chart markers">
-  <li><strong>A</strong><div><a href="#nsa">Reuters reports the U.S. warning</a> · <time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time></div></li>
-  <li><strong>B</strong><div><a href="#cloudflare-response">Cloudflare CEO posts about RSA and ECC</a> · <time datetime="2026-12-03T03:41:49Z">3 Dec, 03:41 UTC</time></div></li>
-  <li><strong>C</strong><div><a href="#dormant-bitcoin">An early mining reward moves</a> · <time datetime="2026-12-03T04:27:35Z">3 Dec, 04:27 UTC</time></div></li>
-</ol>
-<details class="technique reader-detail">
-<summary>Chart guide, event timeline, and price data</summary>
-<div class="reader-detail-body">
-<p class="market-chart-help">The candle body spans the opening and closing prices. Its thin line reaches the hour’s high and low. The 4 December 23:00 UTC candle shows the <strong>$41,679.00</strong> low at the bottom of its lower wick.</p><ol class="market-event-key" aria-label="News and Bitcoin transfers marked on the chart">
-  <li><strong>A</strong><div><time datetime="2026-12-02T16:27:16Z">2 Dec, 16:27 UTC</time> <a href="https://www.reuters.com/legal/litigation/us-says-ai-advances-do-not-pose-immediate-widespread-threat-encryption-2026-12-02/">Reuters reported the U.S. warning.</a> The agencies’ statement is dated 2 December. This timestamp is when Reuters published its coverage. The agencies did not name a specific curve.</div></li>
-  <li><strong>B</strong><div><time datetime="2026-12-03T03:41:49Z">3 Dec, 03:41 UTC</time> <a href="https://x.com/eastdakota/status/2128333858798186982">Cloudflare CEO Matthew Prince said to assume RSA and elliptic curves were affected.</a> He later described the briefing as separate from the earlier announcement. <a href="#cloudflare-response">Read his posts and Cloudflare’s response</a>.</div></li>
-  <li><strong>C</strong><div><time datetime="2026-12-03T04:27:35Z">3 Dec, 04:27 UTC</time> <a href="#dormant-bitcoin">An early 50 BTC mining reward moved for the first time.</a> This is the earliest transfer checked for this activity.</div></li>
-</ol>
-<details>
-<summary>See five-minute prices around each news event</summary>
-<p>The shaded row contains the public timestamp. Its open and close are the first and last recorded trade prices for that five-minute window. The table does not identify the price at the exact second of publication.</p>
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="A · Reuters report at 16:27 UTC">
-<table class="market-data-table">
-<caption>A · Reuters report at 16:27 UTC</caption>
-<thead><tr><th scope="col">Start (UTC)</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">BTC traded</th></tr></thead>
-<tbody>
-  <tr><th scope="row"><time datetime="2026-12-02T16:10:00Z">02 Dec 16:10</time></th><td>$59,711.50</td><td>$59,777.55</td><td>$59,656.48</td><td>$59,659.52</td><td>29.12</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:15:00Z">02 Dec 16:15</time></th><td>$59,662.14</td><td>$59,735.47</td><td>$59,574.11</td><td>$59,589.77</td><td>25.13</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:20:00Z">02 Dec 16:20</time></th><td>$59,589.78</td><td>$59,596.76</td><td>$59,494.06</td><td>$59,494.07</td><td>16.10</td></tr>
-  <tr class="market-event-row"><th scope="row"><time datetime="2026-12-02T16:25:00Z">02 Dec 16:25</time></th><td>$59,490.49</td><td>$59,564.23</td><td>$59,448.72</td><td>$59,528.70</td><td>17.85</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:30:00Z">02 Dec 16:30</time></th><td>$59,529.03</td><td>$59,581.28</td><td>$59,495.06</td><td>$59,581.28</td><td>22.04</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:35:00Z">02 Dec 16:35</time></th><td>$59,581.28</td><td>$59,581.28</td><td>$59,480.25</td><td>$59,487.98</td><td>12.08</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:40:00Z">02 Dec 16:40</time></th><td>$59,487.99</td><td>$59,739.61</td><td>$59,487.98</td><td>$59,707.20</td><td>56.17</td></tr>
-</tbody>
-</table>
+<p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-11-28T00:00:00Z&amp;end=2026-12-06T01:00:00Z">Source: Coinbase BTC-USD</a></p>
 </div>
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="B · Cloudflare CEO post at 03:41 UTC">
-<table class="market-data-table">
-<caption>B · Cloudflare CEO post at 03:41 UTC</caption>
-<thead><tr><th scope="col">Start (UTC)</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">BTC traded</th></tr></thead>
-<tbody>
-  <tr><th scope="row"><time datetime="2026-12-03T03:25:00Z">03 Dec 03:25</time></th><td>$59,316.54</td><td>$59,325.93</td><td>$59,244.33</td><td>$59,255.05</td><td>21.17</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:30:00Z">03 Dec 03:30</time></th><td>$59,255.05</td><td>$59,284.40</td><td>$59,212.96</td><td>$59,252.60</td><td>16.98</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:35:00Z">03 Dec 03:35</time></th><td>$59,254.00</td><td>$59,331.37</td><td>$59,230.90</td><td>$59,329.82</td><td>30.71</td></tr>
-  <tr class="market-event-row"><th scope="row"><time datetime="2026-12-03T03:40:00Z">03 Dec 03:40</time></th><td>$59,332.09</td><td>$59,337.98</td><td>$59,268.56</td><td>$59,287.70</td><td>17.80</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:45:00Z">03 Dec 03:45</time></th><td>$59,287.70</td><td>$59,342.74</td><td>$59,255.82</td><td>$59,325.95</td><td>32.32</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:50:00Z">03 Dec 03:50</time></th><td>$59,325.95</td><td>$59,352.31</td><td>$59,179.83</td><td>$59,189.86</td><td>28.00</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:55:00Z">03 Dec 03:55</time></th><td>$59,189.86</td><td>$59,299.50</td><td>$59,188.22</td><td>$59,297.85</td><td>42.22</td></tr>
-</tbody>
-</table>
-</div>
-</details>
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="Key Bitcoin prices around the warning">
-<table class="market-checkpoints">
-<caption>How the selloff unfolded</caption>
-<thead><tr><th scope="col">Time (UTC)</th><th scope="col">BTC price</th><th scope="col">What happened</th></tr></thead>
-<tbody>
-  <tr><th scope="row">2 Dec 16:25–16:30</th><td>$59,490.49 → $59,528.70</td><td>Up 0.06% in the five minutes containing the Reuters report.</td></tr>
-  <tr><th scope="row">3 Dec 03:40–03:45</th><td>$59,332.09 → $59,287.70</td><td>Down 0.07% in the five minutes containing Prince’s post.</td></tr>
-  <tr><th scope="row">3 Dec 09:00–10:00</th><td>$55,785.71 → $52,908.51</td><td>The price fell 5.16% in this hour. About 6,118 BTC traded on Coinbase.</td></tr>
-  <tr><th scope="row">3 Dec 12:55–13:00</th><td>$50,730.05</td><td>The day’s Coinbase low, down 14.45% from the 04:00 opening price of $59,297.86.</td></tr>
-  <tr><th scope="row">3 Dec 16:00</th><td>$54,602.01</td><td>Opening price after a partial rebound of 7.63% from the low.</td></tr>
-  <tr><th scope="row">3 Dec 21:00</th><td>$52,449.00</td><td>The hour opened 11.5% below the 04:00 opening price.</td></tr>
-  <tr><th scope="row">4 Dec 12:00</th><td>$51,028.47</td><td>The hour opened above $51,000 before the next leg of the selloff.</td></tr>
-  <tr><th scope="row">4 Dec 18:00–19:00</th><td>$50,078.24 → $48,918.23</td><td>Coinbase’s BTC–USD price fell below $50,000.</td></tr>
-  <tr><th scope="row">4 Dec 23:05–23:10</th><td>$41,679.00</td><td>Lowest trade in the chart window, down 21.0% from the 4 December opening price. About 10,962 BTC traded during the 23:00 hour.</td></tr>
-  <tr><th scope="row">5 Dec 01:00</th><td>$43,929.26</td><td>Opening price at the end of the chart, 5.4% above the low.</td></tr>
-</tbody>
-</table>
-</div>
-<details>
-<summary>See all 61 completed hours of prices and trading volume</summary>
-<p>Each row covers the hour starting at the time shown. “BTC traded” counts the amount bought and sold on Coinbase’s BTC–USD market. Add eight hours for Shanghai time.</p>
-<div class="market-table-scroll" tabindex="0" role="region" aria-label="Coinbase BTC–USD · 2–5 December 2026">
-<table class="market-data-table">
-<caption>Coinbase BTC–USD · 2–5 December 2026</caption>
-<thead><tr><th scope="col">Start (UTC)</th><th scope="col">Open</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">BTC traded</th></tr></thead>
-<tbody>
-  <tr><th scope="row"><time datetime="2026-12-02T12:00:00Z">02 Dec 12:00</time></th><td>$59,955.42</td><td>$60,085.36</td><td>$59,867.79</td><td>$59,950.00</td><td>370.96</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T13:00:00Z">02 Dec 13:00</time></th><td>$59,949.99</td><td>$59,957.85</td><td>$59,701.95</td><td>$59,773.14</td><td>436.64</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T14:00:00Z">02 Dec 14:00</time></th><td>$59,773.42</td><td>$59,856.62</td><td>$59,141.67</td><td>$59,537.44</td><td>1,165.21</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T15:00:00Z">02 Dec 15:00</time></th><td>$59,537.43</td><td>$59,682.25</td><td>$59,147.72</td><td>$59,638.32</td><td>742.83</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T16:00:00Z">02 Dec 16:00</time></th><td>$59,638.32</td><td>$60,138.08</td><td>$59,448.72</td><td>$59,684.06</td><td>532.39</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T17:00:00Z">02 Dec 17:00</time></th><td>$59,683.68</td><td>$59,708.64</td><td>$59,288.34</td><td>$59,491.74</td><td>806.79</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T18:00:00Z">02 Dec 18:00</time></th><td>$59,490.02</td><td>$59,543.81</td><td>$59,263.33</td><td>$59,336.57</td><td>260.08</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T19:00:00Z">02 Dec 19:00</time></th><td>$59,336.56</td><td>$59,778.17</td><td>$59,327.93</td><td>$59,733.30</td><td>376.81</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T20:00:00Z">02 Dec 20:00</time></th><td>$59,733.30</td><td>$59,779.54</td><td>$59,568.09</td><td>$59,582.48</td><td>362.43</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T21:00:00Z">02 Dec 21:00</time></th><td>$59,582.48</td><td>$59,588.26</td><td>$58,866.63</td><td>$59,090.88</td><td>857.70</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T22:00:00Z">02 Dec 22:00</time></th><td>$59,090.88</td><td>$59,371.68</td><td>$59,084.34</td><td>$59,135.62</td><td>309.62</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-02T23:00:00Z">02 Dec 23:00</time></th><td>$59,135.62</td><td>$59,167.24</td><td>$58,714.77</td><td>$58,856.59</td><td>442.26</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T00:00:00Z">03 Dec 00:00</time></th><td>$58,857.37</td><td>$59,209.99</td><td>$58,857.37</td><td>$59,188.26</td><td>284.49</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T01:00:00Z">03 Dec 01:00</time></th><td>$59,188.70</td><td>$59,547.30</td><td>$59,045.26</td><td>$59,452.25</td><td>381.85</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T02:00:00Z">03 Dec 02:00</time></th><td>$59,452.25</td><td>$59,565.32</td><td>$59,208.95</td><td>$59,233.40</td><td>208.69</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T03:00:00Z">03 Dec 03:00</time></th><td>$59,233.40</td><td>$59,376.46</td><td>$59,179.83</td><td>$59,297.85</td><td>399.92</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T04:00:00Z">03 Dec 04:00</time></th><td>$59,297.86</td><td>$59,374.66</td><td>$58,577.25</td><td>$58,616.48</td><td>530.72</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T05:00:00Z">03 Dec 05:00</time></th><td>$58,615.86</td><td>$58,699.36</td><td>$56,729.64</td><td>$56,732.49</td><td>2,956.53</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T06:00:00Z">03 Dec 06:00</time></th><td>$56,731.40</td><td>$57,521.80</td><td>$56,000.00</td><td>$56,888.68</td><td>3,292.21</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T07:00:00Z">03 Dec 07:00</time></th><td>$56,886.35</td><td>$57,024.84</td><td>$55,763.00</td><td>$56,057.38</td><td>2,602.96</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T08:00:00Z">03 Dec 08:00</time></th><td>$56,057.38</td><td>$56,354.90</td><td>$55,784.52</td><td>$55,785.92</td><td>1,857.77</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T09:00:00Z">03 Dec 09:00</time></th><td>$55,785.71</td><td>$55,882.64</td><td>$52,033.31</td><td>$52,908.51</td><td>6,118.44</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T10:00:00Z">03 Dec 10:00</time></th><td>$52,909.19</td><td>$53,919.76</td><td>$52,691.33</td><td>$52,798.50</td><td>3,300.42</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T11:00:00Z">03 Dec 11:00</time></th><td>$52,795.56</td><td>$53,082.74</td><td>$52,325.19</td><td>$52,392.65</td><td>3,177.58</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T12:00:00Z">03 Dec 12:00</time></th><td>$52,398.04</td><td>$52,470.35</td><td>$50,730.05</td><td>$51,294.88</td><td>5,470.82</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T13:00:00Z">03 Dec 13:00</time></th><td>$51,300.00</td><td>$52,712.36</td><td>$51,232.40</td><td>$52,391.46</td><td>5,328.61</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T14:00:00Z">03 Dec 14:00</time></th><td>$52,388.90</td><td>$53,684.35</td><td>$52,108.83</td><td>$52,712.81</td><td>5,881.50</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T15:00:00Z">03 Dec 15:00</time></th><td>$52,707.83</td><td>$54,729.23</td><td>$52,391.86</td><td>$54,603.11</td><td>4,775.97</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T16:00:00Z">03 Dec 16:00</time></th><td>$54,602.01</td><td>$55,003.61</td><td>$53,935.98</td><td>$53,991.08</td><td>3,621.19</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T17:00:00Z">03 Dec 17:00</time></th><td>$53,991.09</td><td>$54,173.20</td><td>$52,722.72</td><td>$52,733.76</td><td>3,602.92</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T18:00:00Z">03 Dec 18:00</time></th><td>$52,733.76</td><td>$52,784.00</td><td>$51,398.92</td><td>$51,768.79</td><td>4,623.56</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T19:00:00Z">03 Dec 19:00</time></th><td>$51,763.36</td><td>$51,994.54</td><td>$50,895.57</td><td>$51,261.12</td><td>2,995.26</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T20:00:00Z">03 Dec 20:00</time></th><td>$51,263.18</td><td>$53,392.82</td><td>$51,074.31</td><td>$52,449.77</td><td>5,204.31</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T21:00:00Z">03 Dec 21:00</time></th><td>$52,449.00</td><td>$54,468.04</td><td>$51,902.06</td><td>$53,658.91</td><td>4,052.69</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T22:00:00Z">03 Dec 22:00</time></th><td>$53,658.91</td><td>$54,262.74</td><td>$53,408.50</td><td>$53,629.11</td><td>1,597.84</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-03T23:00:00Z">03 Dec 23:00</time></th><td>$53,629.07</td><td>$53,725.45</td><td>$52,612.83</td><td>$52,752.73</td><td>2,065.86</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T00:00:00Z">04 Dec 00:00</time></th><td>$52,753.08</td><td>$53,403.77</td><td>$52,493.51</td><td>$52,776.37</td><td>1,299.83</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T01:00:00Z">04 Dec 01:00</time></th><td>$52,777.43</td><td>$53,527.59</td><td>$52,239.54</td><td>$52,435.41</td><td>1,208.45</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T02:00:00Z">04 Dec 02:00</time></th><td>$52,441.30</td><td>$52,590.87</td><td>$51,646.41</td><td>$51,908.77</td><td>1,314.46</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T03:00:00Z">04 Dec 03:00</time></th><td>$51,908.78</td><td>$52,567.84</td><td>$51,907.61</td><td>$51,941.53</td><td>878.07</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T04:00:00Z">04 Dec 04:00</time></th><td>$51,941.53</td><td>$52,104.38</td><td>$51,550.01</td><td>$51,557.53</td><td>1,347.30</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T05:00:00Z">04 Dec 05:00</time></th><td>$51,557.54</td><td>$51,845.45</td><td>$51,281.64</td><td>$51,420.03</td><td>1,140.42</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T06:00:00Z">04 Dec 06:00</time></th><td>$51,419.01</td><td>$52,564.63</td><td>$51,182.37</td><td>$51,380.09</td><td>1,234.40</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T07:00:00Z">04 Dec 07:00</time></th><td>$51,380.09</td><td>$51,518.66</td><td>$50,084.16</td><td>$50,508.95</td><td>2,821.72</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T08:00:00Z">04 Dec 08:00</time></th><td>$50,508.39</td><td>$51,551.81</td><td>$50,001.00</td><td>$51,069.12</td><td>2,078.92</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T09:00:00Z">04 Dec 09:00</time></th><td>$51,066.35</td><td>$51,165.32</td><td>$50,330.05</td><td>$50,409.74</td><td>1,077.28</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T10:00:00Z">04 Dec 10:00</time></th><td>$50,406.15</td><td>$51,799.00</td><td>$50,291.45</td><td>$51,163.35</td><td>1,265.64</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T11:00:00Z">04 Dec 11:00</time></th><td>$51,169.28</td><td>$51,341.20</td><td>$50,873.40</td><td>$51,029.68</td><td>841.10</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T12:00:00Z">04 Dec 12:00</time></th><td>$51,028.47</td><td>$52,468.56</td><td>$50,970.90</td><td>$51,894.45</td><td>1,080.56</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T13:00:00Z">04 Dec 13:00</time></th><td>$51,893.39</td><td>$52,686.05</td><td>$51,667.37</td><td>$51,795.84</td><td>1,436.74</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T14:00:00Z">04 Dec 14:00</time></th><td>$51,797.77</td><td>$52,235.83</td><td>$50,947.05</td><td>$51,394.40</td><td>2,347.65</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T15:00:00Z">04 Dec 15:00</time></th><td>$51,394.41</td><td>$51,640.22</td><td>$50,641.32</td><td>$51,057.58</td><td>2,830.02</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T16:00:00Z">04 Dec 16:00</time></th><td>$51,053.62</td><td>$51,389.00</td><td>$50,465.69</td><td>$50,611.21</td><td>2,735.80</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T17:00:00Z">04 Dec 17:00</time></th><td>$50,611.21</td><td>$50,742.28</td><td>$50,005.00</td><td>$50,078.25</td><td>2,588.63</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T18:00:00Z">04 Dec 18:00</time></th><td>$50,078.24</td><td>$50,178.69</td><td>$48,824.21</td><td>$48,918.23</td><td>5,496.16</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T19:00:00Z">04 Dec 19:00</time></th><td>$48,917.52</td><td>$49,630.52</td><td>$48,533.00</td><td>$48,678.00</td><td>3,977.59</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T20:00:00Z">04 Dec 20:00</time></th><td>$48,678.00</td><td>$48,858.27</td><td>$47,410.00</td><td>$48,707.14</td><td>7,108.03</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T21:00:00Z">04 Dec 21:00</time></th><td>$48,707.17</td><td>$48,795.41</td><td>$47,722.47</td><td>$47,968.98</td><td>3,922.04</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T22:00:00Z">04 Dec 22:00</time></th><td>$47,966.71</td><td>$48,664.10</td><td>$44,700.00</td><td>$45,944.17</td><td>7,682.39</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-04T23:00:00Z">04 Dec 23:00</time></th><td>$45,937.68</td><td>$46,111.15</td><td>$41,679.00</td><td>$45,442.63</td><td>10,961.86</td></tr>
-  <tr><th scope="row"><time datetime="2026-12-05T00:00:00Z">05 Dec 00:00</time></th><td>$45,429.12</td><td>$45,871.34</td><td>$43,843.01</td><td>$43,927.23</td><td>4,683.75</td></tr>
-</tbody>
-</table>
-</div>
-</details>
-<p class="market-note">Coinbase prices cover a single exchange. Reuters reported Bitcoin trading at $50,861 at one point on 3 December. The two sources can capture different prices or moments in the same selloff.</p>
-<p class="refs"><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600&amp;start=2026-12-02T12:00:00Z&amp;end=2026-12-05T01:00:00Z">Coinbase hourly data</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-02T16:00:00Z&amp;end=2026-12-02T17:00:00Z">Coinbase around the Reuters report</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T03:15:00Z&amp;end=2026-12-03T04:15:00Z">Coinbase around the Cloudflare post</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-03T12:00:00Z&amp;end=2026-12-03T13:00:00Z">Coinbase around the 3 Dec low</a><a href="https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&amp;start=2026-12-04T22:00:00Z&amp;end=2026-12-05T00:00:00Z">Coinbase around the 4 Dec low</a></p>
-</div>
-</details>
-</div>
-<script type="application/json" id="bitcoin-price-series">{"events":[[1796228836,"A"],[1796269309,"B"],[1796272055,"C"]],"candles":[[1796212800,59955.42,60085.36,59867.79,59950.0],[1796216400,59949.99,59957.85,59701.95,59773.14],[1796220000,59773.42,59856.62,59141.67,59537.44],[1796223600,59537.43,59682.25,59147.72,59638.32],[1796227200,59638.32,60138.08,59448.72,59684.06],[1796230800,59683.68,59708.64,59288.34,59491.74],[1796234400,59490.02,59543.81,59263.33,59336.57],[1796238000,59336.56,59778.17,59327.93,59733.3],[1796241600,59733.3,59779.54,59568.09,59582.48],[1796245200,59582.48,59588.26,58866.63,59090.88],[1796248800,59090.88,59371.68,59084.34,59135.62],[1796252400,59135.62,59167.24,58714.77,58856.59],[1796256000,58857.37,59209.99,58857.37,59188.26],[1796259600,59188.7,59547.3,59045.26,59452.25],[1796263200,59452.25,59565.32,59208.95,59233.4],[1796266800,59233.4,59376.46,59179.83,59297.85],[1796270400,59297.86,59374.66,58577.25,58616.48],[1796274000,58615.86,58699.36,56729.64,56732.49],[1796277600,56731.4,57521.8,56000.0,56888.68],[1796281200,56886.35,57024.84,55763.0,56057.38],[1796284800,56057.38,56354.9,55784.52,55785.92],[1796288400,55785.71,55882.64,52033.31,52908.51],[1796292000,52909.19,53919.76,52691.33,52798.5],[1796295600,52795.56,53082.74,52325.19,52392.65],[1796299200,52398.04,52470.35,50730.05,51294.88],[1796302800,51300,52712.36,51232.4,52391.46],[1796306400,52388.9,53684.35,52108.83,52712.81],[1796310000,52707.83,54729.23,52391.86,54603.11],[1796313600,54602.01,55003.61,53935.98,53991.08],[1796317200,53991.09,54173.2,52722.72,52733.76],[1796320800,52733.76,52784.0,51398.92,51768.79],[1796324400,51763.36,51994.54,50895.57,51261.12],[1796328000,51263.18,53392.82,51074.31,52449.77],[1796331600,52449,54468.04,51902.06,53658.91],[1796335200,53658.91,54262.74,53408.5,53629.11],[1796338800,53629.07,53725.45,52612.83,52752.73],[1796342400,52753.08,53403.77,52493.51,52776.37],[1796346000,52777.43,53527.59,52239.54,52435.41],[1796349600,52441.3,52590.87,51646.41,51908.77],[1796353200,51908.78,52567.84,51907.61,51941.53],[1796356800,51941.53,52104.38,51550.01,51557.53],[1796360400,51557.54,51845.45,51281.64,51420.03],[1796364000,51419.01,52564.63,51182.37,51380.09],[1796367600,51380.09,51518.66,50084.16,50508.95],[1796371200,50508.39,51551.81,50001.0,51069.12],[1796374800,51066.35,51165.32,50330.05,50409.74],[1796378400,50406.15,51799.0,50291.45,51163.35],[1796382000,51169.28,51341.2,50873.4,51029.68],[1796385600,51028.47,52468.56,50970.9,51894.45],[1796389200,51893.39,52686.05,51667.37,51795.84],[1796392800,51797.77,52235.83,50947.05,51394.4],[1796396400,51394.41,51640.22,50641.32,51057.58],[1796400000,51053.62,51389.0,50465.69,50611.21],[1796403600,50611.21,50742.28,50005.0,50078.25],[1796407200,50078.24,50178.69,48824.21,48918.23],[1796410800,48917.52,49630.52,48533.0,48678.0],[1796414400,48678,48858.27,47410.0,48707.14],[1796418000,48707.17,48795.41,47722.47,47968.98],[1796421600,47966.71,48664.1,44700.0,45944.17],[1796425200,45937.68,46111.15,41679.0,45442.63],[1796428800,45429.12,45871.34,43843.01,43927.23]]}</script>
+<script type="application/json" id="bitcoin-price-series">{"candles":[[1795824000,59858.49,59957.81,59832.62,59833.81],[1795827600,59833.81,60158.79,59767.57,60119.76],[1795831200,60119.76,60200,59848.8,59887.6],[1795834800,59887.6,59991.59,59821.64,59955.69],[1795838400,59955.68,60012.3,59858.21,59925.6],[1795842000,59925.61,59925.61,59537.17,59670.47],[1795845600,59670.48,59844.87,59584.4,59683.21],[1795849200,59683.21,59807.73,59124.4,59775.52],[1795852800,59771.92,59796.06,59445.19,59505.39],[1795856400,59505.39,59599.93,59454.56,59526.24],[1795860000,59525.87,59525.87,58996,59193.51],[1795863600,59193.51,59237.16,59021.06,59176.49],[1795867200,59176.49,59340.74,59133.57,59149.75],[1795870800,59149.75,59305.23,58877.67,59043.91],[1795874400,59043.91,59393.39,59038.33,59263.43],[1795878000,59263.44,59520,59161.71,59446.4],[1795881600,59446.4,59616.58,59335.24,59532.24],[1795885200,59532.24,59653.1,58850.73,59342.94],[1795888800,59342.94,59461.85,59294.68,59428.31],[1795892400,59428.31,59454.49,59171.33,59292.03],[1795896000,59292.03,59329.81,59180.29,59257.56],[1795899600,59257.56,59286.98,59107.2,59239.51],[1795903200,59239.52,59394.46,59201.43,59362.49],[1795906800,59365.12,59406.58,59288.07,59315.85],[1795910400,59315.85,59315.86,59119.08,59182.64],[1795914000,59182.63,59224.41,59076.79,59180.7],[1795917600,59180.71,59343.61,59170.37,59291.48],[1795921200,59291.49,59373.43,59182.46,59237.45],[1795924800,59238.63,59301.19,59203.91,59270.08],[1795928400,59270.09,59561.54,59254.54,59514.06],[1795932000,59514.06,59559.89,59389.27,59402.84],[1795935600,59402.83,59581.9,59269.54,59314.89],[1795939200,59314.89,59314.89,58406.86,58665.91],[1795942800,58665.91,58847.09,58400.62,58583.15],[1795946400,58582.8,58592.7,58200.35,58451.67],[1795950000,58453.32,59132.58,58435.58,59028.52],[1795953600,59029.9,59111.93,58648.79,58894.26],[1795957200,58894.26,60033.66,58799.78,59618.67],[1795960800,59618.67,60123.24,59505.96,59860.31],[1795964400,59860.31,59998.99,59751.79,59913.28],[1795968000,59913.28,60069.8,59811.91,60039.51],[1795971600,60039.5,60153.3,59754.69,59996.3],[1795975200,59995.05,60927.99,59931.66,60562.58],[1795978800,60562.52,60657.21,60270.61,60391.73],[1795982400,60391.73,60481.37,60111.79,60162.09],[1795986000,60162.09,60162.1,59156.83,59429.79],[1795989600,59429.79,59501.72,59129.72,59321.54],[1795993200,59321.3,59987.4,58707,59938.8],[1795996800,59936.62,60168.77,59775.35,60120.98],[1796000400,60119.77,60377.16,59560.87,59850.8],[1796004000,59850.8,60529.04,59749.36,60344.69],[1796007600,60342.27,60566.41,60203.43,60358.29],[1796011200,60358.3,60456.64,60135.1,60253.83],[1796014800,60253.83,60551.26,59965.01,60026.66],[1796018400,60026.66,60123.34,59865.13,59987.12],[1796022000,59988.87,60016.38,59438.09,59621.06],[1796025600,59621.06,59773.01,59314.15,59481.57],[1796029200,59481.32,59484.95,59168.52,59192.12],[1796032800,59192.12,59655.67,59159.34,59614.16],[1796036400,59614.16,59709.81,59272,59295.34],[1796040000,59296.54,59848.49,58907.96,59525.03],[1796043600,59525.03,59652.62,59026.51,59092.11],[1796047200,59092.11,59498.22,58600,59017.29],[1796050800,59014.4,59082.01,58376.77,58813.38],[1796054400,58813.2,59196.7,58641.02,58877.15],[1796058000,58877.14,59398.8,58780,58846.24],[1796061600,58846.23,58854.36,58200,58200],[1796065200,58205.79,58307.44,57951.86,58013.15],[1796068800,58013.15,58308.92,57776.64,58224.61],[1796072400,58223.44,58939,58180.75,58918.69],[1796076000,58925.27,59373.06,58706.95,59245.53],[1796079600,59245.85,59746.32,59146.02,59539.5],[1796083200,59539.81,59598.19,59218.25,59454.9],[1796086800,59440.1,59467.17,59188.94,59316.1],[1796090400,59316.1,60473.98,59270.5,60154.46],[1796094000,60154.46,60538.34,60130.8,60481.57],[1796097600,60481.57,60565.96,60229.3,60474.36],[1796101200,60474.36,60679.3,60322.07,60364.86],[1796104800,60364.86,60560.98,60162,60498.76],[1796108400,60499.58,60675.72,60392.28,60624.63],[1796112000,60624.58,60937.78,60503.63,60831.42],[1796115600,60831.42,61221.18,60738.68,60890.99],[1796119200,60890.99,61292.12,60855.86,61230.6],[1796122800,61230.6,61435.11,61129.73,61153.93],[1796126400,61153.94,61335.04,61083.15,61143.08],[1796130000,61143.07,61154.53,60555.52,60582.83],[1796133600,60582.82,61255.19,60069.69,61024.73],[1796137200,61025.43,61117.54,60375.37,60970.14],[1796140800,60969.75,61082.06,60507.21,60660.97],[1796144400,60660.5,60834.54,60415.02,60438.91],[1796148000,60438.91,60911.1,60275.54,60701.63],[1796151600,60702.46,60828.18,60570.18,60595.48],[1796155200,60595.5,60624.76,60356.76,60419.92],[1796158800,60417.54,60453.64,60131.08,60327.64],[1796162400,60327.95,60334.02,59573.59,59806.25],[1796166000,59806.25,59921.19,59477.01,59626.54],[1796169600,59627.3,59823.28,59520.23,59797.6],[1796173200,59797.6,59806,59562.81,59645.23],[1796176800,59645.24,60054.19,59530.42,59723.33],[1796180400,59723.58,59895.28,59450.45,59787.76],[1796184000,59787.76,60217.2,59751.9,60073.9],[1796187600,60073.91,60184.99,59734.12,59847.01],[1796191200,59846.93,59910.01,59687.77,59813.23],[1796194800,59813.23,60188,59606.3,60115.7],[1796198400,60112.87,60671.97,59888.79,60012.76],[1796202000,60013.79,60014.48,59574.07,59635.58],[1796205600,59635.58,59681.47,59501.55,59567.37],[1796209200,59567.37,60043.84,59554.94,59955.42],[1796212800,59955.42,60085.36,59867.79,59950],[1796216400,59949.99,59957.85,59701.95,59773.14],[1796220000,59773.42,59856.62,59141.67,59537.44],[1796223600,59537.43,59682.25,59147.72,59638.32],[1796227200,59638.32,60138.08,59448.72,59684.06],[1796230800,59683.68,59708.64,59288.34,59491.74],[1796234400,59490.02,59543.81,59263.33,59336.57],[1796238000,59336.56,59778.17,59327.93,59733.3],[1796241600,59733.3,59779.54,59568.09,59582.48],[1796245200,59582.48,59588.26,58866.63,59090.88],[1796248800,59090.88,59371.68,59084.34,59135.62],[1796252400,59135.62,59167.24,58714.77,58856.59],[1796256000,58857.37,59209.99,58857.37,59188.26],[1796259600,59188.7,59547.3,59045.26,59452.25],[1796263200,59452.25,59565.32,59208.95,59233.4],[1796266800,59233.4,59376.46,59179.83,59297.85],[1796270400,59297.86,59374.66,58577.25,58616.48],[1796274000,58615.86,58699.36,56729.64,56732.49],[1796277600,56731.4,57521.8,56000,56888.68],[1796281200,56886.35,57024.84,55763,56057.38],[1796284800,56057.38,56354.9,55784.52,55785.92],[1796288400,55785.71,55882.64,52033.31,52908.51],[1796292000,52909.19,53919.76,52691.33,52798.5],[1796295600,52795.56,53082.74,52325.19,52392.65],[1796299200,52398.04,52470.35,50730.05,51294.88],[1796302800,51300,52712.36,51232.4,52391.46],[1796306400,52388.9,53684.35,52108.83,52712.81],[1796310000,52707.83,54729.23,52391.86,54603.11],[1796313600,54602.01,55003.61,53935.98,53991.08],[1796317200,53991.09,54173.2,52722.72,52733.76],[1796320800,52733.76,52784,51398.92,51768.79],[1796324400,51763.36,51994.54,50895.57,51261.12],[1796328000,51263.18,53392.82,51074.31,52449.77],[1796331600,52449,54468.04,51902.06,53658.91],[1796335200,53658.91,54262.74,53408.5,53629.11],[1796338800,53629.07,53725.45,52612.83,52752.73],[1796342400,52753.08,53403.77,52493.51,52776.37],[1796346000,52777.43,53527.59,52239.54,52435.41],[1796349600,52441.3,52590.87,51646.41,51908.77],[1796353200,51908.78,52567.84,51907.61,51941.53],[1796356800,51941.53,52104.38,51550.01,51557.53],[1796360400,51557.54,51845.45,51281.64,51420.03],[1796364000,51419.01,52564.63,51182.37,51380.09],[1796367600,51380.09,51518.66,50084.16,50508.95],[1796371200,50508.39,51551.81,50001,51069.12],[1796374800,51066.35,51165.32,50330.05,50409.74],[1796378400,50406.15,51799,50291.45,51163.35],[1796382000,51169.28,51341.2,50873.4,51029.68],[1796385600,51028.47,52468.56,50970.9,51894.45],[1796389200,51893.39,52686.05,51667.37,51795.84],[1796392800,51797.77,52235.83,50947.05,51394.4],[1796396400,51394.41,51640.22,50641.32,51057.58],[1796400000,51053.62,51389,50465.69,50611.21],[1796403600,50611.21,50742.28,50005,50078.25],[1796407200,50078.24,50178.69,48824.21,48918.23],[1796410800,48917.52,49630.52,48533,48678],[1796414400,48678,48858.27,47410,48707.14],[1796418000,48707.17,48795.41,47722.47,47968.98],[1796421600,47966.71,48664.1,44700,45944.17],[1796425200,45937.68,46111.15,41679,45442.63],[1796428800,45429.12,45871.34,43843.01,43927.23],[1796432400,43929.26,44739.36,42999,43294.61],[1796436000,43291.08,44953.57,43057.57,43931.35],[1796439600,43932.62,44528.81,43539.46,44048.32],[1796443200,44048.32,44852.98,43918.26,44493.48],[1796446800,44489.97,45175.46,44123.67,44230.25],[1796450400,44227.54,45099.45,44159.8,44876.52],[1796454000,44876.52,45237.76,44621.66,44760.13],[1796457600,44758.4,45340.02,44569.61,45125.27],[1796461200,45126.42,45144.34,44175.7,44279.29],[1796464800,44278.74,44874.18,41928.6,44049.86],[1796468400,44050.27,44390.91,42866.14,43397.46],[1796472000,43398.44,43400.74,41122.29,41257.02],[1796475600,41258.72,42613.32,40810.66,42200.82],[1796479200,42200.82,43854.77,42109.99,42884.46],[1796482800,42884.46,43080.47,41962.65,42209.26],[1796486400,42212.33,43411.38,41938.94,43292.81],[1796490000,43303.64,44936.97,42769.21,44344.19],[1796493600,44344.19,44590.92,43222.85,43516.65],[1796497200,43518.06,43526.67,42686.63,43142.42],[1796500800,43142.42,43506.17,43018.85,43165.47],[1796504400,43165.47,43885.89,43094.01,43602.64],[1796508000,43602.63,43964.72,42726.05,42833.53],[1796511600,42833.53,43121.06,42481.53,43023.47],[1796515200,43021.46,43356.84,42967.54,43066.3]]}</script>
 
 <details class="technique reader-detail">
 <summary>Market context and reporting</summary>
@@ -948,31 +790,6 @@ footer a{color:#c7efca}
 </div>
 </details>
 </section>
-</div>
-</details>
-<details class="technique reader-detail digest-drawer">
-<summary>Try adding points on Bitcoin’s curve</summary>
-<div class="reader-detail-body">
-<figure class="hero-plate" id="cryptography-plate">
-<div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
-<canvas class="cover-curve" aria-hidden="true"></canvas>
-<canvas class="cover-construction" aria-hidden="true"></canvas>
-<button class="cover-point" data-point="A" type="button" aria-label="Move point A along the curve" hidden>A</button>
-<button class="cover-point" data-point="B" type="button" aria-label="Move point B along the curve" hidden>B</button>
-<span class="cover-marker cover-crossing" aria-hidden="true" hidden>C</span>
-<span class="cover-marker cover-sum" aria-hidden="true" hidden>A + B</span>
-</div>
-<figcaption class="cover-caption">
-<div class="cover-title"><a href="https://www.secg.org/sec2-v2.pdf#page=13">Bitcoin’s secp256k1</a><strong>y² = x³ + 7</strong></div>
-<p class="cover-note" id="cover-note">The smooth curve shows the equation over real numbers. Bitcoin uses discrete points with coordinates calculated modulo a prime.</p>
-<div class="cover-values" hidden>
-<output class="cover-intersection" aria-live="off"></output>
-<output class="cover-result" aria-live="off"></output>
-</div>
-<div class="cover-controls"><span class="cover-instructions" id="cover-instructions" hidden>Drag A or B along the curve, or select a point and use the arrow keys.</span><div class="cover-actions"><button class="cover-reset" data-fit-sum type="button" hidden>Fit sum</button><button class="cover-reset" data-reset type="button" hidden>Reset</button></div></div>
-<p class="cover-note">C is the line’s third intersection with the curve. Reflect C across the horizontal axis to get A + B.</p>
-</figcaption>
-</figure>
 </div>
 </details>
 </div>
@@ -5146,7 +4963,7 @@ void main() {
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const { candles, events } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
+  const { candles } = JSON.parse(document.getElementById("bitcoin-price-series").textContent);
   const tooltip = figure.querySelector(".market-tooltip");
   const tooltipTime = tooltip.querySelector("time");
   const tooltipValues = tooltip.querySelectorAll("dd");
@@ -5157,6 +4974,7 @@ void main() {
   const hours = new Intl.DateTimeFormat("en-GB", {
     timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
   });
+  const dates = new Intl.DateTimeFormat("en-GB", {timeZone:"UTC", day:"numeric", month:"short"});
   const first = candles[0][0];
   const last = candles.at(-1)[0] + period;
   const step = 5000;
@@ -5167,7 +4985,7 @@ void main() {
   function plotArea(width, height) {
     const left = 49;
     const right = width - 10;
-    const yTop = 31;
+    const yTop = 18;
     const yBottom = height - 29;
     const x = time => left + (time - first) / (last - first) * (right - left);
     const y = price => yBottom - (price - bottom) / (top - bottom) * (yBottom - yTop);
@@ -5206,23 +5024,16 @@ void main() {
       context.fillText("$" + price / 1000 + "k", left - 6, y(price));
     }
 
+    const day = 24 * period;
+    const tickSpacing = Math.ceil((last - first) / day / Math.max(1, Math.floor((right - left) / 58)));
+    context.textAlign = "left";
+    context.fillText(dates.format(first * 1000), left, yBottom + 16);
     context.textAlign = "center";
-    for (const hour of [0, 12, 36, 60]) {
-      const [time] = candles[hour];
-      const label = hours.format(time * 1000).split(",")[0];
-      context.textAlign = hour === 60 ? "right" : "center";
-      context.fillText(label, x(time), yBottom + 16);
+    for (let time = Math.ceil(first / day) * day + tickSpacing * day; time < last; time += tickSpacing * day) {
+      if (right - x(time) > 58) context.fillText(dates.format(time * 1000), x(time), yBottom + 16);
     }
-
-    context.textAlign = "center";
-    context.setLineDash([4, 4]);
-    for (const [time, label] of events) {
-      const isTransfer = label === "C";
-      context.strokeStyle = context.fillStyle = isTransfer ? "#a6e5cb" : "#cbbff4";
-      line(x(time), yTop - 6, x(time), yBottom);
-      context.fillText(label, x(time), yTop - (isTransfer ? 27 : 13));
-    }
-    context.setLineDash([]);
+    context.textAlign = "right";
+    context.fillText(dates.format((last - period) * 1000), right, yBottom + 16);
 
     const candleWidth = Math.min(10, (right - left) / candles.length * .72);
     const selectedX = x(candles[selected][0] + period / 2);
