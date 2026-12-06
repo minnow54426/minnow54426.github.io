@@ -675,7 +675,7 @@ footer a{color:#c7efca}
 <details class="technique reader-detail">
 <summary>Compare 256-bit curves, including SM2 and SM9</summary>
 <div class="reader-detail-body">
-<p>This table covers commonly used 256-bit curves, nearby 254- and 255-bit curves, and selected research curves. <a href="https://words.filippo.io/nsa-advisory/">Cryptographer Filippo Valsorda</a> flagged P-256 and the Curve25519 family in his reading of the NSA advisory. <strong>No public break shown</strong> describes the evidence for these disclosures. The full impact on each curve remains unknown.</p>
+<p>This table covers six curve forms near 256 bits, including Bitcoin’s secp256k1 and the curves used by SM2 and SM9. <a href="https://words.filippo.io/nsa-advisory/">Cryptographer Filippo Valsorda</a> flagged P-256 and the Curve25519 family in his reading of the NSA advisory. <strong>No public break shown</strong> describes the evidence for these disclosures. The full impact on each curve remains unknown.</p>
 <p>Each equation uses arithmetic modulo <var>p</var>, so numbers wrap around after reaching <var>p</var>. The equation and <var>p</var> can both differ between curves of the same size. A prefix of <code>0x</code> marks a number written in hexadecimal.</p>
 <div class="comparison-scroll">
 <table class="comparison curve-comparison" id="curve-comparison" role="table">
@@ -718,64 +718,9 @@ footer a{color:#c7efca}
       <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
       <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ + 5</span><small>Base curve for G₁<br>p = <code>0xb640000002a3a6f1d603ab4ff58ec74521f2934b1a7aeedbe56f9b27e351457d</code></small></td>
     </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">brainpoolP256r1</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Brainpool specification, RFC 5639<small><a href="https://www.rfc-editor.org/rfc/rfc5639.html#section-3.4">RFC 5639 §3.4</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ + ax + b</span><small>p = <code>0xa9fb57dba1eea9bc3e660a909d838d726e3bf623d52620282013481d1f6e5377</code><br>a = <code>0x7d5a0975fc2c3057eef67530417affe7fb8055c126dc5c6ce94a4b44f330b5d9</code><br>b = <code>0x26dc5c6ce94a4b44f330b5d9bbd77cbf958416295cf7e1ce6bccdc18ff8c07b6</code></small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">brainpoolP256t1</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Brainpool specification, equivalent form of P256r1<small><a href="https://www.rfc-editor.org/rfc/rfc5639.html#section-3.4">RFC 5639 §3.4</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ − 3x + b</span><small>p = <code>0xa9fb57dba1eea9bc3e660a909d838d726e3bf623d52620282013481d1f6e5377</code><br>b = <code>0x662c61c430d84ea4fe66a7733d0b76b7bf93ebc4af2f49256ae58101fee92b04</code></small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">FRP256v1</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>French ANSSI national specification<small><a href="https://github.com/ANSSI-FR/libecc/blob/master/src/curves/known/ec_params_frp256v1.h">ANSSI parameters</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ − 3x + b</span><small>p = <code>0xf1fd178c0b3ad58f10126de8ce42435b3961adbcabc8ca6de8fcf353d86e9c03</code><br>b = <code>0xee353fca5428a9300d4aba754a44c00fdfec0c9ae4b1a1803075ed967b7bb73f</code></small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">numsp256d1</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Research proposal in an expired Internet-Draft<small><a href="https://datatracker.ietf.org/doc/html/draft-black-numscurves-02">NUMS curve draft</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ − 3x + 152961</span><small>p = 2²⁵⁶ − 189</small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">numsp256t1</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Research proposal in an expired Internet-Draft<small><a href="https://datatracker.ietf.org/doc/html/draft-black-numscurves-02">NUMS curve draft</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">−x² + y² = 1 + 15342x²y²</span><small>p = 2²⁵⁶ − 189</small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">BN254 (Ethereum alt_bn128)</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Ethereum protocol specification, EIP-197<small><a href="https://eips.ethereum.org/EIPS/eip-197#specification">EIP-197</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ + 3</span><small>Base curve for G₁<br>p = <code>21888242871839275222246405745257275088696311157297823662689037894645226208583</code></small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">Jubjub</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Zcash Sapling protocol curve<small><a href="https://zips.z.cash/protocol/protocol.pdf">Jubjub specification</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">−x² + y² = 1 + dx²y²</span><small>p = <code>0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001</code><br>d = −10240/10241</small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">Pallas</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Zcash Orchard proof-system curve<small><a href="https://github.com/zcash/pasta_curves#curve-descriptions">Pasta curve parameters</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ + 5</span><small>p = <code>0x40000000000000000000000000000000224698fc094cf91b992d30ed00000001</code></small></td>
-    </tr>
-    <tr role="row">
-      <th scope="row" role="rowheader">Vesta</th>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Class</span>Zcash Orchard proof-system curve<small><a href="https://github.com/zcash/pasta_curves#curve-descriptions">Pasta curve parameters</a></small></td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Security finding</span>No public break shown</td>
-      <td role="cell"><span class="compact-label" aria-hidden="true">Equation</span><span class="curve-equation">y² = x³ + 5</span><small>p = <code>0x40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001</code></small></td>
-    </tr>
   </tbody>
 </table>
 </div>
-<p>X25519 is a key agreement function on Curve25519. Ed25519 is a signature scheme using the related Edwards form. Ristretto255 builds a group from the same family. SM2 and SM9 use different curves. SM3 is a hash function and SM4 is a block cipher.</p>
 <p class="refs"><a href="#nsa">2 December U.S. announcement</a><a href="#anthropic-openai-statement">5 December joint statement</a><a href="https://bips.dev/340/">Bitcoin’s secp256k1 signature specification</a></p>
 </div>
 </details>
