@@ -201,12 +201,6 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem}
 .rsa-reality{margin:.95rem 0 1.2rem;padding:clamp(1rem,3vw,1.45rem);background:#faf7ee;border:1px solid #ded3b8;border-top:3px solid #c49849;border-radius:.38rem;scroll-margin-top:1rem}
 .rsa-reality>h3{font-size:clamp(1.45rem,3vw,2.2rem);margin:0 0 .5rem}
 .rsa-reality>p{max-width:78ch}
-.rsa-reality-points{max-width:88ch;margin:0;padding-inline-start:1.25rem}
-.rsa-reality-points>li{padding-inline-start:.2rem}
-.rsa-reality-points>li+li{border-top:1px solid var(--rule);margin-top:.75rem;padding-top:.75rem}
-.rsa-reality-points>li::marker{color:var(--accent)}
-.rsa-reality-points h4{margin:0 0 .2rem;color:var(--accent);font-size:1rem}
-.rsa-reality-points p{margin:0}
 .rsa-reality .refs{margin-top:.8rem}
 .rsa-reality .reading-note{color:var(--muted);font-size:.88rem;margin-top:.9rem}
 
@@ -489,44 +483,72 @@ footer a{color:#c7efca}
 }
 .editorial-hero .reading-summary h2{font-size:clamp(1.55rem,3vw,2.25rem);margin-bottom:.5rem;color:#fffef1}
 .editorial-hero .reading-summary p{font-size:1rem;color:#dce9e2}
-.evidence-link{display:inline-flex;margin-top:.58rem;padding-block:.28rem;color:#c7f2d7;font-weight:700}
-.digest-nav{display:flex;flex-wrap:wrap;gap:.12rem .58rem;border-top:1px solid #b6d9c05e;padding-block:.6rem .75rem}
-.digest-nav a{display:inline-flex;align-items:center;min-height:44px;padding:.25rem .67rem;color:#f3f9f0;text-decoration:none;font-weight:650;font-size:.96rem;border-radius:.3rem}
-.digest-nav a:hover{background:#d5edde2c}
-.editorial-hero a:focus-visible{outline-color:#f3ca81}
-.wrap.digest-shell{display:block;padding-block:clamp(.75rem,3.5vw,2.25rem) 2.5rem}
-.digest-shell main>section.digest-topic{
-  margin:0;padding-block:clamp(1.45rem,3vw,2.8rem);
-  border-top:1px solid var(--rule)
+.digest-nav{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;
+  border-top:1px solid #b6d9c05e;padding-block:.85rem 1.1rem
 }
-.digest-shell main>section.digest-topic:first-child{border-top:0}
-.topic-title{border-inline-start:4px solid var(--chapter-rule);padding-inline-start:.85rem;margin-bottom:clamp(.9rem,2vw,1.35rem)}
-.topic-title h2,.digest-references h2{font-size:clamp(1.8rem,4vw,2.75rem);line-height:1.07;margin-bottom:0}
-.summary-points{margin:0;padding-inline-start:1.28rem}
-.topic-intro>.summary-points{max-width:90ch}
-.summary-points>li+li{margin-top:.45rem}
-.topic-intro .summary-points>li::marker{color:var(--chapter-rule)}
-.reading-summary .summary-points>li::marker{color:#aad8bf}
+.digest-nav a{
+  display:flex;align-items:center;min-height:44px;padding:.55rem .85rem;
+  color:#f3f9f0;background:#b9e9d011;border:1px solid #b9e9d048;border-radius:.55rem;
+  text-decoration:none;font-weight:700;font-size:.96rem;line-height:1.3
+}
+.digest-nav a:hover{background:#d5edde2c;border-color:#b9e9d0}
+.editorial-hero a:focus-visible{outline-color:#f3ca81}
+.wrap.digest-shell{display:block;padding-block:clamp(1.2rem,3.5vw,2.6rem) 2.5rem}
+.digest-shell main>section.digest-topic{
+  margin:0 0 clamp(1.05rem,2.8vw,2rem);
+  padding:clamp(1rem,3vw,2rem);
+  border:1px solid var(--rule);border-top:3px solid var(--chapter-rule);
+  border-radius:clamp(.65rem,1.5vw,1rem);
+  background:linear-gradient(158deg,var(--chapter-background),var(--paper) 57%);
+  box-shadow:0 10px 28px #193a2310
+}
+.topic-title{margin:0 0 clamp(.95rem,2vw,1.45rem)}
+.topic-title h2{font-size:clamp(1.85rem,4vw,3rem);line-height:1.07;margin:0}
+.point-cards{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;
+  list-style:none;margin:0;padding:0
+}
+.point-cards>li{
+  min-width:0;overflow-wrap:anywhere;padding:clamp(.85rem,2vw,1.2rem);
+  background:var(--card);border:1px solid var(--rule);border-top:2px solid var(--chapter-rule);
+  border-radius:.6rem;box-shadow:0 3px 10px #193a2309
+}
+.point-cards .point-label,.rsa-reality-points h4{
+  display:block;margin:0 0 .4rem;color:var(--accent);
+  font-size:1rem;line-height:1.35;font-weight:780
+}
+.point-cards p{margin:0;line-height:1.57}
+.reading-summary .point-cards>li{background:#142d29;border-color:#8dc6ad62}
+.reading-summary .point-label{color:#b9e9d0}
 .topic-drawers{margin-top:clamp(.95rem,2vw,1.4rem)}
-.digest-drawer{margin-block:.48rem;border:1px solid var(--rule);border-radius:.45rem;background:var(--card)}
-.digest-drawer>summary{min-height:46px;padding:.62rem .82rem;color:var(--accent);background:transparent;font-size:1rem;font-weight:700}
+.pqc-statement{margin-top:clamp(1.35rem,3vw,2.25rem)}
+.pqc-statement>h3{margin-bottom:.85rem}
+.digest-drawer{margin-block:.55rem;border:1px solid var(--rule);border-radius:.6rem;background:var(--card)}
+.digest-drawer>summary{min-height:46px;padding:.7rem .9rem;color:var(--accent);background:transparent;font-size:1rem;font-weight:700}
 .digest-drawer>summary:hover,.digest-drawer[open]>summary{background:var(--soft)}
 .digest-drawer>div>article:first-child,.digest-drawer>div>.chapter-subsection:first-child{margin-top:0}
 .digest-drawer .pqc-roadmaps{width:100%}
-.digest-references{border-top:1px solid var(--rule);padding-top:1.15rem}
-.digest-references>p{margin:.55rem 0 .8rem}
-.digest-references .reader-detail-body>section+section{margin-top:1rem}
-.digest-references .reader-detail-body>section>h2{font-size:clamp(1.25rem,3vw,1.65rem)}
+@media(min-width:660px){
+  .topic-intro>.point-cards,.pqc-statement>.point-cards,.rsa-reality-points{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic-intro>.point-cards>li:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(min-width:1000px){
+  .chapter-rsa .topic-intro>.point-cards,.chapter-ecc .topic-intro>.point-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chapter-rsa .topic-intro>.point-cards>li:last-child,.chapter-ecc .topic-intro>.point-cards>li:last-child{grid-column:auto}
+}
 @media(max-width:760px){
   .editorial-lead{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "curve" "evidence";gap:1.15rem}
-  .digest-nav{gap:.12rem .22rem}
-  .digest-nav a{padding-inline:.48rem;font-size:.9rem}
+  .digest-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .digest-nav a{padding-inline:.65rem}
 }
 @media print{
   .digest-nav,.editorial-hero .masthead,.editorial-hero::before{display:none}
   .editorial-lead{display:block}
-  .editorial-hero .reading-summary{background:#fff;box-shadow:none}
-  .editorial-hero .reading-summary h2,.editorial-hero .reading-summary p,.evidence-link{color:#111}
+  .editorial-hero .reading-summary,.editorial-hero .reading-summary .point-cards>li{background:#fff;box-shadow:none}
+  .editorial-hero .reading-summary h2,.editorial-hero .reading-summary p,.editorial-hero .reading-summary .point-label{color:#111}
+  .digest-shell main>section.digest-topic{background:#fff;box-shadow:none}
+  .point-cards>li{break-inside:avoid;box-shadow:none}
 }
 </style>
 </head>
@@ -563,15 +585,14 @@ footer a{color:#c7efca}
 </figure>
 <section class="reading-summary" id="real-world" aria-labelledby="field-heading">
 <h2 id="field-heading">What the evidence shows</h2>
-<ul class="summary-points">
-  <li>AI helped researchers improve some attacks, including an RSA lab test.</li>
-  <li>So far, public evidence hasn’t shown a practical break of RSA-2048, Bitcoin’s signing curve, or today’s standard lattice-based algorithms.</li>
+<ul class="summary-points point-cards" role="list">
+  <li><strong class="point-label">What improved</strong><p>AI helped researchers improve some attacks, including an RSA lab test.</p></li>
+  <li><strong class="point-label">Where the evidence stops</strong><p>So far, public evidence hasn’t shown a practical break of RSA-2048, Bitcoin’s signing curve, or today’s standard lattice-based algorithms.</p></li>
 </ul>
-<a class="evidence-link" href="#real-world-details">Compare the evidence</a>
 </section>
 </div>
 <nav class="digest-nav" aria-label="On this page">
-<a href="#rsa">RSA</a><a href="#ecc">Elliptic curves</a><a href="#lattices">Lattices</a><a href="#pqc-migration">PQC migration</a><a href="#reference-details">References</a>
+<a href="#rsa">RSA</a><a href="#ecc">Elliptic curves</a><a href="#lattices">Lattices</a><a href="#pqc-migration">PQC migration</a>
 </nav>
 </div>
 </header>
@@ -581,10 +602,10 @@ footer a{color:#c7efca}
 <div class="topic-title"><h2 id="rsa-heading">RSA</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
-<ul class="summary-points">
-  <li>AI helped factor smaller challenge numbers.</li>
-  <li>DeepMind showed a faster way to forge a signature in a lab test with access to an RSA-1024 signer. In a separate study, it estimated that after a large shared setup, factoring each additional 1024-bit RSA key would take <strong>1/58 of the usual computing work</strong>.</li>
-  <li>A few hundred CPU cores would still be far too slow to break a single RSA-1024 key using the estimate on this page.</li>
+<ul class="summary-points point-cards" role="list">
+  <li><strong class="point-label">Smaller challenge numbers</strong><p>AI helped factor smaller challenge numbers.</p></li>
+  <li><strong class="point-label">DeepMind’s two results</strong><p>DeepMind showed a faster way to forge a signature in a lab test with access to an RSA-1024 signer. In a separate study, it estimated that after a large shared setup, factoring each additional 1024-bit RSA key would take <strong>1/58 of the usual computing work</strong>.</p></li>
+  <li><strong class="point-label">One key on 500 cores</strong><p>A few hundred CPU cores would still be far too slow to break a single RSA-1024 key using the estimate on this page.</p></li>
 </ul>
 </div>
 <div class="topic-drawers">
@@ -609,7 +630,7 @@ footer a{color:#c7efca}
 <details class="technique reader-detail">
 <summary>500-core estimate, storage assumptions, and lab benchmark</summary>
 <div class="reader-detail-body">
-<ul class="rsa-reality-points">
+<ul class="rsa-reality-points point-cards" role="list">
   <li>
     <h4>500-core estimate for one key</h4>
     <p>Factoring the RSA-1024 example was estimated at <strong>500,000–1,000,000 CPU-core-years</strong>. With 500 cores running at the assumed speed and no time lost coordinating them, that works out to <strong>1,000–2,000 years</strong>.</p>
@@ -663,10 +684,10 @@ footer a{color:#c7efca}
 <div class="topic-title"><h2 id="ecc-heading">Elliptic curves and Bitcoin</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
-<ul class="summary-points">
-  <li><strong>2 December.</strong> U.S. agencies said AI labs found weaknesses in some cryptography and urged a faster transition. The public statement left the affected algorithms unnamed.</li>
-  <li><strong>5 December.</strong> Anthropic and OpenAI said their models independently found weaknesses in the math behind some internet cryptography and that the U.S. cited those findings in its 2 December announcement. They said NIST’s post-quantum standards were unaffected and moved up their own switch to the first half of 2027, with critical systems finishing sooner. <a href="#anthropic-openai-statement">See the joint statement summary</a>.</li>
-  <li>Bitcoin’s price fell and some long-dormant coins moved around the time of the announcements, with no public evidence of a break of Bitcoin’s secp256k1 curve. <a href="#curve-comparison">Compare the curves</a>.</li>
+<ul class="summary-points point-cards" role="list">
+  <li><strong class="point-label">2 December</strong><p>U.S. agencies said AI labs found weaknesses in some cryptography and urged a faster transition. The public statement left the affected algorithms unnamed.</p></li>
+  <li><strong class="point-label">5 December</strong><p>Anthropic and OpenAI said their models independently found weaknesses in the math behind some internet cryptography and that the U.S. cited those findings in its 2 December announcement. They said NIST’s post-quantum standards were unaffected and moved up their own switch to the first half of 2027, with critical systems finishing sooner. <a href="#anthropic-openai-statement">See the joint statement summary</a>.</p></li>
+  <li><strong class="point-label">Bitcoin</strong><p>Bitcoin’s price fell and some long-dormant coins moved around the time of the announcements, with no public evidence of a break of Bitcoin’s secp256k1 curve. <a href="#curve-comparison">Compare the curves</a>.</p></li>
 </ul>
 </div>
 <div class="topic-drawers">
@@ -853,9 +874,9 @@ footer a{color:#c7efca}
 <div class="topic-title"><h2 id="lattices-heading">Lattice cryptography</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
-<ul class="summary-points">
-  <li>Anthropic found a quantum method that scales better for some very large math problems.</li>
-  <li>Independent reviewers estimated it would take far more work than existing methods at today’s ML-KEM and ML-DSA settings.</li>
+<ul class="summary-points point-cards" role="list">
+  <li><strong class="point-label">Where the method improves</strong><p>Anthropic found a quantum method that scales better for some very large math problems.</p></li>
+  <li><strong class="point-label">What it means for today’s standards</strong><p>Independent reviewers estimated it would take far more work than existing methods at today’s ML-KEM and ML-DSA settings.</p></li>
 </ul>
 </div>
 <div class="topic-drawers">
@@ -906,21 +927,21 @@ footer a{color:#c7efca}
 <div class="topic-title"><h2 id="pqc-heading">The move to post-quantum cryptography</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
-<ul class="summary-points">
-  <li>Companies are upgrading how connections establish secrets and how users and devices check signatures. Those two changes can roll out at different speeds.</li>
-  <li><strong>Company targets.</strong> Cloudflare targets the end of 2027. Google and Microsoft have scoped 2029 targets.</li>
-  <li><strong>Signatures.</strong> Ed25519 uses 64 bytes per signature. ML-DSA-44 uses 2,420 bytes.</li>
-  <li><strong>TLS key exchange.</strong> X25519 uses 64 bytes for its two key shares. The X25519 and ML-KEM-768 hybrid uses 2,336 bytes.</li>
-  <li><strong>X Money.</strong> The company says its browser connections use hybrid key exchange and classical P-384 certificates. <a href="https://x.com/xmoney/status/2129282497926283285">Original X Money post</a>.</li>
+<ul class="summary-points point-cards" role="list">
+  <li><strong class="point-label">Two upgrades</strong><p>Companies are upgrading how connections establish secrets and how users and devices check signatures. Those two changes can roll out at different speeds.</p></li>
+  <li><strong class="point-label">Company targets</strong><p>Cloudflare targets the end of 2027. Google and Microsoft have scoped 2029 targets.</p></li>
+  <li><strong class="point-label">Signatures</strong><p>Ed25519 uses 64 bytes per signature. ML-DSA-44 uses 2,420 bytes.</p></li>
+  <li><strong class="point-label">TLS key exchange</strong><p>X25519 uses 64 bytes for its two key shares. The X25519 and ML-KEM-768 hybrid uses 2,336 bytes.</p></li>
+  <li><strong class="point-label">X Money</strong><p>The company says its browser connections use hybrid key exchange and classical P-384 certificates. <a href="https://x.com/xmoney/status/2129282497926283285">Original X Money post</a>.</p></li>
 </ul>
 </div>
 <section class="pqc-statement" aria-labelledby="anthropic-openai-statement">
   <h3 id="anthropic-openai-statement">Anthropic and OpenAI’s joint statement</h3>
-  <ul class="summary-points">
-    <li><strong>What they found.</strong> Both labs independently discovered weaknesses in the math behind some existing cryptography while testing unreleased models.</li>
-    <li><strong>Who they told.</strong> Both reported their findings to the U.S. government, which referred to them in its 2 December announcement.</li>
-    <li><strong>What’s affected.</strong> The labs said NIST’s post-quantum standards are unaffected. They described these findings as separate from Anthropic’s published lattice research.</li>
-    <li><strong>What they’re changing.</strong> Both moved their own migration target to the first half of 2027, with critical systems scheduled to finish earlier.</li>
+  <ul class="summary-points point-cards" role="list">
+    <li><strong class="point-label">What they found</strong><p>Both labs independently discovered weaknesses in the math behind some existing cryptography while testing unreleased models.</p></li>
+    <li><strong class="point-label">Who they told</strong><p>Both reported their findings to the U.S. government, which referred to them in its 2 December announcement.</p></li>
+    <li><strong class="point-label">What’s affected</strong><p>The labs said NIST’s post-quantum standards are unaffected. They described these findings as separate from Anthropic’s published lattice research.</p></li>
+    <li><strong class="point-label">What they’re changing</strong><p>Both moved their own migration target to the first half of 2027, with critical systems scheduled to finish earlier.</p></li>
   </ul>
   <p class="refs"><a href="https://www.anthropic.com/news/joint-statement-cryptography">Original joint statement on Anthropic’s blog</a></p>
   <details class="technique reader-detail digest-drawer">
@@ -1065,89 +1086,6 @@ taskset -c 0 openssl speed -elapsed -seconds 2 ffdh3072</code></pre>
 </details>
 </div>
 </div>
-</section>
-<section class="digest-references" aria-labelledby="references-heading">
-<h2 id="references-heading">References and background</h2>
-<p><a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI’s 5 December joint statement</a></p>
-<details class="technique reader-detail digest-drawer" id="real-world-details">
-<summary>Compare the real-world evidence</summary>
-<div class="reader-detail-body">
-<ul class="field-list">
-<li>
-<h3><a href="#rsa-signature-benchmark">RSA signature forgery</a></h3>
-<p class="field-status">Worked on a real device in a lab test</p>
-<p>The researchers briefly had access to a device that keeps its signing key locked inside but can sign numbers on request. After about four billion requests and a large amount of computing work, they made a fake signature while the key stayed inside the device. DeepMind later ran the same test with less computing work. Someone who only knows a website’s public RSA key cannot use that key to ask the device to sign things.</p>
-<p class="refs"><a href="https://eprint.iacr.org/2026/2131">Shea et al., hardware experiment</a><a href="https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf">DeepMind, follow-up benchmark (PDF)</a></p>
-</li>
-<li>
-<h3><a href="#rsa-500-cores">RSA batch factoring</a></h3>
-<p class="field-status">Estimated savings when attacking many keys</p>
-<p>This method could save work when attacking many older RSA keys of the same size, but first it needs a large amount of computing work and storage that all the attacks can share. The authors calculated the savings on paper. They did not build the new method or show it breaking keys in use.</p>
-<p class="refs"><a href="https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf">DeepMind, Fan Factories, scope and memory discussion (PDF)</a></p>
-</li>
-<li>
-<h3><a href="#module-lwe">Quantum attacks on grid-based cryptography</a></h3>
-<p class="field-status">A better method on paper that still costs too much</p>
-<p>The new method saves work for some math problems when one part of the grid gets very large. At the sizes used by today’s ML-KEM and ML-DSA standards, independent reviewers found that it would take far more work than earlier attacks. It would also need a very large quantum computer.</p>
-<p class="refs"><a href="https://cirg.org/statements/1/">CIRG, independent assessment for ML-KEM and ML-DSA</a></p>
-</li>
-<li>
-<h3><a href="#nsa">U.S. NSA announcement</a></h3>
-<p class="field-status">A company changed its plans after the announcement</p>
-<p>U.S. agencies said AI companies had privately shared findings about some ways people protect data today. The agencies said there was no immediate widespread threat, but gave no details about which methods or key sizes were affected. Cloudflare cited the statement and its own review when it moved its goal of finishing its upgrade to quantum-resistant protection from 2029 to 2027.</p>
-<p class="refs"><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">Joint U.S. statement</a><a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare, migration announcement</a></p>
-</li>
-</ul>
-</div>
-</details>
-<details class="technique reader-detail digest-drawer" id="reference-details">
-<summary>Time and memory, research timeline, and glossary</summary>
-<div class="reader-detail-body">
-<section class="results" id="complexity" aria-labelledby="comparison-heading">
-<h2 id="comparison-heading">Time and memory</h2>
-<p class="plain-summary">The RSA studies found ways to save computing work. The lattice study found a method whose cost grows more slowly as certain problems get bigger.</p>
-<details class="technique reader-detail">
-<summary>Compare work, memory, and the published formulas</summary>
-<div class="reader-detail-body">
-<p><strong>Time</strong> means how much computing work an attack needs. <strong>Memory</strong> means how much data it must hold or save. One CPU-core-year is the work one processor core can do in one year. Qubits are units of quantum memory.</p>
-
-<div class="comparison-scroll"><table class="comparison"><caption>What changed compared with earlier methods</caption><thead><tr><th scope="col">Attack</th><th scope="col">Computing work</th><th scope="col">Memory or stored data</th></tr></thead><tbody><tr><th scope="row"><a href="#rsa-500-cores">Cracking many RSA keys</a></th><td><span class="compact-label" aria-hidden="true">Computing work</span>After a shared setup priced at one ordinary factoring run, the model puts each extra 1024-bit key at <strong>1/58 of ordinary factoring work</strong>, or about 30 times less work than the earlier method for the same setup budget.</td><td><span class="compact-label" aria-hidden="true">Memory and stored data</span>The new method saves a huge shared table that the earlier method does not need. At 1024 bits, the paper estimates about <strong>2<sup>75</sup> stored pairs</strong>, plus memory for each key. It does not report how many bytes a real run would use.</td></tr><tr><th scope="row"><a href="#rsa-signature-benchmark">Forging RSA signatures with limits on what can be signed</a></th><td><span class="compact-label" aria-hidden="true">Computing work</span>The new math estimates less work than the 2007 method when both face the same limits on what the signing service accepts. Some setup work can also be shared if the attacker wants several signatures.</td><td><span class="compact-label" aria-hidden="true">Memory and stored data</span>The paper does not give enough information to compare how much memory or disk space the two methods need.</td></tr><tr><th scope="row"><a href="#rsa-signature-benchmark">Forging RSA signatures with raw signing access</a></th><td><span class="compact-label" aria-hidden="true">Computing work</span>On the same 1024-bit test, the first forgery took <strong>391 CPU-core-years</strong>, down from <strong>1,380</strong>. The team ran the same attack with faster software.</td><td><span class="compact-label" aria-hidden="true">Memory and stored data</span>The new run used a table of equations with about <strong>9.63 million rows</strong>. The papers do not give comparable peak memory or disk use, so the faster run does not tell us whether it used less memory.</td></tr><tr><th scope="row"><a href="#ecc-evidence">Elliptic-curve warning</a></th><td><span class="compact-label" aria-hidden="true">Computing work</span>The public warning gives no attack steps or computing-cost estimate for a named curve.</td><td><span class="compact-label" aria-hidden="true">Memory or stored data</span>No public memory figures accompany the warning.</td></tr><tr><th scope="row"><a href="#module-lwe">Quantum attacks on grid-based cryptography</a></th><td><span class="compact-label" aria-hidden="true">Computing work</span>For certain grid problems, the new quantum method’s cost grows more slowly as the problem gets bigger. At the sizes used by today’s standards, reviewers found that older attacks would still take far less work.</td><td><span class="compact-label" aria-hidden="true">Memory and stored data</span>Older methods can store huge lists. The new paper gives a broad upper limit on qubits for the parts used here, with no precise qubit count for standard ML-KEM keys.</td></tr></tbody></table></div><details class="example comparison-math"><summary>See the exact numbers from the papers</summary><div class="technique-body">
-<p><strong>RSA factoring.</strong> The work per extra key changes from <i>L</i>[1.9230] for ordinary factoring (GNFS) or <i>L</i>[1.9019] for the earlier MNFS method to <i>L</i>[1.7929] for the new method, after setup equal to one GNFS run. The shared table holds about 2<sup>75</sup> pairs at 1024 bits, and the working memory per key is <i>L</i>[0.8964]. These are estimates.</p>
-<p><strong>RSA signature forgery.</strong> With limits on what the signer accepts, the estimate for one result including setup changes from <i>L</i>[1.8171] to <i>L</i>[1.5803]. In the separate raw-signing test, setup work fell from 1,200 to 318 CPU-core-years, and producing the first forgery fell from 180 to 73.</p>
-<p><strong>Grid-based cryptography.</strong> A common older method for finding short vectors in a grid of dimension <i>d</i> uses about 2<sup>0.292<i>d</i></sup> work and 2<sup>0.2075<i>d</i></sup> space. The new quantum work gives a bound of <i>n</i><sup>O(log <i>n</i>)</sup> for certain problems as block size <i>n</i> grows and the number of blocks stays fixed. These formulas describe different problem settings, so they cannot give a speedup or memory ratio for a standard key.</p>
-<p class="comparison-key"><strong>About <i>L</i>[<i>c</i>].</strong> A smaller <i>c</i> means the work grows more slowly in this formula. The full expression is exp((<i>c</i> + o(1))(ln <i>N</i>)<sup>1/3</sup>(ln ln <i>N</i>)<sup>2/3</sup>), where <i>N</i> is the large public RSA number.</p>
-</div></details>
-<p class="refs"><a href="https://storage.googleapis.com/deepmind-media/papers/Fan_Factories_Multiple_Number_Fields_in_Factorization_Factories_and_Batch_NFS.pdf">Fan Factories, §§5–6 (PDF)</a><a href="https://storage.googleapis.com/deepmind-media/papers/Faster_Affine_Root_and_a_1024bit%20Computation.pdf">Modular Roots, analysis and benchmark (PDF)</a><a href="https://eprint.iacr.org/2026/2131">Shea et al., earlier RSA experiment</a><a href="https://link.springer.com/article/10.1007/s40993-026-00821-3">Classical sieving time and space, §4.1</a><a href="https://raw.githubusercontent.com/anthropics/formal-math/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf">Anthropic lattice paper, Table 2 and qubit bounds (PDF)</a><a href="https://cirg.org/statements/1/">CIRG’s fixed-rank and concrete-cost assessment</a></p>
-</div>
-</details>
-</section>
-
-<section class="overview" id="overview" aria-labelledby="timeline-heading"><h2 id="timeline-heading">Research timeline</h2>
-<details class="technique reader-detail">
-<summary>See research dates and announcements</summary>
-<div class="reader-detail-body">
-<p>All dates are in 2026. Tap a result to read what happened and see the source.</p><table class="timeline" aria-label="Research milestones and announcements"><thead><tr><th scope="col">Date</th><th scope="col">Organization and result</th><th scope="col">What the date marks</th></tr></thead><tbody><tr><th scope="row"><time datetime="2026-09-09">9 Sep</time></th><td><strong>Cognition</strong><br><a href="#rsa-what-was-broken">Devin helps factor RSA-260 (862 bits)</a></td><td>Factoring report published</td></tr><tr><th scope="row"><time datetime="2026-09-19">19 Sep</time></th><td><strong>Steve Weis using Anthropic’s Claude</strong><br><a href="#rsa-what-was-broken">RSA-896 factored</a></td><td>Challenge number factored</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-500-cores">RSA batch factoring</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-06">6 Nov</time></th><td><strong>Google DeepMind</strong><br><a href="#rsa-signature-benchmark">Making a fake RSA signature</a></td><td>Working paper announced</td></tr><tr><th scope="row"><time datetime="2026-11-30">30 Nov</time></th><td><strong>Anthropic</strong><br><a href="#module-lwe">A new quantum attack on grid-based math</a></td><td>Technical papers released</td></tr><tr><th scope="row"><time datetime="2026-12-02">2 Dec</time></th><td><strong>U.S. NSA, ONCD and CISA</strong><br><a href="#nsa">Statement on AI discoveries affecting cryptography</a></td><td>Joint government announcement</td></tr><tr><th scope="row"><time datetime="2026-12-05">5 Dec</time></th><td><a href="#anthropic-openai-statement">OpenAI and Anthropic confirm separate discoveries and accelerate migration</a></td><td>Joint statement targets the first half of 2027 for their own systems, with critical systems earlier.</td></tr></tbody></table>
-</div>
-</details>
-</section>
-
-<section class="overview" id="start" aria-labelledby="terms-heading">
-<h2 id="terms-heading">Key terms</h2>
-<details class="technique reader-detail">
-<summary>Read the glossary</summary>
-<div class="reader-detail-body">
-<p>Cryptography protects information. <strong>Encryption</strong> hides a message. A <strong>digital signature</strong> lets someone check who approved it. An attack tries to defeat one of those protections under specific rules, such as what information the attacker gets to see or what they can ask a device to do.</p>
-<dl class="beginner-terms">
-<div><dt>Recover a key</dt><dd>Find the secret key that lets someone read a protected message or sign one.</dd></div>
-<div><dt>Forge a signature</dt><dd>Create a valid signature for something the signer did not approve.</dd></div>
-<div><dt>Spot a pattern</dt><dd>Notice a pattern that would be unlikely if the results were random.</dd></div>
-<div><dt>Read the cost</dt><dd>2<sup>16</sup> means 65,536. Each extra step in the exponent doubles the count. A CPU-core-year means one processor core working for a year, or the equivalent work spread across cores.</dd></div>
-</dl>
-</div>
-</details>
-</section>
-</div>
-</details>
 </section>
 </main>
 </div>
