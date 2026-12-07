@@ -164,7 +164,7 @@ button, summary { touch-action: manipulation }
 .digest-nav a[aria-current] { color: #fff; background: var(--ink); border-color: var(--ink); box-shadow: inset 0 -3px var(--red) }
 .digest-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
 .digest-shell { padding-block: var(--s5) var(--s6) }
-.digest-shell > main { min-width: 0 }
+.digest-shell > .research-content { min-width: 0 }
 @media (min-width: 70rem) {
   :root { --anchor-offset: 1.25rem }
   .digest-shell {
@@ -173,7 +173,7 @@ button, summary { touch-action: manipulation }
     column-gap: clamp(1.5rem, 3vw, 3rem);
     align-items: start;
   }
-  .digest-shell > main { grid-area: 1 / 1 }
+  .digest-shell > .research-content { grid-area: 1 / 1 }
   .workspace-bar {
     grid-area: 1 / 2;
     inset-block-start: 1.25rem;
@@ -187,7 +187,7 @@ button, summary { touch-action: manipulation }
 }
 @media (max-width: 69.999rem) {
   .digest-shell { padding-top: 0 }
-  .digest-shell > main { padding-top: var(--s4) }
+  .digest-shell > .research-content { padding-top: var(--s4) }
   .digest-nav { width: 100% }
 }
 .reading-summary {
@@ -196,6 +196,15 @@ button, summary { touch-action: manipulation }
 }
 .reading-summary h2 { font-size: clamp(1.75rem, 3vw, 2.5rem) }
 .digest-topic { margin-bottom: var(--s6) }
+.page-parts {
+  display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-block: var(--s3) 0;
+  font: 700 1rem/1.4 var(--sans);
+}
+.page-parts a { display: inline-flex; align-items: center; min-height: 44px }
+.research-heading { margin-block: var(--s5) 0 }
+.ai-math { border-top: 3px solid var(--red); padding-block: var(--s4) var(--s6) }
+.ai-math .byline { margin-block: var(--s2) var(--s3); color: var(--muted); font: 650 1rem/1.4 var(--sans) }
+.ai-math > .point-cards { margin-top: var(--s4) }
 .topic-title { padding-block: var(--s3) var(--s4); border-top: 3px solid var(--red); border-bottom: 1px solid var(--ink) }
 .topic-body { padding-top: var(--s4); min-width: 0 }
 .topic-timeline { margin-bottom: var(--s5) }
@@ -400,10 +409,15 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <nav class="masthead" aria-label="Site navigation"><a class="site-name" href="../../">wonderon·pathlesspath</a><div class="masthead-links"><a href="../../research/">Research</a></div></nav>
 <div class="editorial-lead">
 <div class="digest-hero">
-<p class="hero-date">Updated <time datetime="2026-12-06">6 December 2026</time></p>
+<p class="hero-date">Updated <time datetime="2026-12-07">7 December 2026</time></p>
 <h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
 <p class="beginner-summary">AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
 </div>
+<nav class="page-parts" aria-label="Page sections">
+  <a href="#cryptography-plate">Curve demo</a>
+  <a href="#research-topics">Cryptography research</a>
+  <a href="#ai-math">AI and mathematics</a>
+</nav>
 <figure class="hero-plate" id="cryptography-plate">
 <div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
 <canvas class="cover-curve" aria-hidden="true"></canvas>
@@ -427,7 +441,8 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </div>
 </header>
-<div id="research-topics" aria-hidden="true"></div>
+<main id="main">
+<h2 class="wrap research-heading" id="research-topics">Cryptography research</h2>
 <div class="wrap shell digest-shell">
 <div class="workspace-bar">
   <nav class="digest-nav" aria-label="Research topics">
@@ -437,7 +452,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
     <a href="#pqc-migration">PQC migration</a>
   </nav>
 </div>
-<main id="main">
+<div class="research-content">
 <section class="results chapter chapter-rsa digest-topic" id="rsa" aria-labelledby="rsa-heading">
 <div class="topic-title"><h2 id="rsa-heading">RSA</h2></div>
 <div class="topic-body">
@@ -960,9 +975,22 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </section>
 </div>
 </section>
-</main>
 </div>
-<footer><div class="wrap footer-inner"><p>Public research and announcements through 6 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
+</div>
+<article class="wrap ai-math" id="ai-math" aria-labelledby="ai-math-heading">
+  <h2 id="ai-math-heading">AI and mathematics</h2>
+  <p class="byline">Vitalik Buterin · <time datetime="2026-12-07">7 December 2026</time></p>
+  <p class="plain-summary">Vitalik uses AI-assisted integer multiplication to show how an algorithm can scale better on paper and still take more work at sizes computers can handle.</p>
+  <ul class="point-cards" role="list">
+    <li><strong class="point-label">What improved</strong><p>For two <var>n</var>-bit integers, the result he explains grows more slowly than <var>n</var> log <var>n</var>. It keeps the familiar transform-and-multiply approach and changes how the transforms are computed.</p></li>
+    <li><strong class="point-label">Where the savings come from</strong><p>Batching many smaller Walsh transforms lets them share expensive steps. Repeating that saving inside smaller batches changes how the total work grows.</p></li>
+    <li><strong class="point-label">Why it stays slow in practice</strong><p>The extra additions and coordination cost more than the tiny improvement in growth can save at practical input sizes. The theoretical result helps researchers understand which limits can be improved.</p></li>
+    <li><strong class="point-label">What Vitalik thinks it could mean for cryptography</strong><p>He argues that a large improvement in work that grows exponentially with key length could outweigh substantial overhead. His example of a cube-root attack on elliptic curves remains a hypothesis.</p></li>
+  </ul>
+  <p class="refs"><a href="https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html">Read Vitalik’s original article</a></p>
+</article>
+</main>
+<footer><div class="wrap footer-inner"><p>Public research and announcements through 7 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
 
