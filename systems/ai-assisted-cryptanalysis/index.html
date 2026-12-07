@@ -416,7 +416,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <nav class="page-parts" aria-label="Page sections">
   <a href="#cryptography-plate">Curve demo</a>
   <a href="#research-topics">Cryptography research</a>
-  <a href="#ai-math">AI and mathematics</a>
+  <a href="#ai-math">Vitalik’s outlook</a>
 </nav>
 <figure class="hero-plate" id="cryptography-plate">
 <div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
@@ -978,14 +978,15 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </div>
 <article class="wrap ai-math" id="ai-math" aria-labelledby="ai-math-heading">
-  <h2 id="ai-math-heading">AI and mathematics</h2>
+  <h2 id="ai-math-heading">Vitalik’s outlook for cryptography</h2>
   <p class="byline">Vitalik Buterin · <time datetime="2026-12-07">7 December 2026</time></p>
-  <p class="plain-summary">Vitalik uses AI-assisted integer multiplication to show how an algorithm can scale better on paper and still take more work at sizes computers can handle.</p>
+  <p class="plain-summary">Vitalik expects AI to speed up mathematical discovery by combining familiar ideas in more elaborate ways. Here’s what he predicts for cryptography.</p>
   <ul class="point-cards" role="list">
-    <li><strong class="point-label">What improved</strong><p>For two <var>n</var>-bit integers, the result he explains grows more slowly than <var>n</var> log <var>n</var>. It keeps the familiar transform-and-multiply approach and changes how the transforms are computed.</p></li>
-    <li><strong class="point-label">Where the savings come from</strong><p>Batching many smaller Walsh transforms lets them share expensive steps. Repeating that saving inside smaller batches changes how the total work grows.</p></li>
-    <li><strong class="point-label">Why it stays slow in practice</strong><p>The extra additions and coordination cost more than the tiny improvement in growth can save at practical input sizes. The theoretical result helps researchers understand which limits can be improved.</p></li>
-    <li><strong class="point-label">What Vitalik thinks it could mean for cryptography</strong><p>He argues that a large improvement in work that grows exponentially with key length could outweigh substantial overhead. His example of a cube-root attack on elliptic curves remains a hypothesis.</p></li>
+    <li><strong class="point-label">P ≠ NP</strong><p>He believes some problems have answers we can check quickly even though finding those answers can be much harder. P versus NP remains open.</p></li>
+    <li><strong class="point-label">Today’s settings could become too weak</strong><p>He expects many attacks to make today’s key sizes or other settings unsafe, while few algorithms become unusable at every size.</p></li>
+    <li><strong class="point-label">Stronger settings will cost more</strong><p>Larger parameters may mean more computation or larger keys and signatures. He predicts some algorithms will lose out on performance at the new security targets. For example, he expects hash-based signatures could become more efficient in practice than lattice-based signatures.</p></li>
+    <li><strong class="point-label">More complicated attacks may deliver smaller gains</strong><p>AI can assemble increasingly elaborate attacks. Vitalik expects each layer of complexity to add overhead, eventually eating up much of the theoretical speedup.</p></li>
+    <li><strong class="point-label">Security margins should become clearer</strong><p>He sees two possible routes to more confidence: proofs about how much work specific problems require, or a point where increasingly complicated attacks yield only small improvements.</p></li>
   </ul>
   <p class="refs"><a href="https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html">Read Vitalik’s original article</a></p>
 </article>
