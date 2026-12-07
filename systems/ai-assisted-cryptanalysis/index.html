@@ -47,11 +47,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 1.17rem/1.52 var(--serif);
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
 .wrap { width: min(76rem, calc(100% - var(--gutter) * 2)); margin-inline: auto }
 h1, h2, h3, h4, h5, p, figure, blockquote { margin: 0 }
-h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.04; text-wrap: balance }
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.04; text-wrap: wrap }
 h2 { font-size: clamp(2.25rem, 5vw, 4.2rem); font-weight: 650; letter-spacing: -.035em }
 h3 { font-size: clamp(1.55rem, 3vw, 2.4rem); font-weight: 630; letter-spacing: -.02em }
 h4 { font-size: 1.24rem; font-weight: 650 }
@@ -177,7 +177,7 @@ button, summary { touch-action: manipulation }
   list-style: none; padding: 0; margin: 0;
 }
 .topic-intro > .point-cards { border-bottom: 1px solid var(--rule); padding-bottom: var(--s4) }
-.point-cards > li { min-width: 0; overflow-wrap: anywhere }
+.point-cards > li { min-width: 0; overflow-wrap: break-word }
 .point-cards > li > :is(.point-label, h4) {
   display: block; margin-bottom: var(--s2); color: var(--ink);
   font: 730 1.12rem/1.2 var(--sans);
@@ -212,7 +212,7 @@ article > p, .takeaway, .steps, .market-chart-help { margin-top: var(--s2) }
   display: flex; flex-wrap: wrap; gap: .34rem .9rem; margin-block: var(--s3) 0;
   border-top: 1px solid var(--rule); padding-top: .55rem; font: 650 .91rem/1.35 var(--sans);
 }
-.refs a { overflow-wrap: anywhere }
+.refs a { min-width: 0; overflow-wrap: break-word }
 .source-excerpt {
   padding-block: var(--s3); margin-block: var(--s3); border-block: 1px solid var(--rule);
   font-style: italic; font-size: 1.16em;
@@ -224,7 +224,7 @@ article > p, .takeaway, .steps, .market-chart-help { margin-top: var(--s2) }
 }
 .chapter-takeaways h3 { font-size: 1.55rem }
 .chapter-takeaways ul { margin: .55rem 0 0; padding-inline-start: 1.2rem }
-.chapter-takeaways li { max-width: 78ch }
+.chapter-takeaways li { text-wrap: wrap }
 .chapter-takeaways li + li { margin-top: .44rem }
 .chapter-takeaways li::marker { color: var(--red) }
 table {
@@ -236,14 +236,19 @@ th, td { vertical-align: top; text-align: left; padding: .65rem .8rem; border-bo
 thead { border-block: 1px solid var(--ink); background: var(--soft) }
 tbody th { font-weight: 720 }
 .curve-comparison { table-layout: fixed }
-.curve-comparison th:first-child { width: 20% }
-.curve-comparison th:nth-child(2) { width: 23% }
+.curve-comparison th:first-child { width: 22% }
+.curve-comparison th:nth-child(2) { width: 22% }
 .curve-comparison th:nth-child(3) { width: 21% }
+.curve-comparison tbody th { overflow-wrap: normal }
 .comparison small { display: block; color: var(--muted); margin-top: .23rem }
-.curve-equation { font-weight: 720 }
+.curve-equation { display: block; font-weight: 720 }
+.curve-comparison code { overflow-wrap: anywhere; word-break: normal }
 .compact-label { display: none }
-.comparison-scroll, .pqc-table-wrap { max-width: 100%; overflow: auto }
+.comparison-scroll, .pqc-table-wrap { min-width: 0; max-width: 100%; overflow-x: auto }
 .pqc-table-wrap table { min-width: 29rem }
+.pqc-table-wrap .pqc-roadmaps { min-width: 50rem; table-layout: fixed }
+.pqc-roadmaps th:first-child { width: 18% }
+.pqc-roadmaps th:nth-child(2), .pqc-roadmaps th:nth-child(3) { width: 41% }
 .pqc-size table { table-layout: auto; min-width: 45rem }
 .pqc-size th, .pqc-size td { overflow-wrap: normal; word-break: normal }
 .pqc-size thead th, .pqc-size tbody th { white-space: nowrap }
@@ -251,25 +256,29 @@ tbody th { font-weight: 720 }
 .pqc-size td { white-space: nowrap; text-align: right }
 .pqc-size thead th:not(:first-child) { text-align: right }
 .pqc-size caption { white-space: normal }
-.reader-detail-body p { text-wrap: pretty; overflow-wrap: break-word }
+.reader-detail-body p { text-wrap: wrap; overflow-wrap: break-word }
 
 .pqc-scroll-hint { color: var(--muted); font-family: var(--sans); margin-top: var(--s2) }
-.pqc-bench, .pqc-takeaways, .industry-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); margin-top: var(--s3) }
+.pqc-bench, .pqc-takeaways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); margin-top: var(--s3) }
+.industry-notes { margin-top: var(--s4) }
+.industry-notes > h4 { margin-bottom: var(--s2) }
+.pqc-takeaways > div > strong { display: block; margin-bottom: var(--s2); font: 730 1.12rem/1.25 var(--sans) }
 .pqc-command { overflow: auto; padding: .65rem; background: var(--soft) }
 code { font-family: var(--mono); font-size: .88em }
 .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) }
 .post-card {
-  max-width: 38rem; margin-block: var(--s3); padding: var(--s3); background: var(--soft);
+  width: 100%; max-width: 48rem; margin-block: var(--s3); padding: var(--s3); background: var(--soft);
   border: 1px solid var(--rule); font: 400 1rem/1.45 var(--sans);
 }
 .post-byline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .6rem }
-.post-byline strong, .post-byline div span { display: block }
+.post-byline strong, .post-byline div span { display: block; overflow-wrap: break-word }
 .post-initials { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 750 }
 .post-platform, .post-byline div span, .post-context, .post-card time { color: var(--muted); font-size: .86rem }
+.post-card time, .post-card figcaption a { white-space: nowrap }
 .post-context { margin: .6rem 0 .25rem }
-.post-card blockquote { font: 550 clamp(1.24rem, 2.4vw, 1.65rem)/1.28 var(--serif); overflow-wrap: anywhere }
+.post-card blockquote { font: 550 clamp(1.24rem, 2.4vw, 1.65rem)/1.28 var(--serif); overflow-wrap: break-word }
 .post-card figcaption {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .18rem .8rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem .8rem;
   margin-top: .7rem; padding-top: .55rem; border-top: 1px solid var(--rule); font-size: .89rem;
 }
 .market-price-chart {
@@ -313,9 +322,6 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 .footer-inner, .footer-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1.25rem }
 .footer-inner { padding-block: var(--s4) }
 .footer-links { font-weight: 650 }
-@media (min-width: 62rem) {
-  .chapter-rsa .topic-intro > .point-cards, .chapter-ecc .topic-intro > .point-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-}
 @media (max-width: 52rem) {
   .hero-plate { grid-template-columns: 1fr }
   .cover-caption { border-inline-start: 0; border-block-start: 1px solid var(--rule) }
@@ -325,6 +331,9 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   .digest-hero h1 { font-size: clamp(2.9rem, 12vw, 4.6rem) }
   .title-subject { display: block }
   .beginner-summary, .reading-summary, .point-cards, .post-grid, .pqc-bench, .pqc-takeaways, .industry-notes, .lattice-caption { grid-template-columns: minmax(0, 1fr); gap: .75rem }
+  .post-byline { grid-template-columns: auto minmax(0, 1fr); row-gap: .15rem }
+  .post-platform { grid-column: 2 }
+  .post-initials { grid-row: span 2 }
   .hero-date { margin-bottom: var(--s3) }
   .cover-stage { height: clamp(15rem, 67vw, 21rem) }
   .digest-nav { gap: 0 }
