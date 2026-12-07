@@ -154,14 +154,14 @@ button, summary { touch-action: manipulation }
   border-block: 1px solid var(--rule);
 }
 #research-topics { scroll-margin-top: 0 }
-.digest-nav { display: flex; flex-wrap: wrap; gap: .15rem .4rem }
+.digest-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding-block: .5rem }
 .digest-nav a {
-  display: inline-flex; align-items: center; min-height: 46px; padding: .35rem .75rem;
-  color: var(--ink); border-bottom: 2px solid transparent; font: 700 .96rem/1.25 var(--sans);
+  display: flex; align-items: center; justify-content: center; min-height: 54px; padding: .65rem .8rem;
+  color: var(--ink); background: var(--soft); border: 1px solid var(--rule); font: 750 1.2rem/1.25 var(--sans);
   text-decoration: none;
 }
-.digest-nav a:hover { background: var(--soft) }
-.digest-nav a[aria-current] { color: var(--red); border-bottom-color: var(--red) }
+.digest-nav a:hover { background: var(--paper); border-color: var(--ink) }
+.digest-nav a[aria-current] { color: #fff; background: var(--ink); border-color: var(--ink); box-shadow: inset 0 -3px var(--red) }
 .digest-nav a:focus-visible { outline-offset: -3px }
 .digest-shell { padding-block: var(--s5) var(--s6) }
 .reading-summary {
@@ -170,7 +170,7 @@ button, summary { touch-action: manipulation }
 }
 .reading-summary h2 { font-size: clamp(1.75rem, 3vw, 2.5rem) }
 .digest-topic { margin-bottom: var(--s6) }
-.topic-title { padding-bottom: var(--s4); border-bottom: 1px solid var(--ink) }
+.topic-title { padding-block: var(--s3) var(--s4); border-top: 3px solid var(--red); border-bottom: 1px solid var(--ink) }
 .topic-body { padding-top: var(--s4); min-width: 0 }
 .point-cards {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4);
@@ -327,7 +327,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   .cover-caption { border-inline-start: 0; border-block-start: 1px solid var(--rule) }
 }
 @media (max-width: 42rem) {
-  :root { --anchor-offset: 7.5rem }
+  :root { --anchor-offset: 8.5rem }
   .digest-hero h1 { font-size: clamp(2.9rem, 12vw, 4.6rem) }
   .title-subject { display: block }
   .beginner-summary, .reading-summary, .point-cards, .post-grid, .pqc-bench, .pqc-takeaways, .industry-notes, .lattice-caption { grid-template-columns: minmax(0, 1fr); gap: .75rem }
@@ -336,8 +336,8 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   .post-initials { grid-row: span 2 }
   .hero-date { margin-bottom: var(--s3) }
   .cover-stage { height: clamp(15rem, 67vw, 21rem) }
-  .digest-nav { gap: 0 }
-  .digest-nav a { padding-inline: .45rem; font-size: .9rem }
+  .digest-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; padding-block: .4rem }
+  .digest-nav a { min-height: 48px; padding: .5rem; font-size: 1.05rem }
   .comparison, .comparison caption, .comparison tbody, .comparison tr, .comparison tbody th, .comparison td { display: block; width: 100% }
   .comparison thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
   .comparison tbody th:first-child { width: 100%; background: var(--soft) }
@@ -490,7 +490,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </section>
 <section class="results chapter chapter-ecc digest-topic" id="ecc" aria-labelledby="ecc-heading">
-<div class="topic-title"><h2 id="ecc-heading">Elliptic curves and Bitcoin</h2></div>
+<div class="topic-title"><h2 id="ecc-heading">Elliptic curves</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
 <ul class="summary-points point-cards" role="list">
@@ -705,7 +705,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </section>
 <section class="results chapter chapter-lattice digest-topic" id="lattices" aria-labelledby="lattices-heading">
-<div class="topic-title"><h2 id="lattices-heading">Lattice cryptography</h2></div>
+<div class="topic-title"><h2 id="lattices-heading">Lattices</h2></div>
 <div class="topic-body">
 <div class="topic-intro">
 <ul class="summary-points point-cards" role="list">
@@ -765,7 +765,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </div>
 </section>
 <section class="results chapter chapter-pqc digest-topic" id="pqc-migration" aria-labelledby="pqc-heading">
-<div class="topic-title"><h2 id="pqc-heading">The move to post-quantum cryptography</h2></div>
+<div class="topic-title"><h2 id="pqc-heading">PQC migration</h2></div>
 <div class="topic-body">
 <section class="pqc-statement" aria-labelledby="anthropic-openai-statement">
   <h3 id="anthropic-openai-statement">Anthropic and OpenAI’s joint statement</h3>
