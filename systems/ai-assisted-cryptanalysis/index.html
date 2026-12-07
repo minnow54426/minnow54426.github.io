@@ -198,6 +198,19 @@ button, summary { touch-action: manipulation }
 .digest-topic { margin-bottom: var(--s6) }
 .topic-title { padding-block: var(--s3) var(--s4); border-top: 3px solid var(--red); border-bottom: 1px solid var(--ink) }
 .topic-body { padding-top: var(--s4); min-width: 0 }
+.topic-timeline { margin-bottom: var(--s5) }
+.topic-timeline h3 { font: 750 1.12rem/1.25 var(--sans); margin-bottom: var(--s2) }
+.topic-timeline ol { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--rule) }
+.topic-timeline li {
+  display: grid; grid-template-columns: 8rem minmax(0, 1fr);
+  gap: .3rem 1rem; align-items: baseline; padding: .7rem 0;
+  border-top: 1px solid var(--rule);
+}
+.topic-timeline time { color: var(--red); font: 700 .95rem/1.4 var(--sans) }
+.topic-timeline p { font-size: 1.06rem; line-height: 1.45; overflow-wrap: break-word }
+@media (max-width: 38rem) {
+  .topic-timeline li { grid-template-columns: minmax(0, 1fr) }
+}
 .point-cards {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4);
   list-style: none; padding: 0; margin: 0;
@@ -428,6 +441,15 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <section class="results chapter chapter-rsa digest-topic" id="rsa" aria-labelledby="rsa-heading">
 <div class="topic-title"><h2 id="rsa-heading">RSA</h2></div>
 <div class="topic-body">
+<section class="topic-timeline" aria-labelledby="rsa-timeline-heading">
+  <h3 id="rsa-timeline-heading">Timeline</h3>
+  <ol role="list">
+    <li><time datetime="2026-09-09">9 Sep 2026</time><p>Cognition reports that Devin helped factor the 862-bit RSA-260 challenge. <a href="https://cognition.com/blog/factoring-rsa-260">Cognition report</a></p></li>
+    <li><time datetime="2026-09-19">19 Sep 2026</time><p>Steve Weis factors the 896-bit RSA-896 challenge with help from Claude. <a href="https://saweis.net/posts/rsa-896">Weis’s report</a></p></li>
+    <li><time datetime="2026-11">Nov 2026</time><p>DeepMind reports a faster RSA-1024 signature forgery with access to a lab signer. A separate paper estimates lower factoring costs for additional keys after shared setup. <a href="#rsa-what-was-broken">The two results</a></p></li>
+    <li><time datetime="2026-11-29">29 Nov 2026</time><p>An unverified claim about a break of RSA-2048 spreads. <a href="#rsa-2048-rumor">What was reported</a></p></li>
+  </ol>
+</section>
 <div class="topic-intro">
 <ul class="summary-points point-cards" role="list">
   <li><strong class="point-label">Smaller challenge numbers</strong><p>AI helped factor smaller challenge numbers.</p></li>
@@ -519,11 +541,17 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <section class="results chapter chapter-ecc digest-topic" id="ecc" aria-labelledby="ecc-heading">
 <div class="topic-title"><h2 id="ecc-heading">Elliptic curves</h2></div>
 <div class="topic-body">
+<section class="topic-timeline" aria-labelledby="ecc-timeline-heading">
+  <h3 id="ecc-timeline-heading">Timeline</h3>
+  <ol role="list">
+    <li><time datetime="2026-12-02">2 Dec 2026</time><p>U.S. agencies announce that AI labs found weaknesses in some cryptography. The public statement leaves the affected algorithms unnamed. <a href="#nsa">U.S. announcement</a></p></li>
+    <li><time datetime="2026-12-05">5 Dec 2026</time><p>Anthropic and OpenAI link their independent findings to the U.S. announcement and say NIST’s post-quantum standards are unaffected. <a href="#anthropic-openai-statement">Joint statement summary</a></p></li>
+    <li><time datetime="2026-12-06">6 Dec 2026</time><p>The Ethereum Foundation’s 6 December warning says to treat BN254 as insecure even against attackers using classical computers. <a href="https://blog.ethereum.org/en/2026/12/06/bn254-security-warning">Foundation warning</a></p></li>
+    <li><time datetime="2026-12-06">6 Dec 2026</time><p>Vitalik Buterin mentions a possible cube-root attack and says the method is unknown. <a href="#vitalik-cube-root">Vitalik’s post</a></p></li>
+  </ol>
+</section>
 <div class="topic-intro">
 <ul class="summary-points point-cards" role="list">
-  <li><strong class="point-label">2 December</strong><p>U.S. agencies said AI labs found weaknesses in some cryptography and urged a faster transition. The public statement left the affected algorithms unnamed.</p></li>
-  <li><strong class="point-label">5 December</strong><p>Anthropic and OpenAI said their models independently found weaknesses in the math behind some internet cryptography and that the U.S. cited those findings in its 2 December announcement. They said NIST’s post-quantum standards were unaffected and moved up their own switch to the first half of 2027, with critical systems finishing sooner. <a href="#anthropic-openai-statement">See the joint statement summary</a>.</p></li>
-  <li><strong class="point-label">6 December</strong><p>Vitalik Buterin also mentioned a possible cube-root attack, while saying the method is unknown. Separately, the Ethereum Foundation warned that BN254, used by some proof systems, should be treated as insecure. <a href="#vitalik-cube-root">Read his post and what it means</a>.</p></li>
   <li><strong class="point-label">Bitcoin</strong><p>Bitcoin’s price fell and some long-dormant coins moved around the time of the announcements, with no public evidence of a break of Bitcoin’s secp256k1 curve. <a href="#curve-comparison">Compare the curves</a>.</p></li>
 </ul>
 </div>
@@ -734,6 +762,14 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <section class="results chapter chapter-lattice digest-topic" id="lattices" aria-labelledby="lattices-heading">
 <div class="topic-title"><h2 id="lattices-heading">Lattices</h2></div>
 <div class="topic-body">
+<section class="topic-timeline" aria-labelledby="lattices-timeline-heading">
+  <h3 id="lattices-timeline-heading">Timeline</h3>
+  <ol role="list">
+    <li><time datetime="2026-11-16">16 Nov 2026</time><p>Several members of the Cryptography Incident Review Group (CIRG) receive Anthropic’s lattice results. <a href="#cirg-review">How the review began</a></p></li>
+    <li><time datetime="2026-11-30">30 Nov 2026</time><p>Anthropic releases its lattice papers. <a href="#module-lwe">Research summary</a></p></li>
+    <li><time datetime="2026-11-30">30 Nov 2026</time><p>CIRG publishes its initial assessment and estimates that the method would cost far more than existing attacks at today’s standard settings. <a href="https://cirg.org/statements/1/">CIRG assessment</a></p></li>
+  </ol>
+</section>
 <div class="topic-intro">
 <ul class="summary-points point-cards" role="list">
   <li><strong class="point-label">Where the method improves</strong><p>Anthropic found a quantum method that scales better for some very large math problems.</p></li>
@@ -794,6 +830,14 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <section class="results chapter chapter-pqc digest-topic" id="pqc-migration" aria-labelledby="pqc-heading">
 <div class="topic-title"><h2 id="pqc-heading">PQC migration</h2></div>
 <div class="topic-body">
+<section class="topic-timeline" aria-labelledby="pqc-timeline-heading">
+  <h3 id="pqc-timeline-heading">Timeline</h3>
+  <ol role="list">
+    <li><time datetime="2026-12-02">2 Dec 2026</time><p>Technology companies back U.S. guidance to move faster on post-quantum cryptography. <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">Industry statement</a></p></li>
+    <li><time datetime="2026-12-03">3 Dec 2026</time><p>Cloudflare announces a new target of the end of 2027 for its products and internal infrastructure. <a href="https://blog.cloudflare.com/project-quantum-leap/">Cloudflare roadmap</a></p></li>
+    <li><time datetime="2026-12-05">5 Dec 2026</time><p>Anthropic and OpenAI move their migration target to the first half of 2027, with critical systems scheduled to finish sooner. <a href="#anthropic-openai-statement">Joint statement summary</a></p></li>
+  </ol>
+</section>
 <section class="pqc-statement" aria-labelledby="anthropic-openai-statement">
   <h3 id="anthropic-openai-statement">Anthropic and OpenAI’s joint statement</h3>
   <ul class="summary-points point-cards" role="list">
