@@ -4,7 +4,7 @@ A personal portfolio website hosted on GitHub Pages, featuring photography, bloc
 
 ## Features
 
-- **Photography Gallery**: 19 photo collections with 280 images from travels across China
+- **Photography Gallery**: 18 photo collections with 267 images from travels across China
 - **Code & Cryptography**: [blockchain_from_scratch](https://github.com/minnow54426/blockchain_from_scratch) — a blockchain built in Rust from first principles
 - **Creative Works**: Music projects and watercolor video gallery
 - **NTT-GPU**: [GPU NTT beginner guide](systems/ntt-gpu/index.html) — four
@@ -60,7 +60,7 @@ Edit NTT-GPU source documents rather than the generated website copy.
 ├── paint.html              # Watercolor video gallery
 ├── music.html              # Music projects
 ├── assets/                 # CSS and JavaScript assets
-├── photos/                 # Photography collection (19 categories)
+├── photos/                 # Photography collection (18 categories)
 └── paint/                  # Art and video collection
 ```
 
@@ -83,7 +83,7 @@ Paper colors, local Anton/Space Grotesk fonts, photo-filled lettering and
 edge-to-edge photography. The NTT notebook shares the same palette and typography,
 with readable math/code, section navigation and an expanded directory. Current research, GPU
 results, native photo viewing and accessible media controls are preserved.
-The current website has 34 HTML pages across the portfolio, photo collections,
+The current website has 33 HTML pages across the portfolio, photo collections,
 and generated NTT guide. Content updates should preserve this design.
 
 ## Deployment

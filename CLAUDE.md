@@ -148,7 +148,6 @@ git add -f paint/learning/*.mp4 paint/creat/*.mp4
 │   ├── on road/           # 4
 │   ├── hang zhou/         # 5
 │   ├── wu xi/             # 10
-│   ├── 2026.10.1 trip/    # 13
 │   ├── others/            # 2
 │   │
 │   ├── gallery.css        # Shared gallery styles + Poptrox lightbox (Sunlit Paper)
