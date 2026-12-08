@@ -202,6 +202,16 @@ button, summary { touch-action: manipulation }
 }
 .page-parts a { display: inline-flex; align-items: center; min-height: 44px }
 .research-heading { margin-block: var(--s5) 0 }
+.chain-pqc { border-top: 3px solid var(--red); padding-block: var(--s4) var(--s6) }
+.chain-pqc .byline, .tracker-status { color: var(--muted); font: 650 .95rem/1.4 var(--sans) }
+.chain-pqc .byline { margin-block: var(--s2) var(--s3) }
+.tracker-networks { margin-top: var(--s4) }
+.tracker-networks > section + section { margin-top: var(--s5) }
+.tracker-networks h3 { margin-bottom: var(--s2) }
+.tracker-milestones { list-style: none; margin: var(--s3) 0 0; padding: 0; border-bottom: 1px solid var(--rule) }
+.tracker-milestones li { padding-block: .8rem; border-top: 1px solid var(--rule) }
+.tracker-milestones h4 { margin-block: .25rem .4rem }
+.tracker-milestones p + p { margin-top: .4rem }
 .ai-math { border-top: 3px solid var(--red); padding-block: var(--s4) var(--s6) }
 .ai-math .byline { margin-block: var(--s2) var(--s3); color: var(--muted); font: 650 1rem/1.4 var(--sans) }
 .ai-math > .point-cards { margin-top: var(--s4) }
@@ -416,6 +426,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <nav class="page-parts" aria-label="Page sections">
   <a href="#cryptography-plate">Curve demo</a>
   <a href="#research-topics">Cryptography research</a>
+  <a href="#chain-pqc-tracker">Bitcoin &amp; Ethereum tracker</a>
   <a href="#ai-math">Vitalik’s outlook</a>
 </nav>
 <figure class="hero-plate" id="cryptography-plate">
@@ -994,6 +1005,61 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </section>
 </div>
 </div>
+<section class="wrap chain-pqc" id="chain-pqc-tracker" aria-labelledby="chain-pqc-heading">
+  <h2 id="chain-pqc-heading">Bitcoin &amp; Ethereum PQC tracker</h2>
+  <p class="byline">Status as of <time datetime="2026-12-08">8 December 2026</time></p>
+  <p class="plain-summary">Bitcoin is working on new rules for spending coins. Ethereum needs to upgrade transaction authorization, validator votes, and commitments to rollup data. The tracker distinguishes proposals, working implementations, public tests, mainnet activation, and adoption.</p>
+  <div class="tracker-networks">
+    <section aria-labelledby="btc-pqc-heading">
+      <h3 id="btc-pqc-heading">Bitcoin</h3>
+      <p>Legacy outputs use ECDSA and Taproot uses Schnorr. Both rely on secp256k1.</p>
+      <ul class="tracker-milestones" role="list">
+        <li>
+          <p class="tracker-status">Draft · BIP 360</p>
+          <h4>New output format</h4>
+          <p>Pay-to-Merkle-Root (P2MR) commits to the spending rules without exposing a Taproot-style key in the output. If spending still reveals a classical key, that key can be exposed while the transaction waits for confirmation.</p>
+          <p><a href="https://bips.dev/360/">BIP 360 specification</a></p>
+        </li>
+        <li>
+          <p class="tracker-status">Design discussion · Drafts targeted by end of January 2027</p>
+          <h4>Post-quantum signatures and spending rules</h4>
+          <p>The December design proposes SHA-256-based SHRINCS with an optional P-521 path. P-521 supports familiar wallet workflows and remains classical elliptic-curve cryptography. Watch for a draft with code covering the signature scheme, Bitcoin Script rules, and output type.</p>
+          <p><a href="https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338">December design</a> · <a href="https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166">January drafting target</a></p>
+        </li>
+        <li>
+          <p class="tracker-status">Draft · BIP 361 · Depends on a post-quantum output</p>
+          <h4>Moving existing coins and retiring old signatures</h4>
+          <p>The draft proposes restricting payments to vulnerable outputs about three years after activation of BIP 361, and tightening legacy spending about two years later. Track wallet and exchange support, the share of coins moved, and the treatment of dormant outputs.</p>
+          <p><a href="https://bips.dev/361/">BIP 361 migration and legacy sunset</a></p>
+        </li>
+      </ul>
+    </section>
+    <section aria-labelledby="eth-pqc-heading">
+      <h3 id="eth-pqc-heading">Ethereum</h3>
+      <p>The Ethereum Foundation aims to help Ethereum reach post-quantum security before the end of 2027. Mainnet activation dates and adoption should be tracked separately from that goal. <a href="https://pq.ethereum.org/">Ethereum Foundation roadmap</a></p>
+      <ul class="tracker-milestones" role="list">
+        <li>
+          <p class="tracker-status">Scheduled for Hegotá inclusion · Mainnet date pending</p>
+          <h4>Wallets: ECDSA → programmable authorization</h4>
+          <p>The EIP-8141 draft includes leanSPHINCS, a stateless hash-based signature scheme. Track the fork date, wallet support, and whether migrated accounts can retire their legacy authorization.</p>
+          <p><a href="https://eips.ethereum.org/EIPS/eip-8141">Frame Transactions draft</a> · <a href="https://eips.ethereum.org/EIPS/eip-8081">Hegotá fork status</a></p>
+        </li>
+        <li>
+          <p class="tracker-status">Development and interoperability testing</p>
+          <h4>Validators: BLS → hash-based signatures</h4>
+          <p>The roadmap starts with registering post-quantum keys alongside BLS keys. It then moves toward leanXMSS for validator signatures and leanVM to combine many votes into a compact proof. Track key registration, public testnet votes, and mainnet finality.</p>
+          <p><a href="https://pq.ethereum.org/#roadmap">Consensus roadmap</a></p>
+        </li>
+        <li>
+          <p class="tracker-status">Research and design · Separate rollup adoption</p>
+          <h4>Rollup data: KZG → hash-based commitments</h4>
+          <p>Ethereum is developing replacements for KZG commitments on blobs, the batches of data posted by rollups. Track the new commitment format, client interoperability, and upgrades to individual rollup proof verifiers separately.</p>
+          <p><a href="https://eips.ethereum.org/EIPS/eip-4844">Current blob specification</a> · <a href="https://blog.ethereum.org/2026/11/23/pqai-0">Ethereum Foundation migration plan</a></p>
+        </li>
+      </ul>
+    </section>
+  </div>
+</section>
 <article class="wrap ai-math" id="ai-math" aria-labelledby="ai-math-heading">
   <h2 id="ai-math-heading">Vitalik’s outlook for cryptography</h2>
   <p class="byline">Vitalik Buterin · <time datetime="2026-12-07">7 December 2026</time></p>
