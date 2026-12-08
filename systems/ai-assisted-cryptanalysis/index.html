@@ -409,7 +409,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <nav class="masthead" aria-label="Site navigation"><a class="site-name" href="../../">wonderon·pathlesspath</a><div class="masthead-links"><a href="../../research/">Research</a></div></nav>
 <div class="editorial-lead">
 <div class="digest-hero">
-<p class="hero-date">Updated <time datetime="2026-12-07">7 December 2026</time></p>
+<p class="hero-date">Updated <time datetime="2026-12-08">8 December 2026</time></p>
 <h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
 <p class="beginner-summary">AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
 </div>
@@ -563,6 +563,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
     <li><time datetime="2026-12-05">5 Dec 2026</time><p>Anthropic and OpenAI link their independent findings to the U.S. announcement and say NIST’s post-quantum standards are unaffected. <a href="#anthropic-openai-statement">Joint statement summary</a></p></li>
     <li><time datetime="2026-12-06">6 Dec 2026</time><p>The Ethereum Foundation’s 6 December warning says to treat BN254 as insecure even against attackers using classical computers. <a href="https://blog.ethereum.org/en/2026/12/06/bn254-security-warning">Foundation warning</a></p></li>
     <li><time datetime="2026-12-06">6 Dec 2026</time><p>Vitalik Buterin mentions a possible cube-root attack and says the method is unknown. <a href="#vitalik-cube-root">Vitalik’s post</a></p></li>
+    <li><time datetime="2026-12-08">8 Dec 2026</time><p>Yu Yu reports solving the secp112k1 challenge in about 3.5 days. <a href="#secp112k1-record">See the benchmark</a></p></li>
   </ol>
 </section>
 <div class="topic-intro">
@@ -571,6 +572,22 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </ul>
 </div>
 <div class="topic-drawers">
+<details class="technique reader-detail digest-drawer" id="secp112k1-record">
+  <summary>What the secp112k1 record shows</summary>
+  <div class="reader-detail-body">
+    <figure class="post-card">
+      <div class="post-byline">
+        <span class="post-initials" aria-hidden="true">YY</span>
+        <div><strong>Yu Yu</strong><span>@yuyuathk</span></div>
+        <span class="post-platform">Post on X</span>
+      </div>
+      <blockquote cite="https://x.com/yuyuathk/status/2130114743889527264"><p>secp112k1 solved: a new 113-bit prime-order ECDLP record</p></blockquote>
+      <figcaption><time datetime="2026-12-08T01:38:25Z">8 Dec 2026 · 01:38 UTC</time><a href="https://x.com/yuyuathk/status/2130114743889527264">View original on X</a></figcaption>
+    </figure>
+    <p>Yu reports recovering the hidden number in a public math challenge, using up to <strong>10,240 CPU cores</strong> and about <strong>6.81 × 10<sup>16</sup> curve operations</strong> over <strong>3.5 days</strong>. The curve uses a 112-bit field and its group has a 113-bit order. <a href="https://arxiv.org/abs/2508.14011v3">Original challenge paper</a></p>
+    <p>This provides a measured benchmark for the established square-root method, Pollard’s rho. Yu estimates that applying the same kind of search to Bitcoin’s full-size secp256k1 would take roughly <strong>2<sup>72</sup> times as much work</strong>. The benchmark uses an existing algorithm and leaves the cube-root claim unverified.</p>
+  </div>
+</details>
 <details class="technique reader-detail digest-drawer">
 <summary>NSA announcement and industry response</summary>
 <div class="reader-detail-body">
@@ -991,7 +1008,7 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   <p class="refs"><a href="https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html">Read Vitalik’s original article</a></p>
 </article>
 </main>
-<footer><div class="wrap footer-inner"><p>Public research and announcements through 7 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
+<footer><div class="wrap footer-inner"><p>Public research and announcements through 8 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
 
