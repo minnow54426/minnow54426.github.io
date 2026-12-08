@@ -38,7 +38,7 @@
   --s6: 3rem;
   --s7: 6rem;
   --gutter: clamp(1rem, 4.5vw, 4rem);
-  --anchor-offset: 5rem;
+  --anchor-offset: 1.25rem;
 }
 *, *::before, *::after { box-sizing: border-box }
 [hidden] { display: none !important }
@@ -149,46 +149,83 @@ button, summary { touch-action: manipulation }
 .cover-reset[data-example] { border-color: var(--red); color: var(--red) }
 .cover-reset:hover:not(:disabled), .lattice-buttons button:hover { background: var(--soft) }
 .cover-reset:disabled { opacity: .52; cursor: default }
-.workspace-bar {
-  position: sticky; z-index: 5; inset-block-start: 0; background: var(--paper);
-  border-block: 1px solid var(--rule);
+.page-contents {
+  z-index: 6;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: .65rem;
 }
-#research-topics { scroll-margin-top: 0 }
-.digest-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding-block: .5rem }
-.digest-nav a {
-  display: flex; align-items: center; justify-content: center; min-height: 54px; padding: .65rem .8rem;
-  color: var(--ink); background: var(--soft); border: 1px solid var(--rule); font: 750 1.2rem/1.25 var(--sans);
+.contents-title, .contents-group {
+  display: block;
+  margin: .45rem .55rem;
+  font: 750 .88rem/1.3 var(--sans);
+  color: var(--muted);
+}
+.contents-group { margin-top: .8rem }
+.contents-menu { padding: .45rem }
+.contents-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  border-radius: .35rem;
+  color: var(--ink);
+  font: 700 1rem/1.2 var(--sans);
   text-decoration: none;
 }
-.digest-nav a:hover { background: var(--paper); border-color: var(--ink) }
-.digest-nav a[aria-current] { color: #fff; background: var(--ink); border-color: var(--ink); box-shadow: inset 0 -3px var(--red) }
-.digest-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
-.digest-shell { padding-block: var(--s5) var(--s6) }
-.digest-shell > .research-content { min-width: 0 }
+.contents-menu a:hover { background: var(--soft) }
+.contents-menu a[aria-current] { color: white; background: var(--ink) }
+.contents-menu a:focus-visible { outline: 2px solid currentColor; outline-offset: -3px }
+.contents-toggle { display: none }
+.digest-shell { padding-block: var(--s4) var(--s6) }
 @media (min-width: 70rem) {
-  :root { --anchor-offset: 1.25rem }
-  .digest-shell {
+  .page-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 11rem;
-    column-gap: clamp(1.5rem, 3vw, 3rem);
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
     align-items: start;
+    width: min(91rem, calc(100% - var(--gutter) * 2));
+    margin-inline: auto;
   }
-  .digest-shell > .research-content { grid-area: 1 / 1 }
-  .workspace-bar {
-    grid-area: 1 / 2;
-    inset-block-start: 1.25rem;
-    border: 1px solid var(--rule);
-    border-radius: .65rem;
-    padding: .5rem;
-    box-shadow: 0 .45rem 1.25rem rgb(0 0 0 / .09);
+  .page-contents {
+    position: sticky;
+    top: 1.25rem;
+    margin-top: 1.25rem;
+    max-height: calc(100dvh - 2.5rem);
+    overflow-y: auto;
+    box-shadow: 0 .45rem 1.25rem rgb(0 0 0 / .08);
   }
-  .digest-nav { grid-template-columns: 1fr; width: 100%; padding: 0 }
-  .digest-nav a { justify-content: flex-start; min-height: 44px; font-size: 1.05rem; border-radius: .35rem }
+  .page-reading .wrap { width: 100% }
 }
 @media (max-width: 69.999rem) {
-  .digest-shell { padding-top: 0 }
-  .digest-shell > .research-content { padding-top: var(--s4) }
-  .digest-nav { width: 100% }
+  .page-contents { margin: var(--s3) var(--gutter) 0 }
+  .toc-ready .page-reading { padding-bottom: 4.5rem }
+  .toc-ready .page-contents {
+    position: fixed;
+    bottom: max(.75rem, env(safe-area-inset-bottom));
+    left: max(.75rem, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column-reverse;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    box-shadow: 0 .45rem 1.25rem rgb(0 0 0 / .14);
+  }
+  .toc-ready .contents-title { display: none }
+  .toc-ready .contents-toggle {
+    display: block;
+    min-height: 44px;
+    padding: .55rem .8rem;
+    border: 0;
+    border-radius: .6rem;
+    background: var(--ink);
+    color: white;
+    font: 700 1rem/1.2 var(--sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .toc-ready .contents-menu { overflow-y: auto; max-height: min(65dvh, 28rem) }
+  .toc-ready .page-contents:not(.is-open) .contents-menu { display: none }
 }
 .reading-summary {
   display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.45fr); gap: var(--s4);
@@ -196,11 +233,6 @@ button, summary { touch-action: manipulation }
 }
 .reading-summary h2 { font-size: clamp(1.75rem, 3vw, 2.5rem) }
 .digest-topic { margin-bottom: var(--s6) }
-.page-parts {
-  display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-block: var(--s3) 0;
-  font: 700 1rem/1.4 var(--sans);
-}
-.page-parts a { display: inline-flex; align-items: center; min-height: 44px }
 .research-heading { margin-block: var(--s5) 0 }
 .chain-pqc { border-top: 3px solid var(--red); padding-block: var(--s4) var(--s6) }
 .chain-pqc .byline, .tracker-status { color: var(--muted); font: 650 .95rem/1.4 var(--sans) }
@@ -385,7 +417,6 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   .cover-caption { border-inline-start: 0; border-block-start: 1px solid var(--rule) }
 }
 @media (max-width: 42rem) {
-  :root { --anchor-offset: 8.5rem }
   .digest-hero h1 { font-size: clamp(2.9rem, 12vw, 4.6rem) }
   .title-subject { display: block }
   .beginner-summary, .reading-summary, .point-cards, .post-grid, .pqc-bench, .pqc-takeaways, .industry-notes, .lattice-caption { grid-template-columns: minmax(0, 1fr); gap: .75rem }
@@ -394,19 +425,17 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   .post-initials { grid-row: span 2 }
   .hero-date { margin-bottom: var(--s3) }
   .cover-stage { height: clamp(15rem, 67vw, 21rem) }
-  .digest-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; padding-block: .4rem }
-  .digest-nav a { min-height: 48px; padding: .5rem; font-size: 1.05rem }
   .comparison, .comparison caption, .comparison tbody, .comparison tr, .comparison tbody th, .comparison td { display: block; width: 100% }
   .comparison thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
   .comparison tbody th:first-child { width: 100%; background: var(--soft) }
   .compact-label { display: block; font-weight: 700; color: var(--muted) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :where(.digest-nav a, .cover-reset, .technique > summary) { transition: background-color .15s ease }
+  :where(.contents-menu a, .cover-reset, .technique > summary) { transition: background-color .15s ease }
 }
 @media print {
-  .workspace-bar, .hero-reading-link, .cover-actions { display: none }
-  .digest-shell { display: block }
+  .page-contents, .hero-reading-link, .cover-actions { display: none }
+  .page-layout { display: block }
   .digest-topic[hidden] { display: block !important }
   .chapter-takeaways { break-inside: avoid }
 }
@@ -414,6 +443,24 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to the research brief</a>
+<div class="page-layout">
+<aside class="page-contents" aria-label="Page contents">
+  <button class="contents-toggle" type="button" aria-controls="page-contents-menu" aria-expanded="false">Contents<span class="contents-current"></span></button>
+  <nav class="contents-menu" id="page-contents-menu" aria-label="On this page">
+    <p class="contents-title">On this page</p>
+    <a href="#cryptography-plate">Curve demo</a>
+    <div class="contents-research" role="group" aria-labelledby="contents-research-label">
+      <p class="contents-group" id="contents-research-label">Cryptography research</p>
+      <a href="#rsa">RSA</a>
+      <a href="#ecc">Elliptic curves</a>
+      <a href="#lattices">Lattices</a>
+      <a href="#pqc-migration">PQC migration</a>
+    </div>
+    <a href="#chain-pqc-tracker">Bitcoin &amp; Ethereum tracker</a>
+    <a href="#ai-math">Vitalik’s outlook</a>
+  </nav>
+</aside>
+<div class="page-reading">
 <header class="hero editorial-hero">
 <div class="wrap">
 <nav class="masthead" aria-label="Site navigation"><a class="site-name" href="../../">wonderon·pathlesspath</a><div class="masthead-links"><a href="../../research/">Research</a></div></nav>
@@ -423,12 +470,6 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <h1>AI <span class="title-connector" aria-label="and">×</span><span class="title-subject">Cryptography</span></h1>
 <p class="beginner-summary">AI helped researchers speed up some attacks. So far, public studies have shown gains on smaller RSA numbers and in lab tests. A practical break of RSA-2048 or Bitcoin’s signing system remains unverified.</p>
 </div>
-<nav class="page-parts" aria-label="Page sections">
-  <a href="#cryptography-plate">Curve demo</a>
-  <a href="#research-topics">Cryptography research</a>
-  <a href="#chain-pqc-tracker">Bitcoin &amp; Ethereum tracker</a>
-  <a href="#ai-math">Vitalik’s outlook</a>
-</nav>
 <figure class="hero-plate" id="cryptography-plate">
 <div class="cover-stage" role="group" aria-label="Interactive 2D plot of Bitcoin’s elliptic curve" aria-describedby="cover-instructions cover-note">
 <canvas class="cover-curve" aria-hidden="true"></canvas>
@@ -455,14 +496,6 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
 <main id="main">
 <h2 class="wrap research-heading" id="research-topics">Cryptography research</h2>
 <div class="wrap shell digest-shell">
-<div class="workspace-bar">
-  <nav class="digest-nav" aria-label="Research topics">
-    <a href="#rsa">RSA</a>
-    <a href="#ecc">Elliptic curves</a>
-    <a href="#lattices">Lattices</a>
-    <a href="#pqc-migration">PQC migration</a>
-  </nav>
-</div>
 <div class="research-content">
 <section class="results chapter chapter-rsa digest-topic" id="rsa" aria-labelledby="rsa-heading">
 <div class="topic-title"><h2 id="rsa-heading">RSA</h2></div>
@@ -1074,6 +1107,8 @@ footer { border-top: 1px solid var(--ink); font: 450 .94rem/1.4 var(--sans); col
   <p class="refs"><a href="https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html">Read Vitalik’s original article</a></p>
 </article>
 </main>
+</div>
+</div>
 <footer><div class="wrap footer-inner"><p>Public research and announcements through 8 December 2026. Results were checked against published sources. The experiments were not independently reproduced.</p><nav class="footer-links" aria-label="Footer navigation"><a href="../../">Homepage</a><a href="../../research/">Research</a><a href="#top">Back to top</a></nav></div></footer>
 <!-- Three.js 0.179.1 license
 The MIT License
@@ -5430,7 +5465,54 @@ void main() {
 </script>
 <script>
 (() => {
-  const topicLinks = [...document.querySelectorAll(".digest-nav a")];
+  const contents = document.querySelector(".page-contents");
+  const toggle = contents.querySelector(".contents-toggle");
+  const currentLabel = contents.querySelector(".contents-current");
+  const links = [...contents.querySelectorAll("nav a")];
+  const destinations = links.map(link => document.getElementById(link.hash.slice(1)));
+  let currentLink;
+  let framePending = false;
+
+  function updateContents() {
+    framePending = false;
+    const readingLine = Math.min(window.innerHeight * .2, 120);
+    let currentIndex = 0;
+    destinations.forEach((section, index) => {
+      if (!section.hidden && section.getBoundingClientRect().top <= readingLine) currentIndex = index;
+    });
+    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      currentIndex = links.length - 1;
+    }
+    const link = links[currentIndex];
+    if (link === currentLink) return;
+    currentLink?.removeAttribute("aria-current");
+    link.setAttribute("aria-current", "location");
+    currentLabel.textContent = " · " + link.textContent.trim();
+    currentLink = link;
+  }
+
+  function queueContentsUpdate() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(updateContents);
+  }
+
+  function setMenuOpen(open) {
+    contents.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+
+  document.documentElement.classList.add("toc-ready");
+  toggle.addEventListener("click", () => setMenuOpen(!contents.classList.contains("is-open")));
+  contents.addEventListener("keydown", event => {
+    if (event.key === "Escape" && contents.classList.contains("is-open")) {
+      setMenuOpen(false);
+      toggle.focus();
+    }
+  });
+  window.addEventListener("scroll", queueContentsUpdate, { passive: true });
+  window.addEventListener("resize", queueContentsUpdate);
+  document.addEventListener("toggle", queueContentsUpdate, true);
   const chapters = [...document.querySelectorAll(".digest-topic")];
   let activeTopic;
 
@@ -5440,10 +5522,7 @@ void main() {
     chapters.forEach(chapter => {
       chapter.hidden = chapter !== topic;
     });
-    topicLinks.forEach(link => {
-      if (link.hash === "#" + topic.id) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
+    queueContentsUpdate();
     return true;
   }
 
@@ -5469,11 +5548,23 @@ void main() {
   }
   selectTopic(chapters[0]);
   revealLinkedSection(location.hash);
-  window.addEventListener("hashchange", () => revealLinkedSection(location.hash));
+  queueContentsUpdate();
+  window.addEventListener("hashchange", () => {
+    revealLinkedSection(location.hash);
+    queueContentsUpdate();
+  });
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link) revealLinkedSection(link.hash);
+    if (!link) return;
+    revealLinkedSection(link.hash);
+    if (contents.contains(link) && contents.classList.contains("is-open")) {
+      setMenuOpen(false);
+      const target = document.getElementById(link.hash.slice(1));
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
+    queueContentsUpdate();
   });
 })();
 </script>
