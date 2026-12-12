@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The open engineering notebook for ntt-gpu: progress, reasoning, and exactness.">
+<link rel="icon" type="image/svg+xml" href="assets/notebook.svg">
 <link rel="canonical" href="https://minnow54426.github.io/systems/ntt-gpu/index.html">
 <title>Building the GPU path for CKKS · ntt-gpu</title>
 
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=3baba4017a702968e135bdbb5d93f376c3710203">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=7ddbde6cd261711b3e304842e08e7007c4a97841">
 
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
@@ -43,13 +44,13 @@
 transform helps multiply them. OpenFHE is the library this project aims to accelerate.</p>
 <h2 id="visual-guides">Start here</h2>
 <ol><li><a href="butterfly-explained.html">NTT and butterflies</a><p>Turn polynomial multiplication into matching pairs of values.</p></li><li><a href="ntt-65536-work-distribution.html">How GPU threads share the work</a><p>Find the two array positions assigned to a thread.</p></li><li><a href="cuda-buffer-dataflow.html">Why a polynomial has several copies</a><p>See how CKKS stores a polynomial under several primes.</p></li><li><a href="resident-operation-chain.html">Keep intermediate values on the GPU</a><p>Follow a multiplication and count its CPU–GPU transfers.</p></li><li><a href="cuda-kernel-design.html">Inside the CUDA kernels</a><p>Follow the two-pass NTT, memory layout and exact arithmetic into our CUDA implementation.</p></li><li><a href="paired-ntt-native-analysis.html">What the GPU tests showed</a><p>See what ran faster on the RTX 4080 and what the tests checked.</p></li><li><a href="rtx-4080-super.html">RTX 4080 SUPER threads and registers</a><p>See how our 256-thread blocks share an SM&#x27;s register budget.</p></li></ol>
-<p><a href="https://github.com/minnow54426/ntt-gpu/tree/3baba4017a702968e135bdbb5d93f376c3710203/docs">Engineering notebook</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/tree/3baba4017a702968e135bdbb5d93f376c3710203/docs/journal">Daily progress</a></p>
+<p><a href="https://github.com/minnow54426/ntt-gpu/tree/7ddbde6cd261711b3e304842e08e7007c4a97841/docs">Engineering notebook</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/tree/7ddbde6cd261711b3e304842e08e7007c4a97841/docs/journal">Daily progress</a></p>
 </section></div>
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/3baba4017a702968e135bdbb5d93f376c3710203">3baba40</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/7ddbde6cd261711b3e304842e08e7007c4a97841">7ddbde6</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>

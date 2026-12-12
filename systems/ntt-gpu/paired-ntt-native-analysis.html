@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="See what ran faster on the RTX 4080 and what the tests checked.">
+<link rel="icon" type="image/svg+xml" href="assets/notebook.svg">
 <link rel="canonical" href="https://minnow54426.github.io/systems/ntt-gpu/paired-ntt-native-analysis.html">
 <title>6. What the GPU tests showed · ntt-gpu</title>
 
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=3baba4017a702968e135bdbb5d93f376c3710203">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=7ddbde6cd261711b3e304842e08e7007c4a97841">
 
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
@@ -33,9 +34,10 @@
     <button class="site-search-button" type="button" aria-haspopup="dialog"><span>⌕</span> Search documentation <kbd>⌘ K</kbd></button>
   </header>
   <main id="site-main" class="site-main">
-    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
+    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/7ddbde6cd261711b3e304842e08e7007c4a97841/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
     <div class="site-reading-layout site-wide">
-      <div class="site-page-content"><article class="site-article"><h1>6. What the GPU tests showed</h1><p><strong>December 1 · RTX 4080.</strong> Both CUDA implementations matched pinned OpenFHE in the native tests, including 21 cases for Hybrid key switching. They also passed all 56 Compute Sanitizer runs. The timings cover frozen revision <code>cd3b2f2</code> on this card.</p>
+      <div class="site-page-content"><article class="site-article"><h1>6. What the GPU tests showed</h1><p><strong>December 5 · RTX 4080 SUPER.</strong> Both implementations passed 14 native tests each and all 56 sanitizer runs in total. Across eight workloads the forward transform using group twiddles was <strong>1.44× faster</strong> by GPU events. The full call was slower in that sequence (legacy time divided by group time was <strong>0.84×</strong>). When we reversed the order and repeated the 40-tower cases, the two implementations were nearly tied. The timer and workload both matter.</p>
+<p><strong>December 1 · RTX 4080.</strong> Both CUDA implementations matched pinned OpenFHE in the native tests, including 21 cases for Hybrid key switching. They also passed all 56 Compute Sanitizer runs. The timings cover frozen revision <code>cd3b2f2</code> on this card.</p>
 <h2 id="gpu-versus-cpu">GPU versus CPU<a class="headerlink" href="#gpu-versus-cpu" title="Permanent link">¶</a></h2>
 <div class="speedup-comparison">
 <p><strong><time datetime="2026-11-14">November 14, 2026</time> · Reported RTX 4080 SUPER, compute 8.9 versus Apple M1 Pro, OpenFHE 1.6.1.</strong>
@@ -54,9 +56,9 @@ the vertical mark is 1×, where the times are equal.</figcaption></figure>
 <p>Sequential per-tower NativeVector/CRT-FTT; OpenMP and native optimization OFF. Public-call wall time with CPU input and output arrays; transfers and host-facing work included.
 These are different machines and implementations, not a same-host GPU upgrade or
 a comparison with the fastest possible parallel CPU code.</p>
-<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/docs/gpu-cpu-comparison.json">Comparison data</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/src/openfhe_bench.cpp">CPU benchmark code</a>.
+<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/7ddbde6cd261711b3e304842e08e7007c4a97841/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/7ddbde6cd261711b3e304842e08e7007c4a97841/docs/gpu-cpu-comparison.json">Comparison data</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/7ddbde6cd261711b3e304842e08e7007c4a97841/src/openfhe_bench.cpp">CPU benchmark code</a>.
 Ratios are approximate because the published medians are rounded.</p></div>
 
 <p>For the complete multiplication, 65.687 ÷ 12.431 ≈ <strong>5.28×</strong>: the recorded GPU public call took about one fifth of the CPU baseline’s time. Forward and inverse NTT were about <strong>2.61×</strong> and <strong>2.71×</strong> faster. Pointwise multiplication alone was <strong>0.26×</strong>: the CPU was about <strong>3.81× faster</strong> than that GPU public call.</p>
@@ -71,12 +73,13 @@ Ratios are approximate because the published medians are rounded.</p></div>
 <p>A rotation shifts the slots of an encrypted vector. When several rotations start from the same ciphertext, they can reuse the work that groups its prime towers into digits. This reuse is called <em>hoisting</em>.</p>
 <p>At 65,536 coefficients, one hoisted batch of four shifts was <strong>1.77× faster</strong> than four individual calls with five active prime towers, and <strong>1.74× faster</strong> with three. Both paths produced the exact ciphertext arrays expected by OpenFHE.</p>
 <h2 id="what-comes-next">What comes next<a class="headerlink" href="#what-comes-next" title="Permanent link">¶</a></h2>
-<p>A same-machine CPU/GPU comparison is available when explicitly selected. The <a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/scripts/same_host_comparison.py">prepared comparison runner</a> uses two passes in reversed CPU/GPU order, with five warmups and 50 samples per operation. It reports full-call speedups separately from device-only ratios and retains cases where the CPU wins. The CPU baseline uses sequential OpenFHE prime towers; it is not a tuned parallel CPU benchmark. This procedure is prepared offline; <strong>no new comparison has been measured yet</strong>.</p>
-<p>Nsight Systems recorded the NTT and basis-conversion timelines, including the 40-tower case. This instance blocked Nsight Compute hardware counters. The refreshed RTX 4080 SUPER native checks and the <a href="https://github.com/minnow54426/ntt-gpu/blob/3baba4017a702968e135bdbb5d93f376c3710203/include/ntt/host_plan_cache.hpp">CPU table cache’s integration with CUDA</a> are still open.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="rtx-4080-super.html">Next · 7. RTX 4080 SUPER threads and registers</a></nav></div>
+<p>A same-machine CPU/GPU comparison is available when explicitly selected. The <a href="https://github.com/minnow54426/ntt-gpu/blob/7ddbde6cd261711b3e304842e08e7007c4a97841/scripts/same_host_comparison.py">prepared comparison runner</a> uses two passes in reversed CPU/GPU order, with five warmups and 50 samples per operation. It reports full-call speedups separately from device-only ratios and retains cases where the CPU wins. The CPU baseline uses sequential OpenFHE prime towers; it is not a tuned parallel CPU benchmark. This procedure is prepared offline; <strong>no new comparison has been measured yet</strong>.</p>
+<p>On December 9 both schedules shared one table upload across overlapping sessions. We still need to check that changing the root selects a different table and that removing idle tables or lowering the memory limit keeps active results correct.</p>
+<p>Nsight Systems showed when the kernels ran. Nsight Compute still needs permission to count GPU activity and memory traffic before we can tell what slows down the column pass.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="rtx-4080-super.html">Next · 7. RTX 4080 SUPER threads and registers</a></nav></div>
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/3baba4017a702968e135bdbb5d93f376c3710203">3baba40</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/7ddbde6cd261711b3e304842e08e7007c4a97841">7ddbde6</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>
