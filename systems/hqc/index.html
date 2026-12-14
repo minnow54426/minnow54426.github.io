@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQC from scratch · Coding theory and key encapsulation</title>
+<meta name="description" content="Explore Hamming Quasi-Cyclic encryption through cyclic products, syndromes, Reed–Solomon and Reed–Muller decoding, and the HQC v5.1 KEM.">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="decoder.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#coding">Skip to notes</a>
+<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
+<main>
+<div class="intro">
+<div>
+<small>Post-quantum cryptography / 01–02</small>
+<h1>HQC</h1>
+<strong>Hamming Quasi-Cyclic</strong>
+<p>How can the receiver recover a message when thousands of bits are still wrong after removing the mask? HQC lets the receiver cancel one large term, then uses two layers of error correction to recover a short random message.</p>
+<a class="start" href="#coding">Start with the math ↓</a>
+</div>
+<figure id="experiment">
+<small>HQC-1 &nbsp; / &nbsp; One encoded byte</small>
+<div class="readout">Sent <b>0x03</b> <span>→</span> Decoded <b id="byte">…</b></div>
+<canvas width="960" height="360" aria-label="Three copies of a 128-bit Reed–Muller word. Orange marks flipped bits."></canvas>
+<div class="key"><span>0</span><span>1</span><span>Flipped</span></div>
+<label for="noise">Flip bits <output for="noise" id="count"></output></label>
+<input type="range" min="0" max="192" value="48" id="noise">
+<div class="ticks"><span>0</span><span>96 · tie</span><span>192</span></div>
+<figcaption id="verdict" aria-live="polite"></figcaption>
+<noscript>Enable JavaScript to run the decoder.</noscript>
+</figure>
+</div>
+<div class="layout">
+<nav aria-label="Contents">
+<a href="#coding">01 &nbsp; Coding theory</a>
+<a href="#ring">Cyclic products</a>
+<a href="#syndrome">Syndromes</a>
+<a href="#qc">Quasi-cyclic codes</a>
+<a href="#rs">Reed–Solomon</a>
+<a href="#rm">Reed–Muller</a>
+<a href="#scheme">02 &nbsp; Encryption &amp; KEM</a>
+<a href="#pke">Keygen &amp; encryption</a>
+<a href="#decrypt">Decryption</a>
+<a href="#kem">Key encapsulation</a>
+<a href="#sources">References</a>
+</nav>
+<article>
+<section id="coding">
+<small>Part 01</small>
+<h2>Coding theory</h2>
+<p>Two different codes do different jobs in HQC. A public quasi-cyclic matrix turns sparse secrets into a syndrome. A separate, public error-correcting code protects the message. Knowing how to decode the message code doesn’t tell you how to recover the sparse secrets.</p>
+<h3 id="ring">A product is a sum of rotations</h3>
+<p>Read a vector from left to right starting at coefficient zero. For example, <code>101</code> represents 1 + X². All coefficients are bits. Addition is XOR, so 1 + 1 = 0 and subtraction is identical to addition.</p>
+<div class="eq">R = 𝔽₂[X] / (Xⁿ − 1)<br>
+(uv)<sub>k</sub> = ∑<sub>i=0</sub><sup>n−1</sup> u<sub>i</sub> v<sub>(k−i) mod n</sub></div>
+<p>Since Xⁿ = 1, multiplying by X moves the last coefficient back to the front. With n = 3, the right rotation ρ takes <code>001 → 100 → 010 → 001</code>. Multiplying by 1 + X adds the original vector to its rotation, so <code>001 ⊕ 100 = 101</code>.</p>
+<p>Put v in the first column and rotate it down for each new column. This gives the circulant matrix rot(v). With row vectors, (uv)ᵀ = rot(v)uᵀ.</p>
+<pre>          ⎡ v₀  v₂  v₁ ⎤
+rot(v) =  ⎢ v₁  v₀  v₂ ⎥
+          ⎣ v₂  v₁  v₀ ⎦</pre>
+<p>The first row gives u₀v₀ + u₁v₂ + u₂v₁. The wraparound terms come from X³. An entire n × n circulant needs just n stored bits.</p>
+<details><summary>Implementation note · Toom–Cook multiplication</summary>
+<p>Split A(X) into three blocks of m coefficients. Write A₀ + A₁T + A₂T² with T = Xᵐ, and split B the same way. Their product has five coefficients in T. Instead of nine block products, evaluate both inputs at 0, 1, U, U + 1 and ∞, with U = Xʷ for a machine word of w bits.</p>
+<p>At 0 and ∞ we get A₀B₀ and A₂B₂. At U + 1, squaring gives U² + 1, so the evaluation uses shifts and XOR. Interpolate the remaining three coefficients over binary polynomials using exact divisions, substitute Xᵐ for T, then reduce modulo Xⁿ − 1. This optimization leaves the cyclic product unchanged.</p></details>
+
+<h3 id="syndrome">What can a parity check tell us?</h3>
+<p>A binary [N, K, d] linear code is a K-dimensional subspace of 𝔽₂ᴺ. A full-rank K × N generator G maps each message m to one of 2ᴷ codewords c = mG. A full-rank (N − K) × N check matrix H defines the same code by Hcᵀ = 0, so HGᵀ = 0.</p>
+<p>The <b>Hamming weight</b> wt(e) counts ones. The distance between two words is the weight of their XOR. Linearity makes the minimum distance d the smallest nonzero codeword weight. Up to ⌊(d − 1)/2⌋ flips, the nearest codeword is unique because two such error balls cannot overlap.</p>
+<div class="eq">r = c + e<br>Hrᵀ = Hcᵀ + Heᵀ = Heᵀ</div>
+<p>This result is the <b>syndrome</b>. For the [3, 1, 3] repetition code, G = [1 1 1] and the two rows of H are <code>110</code> and <code>011</code>. Send <code>111</code> and receive <code>101</code>. The syndrome <code>11</code> equals the middle column of H, locating the flip if at most one bit changed.</p>
+<aside>Two flips can fool us. Sending <code>000</code> and flipping both ends also gives <code>101</code>. Even a zero syndrome only proves membership in the code. A different valid codeword can arrive.</aside>
+
+<h3 id="qc">From blocks to a hard problem</h3>
+<p>A quasi-cyclic code stays closed when every block rotates by one place simultaneously. Take C = {(a, ρ(a))}. Rotating <code>001 | 100</code> gives <code>100 | 010</code>, another member. The first block preserves the message, making this encoding systematic.</p>
+<details><summary>Why G and H can coincide in this example</summary>
+<p>For row vectors let aP = ρ(a). Then G = [I | P]. Since P is a permutation, PPᵀ = I, so GGᵀ = I + I = 0. The three independent rows suffice for H here. In general G and H can have different row counts.</p>
+<p>For three blocks (mP, mP², m), the rate is ⅓. The check matrix must account for the transpose when it acts on columns.</p>
+<pre>G = [ P   P²   I ]
+    ⎡ I   0    Pᵀ   ⎤
+H = ⎣ 0   I   (P²)ᵀ ⎦</pre></details>
+<p><b>Search.</b> Given H and a syndrome s, find an error vector of the prescribed weight with Heᵀ = sᵀ. Solving the linear equations alone can give a dense solution. The weight restriction is the hard part for the instances used here.</p>
+<p><b>Decision.</b> Can we distinguish syndromes generated from random fixed-weight blocks from uniform samples with the same public constraints? HQC relies on assumptions about particular structured distributions. The repetition example tells us little about their difficulty.</p>
+<div class="eq">H = [I | rot(h)]<br>s = x + hy</div>
+<p>This is the two-block equation behind the public key. Each of x and y has weight ω. Evaluate a binary polynomial at 1 to get its parity. With b = h(1), the syndrome must satisfy</p>
+<div class="eq">s(1) = (1 + b)(ω mod 2) &nbsp; in 𝔽₂.</div>
+<p>For odd-parity h, s always has even parity. An unrestricted random string would fail that check half the time. The comparison distribution therefore matches the required parity.</p>
+<details><summary>Why the three-block problem truncates one output</summary>
+<pre>    ⎡ I   0   rot(h₁) ⎤
+H = ⎣ 0   I   rot(h₂) ⎦</pre>
+<p>On three blocks (a, b, c) of equal prescribed weight, the outputs are a + h₁c and b + h₂c. The 3-DQCSD-PT experiment reveals the first and only a prefix of the second. Its uniform comparison keeps the first parity constraint and samples a uniform prefix for the second. A missing bit can change the full parity.</p>
+<p>In encryption, substitute (r₁, e, r₂) and (h, s). These outputs give u and the mask added to the encoded message. The separate two-block assumption concerns how s was generated.</p></details>
+
+<h3 id="rs">Reed–Solomon protects the bytes</h3>
+<p>Now switch to the code the receiver can decode efficiently. For HQC-1 the entire journey from a message to a binary codeword is</p>
+<div class="flow"><div><b>16</b>message bytes</div><div><b>46</b>RS symbols</div><div><b>17,664</b>encoded bits</div></div>
+<p>The outer shortened Reed–Solomon (RS) code adds redundancy in units of whole bytes. The inner Reed–Muller (RM) code expands each of the 46 resulting symbols to 384 bits. Decoding reverses this order. If RM gets seven bits of one byte wrong, RS counts just one symbol error.</p>
+<p>In 𝔽₂₅₆ each byte is a field element. Addition is XOR and multiplication uses binary polynomials reduced modulo a degree-eight irreducible polynomial. Use Y for the separate variable that indexes bytes. For K message bytes and N output bytes, let p = N − K and α be a primitive field element.</p>
+<div class="eq">g(Y) = ∏<sub>i=1</sub><sup>p</sup> (Y + αⁱ)<br>
+B(Y) = Y<sup>p</sup>M(Y) mod g(Y)<br>
+C(Y) = Y<sup>p</sup>M(Y) + B(Y)</div>
+<p>The shift reserves p low positions for parity. Adding the remainder cancels it, so C is divisible by g and vanishes at every specified root. Reading low coefficients first gives parity followed by the unchanged message.</p>
+<aside><b>Work it out with bytes 03 01.</b> Use hexadecimal and a toy generator Y + 02. The shifted message Y² + 03Y has remainder 02 because 02² ⊕ (03 × 02) = 04 ⊕ 06. Thus C = (Y + 02)(Y + 01) and the bytes are <code>02 03 01</code>. One check detects a single bad byte. To correct it we also need to find its position.</aside>
+<p>HQC-1 has 30 checks and distance 31. It can correct up to 15 wrong bytes anywhere in the 46. For a single error of value E at position j, evaluating the received polynomial at the first two roots gives S₁ = Eαʲ and S₂ = Eα<sup>2j</sup>. Divide S₂ by S₁ to find αʲ, then divide S₁ by αʲ to recover E.</p>
+<details><summary>Why the distance is N − K + 1</summary>
+<p>In the evaluation form of RS, two distinct polynomials of degree below K agree at at most K − 1 distinct points. Their difference can attain that bound by choosing K − 1 roots. Thus d = N − K + 1.</p>
+<p>For the full 255-symbol code, set cⱼ = f(αʲ). Each monomial of degree l below K contributes a multiple of ∑<sub>j=0</sub><sup>254</sup> (α<sup>l+i</sup>)ʲ to C(αⁱ), for 1 ≤ i ≤ 255 − K. The ratio differs from 1 and its 255th power is 1, so the sum vanishes.</p>
+<p>For HQC-1, shorten [255, 225, 31] by fixing 209 message symbols to zero and removing those positions. Distance cannot decrease, and the Singleton bound gives d ≤ 46 − 16 + 1 = 31. A sum over just 46 powers would not justify the same geometric cancellation.</p></details>
+<details><summary>Multiple errors · deriving the locator and Z polynomial</summary>
+<p>For ν ≤ t = p/2 errors write βₐ = α<sup>jₐ</sup> for the location and Eₐ for its value. The received word R gives 2t syndromes Sᵢ = R(αⁱ) = ∑ₐ Eₐβₐⁱ. The locator Λ(z) = ∏ₐ(1 + βₐz) has roots βₐ⁻¹.</p>
+<p>Writing Λ = 1 + λ₁z + … + λ<sub>ν</sub>z<sup>ν</sup>, the sequence satisfies Sᵢ + λ₁Sᵢ₋₁ + … + λ<sub>ν</sub>S<sub>i−ν</sub> = 0 for i &gt; ν. Each error term vanishes separately by Λ(βₐ⁻¹) = 0. Berlekamp–Massey finds the shortest recurrence from the syndromes. Test α⁻ʲ at each position to locate errors.</p>
+<p>To get the magnitudes, collect the error power sums in a formal series. Summing each geometric series gives</p>
+<div class="eq">S(z) = ∑<sub>i≥1</sub> Sᵢzⁱ = ∑ₐ Eₐβₐz / (1 + βₐz)<br>
+Z(z) = Λ(z)(1 + S(z)) mod z<sup>t+1</sup>.</div>
+<p>Beyond the known syndromes the series denotes the same error power sums. Multiplication cancels every denominator, leaving degree at most ν, so the first t terms suffice once Λ is known. Evaluate the resulting polynomial at βₐ⁻¹. Only the term for error a survives.</p>
+<div class="eq">Eₐ = Z(βₐ⁻¹) / ∏<sub>b≠a</sub>(1 + β<sub>b</sub>βₐ⁻¹)</div>
+<p>Distinct locations keep the denominator nonzero. XOR each magnitude into its position and read the systematic message bytes.</p></details>
+
+<h3 id="rm">Reed–Muller recovers one byte</h3>
+<p>Take the <code>03</code> byte from the example. Its high bit b is 0 and its low seven bits form a = 0000011. For each seven-bit input z from 0 to 127, write one output bit</p>
+<div class="eq">f(z) = b + a · z &nbsp; in 𝔽₂.</div>
+<p>The dot product XORs the selected bits of z. For 03 these are the two lowest bits, giving <code>0110</code> repeatedly in increasing z order. This uses the high bit for the constant term. The 256 possible bytes give 256 affine truth tables, each 128 bits long.</p>
+<p>Why is the minimum distance 64? XOR two different tables. The result is either constant one or a nonconstant affine function. In the latter case, toggle an input bit whose coefficient is 1. This pairs every zero with a one. Exactly 64 outputs differ. HQC-1 sends three copies in total, so the distance becomes 192 and the guaranteed radius is 95 flips.</p>
+<h4>How do we find a as well as b?</h4>
+<p>Let rⱼ(z) be the received bit in copy j. Map 0 to +1 and 1 to −1. Sum across the copies, keeping the strength of each vote. With three copies the possible sums are −3, −1, 1 and 3.</p>
+<div class="eq">F(z) = ∑ⱼ (−1)<sup>rⱼ(z)</sup><br>
+F̂(a) = ∑<sub>z</sub> F(z)(−1)<sup>a·z</sup><br>
+(−1)<sup>b</sup> F̂(a) = 128ℓ − 2d(b, a)</div>
+<p>Here ℓ counts copies and d counts mismatches across all copies. Each match contributes +1 and each mismatch −1. To minimize d, <b>choose a with the largest absolute transform value</b>. A positive peak gives b = 0, a negative peak gives b = 1. Equal best scores can leave multiple nearest bytes.</p>
+<p>The fast Walsh–Hadamard transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces (p, q) by (p + q, p − q). These are ordinary integer sums and differences.</p>
+<aside><a href="#experiment">Try 96 flips ↑</a> in the decoder. The slider changes only positions where 03 and 02 differ, spreading flips across the copies. At 96 the two words are equally close. At 97 the wrong byte wins. This deliberately chosen pattern illustrates the distance bound. It doesn’t model the probability of an HQC failure.</aside>
+</section>
+
+<section id="scheme">
+<small>Part 02</small>
+<h2>Encryption &amp; KEM</h2>
+<p>Alice wants to share a secret key with Bob. Bob publishes an encryption key. Alice picks a fresh random message m, encodes it using Part 01 and masks the result. The key encapsulation mechanism (KEM) uses that m to derive a shared key.</p>
+<h3 id="pke">Bob generates a key pair</h3>
+<p>HQC-PKE.Keygen takes a seed. The hash I splits its output into a private seed and a public seed. Expand the private seed to sample y then x, each with exactly ω ones. Expand the public seed to get a uniform n-bit h.</p>
+<div class="eq">s = x + hy<br>ek = (public seed, s)<br>dk<sub>PKE</sub> = private seed</div>
+<p>Anyone can regenerate h. Bob can regenerate y. For HQC-1, n = 17,669 and ω = 67. Every product in this section uses the <a href="#ring">cyclic ring</a>.</p>
+<h3>Alice encrypts m</h3>
+<p><b>Inputs</b> · Bob’s ek, a 16-byte message and a 32-byte randomness seed θ for HQC-1. Expand θ to sample r₂, e, r₁ in that order, each with 76 ones. Let T keep the first 17,664 coefficients, dropping five from the end. Write C(m) for the concatenated encoding.</p>
+<div class="eq">u = r₁ + hr₂<br>v = C(m) + T(sr₂ + e)</div>
+<p><b>Output</b> · The PKE ciphertext (u, v). The first component has n bits. The second has exactly as many bits as C(m). Always multiply at full length before truncating, since even the high coefficients can wrap back to the start.</p>
+<h3 id="decrypt">Bob removes the mask</h3>
+<p>Bob multiplies u by his secret y and XORs the truncated result into v. Expand s and u to see which terms cancel.</p>
+<div class="eq">w = v + T(uy)<br>
+= C(m) + T((x + hy)r₂ + e + (r₁ + hr₂)y)<br>
+= C(m) + T(xr₂ + <del>hyr₂</del> + e + r₁y + <del>hr₂y</del>)<br>
+= C(m) + <strong>T(xr₂ + r₁y + e)</strong></div>
+<p>The two crossed terms agree because multiplication commutes. Their XOR vanishes. The remaining products combine sparse vectors, but their sum can still flip many bits. That is why Alice encoded m first.</p>
+<aside><b>A small check by hand.</b> Use n = 3, h = 1 + X, x = 1, y = X, r₁ = X², r₂ = 1 and e = X. Take T as the identity and encode 1 as <code>111</code>. Then s = u = <code>111</code>, v = <code>010</code> and uy = <code>111</code>. Bob sees <code>101</code>, exactly the <a href="#syndrome">one-flip example</a>. Here xr₂ + r₁y + e = 1 + X³ + X = X. These tiny numbers only illustrate the algebra.</aside>
+<p>In HQC-1, split w into 46 blocks of 384 bits. Each RM decision gives one byte. The RS decoder then recovers m if at most 15 decisions were wrong. Beyond that guarantee decryption may fail or return another message. The KEM checks the result.</p>
+<details><summary>Compare all three parameter sets</summary>
+<table>
+<caption>HQC v5.1 · Tables 6–9</caption>
+<thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead>
+<tbody>
+<tr><th>Ring bits</th><td>17,669</td><td>35,851</td><td>57,637</td></tr>
+<tr><th>Message bytes</th><td>16</td><td>24</td><td>32</td></tr>
+<tr><th>RS bytes</th><td>46</td><td>56</td><td>90</td></tr>
+<tr><th>RS corrections</th><td>15</td><td>16</td><td>29</td></tr>
+<tr><th>RM copies</th><td>3</td><td>5</td><td>5</td></tr>
+<tr><th>Dropped bits</th><td>5</td><td>11</td><td>37</td></tr>
+<tr><th>wt(x), wt(y)</th><td>67</td><td>101</td><td>132</td></tr>
+<tr><th>wt(r₁), wt(r₂), wt(e)</th><td>76</td><td>114</td><td>150</td></tr>
+</tbody></table></details>
+<h3 id="kem">From a random message to a shared key</h3>
+<p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from m so Bob can reproduce her ciphertext exactly. The symbol ∥ joins byte strings.</p>
+<h4>1 · KeyGen — Bob</h4>
+<p>Draw a 32-byte seed D. Feed D ∥ L to SHAKE256, where L is the message length in bytes encoded in one byte. Use the first 32 output bytes as the PKE key generation seed. Publish ek and keep D as the KEM decapsulation key. Bob can reproduce both PKE keys and use the next L output bytes as a secret fallback value σ.</p>
+<h4>2 · Encaps(ek) — Alice</h4>
+<p>Sample L random bytes m and an independent 16-byte salt. Compute</p>
+<div class="eq">(K, θ) = G(H(ek) ∥ m ∥ salt)<br>
+c = (Encrypt(ek, m, θ), salt)</div>
+<p>Keep the 32-byte K and send only c. For HQC-1, the wire carries 2,209 bytes for u, 2,208 for v and 16 for the salt, totaling 4,433 bytes.</p>
+<h4>3 · Decaps(D, c) — Bob</h4>
+<p>Regenerate ek, the PKE secret key and σ. Parse c as ((u, v), salt). Decrypt to obtain a candidate m′, then reproduce Alice’s computation with the received salt.</p>
+<div class="eq">(K′, θ′) = G(H(ek) ∥ m′ ∥ salt)<br>
+c′ = (Encrypt(ek, m′, θ′), salt)<br>
+K̄ = J(H(ek) ∥ σ ∥ c)</div>
+<p>Return <b>K′</b> if decoding succeeded and c′ equals the entire received ciphertext. Otherwise return <b>K̄</b>. The caller gets a key in either case. An implementation must handle decode failure, comparison and selection without leaking which path was taken.</p>
+<aside>Even if a changed bit in v gets corrected and Bob recovers the original m, re-encryption recreates Alice’s original v. The comparison still fails. Error correction recovers a candidate message, while re-encryption checks that it explains the received ciphertext.</aside>
+<p>Here G and I use SHA3-512, H and J use SHA3-256, each with its own domain separator. These names refer to hash functions, separate from the matrices in Part 01. The shared key can now be used with a suitable authenticated encryption protocol for application data.</p>
+</section>
+<footer id="sources">
+<h3>References</h3>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.2–2.3 for code assumptions, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
+<p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
+<a href="#top">Back to top ↑</a>
+</footer>
+</article></div>
+</main>
+</body></html>

@@ -1,0 +1,68 @@
+header,main {width:min(1120px,90%);margin:auto}
+header,.readout,label,.ticks,.key {display:flex;align-items:center;justify-content:space-between}
+header {padding:24px 0;border-bottom:1px solid var(--rule);font-weight:600}
+header span,small,del {color:var(--accent)}
+a:hover,article a {color:var(--accent2);text-decoration:underline;text-underline-offset:4px}
+.intro,.layout {display:grid;align-items:start;gap:clamp(32px,6vw,92px)}
+.intro {grid-template-columns:1fr 1.1fr;align-items:center;padding:clamp(40px,6vw,90px) 0}
+small,h4,nav a[href="#coding"],nav a[href="#scheme"] {font:600 .81rem/1.5 var(--font-body);text-transform:uppercase;letter-spacing:.09em}
+h1,h2 {font:400 clamp(3rem,6vw,5.2rem)/1.1 var(--font-display);margin:.25em 0 .4em}
+h1 {font-size:clamp(7rem,13vw,11rem);line-height:1;margin:.12em 0}
+.intro strong {font-size:clamp(1.35rem,2.2vw,2rem)}
+.intro p {max-width:43ch;margin:.7em 0 1.6em}
+.start {background:var(--accent2);color:white;padding:12px 20px;display:inline-block;font-weight:600}
+.start:hover {background:var(--cream);color:white}
+figure,aside {margin:0;background:#faf3e3;padding:clamp(18px,3vw,36px)}
+figure {border:1px solid var(--rule);box-shadow:6px 6px 0 var(--surface)}
+.readout {font-size:clamp(.94rem,1.5vw,1.2rem);margin:12px 0 16px;gap:6px}
+.readout b {font:600 1.5em monospace;color:var(--accent2)}
+.readout span {flex:1;text-align:center}
+canvas {display:block;width:100%}
+.key,.ticks {font: .82rem monospace}
+.key {justify-content:start;gap:18px;margin:12px 0 22px}
+.key span:before {content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:#ded2b9}
+.key span:nth-child(2):before {background:var(--accent2)}
+.key span:last-child:before {background:#bd4316}
+label {font-weight:600}
+input {width:100%;margin:0;accent-color:var(--accent2);cursor:pointer;min-height:30px}
+figcaption {margin-top:16px;min-height:3.1em;font-size:.95rem}
+.layout {grid-template-columns:230px minmax(0,745px);border-top:1px solid var(--cream);padding-top:44px}
+nav {position:sticky;top:28px}
+nav a {display:block;font-size:.94rem;padding:4px 0}
+nav a[href="#coding"],nav a[href="#scheme"] {color:var(--accent);border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:8px}
+nav a[href="#scheme"] {margin-top:24px}
+article {line-height:1.72;overflow-wrap:anywhere}
+[id] {scroll-margin-top:24px}
+section,footer {padding-bottom:64px}
+section+section,footer {border-top:1px solid var(--cream);padding-top:44px}
+h3 {font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.035em;margin:1.7em 0 .5em}
+h4 {font-size:1rem;color:var(--accent2);margin:2em 0 .5em}
+footer h3 {margin:0}
+.eq,pre {background:#e7dabc;margin:1.3em 0;padding:16px 20px;line-height:1.9}
+.eq {font-family:"Times New Roman",serif;font-size:clamp(1.1rem,2vw,1.32rem)}
+sub,sup {line-height:0;font-size:.72em}
+pre {font:1rem/1.5 monospace;overflow:auto}
+code {font-size:.95em;color:var(--accent2)}
+details {border-block:1px solid var(--rule);margin:1.2em 0}
+details+details {border-top:none;margin-top:-1.2em}
+summary {cursor:pointer;padding:16px 0;color:var(--accent2);font-weight:600}
+aside {border-left:3px solid var(--accent);padding:18px 22px;margin:1.5em 0}
+.flow {display:grid;grid-template-columns:repeat(3,1fr);background:var(--accent2);color:white;padding:20px 0;text-align:center;font-size:.86rem}
+.flow div+div {border-left:1px solid #ffffff55}
+.flow b {display:block;font-size:clamp(1.4rem,4vw,2rem)}
+table {width:100%;border-collapse:collapse;font-size:.93rem}
+th,td {text-align:right;border-bottom:1px solid var(--rule);padding:.55em .2em}
+th:first-child {text-align:left}
+@media(max-width:800px){
+.intro,.layout {grid-template-columns:minmax(0,1fr)}
+nav {position:static;display:flex;flex-wrap:wrap;gap:12px 24px}
+nav a:not([href="#coding"],[href="#scheme"]) {display:none}
+nav a[href="#scheme"] {margin-top:0}
+.layout {padding-top:20px}
+header {font-size:.87rem}
+figure {max-width:540px;width:100%}
+table,.flow {font-size:.78rem}
+pre {font-size:.86rem;padding:12px}
+.eq {padding:12px}
+}
+@media(prefers-reduced-motion:reduce){html {scroll-behavior:auto}}
