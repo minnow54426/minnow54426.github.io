@@ -59,9 +59,6 @@ table,.flow {font-size:.78rem}
 }
 @media(prefers-reduced-motion:reduce){html {scroll-behavior:auto}}
 
-/* Notebook cross-references and long derivations */
-.sheet-index {margin:2em 0;padding:1.2em 1.4em;background:#faf3e3}
-.sheet-index ol {margin:.6em 0 0}
 article ol {padding-left:1.5em}
 article li {margin:.45em 0}
 article li::marker {font-weight:600;color:var(--accent)}
@@ -75,17 +72,10 @@ caption {text-align:left;color:var(--accent2);font-weight:600;padding-bottom:.5e
 .scores a {text-decoration:underline;margin-left:auto}
 .scores b {font-variant-numeric:tabular-nums;color:var(--accent2)}
 @media(max-width:800px){
-  .sheet-index {padding:1em}
   nav {max-height:none}
   .scores a {margin-left:0}
   article ol {padding-left:1.15em}
 }
-.return {display:none}
-@media(max-width:800px){
-  .return {display:block;width:fit-content;margin:1.8em 0 0 auto;font-size:.85rem}
-  .return+h3[id] {margin-top:.4em}
-}
-
 .jump {display:inline-block;margin:.8rem;color:var(--accent2);text-decoration:underline;text-underline-offset:.25em}
 .katex {font-size:1.09em;letter-spacing:normal;overflow-wrap:normal}
 .eq {background:#f7edd9;border-left:2px solid var(--accent2);margin:1.25em 0;padding:1.1em;overflow-x:auto}
@@ -104,8 +94,28 @@ nav a:hover {color:var(--accent)}
   .katex {font-size:1.03em}
 }
 @media print {
-  nav,.return,.start,.jump {display:none}
+  nav,.start,.jump {display:none}
   .intro,.layout {display:block}
   .eq,table,figure,aside {break-inside:avoid}
   h3,h4 {break-after:avoid}
+}
+.presets {display:flex;gap:.5em;margin-top:1em}
+.presets button {
+  flex:1;background:transparent;border:1px solid var(--accent2);
+  font:600 .9rem var(--font-body);color:var(--accent2);
+  cursor:pointer;min-height:44px;padding:.35em
+}
+.presets button[aria-pressed=true],.presets button:hover {background:var(--accent2);color:white}
+figure>a {font-size:.9rem;text-decoration:underline;color:var(--accent2)}
+figcaption {margin-bottom:.55em}
+details {border-bottom:0;margin:0}
+details:last-child {border-bottom:1px solid var(--rule)}
+details[open] {padding-bottom:1em}
+details[open] summary {color:var(--accent)}
+#sheets h2 {font-size:clamp(2rem,4vw,3.2rem)}
+code {white-space:nowrap}
+@media(max-width:480px){
+ .readout b {font-size:1.26em}
+ .presets button {font-size:.82rem}
+ .flow {font-size:.72rem}
 }

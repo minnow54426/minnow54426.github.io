@@ -8,9 +8,14 @@ renderMathInElement(document.querySelector("main"), {
   throwOnError: true,
 });
 
-const parameters = document.querySelector("#parameters");
-function revealParameters() {
-  if (location.hash === "#parameters") parameters.open = true;
+// Keep existing links to calculations useful even when the note starts closed.
+function revealNote() {
+  const target = document.getElementById(location.hash.slice(1));
+  const note = target?.closest("details");
+  if (note && !note.open) {
+    note.open = true;
+    target.scrollIntoView({behavior: "instant"});
+  }
 }
-revealParameters();
-window.addEventListener("hashchange", revealParameters);
+revealNote();
+window.addEventListener("hashchange", revealNote);

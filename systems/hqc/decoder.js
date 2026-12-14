@@ -51,11 +51,24 @@ function render() {
   // Scores were visited in ascending peak-index order (HQC v5.1 §3.5.3).
   const winner = hex(nearest[0]);
   document.querySelector("#byte").textContent = winner;
+  const originalDistance = (bits.length - scores[3]) / 2;
+  const otherDistance = (bits.length - scores[2]) / 2;
   document.querySelector("#verdict").textContent = nearest.length > 1
-    ? `Tie at distance ${distance}. HQC picks ${winner} over ${hex(nearest[1])} because its peak index is smaller.`
+    ? `Tie at distance ${distance}. Both patterns are equally close. HQC’s tie rule picks ${winner}.`
     : nearest[0] === 3
-      ? `${winner} wins by ${192 - 2 * count} bits. The decoder recovers the original byte.`
-      : `${winner} is only ${distance} bits away. The outer code now has one byte to repair.`;
+      ? `Recovered ${winner}. Its pattern differs in ${originalDistance} bits, compared with ${otherDistance} for 0x02.`
+      : `The decoder picks ${winner}. Its pattern differs in ${distance} bits, compared with ${originalDistance} for 0x03.`;
+  for (const button of presets) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.flips) === count));
+  }
+}
+
+const presets = document.querySelectorAll("[data-flips]");
+for (const button of presets) {
+  button.addEventListener("click", () => {
+    slider.value = button.dataset.flips;
+    render();
+  });
 }
 slider.addEventListener("input", render);
 render();
