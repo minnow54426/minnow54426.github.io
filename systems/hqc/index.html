@@ -6,7 +6,12 @@
 <title>HQC from scratch · Coding theory and key encapsulation</title>
 <meta name="description" content="Explore Hamming Quasi-Cyclic encryption through cyclic products, syndromes, Reed–Solomon and Reed–Muller decoding, and the HQC v5.1 KEM.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="katex/katex.min.css">
 <link rel="stylesheet" href="notes.css">
+<!-- KaTeX 0.19.1, self-hosted with WOFF2 fonts. See katex/LICENSE. -->
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<script defer src="notes.js"></script>
 <script defer src="decoder.js"></script>
 </head>
 <body id="top">
@@ -19,7 +24,7 @@
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
 <p>How can a message survive thousands of flipped bits? HQC lets the receiver cancel one large term, then uses two layers of error correction to recover a short random message.</p>
-<a class="start" href="#coding">Start with the math ↓</a>
+<a class="start" href="#coding">Start with the math ↓</a> <a class="jump" href="#scheme">Go to the KEM ↓</a>
 </div>
 <figure id="experiment">
 <small>HQC-1 &nbsp; / &nbsp; One encoded byte</small>
@@ -29,375 +34,745 @@
 <label for="noise">Flip bits <output for="noise" id="count"></output></label>
 <input type="range" min="0" max="192" value="48" id="noise">
 <div class="ticks"><span>0</span><span>96 · tie</span><span>192</span></div>
-<div class="scores"><span>F̂(3) <b id="score3"></b></span><span>F̂(2) <b id="score2"></b></span><a href="#peak">How to read scores ↓</a></div>
+<div class="scores"><span>\(\widehat F(3)\) <b id="score3"></b></span><span>\(\widehat F(2)\) <b id="score2"></b></span><a href="#peak">How to read scores ↓</a></div>
 <figcaption id="verdict" aria-live="polite"></figcaption>
 <noscript>Enable JavaScript to run the decoder.</noscript>
 </figure>
 </div>
 <div class="layout">
 <nav aria-label="Contents">
-<a href="#coding">Part I &nbsp; Coding theory</a>
-<a href="#ring">01 · Rings &amp; linear codes</a>
-<a href="#qc">02 · QC matrices &amp; decoding</a>
-<a href="#parity">03 · Parity &amp; truncation</a>
-<a href="#toom">Toom–Cook calculation</a>
-<a href="#rs">04 · Reed–Solomon encoding</a>
-<a href="#locator">05 · Error locations &amp; values</a>
-<a href="#rm">Reed–Muller encoding</a>
-<a href="#hadamard">06 · Hadamard decoding</a>
-<a href="#scheme">Part II &nbsp; Encryption &amp; KEM</a>
-<a href="#pke">Key generation</a>
-<a href="#encrypt">Encryption</a>
-<a href="#decrypt">Decryption</a>
-<a href="#kem">Key encapsulation</a>
+<a href="#coding">Part I · Coding theory</a>
+<a href="#syndrome">01 &nbsp; Distance and syndromes</a>
+<a href="#ring">02 &nbsp; Cyclic multiplication</a>
+<a href="#toom">03 &nbsp; Toom–Cook</a>
+<a href="#qc">04 &nbsp; Quasi-cyclic matrices</a>
+<a href="#search">05 &nbsp; Decoding assumptions</a>
+<a href="#rs">06 &nbsp; Reed–Solomon encoding</a>
+<a href="#rm">07 &nbsp; Reed–Muller encoding</a>
+<a href="#hadamard">08 &nbsp; Recover a byte</a>
+<a href="#locator">09 &nbsp; Repair the message</a>
+<a href="#scheme">Part II · Encryption &amp; KEM</a>
+<a href="#pke">10 &nbsp; Generate the keys</a>
+<a href="#encrypt">11 &nbsp; Encrypt a message</a>
+<a href="#decrypt">12 &nbsp; Decrypt and correct</a>
+<a href="#kem">13 &nbsp; Encapsulate a key</a>
+<a href="#sheets">Notebook index</a>
 <a href="#sources">References</a>
 </nav>
 <article>
 <section id="coding">
 <small>Part I</small>
 <h2>Coding theory</h2>
-<p>Two different codes do different jobs in HQC. A public quasi-cyclic matrix turns sparse secrets into a syndrome. A separate, public error-correcting code protects the message. Knowing how to decode the message code doesn’t tell you how to recover the sparse secrets.</p>
+<p>HQC asks two different decoding questions. Given a public matrix and a syndrome, can an outsider recover the sparse secret? Given a noisy encoding of a message, can the receiver recover the original bytes?</p>
+<p>The first question motivates the <a href="#search">security assumptions</a>. The second leads to a <a href="#rs">two-layer error-correcting code</a> that anyone can decode once the mask is removed.</p>
 <div class="sheet-index" id="sheets">
-<b>Follow the six notebook sheets</b>
+<b>Notebook index · six original sheets</b>
 <ol>
 <li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes and distance</a></li>
 <li><a href="#qc">Block matrices</a> → <a href="#search">search and decision</a></li>
 <li><a href="#parity">Parity constraints</a> → <a href="#toom">Toom–Cook multiplication</a></li>
 <li><a href="#rs">Concatenation</a> → <a href="#division">byte division</a> → <a href="#roots">RS roots</a></li>
 <li><a href="#locator">Locator</a> → <a href="#evaluator">error values</a> → <a href="#rm">RM distance</a></li>
-<li><a href="#hadamard">Correlation</a> → <a href="#peak">recovering a and b</a></li>
+<li><a href="#hadamard">Correlation</a> → <a href="#peak">recovering \(a\) and \(b\)</a></li>
 </ol>
 </div>
-<h3 id="ring">A product is a sum of rotations</h3>
-<p>Read a vector from left to right starting at coefficient zero. For example, <code>101</code> represents 1 + X². All coefficients are bits. Addition is XOR, so 1 + 1 = 0 and subtraction is identical to addition.</p>
-<div class="eq">R = 𝔽₂[X] / (Xⁿ − 1)<br>
-(uv)<sub>k</sub> = <span class="limit"><span>∑</span><sub>i=0</sub><sup>n−1</sup></span> u<sub>i</sub> v<sub>(k−i) mod n</sub></div>
-<p>Since Xⁿ = 1, multiplying by X moves the last coefficient back to the front. With n = 3, the right rotation ρ takes <code>001 → 100 → 010 → 001</code>. Multiplying by 1 + X adds the original vector to its rotation, so <code>001 ⊕ 100 = 101</code>.</p>
-<p>Put v in the first column and rotate it down for each new column. This gives the circulant matrix rot(v). With row vectors, (uv)ᵀ = rot(v)uᵀ.</p>
-<pre>          ⎡ v₀  v₂  v₁ ⎤
-rot(v) =  ⎢ v₁  v₀  v₂ ⎥
-          ⎣ v₂  v₁  v₀ ⎦</pre>
-<p>Write u = u₀ + u₁X + u₂X² and similarly for v. The coefficient of Xᵏ collects all pairs (i, j) with i + j ≡ k mod n. For n = 3, replace X³ by 1 and X⁴ by X. Reading the three rows gives every coefficient of w = uv.</p>
-<div class="eq">w₀ = u₀v₀ + u₁v₂ + u₂v₁<br>
-w₁ = u₀v₁ + u₁v₀ + u₂v₂<br>
-w₂ = u₀v₂ + u₁v₁ + u₂v₀</div>
-<p>The same calculation with row vectors uses the transpose. Swapping the factors leaves the polynomial product unchanged.</p>
-<div class="eq">w = u rot(v)ᵀ = v rot(u)ᵀ<br>
-= [rot(u)vᵀ]ᵀ</div>
-<p>One n-bit column determines the entire n × n matrix. A multiplier of weight ω selects exactly ω rotated copies to XOR.</p>
-<h4>Weights, storage and truncation</h4>
-<p>Identify u with (u₀, …, u<sub>n−1</sub>) or with the packed integer ∑ᵢ uᵢ2ⁱ. Index 0 is the least significant bit. In the coefficient order used here, <code>001</code> means X² and packs as the integer 4. Ordinary integer multiplication would introduce carries.</p>
-<div class="eq">R<sub>ω</sub> = {u ∈ R ∣ wt(u) = ω}<br>
-T<sub>L</sub>(u) = (u₀, …, u<sub>L−1</sub>)</div>
-<p>There are exactly “n choose ω” supports of weight ω. T<sub>L</sub> keeps L low coefficients. The specification’s Truncate(u, ℓ) instead counts how many to drop, so L = n − ℓ. For example, T₃(<code>10110</code>) = <code>101</code>.</p>
-<h3 id="syndrome">What can a parity check tell us?</h3>
-<p>A binary [N, K, d] linear code is a K-dimensional subspace of 𝔽₂ᴺ. A full-rank K × N generator G maps each message m to one of 2ᴷ codewords c = mG. A full-rank (N − K) × N check matrix H defines the same code by Hcᵀ = 0, so HGᵀ = 0.</p>
-<p>The <b>Hamming weight</b> wt(e) counts ones. The distance between two words is the weight of their XOR. Linearity makes the minimum distance d the smallest nonzero codeword weight. Up to ⌊(d − 1)/2⌋ flips, the nearest codeword is unique because two such error balls cannot overlap.</p>
-<div class="eq">C = {mG ∣ m ∈ 𝔽₂<sup>K</sup>} = {c ∣ Hcᵀ = 0}<br>
-d = min<sub>u,v ∈ C, u ≠ v</sub> wt(u + v)<br>
-= min<sub>0 ≠ c ∈ C</sub> wt(c)</div>
-<p>If two codewords were each within t flips of r, they would differ in at most 2t positions. Taking 2t &lt; d rules that out. Minimum-distance decoding also maximizes likelihood when bits flip independently with the same probability below ½. The distance guarantee itself needs no probability model.</p>
-<div class="eq">r = c + e<br>Hrᵀ = Hcᵀ + Heᵀ = Heᵀ</div>
-<p>This result is the <b>syndrome</b>. For the [3, 1, 3] repetition code, G = [1 1 1] and the two rows of H are <code>110</code> and <code>011</code>. Send <code>111</code> and receive <code>101</code>. The syndrome <code>11</code> equals the middle column of H, locating the flip if at most one bit changed.</p>
-<pre>0G = 000         1G = 111
-    ⎡ 1  1  0 ⎤
-H = ⎣ 0  1  1 ⎦</pre>
-<p>The checks c₀ + c₁ = 0 and c₁ + c₂ = 0 force all three bits to agree. When a single bit flips, multiplying by its unit vector picks one column of H.</p>
-<table><caption>Starting with 111</caption>
-<thead><tr><th>Error e</th><th>Received r</th><th>Hrᵀ</th><th>Flip</th></tr></thead>
+<h3 id="syndrome">Distance and syndromes</h3>
+<p>Start with a code that sends one bit three times. Its only valid words are \(\mathtt{000}\) and \(\mathtt{111}\). If the receiver sees \(\mathtt{101}\), the second word is closer. How can we identify the bad bit without knowing what was sent?</p>
+<h4>Encode a message, then check a word</h4>
+<p>In \(\mathbb F_2\), addition is XOR. Because \(1+1=0\), subtraction and addition coincide. We write messages and words as row vectors, using a transpose for column multiplication.</p>
+<p>A binary \([N,K,d]\) code is a \(K\)-dimensional linear subspace of \(\mathbb F_2^N\) with minimum distance \(d\). A full-rank generator \(G\) of size \(K\times N\) maps \(2^K\) messages to \(2^K\) distinct codewords. A full-rank check matrix \(H\) of size \((N-K)\times N\) tests membership.</p>
+<div class="eq">
+\[\begin{aligned}
+\mathcal C &amp;= \{mG\mid m\in\mathbb F_2^K\}\\
+&amp;=\{c\in\mathbb F_2^N\mid Hc^\top=0\},\\
+HG^\top&amp;=0.
+\end{aligned}\]
+</div>
+<p>For the \([3,1,3]\) repetition code the two checks force adjacent bits to agree.</p>
+<div class="eq">
+\[\begin{aligned}
+G&amp;=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix},\quad H=\begin{bmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix},\\
+0G&amp;=\mathtt{000},\qquad 1G=\mathtt{111},\\
+c_0+c_1&amp;=0,\qquad c_1+c_2=0.
+\end{aligned}\]
+</div>
+<p>Write the received word as the sum of the transmitted word and a vector marking the flips. Multiplication by \(H\) removes the transmitted word. The result is called the <b>syndrome</b>.</p>
+<div class="eq">
+\[\begin{aligned}
+r&amp;=c+e,\\
+Hr^\top&amp;=Hc^\top+He^\top=He^\top.
+\end{aligned}\]
+</div>
+<p>For one flip, \(e\) is a unit vector, so the syndrome is the corresponding column of \(H\). The middle column is \(\mathtt{11}\). That locates the flip in our example if at most one bit changed.</p>
+<table><caption>Starting with \(\mathtt{111}\)</caption>
+<thead><tr><th>Error \(e\)</th><th>Received \(r\)</th><th>\(Hr^\top\)</th><th>Flip</th></tr></thead>
 <tbody><tr><td>000</td><td>111</td><td>00</td><td>None</td></tr>
 <tr><td>100</td><td>011</td><td>10</td><td>First</td></tr>
 <tr><td>010</td><td>101</td><td>11</td><td>Middle</td></tr>
 <tr><td>001</td><td>110</td><td>01</td><td>Last</td></tr></tbody></table>
-<aside>Two flips can fool us. Sending <code>000</code> and flipping both ends also gives <code>101</code>. Even a zero syndrome only proves membership in the code. A different valid codeword can arrive.</aside>
+<h4>When is the answer unique?</h4>
+<p>The Hamming weight \(\operatorname{wt}(e)\) counts ones. The distance between two words counts the ones in their XOR. Since the code is linear, the difference of two distinct codewords is a nonzero codeword, and every nonzero codeword is a difference from zero.</p>
+<div class="eq">
+\[\begin{aligned}
+d&amp;=\min_{\substack{u,v\in\mathcal C\\u\ne v}}\operatorname{wt}(u+v)\\
+&amp;=\min_{0\ne c\in\mathcal C}\operatorname{wt}(c),\\
+t&amp;=\left\lfloor\frac{d-1}{2}\right\rfloor.
+\end{aligned}\]
+</div>
+<p>If two codewords were each within \(t\) flips of \(r\), they would be at most \(2t\) apart. The inequality \(2t\lt d\) rules this out. This guarantee requires no probability model. When each bit flips independently with the same probability below \(\tfrac12\), the nearest word also maximizes likelihood.</p>
+<aside>Two flips can fool us. Starting at \(\mathtt{000}\) and flipping both ends also gives \(\mathtt{101}\). Even a zero syndrome only proves membership. An error may turn one valid word into another.</aside>
 
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="qc">From blocks to a hard problem</h3>
-<p>A quasi-cyclic code stays closed when every block rotates by one place simultaneously. Take C = {(a, ρ(a))}. Rotating <code>001 | 100</code> gives <code>100 | 010</code>, another member. The first block preserves the message, making this encoding systematic.</p>
-<p>In general, write a length-sn word as s blocks of n bits. If (c₀, …, c<sub>s−1</sub>) belongs to the code, so must (ρ(c₀), …, ρ(c<sub>s−1</sub>)). The same rotation acts inside every block. It never moves a bit across the boundary.</p>
-<h4>Two blocks · why G can also serve as H</h4>
-<p>For row vectors define aP = ρ(a) = (a₂, a₀, a₁). Here is the entire generator for the [6, 3] example.</p>
-<pre>    ⎡ 0 1 0 ⎤
-P = ⎢ 0 0 1 ⎥
-    ⎣ 1 0 0 ⎦
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="ring">Cyclic multiplication</h3>
+<p>HQC works with long binary vectors. To multiply them, read the entries as polynomial coefficients starting at degree zero. The polynomial variable \(X\) records the position of a bit.</p>
+<div class="eq">
+\[\begin{aligned}
+R&amp;=\mathbb F_2[X]/(X^n-1),\\
+u(X)&amp;=\sum_{i=0}^{n-1}u_i X^i,\qquad X^n=1.
+\end{aligned}\]
+</div>
+<p>For instance, \(\mathtt{101}\) represents \(1+X^2\). Multiplication by \(X\) shifts every coefficient one place to the right and wraps the last one to the front. For \(n=3\), call this rotation \(\rho\).</p>
+<div class="eq">
+\[\begin{aligned}
+\mathtt{001}&amp;\xrightarrow{\rho}\mathtt{100}\xrightarrow{\rho}\mathtt{010}\xrightarrow{\rho}\mathtt{001}\\
+(1+X)X^2&amp;=X^2+1,\\
+\mathtt{001}&amp;\oplus\mathtt{100}=\mathtt{101}.
+\end{aligned}\]
+</div>
+<h4>From polynomial coefficients to a matrix</h4>
+<p>For \(w=uv\), collect all pairs with \(i+j\equiv k\pmod n\). This gives cyclic convolution.</p>
+<div class="eq">
+\[\begin{aligned}
+w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
+\end{aligned}\]
+</div>
+<p>Take \(u=u_0+u_1X+u_2X^2\) and similarly for \(v\). Replace \(X^3\) by \(1\) and \(X^4\) by \(X\). All three output coefficients follow.</p>
+<div class="eq">
+\[\begin{aligned}
+w_0&amp;=u_0v_0+u_1v_2+u_2v_1,\\
+w_1&amp;=u_0v_1+u_1v_0+u_2v_2,\\
+w_2&amp;=u_0v_2+u_1v_1+u_2v_0.
+\end{aligned}\]
+</div>
+<p>Put \(v\) in the first column and rotate it down once for each new column. Reading across a row gives exactly one coefficient above.</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{rot}(v)&amp;=\begin{bmatrix}v_0&amp;v_2&amp;v_1\\v_1&amp;v_0&amp;v_2\\v_2&amp;v_1&amp;v_0\end{bmatrix},\\
+(uv)^\top&amp;=\operatorname{rot}(v)u^\top,\\
+w&amp;=u\operatorname{rot}(v)^\top=v\operatorname{rot}(u)^\top\\
+&amp;=\big[\operatorname{rot}(u)v^\top\big]^\top.
+\end{aligned}\]
+</div>
+<p>Commutativity lets us swap the two factors. One \(n\)-bit column determines an \(n\times n\) matrix. A multiplier of weight \(\omega\) selects exactly \(\omega\) rotated copies to XOR.</p>
+<h4>Storage, weight and truncation</h4>
+<p>Index zero is the least significant bit when packed. The coefficient string \(\mathtt{001}\) represents \(X^2\) and packs as the integer \(4\). Ordinary integer multiplication would introduce carries.</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{pack}(u)&amp;=\sum_{i=0}^{n-1}u_i2^i,\\
+R_\omega&amp;=\{u\in R\mid\operatorname{wt}(u)=\omega\},\\
+|R_\omega|&amp;=\binom n\omega,\\
+T_L(u)&amp;=(u_0,\ldots,u_{L-1}).
+\end{aligned}\]
+</div>
+<p>Each support is a choice of \(\omega\) positions. The prefix operator \(T_L\) counts retained coefficients, whereas the specification counts the \(\ell\) discarded ones.</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{Truncate}(u,\ell)&amp;=T_{n-\ell}(u),\\
+T_3(\mathtt{10110})&amp;=\mathtt{101}.
+\end{aligned}\]
+</div>
 
-              ⎡ 1 0 0 │ 0 1 0 ⎤
-G = [I | P] = ⎢ 0 1 0 │ 0 0 1 ⎥
-              ⎣ 0 0 1 │ 1 0 0 ⎦</pre>
-<p>Encode a as c = aG = (a, b) with b = aP. Multiply the column cᵀ by this same matrix.</p>
-<div class="eq">Gcᵀ = (a₀ + b₁, a₁ + b₂, a₂ + b₀)ᵀ<br>
-= (0, 0, 0)ᵀ</div>
-<p>Indeed PPᵀ = I, so GGᵀ = I + PPᵀ = 0. Since G has the required three independent check rows, H = G works here. For a general systematic binary generator [I | A], use [Aᵀ | I] as a check matrix.</p>
-<h4>Three blocks · the message comes last</h4>
-<p>Encode m as (p, q, m) = (ρ(m), ρ²(m), m). For m = <code>001</code> the word is <code>100 | 010 | 001</code>. Three input bits become nine, giving rate 3/9 = ⅓.</p>
-<pre>G = [ P   P²   I ]
-    ⎡ I   0    Pᵀ   ⎤
-H = ⎣ 0   I   (P²)ᵀ ⎦</pre>
-<p>H has six rows. The two checks are pᵀ + Pᵀmᵀ = 0 and qᵀ + (P²)ᵀmᵀ = 0. Since P³ = I, Pᵀ = P² and (P²)ᵀ = P. These are the two rotation blocks in the column calculation.</p>
-<h4 id="search">What is hidden by a syndrome?</h4>
-<p>Start with ordinary syndrome decoding (SD). Draw a uniform binary (N − K) × N matrix H and a uniform weight-ω vector e. Publish (H, s) with sᵀ = Heᵀ. The codeword has dropped out of the equation, yet there can be many possible errors.</p>
-<p><b>Search.</b> Given H and a syndrome s, find an error vector of the prescribed weight with Heᵀ = sᵀ. Solving the linear equations alone can give a dense solution. The weight restriction is the hard part for the instances used here.</p>
-<p><b>Decision.</b> Can we distinguish syndromes generated from random fixed-weight blocks from uniform samples with the same public constraints? HQC relies on assumptions about particular structured distributions. The repetition example tells us little about their difficulty.</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="toom">Toom–Cook multiplication</h3>
+<p>How can we compute the same product with fewer block multiplications? Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
+<div class="eq">
+\[\begin{aligned}
+A(T)&amp;=A_0+A_1T+A_2T^2,\\
+B(T)&amp;=B_0+B_1T+B_2T^2,\\
+C(T)&amp;=A(T)B(T)\\
+&amp;=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4.
+\end{aligned}\]
+</div>
+<h4>Five products instead of nine</h4>
+<p>The product has degree at most four. Evaluate at \(0,1,U,U+1,\infty\), where \(U=X^w\) for a word size such as \(w=64\). Multiplication by \(U\) shifts one word. Multiplication by \(U+1\) XORs that shift with the original. At infinity we read the leading coefficient.</p>
+<div class="eq">
+\[\begin{aligned}
+C(0)&amp;=A_0B_0=C_0,\\
+C(1)&amp;=(A_0+A_1+A_2)\\
+&amp;\quad\cdot(B_0+B_1+B_2),\\
+C(U)&amp;=(A_0+A_1U+A_2U^2)\\
+&amp;\quad\cdot(B_0+B_1U+B_2U^2),\\
+C(U+1)&amp;=A(U+1)B(U+1),\\
+C(\infty)&amp;=A_2B_2=C_4.
+\end{aligned}\]
+</div>
+<p>In characteristic two the cross terms in \((U+1)^2=U^2+1\) cancel. This lets us reuse two earlier evaluations.</p>
+<div class="eq">
+\[\begin{aligned}
+A(U+1)&amp;=A(U)+A_1+A_2,\\
+B(U+1)&amp;=B(U)+B_1+B_2.
+\end{aligned}\]
+</div>
+<h4>Interpolate the three middle blocks</h4>
+<p>Expand the three interior products in terms of the unknown blocks.</p>
+<div class="eq">
+\[\begin{aligned}
+C(1)&amp;=C_0+C_1+C_2+C_3+C_4,\\
+C(U)&amp;=C_0+C_1U+C_2U^2\\
+&amp;\quad+C_3U^3+C_4U^4,\\
+C(U+1)&amp;=C_0+C_1(U+1)\\
+&amp;\quad+C_2(U+1)^2\\
+&amp;\quad+C_3(U+1)^3+C_4(U+1)^4.
+\end{aligned}\]
+</div>
+<p>At each nonzero finite point \(t\), strip off the known ends and divide out the common factor.</p>
+<div class="eq">
+\[\begin{aligned}
+D(t)&amp;=\frac{C(t)+C_0+C_4t^4}{t}\\
+&amp;=C_1+C_2t+C_3t^2.
+\end{aligned}\]
+</div>
+<p>Adding \(D(U)\) and \(D(U+1)\) eliminates \(C_1\). The linear and quadratic factors each add to one.</p>
+<div class="eq">
+\[\begin{aligned}
+S&amp;=D(U)+D(U+1)=C_2+C_3,\\
+C_1&amp;=D(1)+S,\\
+C_3&amp;=\frac{D(U)+C_1+US}{U^2+U},\\
+C_2&amp;=S+C_3.
+\end{aligned}\]
+</div>
+<p>The numerator in the third line is \(C_3(U^2+U)\). These divisions are exact in \(\mathbb F_2[X]\) before reduction. Finally substitute \(T=X^m\), XOR the shifted blocks and fold exponents modulo \(n\).</p>
+
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="qc">Quasi-cyclic matrices</h3>
+<p>A quasi-cyclic code stays closed when every block rotates simultaneously. A word of length \(sn\) has \(s\) blocks of \(n\) bits. No bit crosses a block boundary.</p>
+<div class="eq">
+\[\begin{aligned}
+(c_0,\ldots,c_{s-1})&amp;\in\mathcal C\\
+\Longrightarrow\quad(\rho(c_0),\ldots,\rho(c_{s-1}))&amp;\in\mathcal C.
+\end{aligned}\]
+</div>
+<h4>Two blocks with the message first</h4>
+<p>Take \(\mathcal C=\{(a,\rho(a))\mid a\in\mathbb F_2^3\}\). Rotating \(\mathtt{001}\mid\mathtt{100}\) gives \(\mathtt{100}\mid\mathtt{010}\), another member. This encoding is systematic because one block preserves the message.</p>
+<p>For row vectors define \(aP=\rho(a)=(a_2,a_0,a_1)\). The full \([6,3]\) generator is</p>
+<div class="eq">
+\[\begin{aligned}
+P&amp;=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix},\\
+G&amp;=[I\mid P]\\
+&amp;=\left[\begin{array}{ccc|ccc}1&amp;0&amp;0&amp;0&amp;1&amp;0\\0&amp;1&amp;0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;1&amp;0&amp;0\end{array}\right].
+\end{aligned}\]
+</div>
+<p>Encode \(a\) as \(c=aG=(a,b)\), where \(b=aP\). Multiply the column \(c^\top\) by this same matrix.</p>
+<div class="eq">
+\[\begin{aligned}
+Gc^\top&amp;=\begin{bmatrix}a_0+b_1\\a_1+b_2\\a_2+b_0\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix},\\
+PP^\top&amp;=I,\qquad GG^\top=I+PP^\top=0.
+\end{aligned}\]
+</div>
+<p>These three independent rows supply all required checks, so \(H=G\) works here. For a general systematic binary generator \([I\mid A]\), use \([A^\top\mid I]\) as a check matrix.</p>
+<h4>Three blocks with the message last</h4>
+<p>Let \((p,q,m)=(\rho(m),\rho^2(m),m)\). For \(m=\mathtt{001}\), the word is \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\). Three input bits become nine, giving rate \(3/9=1/3\).</p>
+<div class="eq">
+\[\begin{aligned}
+G&amp;=\begin{bmatrix}P&amp;P^2&amp;I\end{bmatrix},\\
+H&amp;=\begin{bmatrix}I&amp;0&amp;P^\top\\0&amp;I&amp;(P^2)^\top\end{bmatrix},\\
+p^\top+P^\top m^\top&amp;=0,\\
+q^\top+(P^2)^\top m^\top&amp;=0.
+\end{aligned}\]
+</div>
+<p>There are six check rows. Since \(P^3=I\), the two transposed rotation blocks are \(P^\top=P^2\) and \((P^2)^\top=P\).</p>
+
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="search">What a syndrome reveals</h3>
+<p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
+<h4>Search and decision</h4>
+<p>Draw a uniform binary matrix \(H\) of size \((N-K)\times N\) and an independent uniform weight-\(\omega\) vector \(e\). Publish \((H,s)\).</p>
+<div class="eq">
+\[\begin{aligned}
+s^\top&amp;=He^\top,\qquad \operatorname{wt}(e)=\omega.
+\end{aligned}\]
+</div>
+<p><b>Search (SD).</b> Find any error vector satisfying both conditions. Linear algebra alone may return a dense solution. The prescribed weight is essential.</p>
+<p><b>Decision (DSD).</b> Given the pair, distinguish which experiment generated it.</p>
 <table><caption>Decisional syndrome decoding (DSD)</caption>
-<thead><tr><th>Experiment</th><th>Choose H</th><th>Choose s</th></tr></thead>
-<tbody><tr><td>Structured</td><td>Uniform</td><td>sᵀ = Heᵀ</td></tr>
-<tr><td>Random</td><td>Uniform</td><td>Uniform N − K bits, independent of H</td></tr></tbody></table>
-<p>Both experiments give the observer (H, s). In a multiple-sample variant, hold H fixed and draw a fresh e for each column of E, producing S = HE. Compare with equally many independent random syndrome columns. This variant is a separate question from the single-sample assumption.</p>
-<p>For B quasi-cyclic blocks at rate 1/B, H has (B − 1)n rows and Bn columns. It has an identity part and a final column of circulant blocks. Each error block has weight ω, giving total weight Bω. The two-block case gives the public-key equation below.</p>
-<div class="eq">H = [I | rot(h)]<br>s = x + hy</div>
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="parity">Why the random sample must match parity</h3>
-<p>In the public-key equation s = x + hy, the parity of s is predictable. Each of x and y has weight ω. Evaluate a binary polynomial at 1 to get its parity. With b = h(1), the syndrome must satisfy</p>
-<div class="eq">s(1) = (1 + b)(ω mod 2) &nbsp; in 𝔽₂.</div>
-<p>For odd-parity h, s always has even parity. An unrestricted random string would fail that check half the time. The comparison distribution therefore matches the required parity.</p>
-<h4>Derive the parity one column at a time</h4>
-<p>Define par(e) = e₀ ⊕ … ⊕ e<sub>n−1</sub> = wt(e) mod 2. Take the rotation matrix A = Pᵀ from the example.</p>
-<pre>    ⎡ 0 0 1 ⎤       ⎡ e₂ ⎤
-A = ⎢ 1 0 0 ⎥  Aeᵀ = ⎢ e₀ ⎥
-    ⎣ 0 1 0 ⎦       ⎣ e₁ ⎦</pre>
-<p>Every row and column has parity 1. Rotation preserves weight. More generally, every column of A = rot(h) has parity b = par(h) because the columns rotate. Multiplication by eᵀ XORs exactly the columns where e has ones.</p>
-<div class="eq">par(Aeᵀ) = ⊕<sub>j : eⱼ = 1</sub> b = b · par(e)<br>
-par(u + v) = par(u) + par(v)<br>
-par(x + hy) = (ω + bω) mod 2</div>
-<p>For b = 0 this is ω mod 2. For b = 1 the two equal parities cancel even when ω is odd. The matrix argument and evaluation at X = 1 give the same result.</p>
+<thead><tr><th>Experiment</th><th>Choose \(H\)</th><th>Choose \(s\)</th></tr></thead>
+<tbody><tr><td>Structured</td><td>Uniform</td><td>\(s^\top=He^\top\)</td></tr>
+<tr><td>Random</td><td>Uniform</td><td>Uniform \(N-K\) bits, independent of \(H\)</td></tr></tbody></table>
+<p>For multiple samples one can hold \(H\) fixed, draw a fresh error for each column of \(E\) and compare \(S=HE\) with equally many independent uniform syndrome columns. This is a separate question from the single-sample assumption.</p>
+<p>For \(B\) quasi-cyclic blocks at rate \(1/B\), the matrix has \((B-1)n\) rows, \(Bn\) columns, an identity part and one final column of circulant blocks. Each error block has weight \(\omega\), for a total of \(B\omega\). With two blocks we get the public-key equation.</p>
+<div class="eq">
+\[\begin{aligned}
+H&amp;=[I\mid\operatorname{rot}(h)],\\
+s^\top&amp;=H\begin{bmatrix}x^\top\\y^\top\end{bmatrix},\qquad s=x+hy.
+\end{aligned}\]
+</div>
+<h4 id="parity">Why the random comparison must match parity</h4>
+<p>Evaluating a binary polynomial at one XORs all its coefficients. Each of \(x,y\) has weight \(\omega\). Put \(b=h(1)\).</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{par}(e)&amp;=\bigoplus_{i=0}^{n-1}e_i=\operatorname{wt}(e)\bmod 2,\\
+s(1)&amp;=x(1)+h(1)y(1)\\
+&amp;=(1+b)(\omega\bmod 2)\quad\text{in }\mathbb F_2.
+\end{aligned}\]
+</div>
+<p>For odd-parity \(h\), the syndrome is always even. An unrestricted random string would fail this test half the time. A meaningful comparison must preserve this public constraint.</p>
+<p>The same result follows column by column. Take \(A=P^\top\) from the rotation example. Every row and column has parity one and rotation preserves weight.</p>
+<div class="eq">
+\[\begin{aligned}
+A&amp;=\begin{bmatrix}0&amp;0&amp;1\\1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix},\qquad Ae^\top=\begin{bmatrix}e_2\\e_0\\e_1\end{bmatrix}.
+\end{aligned}\]
+</div>
+<p>More generally, all columns of \(A=\operatorname{rot}(h)\) have the same parity \(b\). Multiplication by \(e^\top\) selects precisely the columns where \(e\) has ones.</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{par}(Ae^\top)&amp;=\bigoplus_{j:e_j=1} b=b\operatorname{par}(e),\\
+\operatorname{par}(u+v)&amp;=\operatorname{par}(u)+\operatorname{par}(v),\\
+\operatorname{par}(x+hy)&amp;=(\omega+b\omega)\bmod 2.
+\end{aligned}\]
+</div>
+<p>For \(b=0\) the result is \(\omega\bmod 2\). For \(b=1\) the two contributions cancel even when \(\omega\) is odd.</p>
 <h4>Two blocks · 2-DQCSD-P</h4>
-<p>Let V<sub>b</sub> = {h ∈ 𝔽₂ⁿ ∣ h(1) = b}. There are 2<sup>n−1</sup> choices because the final bit is fixed by the others. For a fixed b₁, sample h uniformly in V<sub>b₁</sub>. Each resulting matrix has n rows and 2n columns. These matrices and syndromes form the following sample space.</p>
-<div class="eq">ℋ₂(b₁) = {[I | rot(h)] ∣ h ∈ V<sub>b₁</sub>}<br>
-(H, s) ∈ ℋ₂(b₁) × V<sub>b₂</sub></div>
-<p>In the structured experiment, independently choose x, y in R<sub>ω</sub> uniformly. In the comparison experiment keep the matrix distribution and draw s uniformly from V<sub>b₂</sub>, where b₂ = (ω + b₁ω) mod 2. The 2-DQCSD-P assumption says that an efficient observer cannot tell which experiment produced the pair with non-negligible advantage.</p>
+<p>Fix a parity \(b_1\). Choose \(h\) uniformly from \(V_{b_1}\). The last bit is fixed by the others, leaving \(2^{n-1}\) possibilities. Each matrix has \(n\) rows and \(2n\) columns.</p>
+<div class="eq">
+\[\begin{aligned}
+V_b&amp;=\{h\in\mathbb F_2^n\mid h(1)=b\},\\
+\mathcal H_2(b_1)&amp;=\{[I\mid\operatorname{rot}(h)]\mid h\in V_{b_1}\},\\
+b_2&amp;=(\omega+b_1\omega)\bmod 2,\\
+(H,s)&amp;\in\mathcal H_2(b_1)\times V_{b_2}.
+\end{aligned}\]
+</div>
+<p>The structured experiment draws \(x,y\) independently and uniformly from \(R_\omega\) and computes \(s=x+hy\). The comparison keeps the same matrix distribution and samples \(s\) uniformly from \(V_{b_2}\). The assumption is that an efficient observer cannot distinguish these experiments with non-negligible advantage.</p>
 <h4>Three blocks · 3-DQCSD-PT</h4>
-<pre>    ⎡ I   0   rot(h₁) ⎤
-H = ⎣ 0   I   rot(h₂) ⎦</pre>
-<p>Here H is 2n × 3n. Choose h₁ and h₂ independently from V<sub>b₁</sub> and V<sub>b₂</sub>. In this experiment b₂ describes the second circulant. Apply H to (x₁, x₂, x₃)ᵀ, with each block independently uniform in R<sub>ω</sub>.</p>
-<div class="eq">y₁ = x₁ + h₁x₃ &nbsp; · &nbsp; y₂ = x₂ + h₂x₃<br>
-par(y₁) = (ω + b₁ω) mod 2 = b₃<br>
-par(y₂) = (ω + b₂ω) mod 2</div>
-<p>Call the family of these matrices ℋ₃(b₁, b₂). Drop ℓ high bits from the second output only. The two experiments use the same sample space.</p>
-<div class="eq">(H, y₁, T<sub>n−ℓ</sub>(y₂))<br>
-∈ ℋ₃(b₁, b₂) × V<sub>b₃</sub> × 𝔽₂<sup>n−ℓ</sup></div>
-<p>The uniform comparison draws the first block from V<sub>b₃</sub> and the second from all (n − ℓ)-bit strings. For ℓ ≥ 1 each prefix has exactly 2<sup>ℓ−1</sup> completions of either prescribed parity. Thus full parity alone cannot rule out any prefix.</p>
-<p>In <a href="#encrypt">encryption</a> substitute (r₁, e, r₂) and (h, s). The first output gives u. The truncated second output masks the encoded message. The separate two-block assumption concerns how s was generated.</p>
+<p>Now \(b_2\) describes the second circulant. Draw \(h_1,h_2\) independently from \(V_{b_1},V_{b_2}\) respectively. The family \(\mathcal H_3(b_1,b_2)\) consists of \(2n\times3n\) matrices of the following form.</p>
+<div class="eq">
+\[\begin{aligned}
+H&amp;=\begin{bmatrix}I&amp;0&amp;\operatorname{rot}(h_1)\\0&amp;I&amp;\operatorname{rot}(h_2)\end{bmatrix}.
+\end{aligned}\]
+</div>
+<p>Apply \(H\) to \((x_1,x_2,x_3)^\top\), with each block independently uniform in \(R_\omega\). Both syndrome blocks depend on the same third input.</p>
+<div class="eq">
+\[\begin{aligned}
+y_1&amp;=x_1+h_1x_3,\quad y_2=x_2+h_2x_3,\\
+\operatorname{par}(y_1)&amp;=(\omega+b_1\omega)\bmod 2=b_3,\\
+\operatorname{par}(y_2)&amp;=(\omega+b_2\omega)\bmod 2.
+\end{aligned}\]
+</div>
+<p>Drop \(\ell\) high bits from the second output only. Both experiments share the sample space</p>
+<div class="eq">
+\[\begin{aligned}
+&amp;\big(H,y_1,T_{n-\ell}(y_2)\big)\\
+&amp;\quad\in\mathcal H_3(b_1,b_2)\times V_{b_3}\times\mathbb F_2^{n-\ell}.
+\end{aligned}\]
+</div>
+<p>The comparison draws the first block uniformly from \(V_{b_3}\) and the second from all \((n-\ell)\)-bit strings. For \(\ell\ge1\), every prefix has \(2^{\ell-1}\) completions of either prescribed parity, so full parity alone cannot rule out any prefix.</p>
+<aside><b>Connection to encryption.</b> In <a href="#encrypt">Part II</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output gives \(u\). The truncated second output masks the encoded message. The separate two-block assumption concerns the generation of \(s\).</aside>
 
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="toom">Toom–Cook in characteristic two</h3>
-<p>One way to speed up the cyclic products is to multiply ordinary binary polynomials in blocks, then reduce. Split A(X) into three blocks of m coefficients, write T = Xᵐ and do the same with B. Treat T as a temporary variable during interpolation.</p>
-<div class="eq">A(T) = A₀ + A₁T + A₂T²<br>
-B(T) = B₀ + B₁T + B₂T²<br>
-C(T) = A(T)B(T)<br>
-= C₀ + C₁T + C₂T² + C₃T³ + C₄T⁴</div>
-<p>Ordinary expansion takes nine block products. A degree-four product can be recovered from five evaluations. Put U = Xʷ, where w is a word size such as 64. Multiplication by U shifts one word. Multiplication by U + 1 XORs that shift with the original.</p>
-<h4>Evaluate at 0, 1, U, U + 1 and ∞</h4>
-<div class="eq">C(0) = A₀B₀ = C₀<br>
-C(1) = (A₀ + A₁ + A₂)(B₀ + B₁ + B₂)<br>
-C(U) = (A₀ + A₁U + A₂U²)(B₀ + B₁U + B₂U²)<br>
-C(U + 1) = A(U + 1)B(U + 1)<br>
-C(∞) = A₂B₂ = C₄</div>
-<p>In terms of the unknown product blocks, the three interior evaluations expand as follows.</p>
-<div class="eq">C(1) = C₀ + C₁ + C₂ + C₃ + C₄<br>
-C(U) = C₀ + C₁U + C₂U² + C₃U³ + C₄U⁴<br>
-C(U + 1) = C₀ + C₁(U + 1) + C₂(U + 1)²<br>
-&nbsp; + C₃(U + 1)³ + C₄(U + 1)⁴</div>
-<p>At ∞ read the leading coefficient. At U + 1, the two cross terms in the square cancel, so (U + 1)² = U² + 1. This gives both inputs using the previous evaluations.</p>
-<div class="eq">A(U + 1) = A(U) + A₁ + A₂<br>
-B(U + 1) = B(U) + B₁ + B₂</div>
-<h4>Recover C₁, C₂ and C₃ explicitly</h4>
-<p>Strip off the two known ends and divide out T. At each nonzero evaluation point t, compute</p>
-<div class="eq">D(t) = [C(t) + C₀ + C₄t⁴] / t<br>
-= C₁ + C₂t + C₃t².</div>
-<p>Adding D(U) and D(U + 1) eliminates C₁. The linear and quadratic factors each add to 1. Call this sum S.</p>
-<div class="eq">S = D(U) + D(U + 1) = C₂ + C₃<br>
-C₁ = D(1) + S<br>
-C₃ = [D(U) + C₁ + US] / (U² + U)<br>
-C₂ = S + C₃</div>
-<p>The numerator in the third line is C₃(U² + U), so the polynomial division is exact. These divisions take place in 𝔽₂[X] before reduction. Finally substitute T = Xᵐ, XOR the shifted blocks and fold exponents modulo n.</p>
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="rs">Reed–Solomon protects the bytes</h3>
-<p>Now switch to the code the receiver can decode efficiently. For HQC-1 the entire journey from a message to a binary codeword is</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="rs">Reed–Solomon encoding</h3>
+<p>Now follow one HQC-1 message through the public error-correcting code. The outer shortened Reed–Solomon (RS) encoder adds whole bytes of redundancy. The inner Reed–Muller (RM) encoder expands each byte into a block of bits.</p>
 <div class="flow"><div><b>16</b>message bytes</div><div><b>46</b>RS symbols</div><div><b>17,664</b>encoded bits</div></div>
-<p>The outer shortened Reed–Solomon (RS) code adds redundancy in units of whole bytes. The inner Reed–Muller (RM) code expands each of the 46 resulting symbols to 384 bits. Decoding reverses this order. If RM gets seven bits of one byte wrong, RS counts just one symbol error.</p>
-<p>In 𝔽₂₅₆ each byte is a field element. Addition is XOR and multiplication uses binary polynomials reduced modulo a degree-eight irreducible polynomial. Use Y for the separate variable that indexes bytes. For K message bytes and N output bytes, let p = N − K and α be a primitive field element.</p>
-<h4>Three polynomial variables, three different jobs</h4>
-<p>X rotates binary vectors in the HQC ring. Z represents bits inside one field element. Y counts byte positions in the RS word. A byte with bits b₇…b₀ stands for b₀ + b₁Z + … + b₇Z⁷.</p>
-<table><caption>Two representations of 𝔽₂₅₆</caption>
-<thead><tr><th>Convention</th><th>Reduce modulo</th><th>Primitive α</th></tr></thead>
-<tbody><tr><td>Notebook</td><td>Z⁸ + Z⁴ + Z³ + Z² + 1</td><td>02</td></tr>
-<tr><td>HQC v5.1</td><td>Z⁸ + Z⁴ + Z³ + Z + 1</td><td>03</td></tr></tbody></table>
-<p>Both fields have 256 elements. The powers α⁰ through α²⁵⁴ run through all 255 nonzero elements, with α²⁵⁵ = 1. The same byte labels can multiply differently. For instance, 80 × 02 represents Z⁸ and reduces to 1D in the first row and 1B in the second. Use one convention consistently. The second row reproduces the generator coefficients in <a href="#sources">§3.5 of v5.1</a>.</p>
-<h4>Systematic encoding in coefficient order</h4>
-<div class="eq">M(Y) = m₀ + m₁Y + … + m<sub>K−1</sub>Y<sup>K−1</sup><br>
-C(Y) = c₀ + c₁Y + … + c<sub>N−1</sub>Y<sup>N−1</sup></div>
-<p>For the HQC parameters p = 2t. Choose 2t distinct consecutive roots α, α², …, α<sup>2t</sup>. Their linear factors multiply to the unique monic polynomial of degree 2t with these roots. In characteristic two Y − αⁱ = Y + αⁱ.</p>
-<div class="eq">g(Y) = <span class="limit"><span>∏</span><sub>i=1</sub><sup>p</sup></span> (Y + αⁱ)<br>
-B(Y) = Y<sup>p</sup>M(Y) mod g(Y)<br>
-C(Y) = Y<sup>p</sup>M(Y) + B(Y)</div>
-<p>The shift reserves p low positions for parity. Adding the remainder cancels it, so C is divisible by g and vanishes at every specified root. Reading low coefficients first gives parity followed by the unchanged message.</p>
-<div class="eq">Y<sup>p</sup>M(Y) = Q(Y)g(Y) + B(Y)<br>
-C(Y) = Q(Y)g(Y) + B(Y) + B(Y) = Q(Y)g(Y)<br>
-C(α) = C(α²) = … = C(α<sup>p</sup>) = 0</div>
-<h4 id="division">Long division · encode 03 01</h4>
-<p>Use the notebook’s toy generator g(Y) = Y + 02 and one parity byte. The input bytes are hexadecimal in increasing coefficient order. Start with M(Y) = 03 + 01Y and shift once to leave a zero in the parity position.</p>
-<pre>              Y + 01
-          ──────────────
-Y + 02  )  Y² + 03Y + 00
-       ⊕   Y² + 02Y
-           ─────────────
-                01Y + 00
-             ⊕  01Y + 02
-                ────────
-                      02</pre>
+<div class="eq">
+\[\begin{aligned}
+\underbrace{16+30}_{\text{RS symbols}}\times\underbrace{128\times3}_{\text{bits per symbol}}&amp;=17\,664.
+\end{aligned}\]
+</div>
+<p>Decoding runs in reverse. RM first makes one decision per block. Even if seven bits of one recovered byte are wrong, RS counts one bad symbol.</p>
+<h4>Keep the three polynomial variables separate</h4>
+<p>\(X\) rotates binary vectors in the HQC ring. \(Z\) indexes bits inside a field element. \(Y\) indexes the bytes in a codeword. In \(\mathbb F_{256}\), addition is XOR and multiplication reduces a binary polynomial modulo an irreducible polynomial of degree eight.</p>
+<div class="eq">
+\[\begin{aligned}
+(b_7\ldots b_0)&amp;\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7.
+\end{aligned}\]
+</div>
+<table><caption>Two representations of \(\mathbb F_{256}\)</caption>
+<thead><tr><th>Convention</th><th>Reduce modulo</th><th>Primitive \(\alpha\)</th></tr></thead>
+<tbody><tr><td>Notebook</td><td>\(Z^8+Z^4+Z^3+Z^2+1\)</td><td>\(\mathtt{02}\)</td></tr>
+<tr><td>HQC v5.1</td><td>\(Z^8+Z^4+Z^3+Z+1\)</td><td>\(\mathtt{03}\)</td></tr></tbody></table>
+<p>The powers \(\alpha^0,\ldots,\alpha^{254}\) run through all 255 nonzero elements and \(\alpha^{255}=1\). Byte labels are hexadecimal. The same labels can multiply differently in the two representations.</p>
+<div class="eq">
+\[\begin{aligned}
+\mathtt{80}\times\mathtt{02}&amp;\longleftrightarrow Z^8\\
+&amp;\equiv\begin{cases}\mathtt{1D}&amp;\text{notebook},\\\mathtt{1B}&amp;\text{HQC v5.1}.\end{cases}
+\end{aligned}\]
+</div>
+<p>Keep the convention fixed within a calculation. The second row reproduces the generator coefficients in <a href="#sources">§3.5 of v5.1</a>.</p>
+<h4>Reserve space for the parity bytes</h4>
+<p>With \(K\) message bytes and \(N\) total bytes, set \(p=N-K\). In the HQC parameter sets \(p=2t\). Read coefficients from low to high.</p>
+<div class="eq">
+\[\begin{aligned}
+M(Y)&amp;=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1},\\
+C(Y)&amp;=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}.
+\end{aligned}\]
+</div>
+<p>Choose \(2t\) distinct consecutive roots \(\alpha,\alpha^2,\ldots,\alpha^{2t}\). Their linear factors give the unique monic polynomial of degree \(2t\) with these roots. In characteristic two, \(Y-\alpha^i=Y+\alpha^i\).</p>
+<div class="eq">
+\[\begin{aligned}
+g(Y)&amp;=\prod_{i=1}^{p}(Y+\alpha^i),\\
+B(Y)&amp;=Y^pM(Y)\bmod g(Y),\\
+C(Y)&amp;=Y^pM(Y)+B(Y).
+\end{aligned}\]
+</div>
+<p>The shift leaves \(p\) low positions for parity. Adding the remainder cancels it, leaving a multiple of \(g\). The low coefficients contain the parity bytes, followed by the unchanged message.</p>
+<div class="eq">
+\[\begin{aligned}
+Y^pM(Y)&amp;=Q(Y)g(Y)+B(Y),\\
+C(Y)&amp;=Q(Y)g(Y)+B(Y)+B(Y)\\
+&amp;=Q(Y)g(Y),\\
+C(\alpha)&amp;=C(\alpha^2)=\cdots=C(\alpha^p)=0.
+\end{aligned}\]
+</div>
+<h4 id="division">Long division with two message bytes</h4>
+<p>Use the notebook’s toy generator \(g(Y)=Y+\mathtt{02}\) and one parity byte. The bytes \(\mathtt{03\ 01}\) give \(M(Y)=\mathtt{03}+\mathtt{01}Y\). Shift once, then divide.</p>
+<div class="eq">
+\[\begin{aligned}
+&amp;\begin{array}{r|rrr} &amp; &amp;Y&amp;+\mathtt{01}\\
+\hline Y+\mathtt{02}&amp;Y^2&amp;+\mathtt{03}Y&amp;+\mathtt{00}\\
+\oplus&amp;Y^2&amp;+\mathtt{02}Y&amp;\\
+\hline &amp;&amp;\mathtt{01}Y&amp;+\mathtt{00}\\
+\oplus&amp;&amp;\mathtt{01}Y&amp;+\mathtt{02}\\
+\hline &amp;&amp;&amp;\mathtt{02}\end{array}
+\end{aligned}\]
+</div>
 <ol>
-<li>Multiply g by Y. XOR away Y². The middle term becomes (03 ⊕ 02)Y = 01Y.</li>
-<li>Multiply g by 01. XOR away Y. The remainder is 02. As a check, evaluating the dividend at 02 gives 04 ⊕ 06 = 02.</li>
-<li>Add 02 to the shifted message. The result factors as (Y + 02)(Y + 01), so dividing again leaves zero remainder.</li>
+<li>Multiply \(g\) by \(Y\) to cancel \(Y^2\). The middle term becomes \((\mathtt{03}\oplus\mathtt{02})Y=\mathtt{01}Y\).</li>
+<li>Multiply \(g\) by \(\mathtt{01}\) to cancel \(Y\). The remainder is \(\mathtt{02}\). Evaluating the dividend at \(\mathtt{02}\) confirms \(\mathtt{04}\oplus\mathtt{06}=\mathtt{02}\).</li>
+<li>Add the remainder to the shifted message. The result factors exactly.</li>
 </ol>
-<aside><b>Output · <code>02 | 03 01</code>.</b> This [3, 2, 2] toy code detects one bad symbol but cannot locate it. Passing the three bytes independently to the inner encoder produces three 128-bit words. With three copies per word that would be 1,152 bits. The full HQC-1 outer encoder produces 46 bytes instead.</aside>
-<p>HQC-1 has 30 checks and distance 31. It can correct up to 15 wrong bytes anywhere in the 46. For a single error of nonzero value E at position j, evaluating the received polynomial at the first two roots gives S₁ = Eαʲ and S₂ = Eα<sup>2j</sup>. Divide S₂ by S₁ to find αʲ, then divide S₁ by αʲ to recover E.</p>
-<h4 id="roots">Why the distance is N − K + 1</h4>
-<p>In the evaluation description, choose N distinct field points β₀, …, β<sub>N−1</sub>. Encode K coefficients as the evaluations of a polynomial of degree at most K − 1.</p>
-<div class="eq">f(Y) = <span class="limit"><span>∑</span><sub>l=0</sub><sup>K−1</sup></span> a<sub>l</sub>Y<sup>l</sup><br>
-c = (f(β₀), f(β₁), …, f(β<sub>N−1</sub>))</div>
-<p>Where two different words agree, f − g has a root. A nonzero polynomial of degree at most K − 1 has at most K − 1 roots, so the words differ in at least N − (K − 1) positions. Taking f − g to be the product of K − 1 selected linear factors attains the bound. Therefore d = N − K + 1 and t = ⌊(N − K)/2⌋.</p>
-<h4>How evaluations lead to the generator roots</h4>
-<p>For a full-length code take N = 255 and βⱼ = αʲ. Treat the evaluations cⱼ as coefficients of a <em>second</em> polynomial C. Its evaluation at αⁱ is a sum of geometric series. The input coefficients a<sub>l</sub> in this description need not be the systematic message bytes.</p>
-<div class="eq">C(αⁱ) = <span class="limit"><span>∑</span><sub>j=0</sub><sup>254</sup></span> f(αʲ) α<sup>ij</sup><br>
-= <span class="limit"><span>∑</span><sub>j=0</sub><sup>254</sup></span> (<span class="limit"><span>∑</span><sub>l=0</sub><sup>K−1</sup></span> a<sub>l</sub> α<sup>jl</sup>) α<sup>ij</sup><br>
-= <span class="limit"><span>∑</span><sub>l=0</sub><sup>K−1</sup></span> a<sub>l</sub> <span class="limit"><span>∑</span><sub>j=0</sub><sup>254</sup></span> (α<sup>l+i</sup>)ʲ</div>
-<p>For 1 ≤ i ≤ 255 − K and 0 ≤ l ≤ K − 1, the sum l + i lies between 1 and 254. Thus q = α<sup>l+i</sup> differs from 1, while q²⁵⁵ = 1. Every inner sum is</p>
-<div class="eq">1 + q + … + q²⁵⁴ = (q²⁵⁵ − 1)/(q − 1) = 0.</div>
-<p>Hence every generator root is a root of C. The roots are distinct, so their product of linear factors divides C. Conversely, the multiples of g of degree below 255 have dimension K, matching the evaluation code. These descriptions specify the same full code.</p>
-<aside><b>Why 46 cannot replace 255 in that sum.</b> In general q⁴⁶ ≠ 1. HQC-1 starts with [255, 225, 31], fixes the 209 highest message coefficients to zero and removes those positions. Shortening cannot reduce distance because the removed symbols agree. The Singleton bound gives d ≤ 46 − 16 + 1 = 31, so the shortened distance remains 31.</aside>
+<div class="eq">
+\[\begin{aligned}
+C(Y)&amp;=Y^2+\mathtt{03}Y+\mathtt{02}\\
+&amp;=(Y+\mathtt{02})(Y+\mathtt{01}),\\
+c&amp;=(\mathtt{02}\mid\mathtt{03}\ \mathtt{01}).
+\end{aligned}\]
+</div>
+<aside>The toy \([3,2,2]\) code detects a single bad byte but cannot locate it. Encoding its three symbols with three copies of each inner word would produce \(3\times128\times3=1\,152\) bits. HQC-1 has 46 outer symbols, 30 checks and distance 31. It can correct up to 15 wrong bytes anywhere in the word.</aside>
+<h4 id="roots">Why the distance is \(N-K+1\)</h4>
+<p>In the evaluation description, choose \(N\) distinct field points \(\beta_0,\ldots,\beta_{N-1}\). Encode \(K\) coefficients by evaluating a polynomial of degree at most \(K-1\).</p>
+<div class="eq">
+\[\begin{aligned}
+f(Y)&amp;=\sum_{l=0}^{K-1}a_lY^l,\\
+c&amp;=\big(f(\beta_0),\ldots,f(\beta_{N-1})\big).
+\end{aligned}\]
+</div>
+<p>Where two distinct words agree, the difference \(f-g\) has a root. A nonzero polynomial of degree at most \(K-1\) has at most \(K-1\) roots. Taking the difference to be the product of \(K-1\) selected linear factors attains this bound.</p>
+<div class="eq">
+\[\begin{aligned}
+d&amp;=N-(K-1)=N-K+1,\\
+t&amp;=\left\lfloor\frac{N-K}{2}\right\rfloor.
+\end{aligned}\]
+</div>
+<h4>From evaluations to generator roots</h4>
+<p>For the full length take \(N=255\) and \(\beta_j=\alpha^j\). Use the values \(c_j=f(\alpha^j)\) as coefficients of a second polynomial \(C\). The input coefficients \(a_l\) here need not equal the systematic message bytes.</p>
+<div class="eq">
+\[\begin{aligned}
+C(\alpha^i)&amp;=\sum_{j=0}^{254}f(\alpha^j)\alpha^{ij}\\
+&amp;=\sum_{j=0}^{254}\left(\sum_{l=0}^{K-1}a_l\alpha^{jl}\right)\alpha^{ij}\\
+&amp;=\sum_{l=0}^{K-1}a_l\sum_{j=0}^{254}(\alpha^{l+i})^j.
+\end{aligned}\]
+</div>
+<p>For \(1\le i\le255-K\) and \(0\le l\le K-1\), we have \(1\le l+i\le254\). Thus \(q=\alpha^{l+i}\ne1\), while \(q^{255}=1\). Every inner sum vanishes.</p>
+<div class="eq">
+\[\begin{aligned}
+1+q+\cdots+q^{254}&amp;=\frac{q^{255}-1}{q-1}=0.
+\end{aligned}\]
+</div>
+<p>Every generator root is a root of \(C\). Since these roots are distinct, their product of linear factors divides \(C\). Conversely, the multiples of \(g\) of degree below 255 have dimension \(K\), matching the evaluation code. Both descriptions give the same full code.</p>
+<aside><b>Why the sum needs 255 terms.</b> In general \(q^{46}\ne1\). HQC-1 shortens \([255,225,31]\) by fixing the highest 209 message coefficients to zero and removing those positions. Distance cannot decrease because those symbols agree. The Singleton bound gives \(d\le46-16+1=31\), so the shortened distance is still 31.</aside>
 
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="locator">Recover the positions of bad bytes</h3>
-<p>After the inner decoder has chosen a byte for each block, write the received polynomial as R(Y) = C(Y) + E(Y). All three polynomials have degree below N. Suppose ν distinct positions j₁, …, j<sub>ν</sub> contain nonzero error values E₁, …, E<sub>ν</sub>, with ν ≤ t. The decoder does not know ν, the positions or the values.</p>
-<div class="eq">E(Y) = <span class="limit"><span>∑</span><sub>a=1</sub><sup>ν</sup></span> E<sub>a</sub> Y<sup>j<sub>a</sub></sup><br>
-Sᵢ = R(αⁱ) = C(αⁱ) + E(αⁱ) = E(αⁱ)<br>
-= <span class="limit"><span>∑</span><sub>a=1</sub><sup>ν</sup></span> E<sub>a</sub> (α<sup>j<sub>a</sub></sup>)ⁱ, &nbsp; 1 ≤ i ≤ 2t</div>
-<p>Call β<sub>a</sub> = α<sup>j<sub>a</sub></sup> the location number. The generator roots eliminate the transmitted word, just as H eliminated c in the binary syndrome. We now have 2t equations for ν locations and ν values.</p>
-<div class="eq">S₁ = E₁β₁ + … + E<sub>ν</sub>β<sub>ν</sub><br>
-S₂ = E₁β₁² + … + E<sub>ν</sub>β<sub>ν</sub>²<br>
-⋮<br>
-S<sub>2t</sub> = E₁β₁<sup>2t</sup> + … + E<sub>ν</sub>β<sub>ν</sub><sup>2t</sup></div>
-<h4>Why the locator uses inverse roots</h4>
-<p>Use Λ for the notebook’s σ polynomial to distinguish it from the KEM fallback secret. Its constant term is 1. At z = β<sub>a</sub>⁻¹ one factor becomes 1 + 1 = 0.</p>
-<div class="eq">Λ(z) = <span class="limit"><span>∏</span><sub>a=1</sub><sup>ν</sup></span> (1 + β<sub>a</sub>z)<br>
-= 1 + λ₁z + … + λ<sub>ν</sub>z<sup>ν</sup><br>
-Λ(β<sub>a</sub>⁻¹) = 0</div>
-<p>The decoder knows the Sᵢ before it knows Λ. Multiply each zero by E<sub>a</sub>β<sub>a</sub>ⁱ and sum over a. For ν &lt; i ≤ 2t the result is a recurrence entirely in known syndromes and unknown coefficients.</p>
-<div class="eq">0 = ∑<sub>a</sub> E<sub>a</sub>β<sub>a</sub>ⁱ Λ(β<sub>a</sub>⁻¹)<br>
-= Sᵢ + λ₁S<sub>i−1</sub> + … + λ<sub>ν</sub>S<sub>i−ν</sub></div>
-<p>For two errors the first two equations are λ₁S₂ + λ₂S₁ = S₃ and λ₁S₃ + λ₂S₂ = S₄. Berlekamp–Massey finds the shortest such recurrence without guessing ν in advance. Test Λ(α⁻ʲ) for each allowed position j. A zero identifies a bad byte. The root alone gives no error magnitude.</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="rm">Reed–Muller encoding</h3>
+<p>Follow the byte \(\mathtt{03}\) from the long division. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
+<div class="eq">
+\[\begin{aligned}
+f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
+\end{aligned}\]
+</div>
+<p>The dot product XORs the selected bits of \(z\). For \(\mathtt{03}\), these are the two lowest bits, giving \(\mathtt{0110}\) repeatedly. The 256 possible bytes give 256 affine truth tables, each 128 bits long.</p>
+<h4>From one byte to a generator matrix</h4>
+<p>Write the byte as \((b_7,b_6,\ldots,b_0)\), where \(b_0\) is least significant. The notebook labels the constant coefficient first. To reproduce the v5.1 byte labels, set \(b=b_7\) and \(a=(b_6,\ldots,b_0)\). Pair each remaining bit with the matching bit of \(z\).</p>
+<div class="eq">
+\[\begin{aligned}
+f(z_6,\ldots,z_0)&amp;=b_7+b_6z_6+\cdots+b_0z_0,\\
+G_{\rm RM}[:,z]&amp;=(1,z_6,\ldots,z_0)^\top,\\
+w&amp;=(b_7,\ldots,b_0)G_{\rm RM}.
+\end{aligned}\]
+</div>
+<p>The \(8\times128\) generator has an all-ones row and seven coordinate rows. Each column asks for one evaluation. Only the three lowest coordinates vary in the first eight columns. The other coordinate rows are zero here.</p>
+<div class="eq">
+\[\begin{aligned}
+&amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\\\hline \mathtt{03}&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1&amp;0\end{array}
+\end{aligned}\]
+</div>
+<p>For \(\mathtt{03}\), XOR the rows \(z_1,z_0\). At \(z=3\) both bits are one and cancel. At \(z=4\) both are zero. The resulting 128 bits occupy 16 bytes. HQC-1 uses three copies in total, or 48 bytes per RS symbol.</p>
+<h4>Why the minimum distance is 64</h4>
+<p>XOR two different tables. Their difference is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
+<div class="eq">
+\[\begin{aligned}
+u&amp;=b'+\sum_{i\ne j}a'_iz_i,\\
+h(z_j=0)&amp;=u,\qquad h(z_j=1)=u+1.
+\end{aligned}\]
+</div>
+<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains one zero and one one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
+<div class="eq">
+\[\begin{aligned}
+\operatorname{RM}(1,7)&amp;:\ [128,8,64],\\
+d_{\rm repeated}&amp;=3\cdot64=192,\\
+t_{\rm repeated}&amp;=\left\lfloor\frac{192-1}{2}\right\rfloor=95.
+\end{aligned}\]
+</div>
+<p>The sender now has the full encoded message. To understand what happens after decryption, run the two codes in reverse, starting with a noisy 384-bit block.</p>
 
-<h4 id="evaluator">Why introduce the polynomial Z?</h4>
-<p>Once locations are known, we could solve for the magnitudes in the original equations. The notebook’s Z polynomial isolates one magnitude at a time. First extend Sᵢ formally by the error power sum for every i ≥ 1. Only the first 2t values are obtained from R at generator roots.</p>
-<div class="eq">S(z) = ∑<sub>i≥1</sub> Sᵢzⁱ<br>
-= ∑<sub>i≥1</sub> ∑<sub>a</sub> E<sub>a</sub>β<sub>a</sub>ⁱzⁱ<br>
-= ∑<sub>a</sub> E<sub>a</sub> ∑<sub>i≥1</sub> (β<sub>a</sub>z)ⁱ</div>
-<p>For r = β<sub>a</sub>z put D = r + r² + r³ + … . Then rD = r² + r³ + … . Subtracting leaves (1 − r)D = r. This is a formal power series identity, so no convergence assumption is necessary. In characteristic two 1 − r = 1 + r.</p>
-<div class="eq">S(z) = ∑<sub>a</sub> [E<sub>a</sub>β<sub>a</sub>z / (1 + β<sub>a</sub>z)]</div>
-<p>Multiplying by Λ cancels exactly the matching factor in each denominator. The extra 1 in the next definition sets the constant term of Z to 1 and contributes nothing at locator roots.</p>
-<div class="eq">Z(z) = Λ(z)[1 + S(z)]<br>
-= Λ(z) + ∑<sub>a</sub> E<sub>a</sub>β<sub>a</sub>z ∏<sub>b≠a</sub>(1 + β<sub>b</sub>z)</div>
-<p>Each summand has degree at most 1 + (ν − 1) = ν. Thus Z has degree at most t. Once Λ is known, the first t syndromes suffice to compute the whole polynomial.</p>
-<div class="eq">Z(z) = Λ(z)(1 + S₁z + … + S<sub>t</sub>zᵗ) mod z<sup>t+1</sup><br>
-Z₀ = 1<br>
-Z₁ = λ₁ + S₁<br>
-Z₂ = λ₂ + λ₁S₁ + S₂<br>
-Zᵢ = λᵢ + <span class="limit"><span>∑</span><sub>k=1</sub><sup>i</sup></span> λ<sub>i−k</sub>Sₖ</div>
-<p>Here λ₀ = 1 and λᵢ = 0 for i &gt; ν. Now evaluate the recovered polynomial at β<sub>a</sub>⁻¹. Λ vanishes. Every summand except a still contains the factor 1 + β<sub>a</sub>β<sub>a</sub>⁻¹, and in the surviving term β<sub>a</sub>β<sub>a</sub>⁻¹ = 1.</p>
-<div class="eq">Z(β<sub>a</sub>⁻¹) = E<sub>a</sub> ∏<sub>b≠a</sub>(1 + β<sub>b</sub>β<sub>a</sub>⁻¹)<br>
-E<sub>a</sub> = Z(β<sub>a</sub>⁻¹) / ∏<sub>b≠a</sub>(1 + β<sub>b</sub>β<sub>a</sub>⁻¹)</div>
-<p>Distinct positions imply β<sub>b</sub> ≠ β<sub>a</sub> for b ≠ a, so the divisor is nonzero. XOR E<sub>a</sub> into byte jₐ, verify that the corrected syndromes vanish, then read the K high coefficients. Outside the correction radius a different valid codeword may pass those checks.</p>
-<aside><b>Check the one-error case.</b> Let j = 1 and E = 02 with α = 03 in the v5.1 field. Then S₁ = 06, S₂ = 0A, and S₂/S₁ = 03. So Λ = 1 + 03z and Z = 1 + (03 ⊕ 06)z = 1 + 05z. Since 03⁻¹ = F6, Z(F6) = 01 ⊕ 03 = 02. The empty product in the denominator equals 1. We recovered both the position and the byte to XOR.</aside>
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="rm">Reed–Muller recovers one byte</h3>
-<p>Take the <code>03</code> byte from the example. Its high bit b is 0 and its low seven bits form a = 0000011. For each seven-bit input z from 0 to 127, write one output bit</p>
-<div class="eq">f(z) = b + a · z &nbsp; in 𝔽₂.</div>
-<p>The dot product XORs the selected bits of z. For 03 these are the two lowest bits, giving <code>0110</code> repeatedly in increasing z order. This uses the high bit for the constant term. The 256 possible bytes give 256 affine truth tables, each 128 bits long.</p>
-<h4>From an eight-bit row to a truth table</h4>
-<p>Write the byte as (b₇, b₆, …, b₀), where b₀ is the least significant bit. For the v5.1 generator, take b = b₇ and a = (b₆, …, b₀). If the notebook’s first coefficient is called b₀, its affine formula is still valid with that ordering. To reproduce HQC byte labels, assign the constant to the high bit and pair each remaining bit with the matching bit of z.</p>
-<div class="eq">f(z₆, …, z₀) = b₇ + b₆z₆ + … + b₀z₀<br>
-G<sub>RM</sub>[:, z] = (1, z₆, …, z₀)ᵀ<br>
-w = (b₇, …, b₀) G<sub>RM</sub></div>
-<p>The 8 × 128 matrix has an all-ones row and seven coordinate rows. Each column asks for one evaluation. The first eight columns below vary only the three lowest coordinates. All other coordinate rows are zero here.</p>
-<pre>z       0 1 2 3 4 5 6 7
-1       1 1 1 1 1 1 1 1
-z₂      0 0 0 0 1 1 1 1
-z₁      0 0 1 1 0 0 1 1
-z₀      0 1 0 1 0 1 0 1
-03      0 1 1 0 0 1 1 0</pre>
-<p>For 03 the selected rows are z₁ and z₀. At z = 3 both are 1 and cancel. At z = 4 both are zero. The resulting word contains 128 bits, or 16 bytes. Three copies in total occupy 48 bytes per RS symbol.</p>
-<h4>Why is the minimum distance 64?</h4>
-<p>XOR two different tables. The result is either constant one or a nonconstant affine function. In the latter case, toggle an input bit whose coefficient is 1. This pairs every zero with a one. Exactly 64 outputs differ. HQC-1 uses three copies in total, so the distance becomes 192 and the guaranteed radius is 95 flips.</p>
-<p>More explicitly, the difference has the form h(z) = b′ + a′ · z. When a′ = 0 and the words differ, b′ must be 1 and the weight is 128. Otherwise choose j with a′ⱼ = 1 and hold the other six inputs fixed.</p>
-<div class="eq">u = b′ + ∑<sub>i≠j</sub> a′ᵢzᵢ<br>
-h(zⱼ = 0) = u &nbsp; · &nbsp; h(zⱼ = 1) = u + 1</div>
-<p>The 2⁶ choices of the other inputs give 64 pairs, each containing one zero and one one. Of all 256 words, one has weight 0, one has weight 128, and 2 × 127 = 254 have weight 64. Thus RM(1, 7) has parameters [128, 8, 64].</p>
-<a class="return" href="#sheets">↑ Sheet index</a>
-<h3 id="hadamard">Find a and b from noisy copies</h3>
-<p>There are 128 possible slopes a and two constants b. A direct decoder could compare the received bits with all 256 candidate truth tables. The Walsh–Hadamard transform obtains both distances for each slope from a single signed score.</p>
-<p>Let rⱼ(z) be the received bit in copy j. Map 0 to +1 and 1 to −1. Sum across the copies, keeping the strength of each vote. With three copies the possible sums are −3, −1, 1 and 3.</p>
-<table><caption>Votes at one input z across three copies</caption>
-<thead><tr><th>Bits</th><th>F(z)</th><th>Interpretation</th></tr></thead>
-<tbody><tr><td>000</td><td>+3</td><td>All vote for 0</td></tr>
-<tr><td>001</td><td>+1</td><td>Two vote for 0</td></tr>
-<tr><td>011</td><td>−1</td><td>Two vote for 1</td></tr>
-<tr><td>111</td><td>−3</td><td>All vote for 1</td></tr></tbody></table>
-<p>Let ℓ count copies in this calculation and let L = 128ℓ be the total number of bits. Each z ranges over 𝔽₂⁷. The exponent a · z is a binary dot product. The outer sums are integers.</p>
-<div class="eq">F(z) = <span class="limit"><span>∑</span><sub>j=1</sub><sup>ℓ</sup></span> (−1)<sup>rⱼ(z)</sup><br>
-F̂(a) = ∑<sub>z</sub> F(z)(−1)<sup>a·z</sup></div>
-<h4>Why a correlation is a distance</h4>
-<p>Compare each bit with f(z) = b + a · z. The sign product is +1 when the exponents agree and −1 when they differ. Pull the constant sign out of the sum.</p>
-<div class="eq">Q(b, a) = ∑<sub>z</sub> <span class="limit"><span>∑</span><sub>j=1</sub><sup>ℓ</sup></span> (−1)<sup>rⱼ(z)</sup>(−1)<sup>b+a·z</sup><br>
-= (−1)<sup>b</sup> ∑<sub>z</sub> F(z)(−1)<sup>a·z</sup><br>
-= (−1)<sup>b</sup> F̂(a)</div>
-<p>If d(b, a) positions disagree, L − d(b, a) agree. Thus Q counts matches minus mismatches. Solving for d gives both distances at once.</p>
-<div class="eq">Q(b, a) = (L − d) − d = L − 2d<br>
-d(b, a) = [L − (−1)<sup>b</sup> F̂(a)] / 2<br>
-d(0, a) = [L − F̂(a)] / 2<br>
-d(1, a) = [L + F̂(a)] / 2<br>
-d(0, a) + d(1, a) = L</div>
-<h4 id="peak">The sign gives b. Which a wins?</h4>
-<ol><li><b>Fix a.</b> A positive score makes d(0, a) smaller. A negative score makes d(1, a) smaller. At zero the two constants are tied.</li>
-<li><b>Compare the best distance for each a.</b> It is (L − |F̂(a)|)/2, so take the largest absolute score. For equal peaks, take the smallest index.</li>
-<li><b>Pack the answer.</b> Use that seven-bit index as the low bits and set the high bit if the signed score is negative. This recovers the byte 128b + a, interpreting the index as an integer.</li></ol>
-<p>The specification sums received ones, so its per-position count is (ℓ − F(z))/2. The constant part contributes only at index 0. After subtracting 64ℓ there, the adjusted transform equals −F̂(a)/2. This explains why the specification sets the high bit on a <em>positive</em> adjusted score.</p>
-<p>The fast Walsh–Hadamard transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces (p, q) by (p + q, p − q). These are ordinary integer sums and differences.</p>
-<h4>Read the two leading scores in the experiment</h4>
-<p>For ℓ = 3 we have L = 384. Bytes 03 and 02 differ only in the coefficient of z₀. Exactly the 64 odd inputs differ per copy. Each slider step moves one of these 192 positions from agreement with 03 to agreement with 02.</p>
-<div class="eq">d(0, 3) = k &nbsp; · &nbsp; d(0, 2) = 192 − k<br>
-F̂(3) = 384 − 2k &nbsp; · &nbsp; F̂(2) = 2k</div>
-<table><caption>k targeted flips · scores before the sign adjustment</caption>
-<thead><tr><th>Flips</th><th>F̂(3)</th><th>F̂(2)</th><th>Byte</th></tr></thead>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="hadamard">Recover a byte from noisy copies</h3>
+<p>There are 128 possible slopes \(a\) and two constants \(b\). A direct decoder could compare the received bits with all 256 candidate tables. The Walsh–Hadamard transform gives both distances for each slope from one signed score.</p>
+<h4>Keep the strength of each vote</h4>
+<p>Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. In this section \(\ell\) counts copies and \(L=128\ell\) counts received bits.</p>
+<div class="eq">
+\[\begin{aligned}
+F(z)&amp;=\sum_{j=1}^{\ell}(-1)^{r_j(z)},\\
+\widehat F(a)&amp;=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}.
+\end{aligned}\]
+</div>
+<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers. These are all four vote strengths when \(\ell=3\).</p>
+<table><caption>Votes at one input \(z\) across three copies</caption>
+<thead><tr><th>Bits</th><th>\(F(z)\)</th><th>Interpretation</th></tr></thead>
+<tbody><tr><td>000</td><td>\(+3\)</td><td>All vote for 0</td></tr>
+<tr><td>001</td><td>\(+1\)</td><td>Two vote for 0</td></tr>
+<tr><td>011</td><td>\(-1\)</td><td>Two vote for 1</td></tr>
+<tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
+<h4>Why correlation gives distance</h4>
+<p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
+<div class="eq">
+\[\begin{aligned}
+Q(b,a)&amp;=\sum_z\sum_{j=1}^{\ell}(-1)^{r_j(z)}(-1)^{b+a\cdot z}\\
+&amp;=(-1)^b\sum_z F(z)(-1)^{a\cdot z}\\
+&amp;=(-1)^b\widehat F(a).
+\end{aligned}\]
+</div>
+<p>If \(d=d(b,a)\) positions disagree, \(L-d\) agree. The score counts matches minus mismatches. Solving for the distance gives</p>
+<div class="eq">
+\[\begin{aligned}
+Q(b,a)&amp;=(L-d)-d=L-2d,\\
+d(b,a)&amp;=\frac{L-(-1)^b\widehat F(a)}{2},\\
+d(0,a)&amp;=\frac{L-\widehat F(a)}{2},\\
+d(1,a)&amp;=\frac{L+\widehat F(a)}{2},\\
+d(0,a)+d(1,a)&amp;=L.
+\end{aligned}\]
+</div>
+<h4 id="peak">The sign gives \(b\). Which \(a\) wins?</h4>
+<ol>
+<li><b>Fix a slope.</b> A positive score favors \(b=0\), a negative score favors \(b=1\), and zero ties both constants.</li>
+<li><b>Compare the best distances.</b> Pick the largest absolute score. If several peaks tie, choose the smallest index.</li>
+<li><b>Pack the answer.</b> Use the seven-bit index as the low bits. Set the high bit if the signed score is negative.</li>
+</ol>
+<div class="eq">
+\[\begin{aligned}
+\min_b d(b,a)&amp;=\frac{L-|\widehat F(a)|}{2},\\
+a_*&amp;=\min\operatorname*{arg\,max}_{a}|\widehat F(a)|,\\
+b_*&amp;=\mathbf 1\{\widehat F(a_*)\lt0\},\\
+\text{byte}&amp;=128b_*+a_*.
+\end{aligned}\]
+</div>
+<p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The last line reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
+<aside><b>Why v5.1 uses the opposite sign.</b> It sums received ones, so the per-position count is \((\ell-F(z))/2\). The constant part contributes only at index zero. Subtracting \(64\ell\) there gives the adjusted transform \(-\widehat F(a)/2\). The peak index is unchanged and the specification sets the high bit on a positive adjusted score.</aside>
+<h4>Read the scores in the experiment</h4>
+<p>For \(\ell=3\), we have \(L=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
+<div class="eq">
+\[\begin{aligned}
+d(0,3)&amp;=k,\qquad d(0,2)=192-k,\\
+\widehat F(3)&amp;=384-2k,\qquad \widehat F(2)=2k.
+\end{aligned}\]
+</div>
+<table><caption>\(k\) targeted flips · scores before the sign adjustment</caption>
+<thead><tr><th>Flips</th><th>\(\widehat F(3)\)</th><th>\(\widehat F(2)\)</th><th>Byte</th></tr></thead>
 <tbody><tr><td>48</td><td>288</td><td>96</td><td>03</td></tr>
 <tr><td>95</td><td>194</td><td>190</td><td>03</td></tr>
 <tr><td>96</td><td>192</td><td>192</td><td>02 · tie</td></tr>
 <tr><td>97</td><td>190</td><td>194</td><td>02</td></tr></tbody></table>
-<aside><a href="#experiment">Try 96 flips ↑</a> in the decoder. The slider changes only positions where 03 and 02 differ, spreading flips across the copies. At 96 the two words are equally close. HQC selects the smaller peak index, so it returns 02. At 97, 02 is strictly closer. This deliberately chosen pattern illustrates the distance bound. It doesn’t model the probability of an HQC failure.</aside>
+<aside><a href="#experiment">Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
+
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="locator">Repair the message</h3>
+<p>The inner decoder has now chosen one byte per block. If one block decoded to \(\mathtt{02}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must find both the position and the value of each error.</p>
+<h4>Evaluate at the generator roots</h4>
+<p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
+<div class="eq">
+\[\begin{aligned}
+E(Y)&amp;=\sum_{a=1}^{\nu}E_aY^{j_a},\\
+S_i&amp;=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\\
+&amp;=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i,\\
+&amp;\hspace{1em}1\le i\le2t.
+\end{aligned}\]
+</div>
+<p>The <a href="#roots">generator roots</a> remove the transmitted polynomial just as \(H\) removed \(c\) in the binary syndrome. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
+<div class="eq">
+\[\begin{aligned}
+S_1&amp;=E_1\beta_1+\cdots+E_\nu\beta_\nu,\\
+S_2&amp;=E_1\beta_1^2+\cdots+E_\nu\beta_\nu^2,\\
+&amp;\ \vdots\\
+S_{2t}&amp;=E_1\beta_1^{2t}+\cdots+E_\nu\beta_\nu^{2t}.
+\end{aligned}\]
+</div>
+<p>For a single error of value \(E\ne0\) at position \(j\), the first two equations suffice. Division eliminates the magnitude, then recovers it once the location is known.</p>
+<div class="eq">
+\[\begin{aligned}
+S_1&amp;=E\alpha^j,\qquad S_2=E\alpha^{2j},\\
+\alpha^j&amp;=\frac{S_2}{S_1},\qquad E=\frac{S_1}{\alpha^j}.
+\end{aligned}\]
+</div>
+<h4>Why the locator uses inverse roots</h4>
+<p>For multiple errors, use \(\Lambda\) for the notebook’s locator \(\sigma\), reserving \(\sigma\) for the KEM fallback secret. The constant term is one. At \(z=\beta_a^{-1}\) one factor becomes \(1+1=0\).</p>
+<div class="eq">
+\[\begin{aligned}
+\Lambda(z)&amp;=\prod_{a=1}^{\nu}(1+\beta_a z)\\
+&amp;=1+\lambda_1z+\cdots+\lambda_\nu z^\nu,\\
+\Lambda(\beta_a^{-1})&amp;=0.
+\end{aligned}\]
+</div>
+<p>The decoder already knows \(S_i\). Multiply each zero by \(E_a\beta_a^i\) and sum over \(a\). For \(\nu\lt i\le2t\) we obtain a recurrence in known syndromes and unknown coefficients.</p>
+<div class="eq">
+\[\begin{aligned}
+0&amp;=\sum_a E_a\beta_a^i\Lambda(\beta_a^{-1})\\
+&amp;=S_i+\lambda_1S_{i-1}+\cdots+\lambda_\nu S_{i-\nu}.
+\end{aligned}\]
+</div>
+<p>For two errors the first two equations become</p>
+<div class="eq">
+\[\begin{aligned}
+\lambda_1S_2+\lambda_2S_1&amp;=S_3,\\
+\lambda_1S_3+\lambda_2S_2&amp;=S_4.
+\end{aligned}\]
+</div>
+<p>Berlekamp–Massey finds the shortest recurrence without guessing \(\nu\) in advance. Evaluate \(\Lambda(\alpha^{-j})\) at each allowed index \(j\). A zero locates a bad byte. We still need its magnitude.</p>
+<h4 id="evaluator">Isolate one error value at a time</h4>
+<p>With the locations known we could solve the original equations. The notebook’s polynomial \(Z(z)\) gives a direct way to isolate each value. First extend \(S_i\) formally by the error power sum for all \(i\ge1\). Only the first \(2t\) values come directly from evaluating \(R\) at generator roots.</p>
+<div class="eq">
+\[\begin{aligned}
+S(z)&amp;=\sum_{i\ge1}S_i z^i\\
+&amp;=\sum_{i\ge1}\sum_a E_a\beta_a^iz^i\\
+&amp;=\sum_a E_a\sum_{i\ge1}(\beta_a z)^i.
+\end{aligned}\]
+</div>
+<p>Put \(r=\beta_a z\). Subtracting the shifted series leaves only the first term. This formal identity requires no convergence assumption.</p>
+<div class="eq">
+\[\begin{aligned}
+D&amp;=r+r^2+r^3+\cdots,\\
+rD&amp;=r^2+r^3+\cdots,\\
+(1-r)D&amp;=r,\qquad D=\frac r{1-r}.
+\end{aligned}\]
+</div>
+<p>In characteristic two \(1-r=1+r\). Substitution gives</p>
+<div class="eq">
+\[\begin{aligned}
+S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
+\end{aligned}\]
+</div>
+<p>Multiply by \(\Lambda\) to cancel each matching denominator. The extra one inside the brackets sets the constant term of \(Z\) to one and contributes nothing at a locator root.</p>
+<div class="eq">
+\[\begin{aligned}
+Z(z)&amp;=\Lambda(z)[1+S(z)]\\
+&amp;=\Lambda(z)+\sum_a E_a\beta_a z\prod_{b\ne a}(1+\beta_b z).
+\end{aligned}\]
+</div>
+<p>Each summand has degree at most \(1+(\nu-1)=\nu\). Thus \(\deg Z\le t\), and the first \(t\) syndromes suffice once \(\Lambda\) is known.</p>
+<div class="eq">
+\[\begin{aligned}
+Z(z)&amp;=\Lambda(z)(1+S_1z+\cdots+S_tz^t)\\
+&amp;\qquad\bmod z^{t+1},\\
+Z_0&amp;=1,\\
+Z_1&amp;=\lambda_1+S_1,\\
+Z_2&amp;=\lambda_2+\lambda_1S_1+S_2,\\
+Z_i&amp;=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k.
+\end{aligned}\]
+</div>
+<p>Here \(\lambda_0=1\) and \(\lambda_i=0\) for \(i\gt\nu\). Evaluate the recovered polynomial at \(\beta_a^{-1}\). The locator vanishes. Every term except \(a\) still contains \(1+\beta_a\beta_a^{-1}\), while the surviving term has \(\beta_a\beta_a^{-1}=1\).</p>
+<div class="eq">
+\[\begin{aligned}
+Z(\beta_a^{-1})&amp;=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1}),\\
+E_a&amp;=\frac{Z(\beta_a^{-1})}{\displaystyle\prod_{b\ne a}(1+\beta_b\beta_a^{-1})}.
+\end{aligned}\]
+</div>
+<p>Distinct positions give \(\beta_b\ne\beta_a\) for \(b\ne a\), so the divisor is nonzero. XOR \(E_a\) into byte \(j_a\), check that the corrected syndromes vanish, then read the \(K\) high coefficients. Outside the correction radius another valid word can pass those checks.</p>
+<h4>A numerical check in the v5.1 field</h4>
+<p>Take \(j=1\), \(E=\mathtt{02}\) and \(\alpha=\mathtt{03}\). All byte values below are hexadecimal.</p>
+<div class="eq">
+\[\begin{aligned}
+S_1&amp;=\mathtt{06},\quad S_2=\mathtt{0A},\quad S_2/S_1=\mathtt{03},\\
+\Lambda(z)&amp;=1+\mathtt{03}z,\\
+Z(z)&amp;=1+(\mathtt{03}\oplus\mathtt{06})z=1+\mathtt{05}z,\\
+\mathtt{03}^{-1}&amp;=\mathtt{F6},\\
+Z(\mathtt{F6})&amp;=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}.
+\end{aligned}\]
+</div>
+<p>The denominator is an empty product, equal to one. The location number gives position one and the evaluator returns the original error value. We can now trace how the receiver obtains the noisy word in the first place.</p>
 </section>
 
 <section id="scheme">
 <small>Part II</small>
 <h2>Encryption &amp; KEM</h2>
-<p>Alice wants to share a secret key with Bob. Bob publishes an encryption key. Alice picks a fresh random message m, encodes it using Part I and masks the result. The key encapsulation mechanism (KEM) uses that m to derive a shared key.</p>
-<h3 id="pke">Bob generates a key pair</h3>
-<p>HQC-PKE.Keygen takes a seed. Hash the seed with I and split the output into a private seed and a public seed. Expand the private seed to sample y then x, each with exactly ω ones. Expand the public seed to get a uniform n-bit h.</p>
-<div class="eq">s = x + hy<br>ek = (public seed, s)<br>dk<sub>PKE</sub> = private seed</div>
-<p>Anyone can regenerate h. Bob can regenerate y. For HQC-1, n = 17,669 and ω = 67. Every product in this section uses the <a href="#ring">cyclic ring</a>.</p>
-<h3 id="encrypt">Alice encrypts m</h3>
-<p><b>Inputs</b> · Bob’s ek, a 16-byte message and a 32-byte randomness seed θ for HQC-1. Expand θ to sample r₂, e, r₁ in that order, each with 76 ones. Let T keep the first 17,664 coefficients, dropping five from the end. Write C(m) for the concatenated encoding.</p>
-<div class="eq">u = r₁ + hr₂<br>v = C(m) + T(sr₂ + e)</div>
-<p><b>Output</b> · The PKE ciphertext (u, v). The first component has n bits. The second has exactly as many bits as C(m). Always multiply at full length before truncating, since even the high coefficients can wrap back to the start.</p>
-<h3 id="decrypt">Bob removes the mask</h3>
-<p>Bob multiplies u by his secret y and XORs the truncated result into v. Expand s and u to see which terms cancel.</p>
-<div class="eq">w = v + T(uy)<br>
-= C(m) + T((x + hy)r₂ + e + (r₁ + hr₂)y)<br>
-= C(m) + T(xr₂ + <del>hyr₂</del> + e + r₁y + <del>hr₂y</del>)<br>
-= C(m) + <strong>T(xr₂ + r₁y + e)</strong></div>
-<p>The two crossed terms agree because multiplication commutes. Their XOR vanishes. The remaining products combine sparse vectors, but their sum can still flip many bits. That is why Alice encoded m first.</p>
-<aside><b>A small check by hand.</b> Use n = 3, h = 1 + X, x = 1, y = X, r₁ = X², r₂ = 1 and e = X. Take T as the identity and encode 1 as <code>111</code>. Then s = u = <code>111</code>, v = <code>010</code> and uy = <code>111</code>. Bob sees <code>101</code>, exactly the <a href="#syndrome">one-flip example</a>. Here xr₂ + r₁y + e = 1 + X³ + X = X. These tiny numbers only illustrate the algebra.</aside>
-<p>In HQC-1, split w into 46 blocks of 384 bits. Each RM decision gives one byte. The RS decoder then recovers m if at most 15 decisions were wrong. Beyond that guarantee decryption may fail or return another message. The KEM checks the result.</p>
-<details><summary>Compare all three parameter sets</summary>
+<p>Alice wants to share a secret key with Bob. Bob publishes an encryption key. Alice picks a fresh random message \(m\), encodes it using Part I and masks the result. The key encapsulation mechanism (KEM) derives the shared key from that message.</p>
+<p>First follow the public-key encryption (PKE) primitive. We use HQC-1 throughout the example. <a href="#parameters">Compare all three parameter sets</a> below.</p>
+<h3 id="pke">Bob generates the keys</h3>
+<p><b>Input</b> · A PKE seed. Hash it with \(I\) and split the result into a private seed and a public seed. Expand the private seed to sample \(y\) then \(x\), each with exactly \(\omega\) ones. Expand the public seed to get a uniform \(n\)-bit vector \(h\).</p>
+<div class="eq">
+\[\begin{aligned}
+(\mathrm{seed}_{\rm dk},\mathrm{seed}_{\rm ek})&amp;=I(\mathrm{seed}_{\rm PKE}),\\
+n&amp;=17\,669,\quad \omega=67,\\
+s&amp;=x+hy,\\
+\mathrm{ek}&amp;=(\mathrm{seed}_{\rm ek},s),\\
+\mathrm{dk}_{\rm PKE}&amp;=\mathrm{seed}_{\rm dk}.
+\end{aligned}\]
+</div>
+<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="#parity">two-block equation</a> from Part I. All vector products here use the <a href="#ring">cyclic ring</a>.</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="encrypt">Alice encrypts a message</h3>
+<p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
+<p>Let \(C(m)\) be the <a href="#rs">concatenated encoding</a>. Keep the first 17,664 coefficients with \(T=T_{17\,664}\), dropping five from the end.</p>
+<div class="eq">
+\[\begin{aligned}
+u&amp;=r_1+hr_2,\\
+v&amp;=C(m)+T(sr_2+e),\\
+c_{\rm PKE}&amp;=(u,v).
+\end{aligned}\]
+</div>
+<p><b>Output</b> · The first component has \(n\) bits. The second has the same length as \(C(m)\). Multiply at full length before truncating because even high coefficients can wrap back to the start.</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="decrypt">Bob decrypts and corrects</h3>
+<p>Bob multiplies \(u\) by \(y\) and XORs the truncated product into \(v\). Since truncation is linear, we can combine the two masks before taking their prefix.</p>
+<div class="eq">
+\[\begin{aligned}
+w&amp;=v+T(uy)\\
+&amp;=C(m)+T(sr_2+e+uy).
+\end{aligned}\]
+</div>
+<p>Expand \(s\) and \(u\) inside the prefix. The two crossed terms agree because ring multiplication commutes. Their XOR vanishes.</p>
+<div class="eq">
+\[\begin{aligned}
+sr_2+e+uy&amp;=(x+hy)r_2+e+(r_1+hr_2)y\\
+&amp;=xr_2+\cancel{hyr_2}+e+r_1y+\cancel{hr_2y}\\
+&amp;=xr_2+r_1y+e.
+\end{aligned}\]
+</div>
+<div class="eq">
+\[\begin{aligned}
+w&amp;=C(m)+\underbrace{T(xr_2+r_1y+e)}_{\text{remaining errors}},\\
+m'&amp;=\operatorname{Decode}(w).
+\end{aligned}\]
+</div>
+<p>The remaining products combine sparse vectors but can still flip many bits. Split \(w\) into 46 blocks of 384 bits. Each <a href="#hadamard">RM decision</a> yields one byte. The <a href="#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
+<h4>Check the cancellation by hand</h4>
+<p>Return to \(n=3\). Let \(T\) be the identity and encode one as \(\mathtt{111}\). The tiny numbers illustrate the algebra.</p>
+<div class="eq">
+\[\begin{aligned}
+h&amp;=1+X,\quad x=1,\quad y=X,\\
+r_1&amp;=X^2,\quad r_2=1,\quad e=X,\\
+s&amp;=u=\mathtt{111},\\
+v&amp;=\mathtt{010},\qquad uy=\mathtt{111},\\
+w&amp;=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.
+\end{aligned}\]
+</div>
+<p>The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="#syndrome">opening example</a>.</p>
+<details id="parameters"><summary>Compare all three parameter sets</summary>
 <table>
 <caption>HQC v5.1 · Tables 6–9</caption>
 <thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead>
@@ -408,26 +783,56 @@ F̂(3) = 384 − 2k &nbsp; · &nbsp; F̂(2) = 2k</div>
 <tr><th>RS corrections</th><td>15</td><td>16</td><td>29</td></tr>
 <tr><th>RM copies</th><td>3</td><td>5</td><td>5</td></tr>
 <tr><th>Dropped bits</th><td>5</td><td>11</td><td>37</td></tr>
-<tr><th>wt(x), wt(y)</th><td>67</td><td>101</td><td>132</td></tr>
-<tr><th>wt(r₁), wt(r₂), wt(e)</th><td>76</td><td>114</td><td>150</td></tr>
+<tr><th>\(\operatorname{wt}(x),\operatorname{wt}(y)\)</th><td>67</td><td>101</td><td>132</td></tr>
+<tr><th>\(\operatorname{wt}(r_1),\operatorname{wt}(r_2),\operatorname{wt}(e)\)</th><td>76</td><td>114</td><td>150</td></tr>
 </tbody></table></details>
-<h3 id="kem">From a random message to a shared key</h3>
-<p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from m so Bob can reproduce her ciphertext exactly. The symbol ∥ joins byte strings.</p>
+<a class="return" href="#sheets">↑ Notebook index</a>
+<h3 id="kem">Encapsulate a shared key</h3>
+<p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from \(m\), letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
+<p>Here \(G,I\) use SHA3-512 and \(H,J\) use SHA3-256, each with its own domain separator. These letters now denote hashes, separate from the matrices in Part I. In this section \(L\) counts message bytes.</p>
 <h4>1 · KeyGen — Bob</h4>
-<p>Draw a 32-byte seed D. Feed D ∥ L to SHAKE256, where L is the message length in bytes encoded in one byte. Use the first 32 output bytes as the PKE key generation seed. Publish ek and keep D as the KEM decapsulation key. Bob can reproduce both PKE keys and use the next L output bytes as a secret fallback value σ.</p>
-<h4>2 · Encaps(ek) — Alice</h4>
-<p>Sample L random bytes m and an independent 16-byte salt. Compute</p>
-<div class="eq">(K, θ) = G(H(ek) ∥ m ∥ salt)<br>
-c = (Encrypt(ek, m, θ), salt)</div>
-<p>Keep the 32-byte K and send only c. For HQC-1, the wire carries 2,209 bytes for u, 2,208 for v and 16 for the salt, totaling 4,433 bytes.</p>
-<h4>3 · Decaps(D, c) — Bob</h4>
-<p>Regenerate ek, the PKE secret key and σ. Parse c as ((u, v), salt). Decrypt to obtain a candidate m′, then reproduce Alice’s computation with the received salt.</p>
-<div class="eq">(K′, θ′) = G(H(ek) ∥ m′ ∥ salt)<br>
-c′ = (Encrypt(ek, m′, θ′), salt)<br>
-K̄ = J(H(ek) ∥ σ ∥ c)</div>
-<p>Return <b>K′</b> if decoding succeeded and c′ equals the entire received ciphertext. Otherwise return <b>K̄</b>. The caller gets a key in either case. An implementation must handle decode failure, comparison and selection without leaking which path was taken.</p>
-<aside>Even if a changed bit in v gets corrected and Bob recovers the original m, re-encryption recreates Alice’s original v. The comparison still fails. Error correction recovers a candidate message, while re-encryption checks that it explains the received ciphertext.</aside>
-<p>Here G and I use SHA3-512, H and J use SHA3-256, each with its own domain separator. These names refer to hash functions, separate from the matrices in Part I. The shared key can now be used with a suitable authenticated encryption protocol for application data.</p>
+<p>Draw a 32-byte seed \(D\). Feed \(D\parallel L\) to SHAKE256 with \(L\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. The next \(L\) bytes provide a secret fallback value \(\sigma\).</p>
+<div class="eq">
+\[\begin{aligned}
+\mathrm{seed}_{\rm PKE}\parallel\sigma&amp;=\operatorname{SHAKE256}(D\parallel L,32+L),\\
+(\mathrm{ek},\mathrm{dk}_{\rm PKE})&amp;=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE}).
+\end{aligned}\]
+</div>
+<p>The output length here is in bytes. Publish \(\mathrm{ek}\) and keep \(D\) as the KEM decapsulation key. Bob can reproduce both PKE keys and \(\sigma\) whenever needed.</p>
+<h4>2 · Encaps — Alice</h4>
+<p>Given \(\mathrm{ek}\), sample \(L\) random bytes \(m\) and an independent 16-byte salt. Split the hash output into the shared key and the encryption randomness.</p>
+<div class="eq">
+\[\begin{aligned}
+(K,\theta)&amp;=G(H(\mathrm{ek})\parallel m\parallel\mathrm{salt}),\\
+c_{\rm PKE}&amp;=\operatorname{Encrypt}(\mathrm{ek},m,\theta),\\
+c&amp;=(c_{\rm PKE},\mathrm{salt}).
+\end{aligned}\]
+</div>
+<p>Keep the 32-byte \(K\) and send only \(c\). For HQC-1 the transmitted length is</p>
+<div class="eq">
+\[\begin{aligned}
+\underbrace{2\,209}_{u}+\underbrace{2\,208}_{v}+\underbrace{16}_{\mathrm{salt}}&amp;=4\,433\ \text{bytes}.
+\end{aligned}\]
+</div>
+<h4>3 · Decaps — Bob</h4>
+<p>Given \(D,c\), regenerate \(\mathrm{ek},\mathrm{dk}_{\rm PKE},\sigma\). Parse \(c=((u,v),\mathrm{salt})\). Decrypt to obtain a candidate \(m'\) and reproduce Alice’s computation with the received salt.</p>
+<div class="eq">
+\[\begin{aligned}
+m'&amp;=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v)),\\
+(K',\theta')&amp;=G(H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}),\\
+c'_{\rm PKE}&amp;=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
+c'&amp;=(c'_{\rm PKE},\mathrm{salt}),\\
+\overline K&amp;=J(H(\mathrm{ek})\parallel\sigma\parallel c).
+\end{aligned}\]
+</div>
+<p>Return the candidate only if decoding succeeded and the entire ciphertext matches. Otherwise select the rejection key.</p>
+<div class="eq">
+\[\begin{aligned}
+K_{\rm out}&amp;=\begin{cases}K'&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline K&amp;\text{otherwise}.\end{cases}
+\end{aligned}\]
+</div>
+<p>The caller receives a key in either case. Implementations must handle decode failure, comparison and selection without leaking the chosen path. The shared key can then be used in a suitable authenticated encryption protocol for application data.</p>
+<aside><b>What if a changed bit gets corrected?</b> Even if a flip in \(v\) leaves Bob with the original \(m\), re-encryption recreates Alice’s original \(v\). The received ciphertext differs, so the comparison fails. Error correction recovers a candidate message. Re-encryption checks whether that message explains the received ciphertext.</aside>
 </section>
 <footer id="sources">
 <h3>References</h3>
