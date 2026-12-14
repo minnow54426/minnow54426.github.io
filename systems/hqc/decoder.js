@@ -25,7 +25,7 @@ function decode(bits) {
     if (score === peak) nearest.push(a);
     if (-score === peak) nearest.push(a + 128);
   });
-  return { nearest, distance: (bits.length - peak) / 2 };
+  return { nearest, scores, distance: (bits.length - peak) / 2 };
 }
 
 function hex(byte) {
@@ -44,7 +44,9 @@ function render() {
     ctx.fillStyle = flip ? "#bd4316" : bit ? "#1f5d3e" : "#ded2b9";
     ctx.fillRect(30 * (i % 32) + 3, 28 * Math.floor(i / 32) + 12 * Math.floor(i / 128) + 2, 24, 24);
   }
-  const { nearest, distance } = decode(bits);
+  const { nearest, distance, scores } = decode(bits);
+  document.querySelector("#score3").textContent = scores[3];
+  document.querySelector("#score2").textContent = scores[2];
   document.querySelector("#count").textContent = count + " / 384";
   // Scores were visited in ascending peak-index order (HQC v5.1 §3.5.3).
   const winner = hex(nearest[0]);
