@@ -128,9 +128,9 @@ Z(z) = Λ(z)(1 + S(z)) mod z<sup>t+1</sup>.</div>
 <div class="eq">F(z) = ∑ⱼ (−1)<sup>rⱼ(z)</sup><br>
 F̂(a) = ∑<sub>z</sub> F(z)(−1)<sup>a·z</sup><br>
 (−1)<sup>b</sup> F̂(a) = 128ℓ − 2d(b, a)</div>
-<p>Here ℓ counts copies and d counts mismatches across all copies. Each match contributes +1 and each mismatch −1. To minimize d, <b>choose a with the largest absolute transform value</b>. A positive peak gives b = 0, a negative peak gives b = 1. Equal best scores can leave multiple nearest bytes.</p>
+<p>Here ℓ counts copies and d counts mismatches across all copies. Each match contributes +1 and each mismatch −1. To minimize d, <b>choose a with the largest absolute transform value</b>. A positive peak gives b = 0, a negative peak gives b = 1. The specification counts ones instead of summing signs, so its adjusted scores are −F̂(a)/2. This reverses the sign test and preserves the peak index.</p>
 <p>The fast Walsh–Hadamard transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces (p, q) by (p + q, p − q). These are ordinary integer sums and differences.</p>
-<aside><a href="#experiment">Try 96 flips ↑</a> in the decoder. The slider changes only positions where 03 and 02 differ, spreading flips across the copies. At 96 the two words are equally close. At 97 the wrong byte wins. This deliberately chosen pattern illustrates the distance bound. It doesn’t model the probability of an HQC failure.</aside>
+<aside><a href="#experiment">Try 96 flips ↑</a> in the decoder. The slider changes only positions where 03 and 02 differ, spreading flips across the copies. At 96 the two words are equally close. HQC selects the smaller peak index, so it returns 02. At 97, 02 is strictly closer. This deliberately chosen pattern illustrates the distance bound. It doesn’t model the probability of an HQC failure.</aside>
 </section>
 
 <section id="scheme">

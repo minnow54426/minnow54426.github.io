@@ -28,6 +28,10 @@ function decode(bits) {
   return { nearest, distance: (bits.length - peak) / 2 };
 }
 
+function hex(byte) {
+  return "0x" + byte.toString(16).padStart(2, "0").toUpperCase();
+}
+
 function render() {
   const count = Number(slider.value);
   const bits = [];
@@ -42,12 +46,14 @@ function render() {
   }
   const { nearest, distance } = decode(bits);
   document.querySelector("#count").textContent = count + " / 384";
-  document.querySelector("#byte").textContent = nearest.length > 1 ? "Tie" : "0x0" + nearest[0];
+  // Scores were visited in ascending peak-index order (HQC v5.1 §3.5.3).
+  const winner = hex(nearest[0]);
+  document.querySelector("#byte").textContent = winner;
   document.querySelector("#verdict").textContent = nearest.length > 1
-    ? "03 and 02 both differ in 96 positions. Neither is uniquely closest."
+    ? `Tie at distance ${distance}. HQC picks ${winner} over ${hex(nearest[1])} because its peak index is smaller.`
     : nearest[0] === 3
-      ? "03 wins by " + (192 - 2 * count) + " bits. The decoder recovers the original byte."
-      : "02 is only " + distance + " bits away. The outer code now has one byte to repair.";
+      ? `${winner} wins by ${192 - 2 * count} bits. The decoder recovers the original byte.`
+      : `${winner} is only ${distance} bits away. The outer code now has one byte to repair.`;
 }
 slider.addEventListener("input", render);
 render();
