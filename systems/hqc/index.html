@@ -1393,14 +1393,14 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p class="step-note">Evaluation at zero isolates the low product.</p>
 </div>
 <div class="step">
-<p class="lead">At one, sum each input’s blocks before multiplying. <span class="eq">\(C(1)=(A_0+A_1+A_2) \quad\cdot(B_0+B_1+B_2)\)</span></p>
+<p class="lead">At one, sum each input’s blocks before multiplying. <span class="eq">\(C(1)=(A_0+A_1+A_2)(B_0+B_1+B_2)\)</span></p>
 <p class="step-note">At one, XOR the three blocks of each operand before multiplying.</p>
 </div>
 
 </div>
 <div class="formula-run">
 <div class="step">
-<p class="lead">At \(U\), shift each block by its power of \(U\). <span class="eq">\(\begin{aligned} C(U) &amp;=(A_0+A_1U+A_2U^2)\\&amp;\quad\cdot(B_0+B_1U+B_2U^2)\end{aligned}\)</span></p>
+<p class="lead">At \(U\), shift the blocks. <span class="eq">\(C(U)=(A_0+A_1U+A_2U^2)(B_0+B_1U+B_2U^2)\)</span></p>
 <p class="step-note">At \(U\), weight the middle and high blocks by one and two powers of the shift.</p>
 </div>
 <div class="step">
@@ -1438,7 +1438,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p class="step-note">At one every coefficient has weight one.</p>
 </div>
 <div class="step">
-<p class="lead">At \(U\), each block has a different shift. <span class="eq">\(C(U)=C_0+C_1U+C_2U^2 \quad+C_3U^3+C_4U^4\)</span></p>
+<p class="lead">At \(U\), each block has a different shift. <span class="eq">\(C(U)=C_0+C_1U+C_2U^2+C_3U^3+C_4U^4\)</span></p>
 <p class="step-note">At \(U\) each coefficient shifts by its degree times the shift width.</p>
 </div>
 <div class="step">
