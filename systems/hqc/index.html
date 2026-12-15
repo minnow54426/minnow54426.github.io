@@ -854,7 +854,7 @@ body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 <button type="button" data-flips="96">96 flips</button>
 <button type="button" data-flips="97">97 flips</button>
 </div>
-<div class="scores"><span>\(\widehat F(3)\) <b id="score3"></b></span><span>\(\widehat F(2)\) <b id="score2"></b></span><a href="#peak">How to read scores ↓</a></div>
+<div class="scores"><span>\(A(3)\) <b id="score3"></b></span><span>\(A(2)\) <b id="score2"></b></span><a href="#peak">How to read scores ↓</a></div>
 <figcaption id="verdict" aria-live="polite"></figcaption>
 <a href="#hadamard">Why does the answer change? ↓</a>
 <noscript>Enable JavaScript to try the decoder.</noscript>
@@ -869,7 +869,7 @@ body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 <a href="#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
 <a href="#kem"><b>04</b><span>Bob decodes and verifies</span><em>Recover the message, then check the ciphertext by re-encrypting.</em></a>
 </div>
-<div id="sheets"><small>Reading guide · 13 lessons</small><h2>Contents</h2><div class="routes"><div class="route"><a class="part" href="#coding">I &nbsp; Codes and cyclic arithmetic</a><p>How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?</p><div><a class="" href="#syndrome">01 &nbsp;Linear codes</a><a class="" href="#ring">02 &nbsp;Cyclic products</a><a class="" href="#toom">03 &nbsp;Toom–Cook</a><a class="" href="#qc">04 &nbsp;Quasi-cyclic codes</a></div></div><div class="route"><a class="part" href="#assumptions">II &nbsp; Syndrome decoding</a><p>What changes when a decoder has to find a sparse error, or decide whether one was used at all?</p><div><a class="" href="#search">05 &nbsp;Search and decision</a></div></div><div class="route"><a class="part" href="#correction">III &nbsp; The two layers of error correction</a><p>Follow 16 message bytes through both encoders. Then reverse the order to recover a message from noisy bits.</p><div><a class="" href="#rs">06 &nbsp;Reed–Solomon</a><a class="" href="#rm">07 &nbsp;Reed–Muller</a><a class="" href="#hadamard">08 &nbsp;Hadamard decoding</a><a class="" href="#locator">09 &nbsp;Error correction</a></div></div><div class="route"><a class="part" href="#scheme">IV &nbsp; Public-key encryption</a><p>Trace the same mask through key generation, encryption and decryption to see which terms cancel.</p><div><a class="" href="#pke">10 &nbsp;Generate the keys</a><a class="" href="#encrypt">11 &nbsp;Encrypt a message</a><a class="" href="#decrypt">12 &nbsp;Decrypt and correct</a></div></div><div class="route"><a class="part" href="#encapsulation">V &nbsp; Key encapsulation</a><p>How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?</p><div><a class="" href="#kem">13 &nbsp;Encapsulate a key</a></div></div></div><details><summary>Notebook index · six sheets</summary><ol>
+<div id="sheets"><small>Reading guide · 13 lessons</small><h2>Contents</h2><div class="routes"><div class="route"><a class="part" href="#coding">I &nbsp; Codes and cyclic arithmetic</a><p>How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?</p><div><a class="" href="#syndrome">01 &nbsp;Linear codes</a><a class="" href="#ring">02 &nbsp;Cyclic products</a><a class="" href="#toom">03 &nbsp;Toom–Cook</a><a class="" href="#qc">04 &nbsp;Quasi-cyclic codes</a></div></div><div class="route"><a class="part" href="#assumptions">II &nbsp; Syndrome decoding</a><p>What changes when a decoder has to find a sparse error, or decide whether one was used at all?</p><div><a class="" href="#search">05 &nbsp;Search and decision</a></div></div><div class="route"><a class="part" href="#correction">III &nbsp; The two layers of error correction</a><p>Follow 16 message bytes through both encoders. Then reverse the order to recover a message from noisy bits.</p><div><a class="" href="#rs">06 &nbsp;Reed–Solomon</a><a class="" href="#rm">07 &nbsp;Reed–Muller</a><a class="" href="#hadamard">08 &nbsp;Hadamard decoding</a><a class="" href="#locator">09 &nbsp;Error correction</a></div></div><div class="route"><a class="part" href="#scheme">IV &nbsp; Public-key encryption</a><p>Trace the same mask through key generation, encryption and decryption to see which terms cancel.</p><div><a class="" href="#pke">10 &nbsp;Generate the keys</a><a class="" href="#encrypt">11 &nbsp;Encrypt a message</a><a class="" href="#decrypt">12 &nbsp;Decrypt and correct</a></div></div><div class="route"><a class="part" href="#encapsulation">V &nbsp; Key encapsulation</a><p>How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?</p><div><a class="" href="#kem">13 &nbsp;Encapsulate a key</a></div></div></div><details><summary>Topic index · six study sheets</summary><ol>
 <li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes</a> · <a href="#hamming-weight">Hamming weight</a> · <a href="#hamming-distance">Hamming distance</a></li>
 <li><a href="#qc">Block matrices</a> → <a href="#search">search and decision</a></li>
 <li><a href="#parity">Parity constraints</a> → <a href="#toom">Toom–Cook multiplication</a></li>
@@ -2076,11 +2076,9 @@ T_{n-\ell}(s_2)))\]</div>
 (b_7\ldots b_0)&amp;\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7.
 \end{aligned}\]
 </div>
-<table><caption>Two representations of \(\mathbb F_{256}\)</caption>
-<thead><tr><th>Convention</th><th>Reduce modulo</th><th>Primitive \(\alpha\)</th></tr></thead>
-<tbody><tr><td>Notebook</td><td>\(Z^8+Z^4+Z^3+Z^2+1\)</td><td>\(\mathtt{02}\)</td></tr>
-<tr><td>HQC v5.1</td><td>\(Z^8+Z^4+Z^3+Z+1\)</td><td>\(\mathtt{03}\)</td></tr></tbody></table>
-<p>The powers \(\alpha^0,\ldots,\alpha^{254}\) run through all 255 nonzero elements and \(\alpha^{255}=1\). Byte labels are hexadecimal. The same labels can multiply differently in the two representations.</p>
+<p>HQC v5.1 fixes the field and its primitive element in §2.1 and Table 2. All byte labels below are hexadecimal.</p>
+<div class="eq">\[\mathbb F_{256}=\mathbb F_2[Z]/(Z^8+Z^4+Z^3+Z+1)\]</div>
+<p>The byte \(\mathtt{02}\) represents \(Z\). The primitive element is \(\alpha=Z+1=\mathtt{03}\). Its powers \(\alpha^0,\ldots,\alpha^{254}\) enumerate the nonzero elements, and \(\alpha^{255}=1\).</p>
 <div class="derivation">
 <div class="formula-run">
 <div class="math-row">
@@ -2089,14 +2087,13 @@ T_{n-\ell}(s_2)))\]</div>
 <p>Multiplication by the byte representing \(Z\) shifts the top bit into degree eight.</p>
 </div>
 <div class="step">
-<div class="eq">\[\mathtt{80}\times\mathtt{02}\equiv\begin{cases}\mathtt{1D}&amp;\text{notebook},\\\mathtt{1B}&amp;\text{HQC v5.1}.\end{cases}\]</div>
-<p>Reduce by the chosen field polynomial. The two conventions have different low terms.</p>
+<div class="eq">\[\mathtt{80}\times\mathtt{02}\equiv Z^4+Z^3+Z+1=\mathtt{1B}\]</div>
+<p>Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
 </div>
 </div>
 </div>
-<p class="takeaway">Reduce by the chosen field polynomial. The two conventions have different low terms.</p>
+<p class="takeaway">Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
 </div>
-<p>Keep the convention fixed within a calculation. The second row reproduces the generator coefficients in <a href="#sources">§3.5 of v5.1</a>.</p>
 <h4>Reserve space for the parity bytes</h4>
 <div class="formal-definition" id="def-3-5-2">
 <h5>Definition 3.5.2 · Reed–Solomon codes</h5>
@@ -2180,41 +2177,32 @@ T_{n-\ell}(s_2)))\]</div>
 </div>
 <p class="takeaway">The two copies cancel, proving divisibility by the generator.</p>
 </div>
-<h4 id="division">Long division with two message bytes</h4>
-<p>Use the notebook’s toy generator \(g(Y)=Y+\mathtt{02}\) and one parity byte. The bytes \(\mathtt{03\ 01}\) give \(M(Y)=\mathtt{03}+\mathtt{01}Y\). Shift once, then divide.</p>
-<div class="eq">
-\[\begin{aligned}
-&amp;\begin{array}{r|rrr} &amp; &amp;Y&amp;+\mathtt{01}\\
-\hline Y+\mathtt{02}&amp;Y^2&amp;+\mathtt{03}Y&amp;+\mathtt{00}\\
-\oplus&amp;Y^2&amp;+\mathtt{02}Y&amp;\\
-\hline &amp;&amp;\mathtt{01}Y&amp;+\mathtt{00}\\
-\oplus&amp;&amp;\mathtt{01}Y&amp;+\mathtt{02}\\
-\hline &amp;&amp;&amp;\mathtt{02}\end{array}
-\end{aligned}\]
-</div>
+<h4 id="division">Long division in HQC-1</h4>
+<p>Take a 16-byte message starting with \(\mathtt{03\ 01}\) followed by fourteen zero bytes. This gives \(M(Y)=\mathtt{03}+Y\). We use the full degree-30 generator from <a href="#sources">v5.1 §3.5.2</a>. Its leading coefficients are 1, 217 and 128 in decimal.</p>
+<div class="eq">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
+<p>The dividend \(D(Y)=Y^{30}M(Y)=Y^{31}+\mathtt{03}Y^{30}\) has only two nonzero terms. Long division therefore takes two cancellation steps.</p>
 <ol>
-<li>Multiply \(g\) by \(Y\) to cancel \(Y^2\). The middle term becomes \((\mathtt{03}\oplus\mathtt{02})Y=\mathtt{01}Y\).</li>
-<li>Multiply \(g\) by \(\mathtt{01}\) to cancel \(Y\). The remainder is \(\mathtt{02}\). Evaluating the dividend at \(\mathtt{02}\) confirms \(\mathtt{04}\oplus\mathtt{06}=\mathtt{02}\).</li>
-<li>Add the remainder to the shifted message. The result factors exactly.</li>
+<li>Add \(Yg_1(Y)\) to cancel \(Y^{31}\). The next coefficient is \(\mathtt{03}\oplus\mathtt{D9}=\mathtt{DA}\).
+<div class="eq">\[D(Y)+Yg_1(Y)=\mathtt{DA}Y^{30}+\mathtt{80}Y^{29}+\cdots+\mathtt{4A}Y\]</div></li>
+<li>Add \(\mathtt{DA}g_1(Y)\) to cancel the degree-30 term. The remaining polynomial has degree below 30, so it is the remainder \(B(Y)\).</li>
 </ol>
-<div class="derivation">
-<div class="formula-run">
-<div class="step">
-<div class="eq">\[C(Y)=Y^2+\mathtt{03}Y+\mathtt{02}\]</div>
-<p>Insert the computed remainder into the constant position.</p>
-</div>
-<div class="step">
-<div class="eq">\[C(Y)=(Y+\mathtt{02})(Y+\mathtt{01})\]</div>
-<p>Factoring the result exposes the required generator factor.</p>
-</div>
-<div class="step">
-<div class="eq">\[c=(\mathtt{02}\mid\mathtt{03}\ \mathtt{01})\]</div>
-<p>Read from lowest degree to highest to put the parity byte first.</p>
-</div>
-</div>
-<p class="takeaway">Read from lowest degree to highest to put the parity byte first.</p>
-</div>
-<aside>The toy \([3,2,2]\) code detects a single bad byte but cannot locate it. Encoding its three symbols with three copies of each inner word would produce \(3\times128\times3=1\,152\) bits. HQC-1 has 46 outer symbols, 30 checks and distance 31. It can correct up to 15 wrong bytes anywhere in the word.</aside>
+<div class="derivation"><div class="formula-run">
+<div class="step"><div class="eq">\[Q(Y)=Y+\mathtt{DA}\]</div><p>The two multipliers give the quotient.</p></div>
+<div class="step"><div class="eq">\[B(Y)=D(Y)+(Y+\mathtt{DA})g_1(Y)\]</div><p>The constant parity byte comes from \(\mathtt{DA}\cdot\mathtt{4A}\) in the v5.1 field.</p></div>
+<div class="step"><div class="eq">\[C(Y)=D(Y)+B(Y)=(Y+\mathtt{DA})g_1(Y)\]</div><p>Adding the remainder a second time cancels it. The result vanishes at all 30 generator roots.</p></div>
+</div></div>
+<p>Read the coefficients from low to high. The first 30 bytes are parity, followed by the original 16 bytes. Substitution gives \(C(\alpha^i)=0\) for every \(1\le i\le30\).</p>
+<table><caption>HQC-1 outer codeword · hexadecimal bytes</caption><thead><tr><th>Indices</th><th>Coefficients</th></tr></thead><tbody>
+<tr><td>0–5</td><td><code>19 A3 0B 62 2C 85</code></td></tr>
+<tr><td>6–11</td><td><code>31 D7 94 1C 10 CC</code></td></tr>
+<tr><td>12–17</td><td><code>E1 B7 28 EF 0A 15</code></td></tr>
+<tr><td>18–23</td><td><code>C4 A0 D9 8B 63 5D</code></td></tr>
+<tr><td>24–29</td><td><code>0C B0 E9 90 3F 9B</code></td></tr>
+<tr><td>30–35</td><td><code>03 01 00 00 00 00</code></td></tr>
+<tr><td>36–41</td><td><code>00 00 00 00 00 00</code></td></tr>
+<tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
+</tbody></table>
+<aside>The \([46,16,31]\) outer code corrects up to 15 wrong bytes. Three copies of each 128-bit inner word give \(46\times128\times3=17\,664\) bits.</aside>
 <h4 id="roots">Why the distance is \(N-K+1\)</h4>
 <p>In the evaluation description, choose \(N\) distinct field points \(\beta_0,\ldots,\beta_{N-1}\). Encode \(K\) coefficients by evaluating a polynomial of degree at most \(K-1\).</p>
 <div class="derivation">
@@ -2309,7 +2297,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <p>The dot product XORs the selected bits of \(z\). For \(\mathtt{03}\), these are the two lowest bits, giving \(\mathtt{0110}\) repeatedly. The 256 possible bytes give 256 affine truth tables, each 128 bits long.</p>
 <h4>From one byte to a generator matrix</h4>
-<p>Write the byte as \((b_7,b_6,\ldots,b_0)\), where \(b_0\) is least significant. The notebook labels the constant coefficient first. To reproduce the v5.1 byte labels, set \(b=b_7\) and \(a=(b_6,\ldots,b_0)\). Pair each remaining bit with the matching bit of \(z\).</p>
+<p>Write the byte as \((b_7,b_6,\ldots,b_0)\), where \(b_0\) is least significant. Following v5.1 §3.5.3, set \(b=b_7\) and \(a=(b_6,\ldots,b_0)\). Pair each remaining bit with the matching bit of \(z\).</p>
 <div class="derivation">
 <div class="formula-run">
 <div class="step">
@@ -2466,26 +2454,30 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <p class="takeaway">Changing the constant bit complements the candidate. Every match becomes a mismatch, so the two distances add up to the block length.</p>
 </div>
-<h4 id="peak">The sign gives \(b\). Which \(a\) wins?</h4>
+<h4 id="peak">From correlation to the v5.1 decoder</h4>
+<p>The signed votes above explain the distance formula. The decoder itself counts received ones. At each position, let \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). Since \(F(z)=\mu-2U(z)\), the constant term affects only the transform at zero. The v5.1 Hadamard routine subtracts \(64\mu\) from that coefficient.</p>
+<div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2\]</div>
+<p>The experiment displays these adjusted coefficients \(A(a)\). The two distances are \(d(0,a)=64\mu+A(a)\) and \(d(1,a)=64\mu-A(a)\).</p>
+<h4>The sign gives \(b\). Which \(a\) wins?</h4>
 <ol>
-<li><b>Fix a slope.</b> A positive score favors \(b=0\), a negative score favors \(b=1\), and zero ties both constants.</li>
+<li><b>Fix a slope.</b> A positive \(A(a)\) favors \(b=1\), a negative one favors \(b=0\), and zero ties both constants.</li>
 <li><b>Compare the best distances.</b> Pick the largest absolute score. If several peaks tie, choose the smallest index.</li>
-<li><b>Pack the answer.</b> Use the seven-bit index as the low bits. Set the high bit if the signed score is negative.</li>
+<li><b>Pack the answer.</b> Use the seven-bit index as the low bits. Set the high bit if the adjusted coefficient is positive.</li>
 </ol>
 <div class="derivation">
 <div class="formula-run">
 <div class="step">
-<div class="eq">\[\min_b d(b,a)=\frac{L_{\rm RM}-|\widehat F(a)|}{2}\]</div>
-<p>Choose the sign giving the larger score. Its magnitude determines the best distance for this slope.</p>
+<div class="eq">\[\min_b d(b,a)=64\mu-|A(a)|\]</div>
+<p>Choose the smaller of the two distances. The magnitude of the adjusted coefficient gives the improvement over half the block length.</p>
 </div>
 <div class="math-row">
 <div class="step">
-<div class="eq">\[a_*=\min\operatorname*{arg\,max}_{a}|\widehat F(a)|\]</div>
-<p>Pick the largest magnitude, breaking ties by the smallest index in this example.</p>
+<div class="eq">\[a_*=\min\operatorname*{arg\,max}_{a}|A(a)|\]</div>
+<p>Pick the largest magnitude, breaking ties by the smallest index.</p>
 </div>
 <div class="step">
-<div class="eq">\[b_*=\mathbf 1\{\widehat F(a_*)\lt0\}\]</div>
-<p>A negative score selects the complemented word. Zero selects the uncomplemented one.</p>
+<div class="eq">\[b_*=\mathbf 1\{A(a_*)>0\}\]</div>
+<p>Only a positive adjusted coefficient sets the high bit.</p>
 </div>
 </div>
 <div class="step">
@@ -2493,10 +2485,9 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>Place the chosen constant in the high bit and the slope in the low seven bits.</p>
 </div>
 </div>
-<p class="takeaway">Pick the largest magnitude, breaking ties by the smallest index in this example. A negative score selects the complemented word. Zero selects the uncomplemented one.</p>
+<p class="takeaway">Pick the largest magnitude, breaking ties by the smallest index. Only a positive adjusted coefficient sets the high bit.</p>
 </div>
 <p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
-<aside><b>Why v5.1 uses the opposite sign.</b> It sums received ones, so the per-position count is \((\mu-F(z))/2\). The constant part contributes only at index zero. Subtracting \(64\mu\) there gives the adjusted transform \(-\widehat F(a)/2\). The peak index is unchanged and the specification sets the high bit on a positive adjusted score.</aside>
 <h4>Read the scores in the experiment</h4>
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
 <div class="derivation">
@@ -2513,29 +2504,29 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <div class="math-row">
 <div class="step">
-<div class="eq">\[\widehat F(3)=384-2k\]</div>
-<p>Each flip costs the original pattern two correlation points.</p>
+<div class="eq">\[A(3)=k-192\]</div>
+<p>Each flip moves the coefficient at index 3 one unit closer to zero.</p>
 </div>
 <div class="step">
-<div class="eq">\[\widehat F(2)=2k\]</div>
-<p>The rival starts with zero correlation and gains two points per flip.</p>
+<div class="eq">\[A(2)=-k\]</div>
+<p>The coefficient at index 2 decreases by one per flip.</p>
 </div>
 </div>
 </div>
 </div>
-<table><caption>\(k\) targeted flips · scores before the sign adjustment</caption>
-<thead><tr><th>Flips</th><th>\(\widehat F(3)\)</th><th>\(\widehat F(2)\)</th><th>Byte</th></tr></thead>
-<tbody><tr><td>48</td><td>288</td><td>96</td><td>03</td></tr>
-<tr><td>95</td><td>194</td><td>190</td><td>03</td></tr>
-<tr><td>96</td><td>192</td><td>192</td><td>02 · tie</td></tr>
-<tr><td>97</td><td>190</td><td>194</td><td>02</td></tr></tbody></table>
+<table><caption>\(k\) targeted flips · v5.1 adjusted coefficients</caption>
+<thead><tr><th>Flips</th><th>\(A(3)\)</th><th>\(A(2)\)</th><th>Byte</th></tr></thead>
+<tbody><tr><td>48</td><td>−144</td><td>−48</td><td>03</td></tr>
+<tr><td>95</td><td>−97</td><td>−95</td><td>03</td></tr>
+<tr><td>96</td><td>−96</td><td>−96</td><td>02 · tie</td></tr>
+<tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
 <aside><a href="#experiment">Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
 <p><b>Why use two codes?</b> Even when this first decision is wrong, the second code can still save the message. That’s what Bob will rely on after removing the encryption mask.</p>
 
 
 <div class="turn"><a class="" href="#rm">← Reed–Muller</a><a class="" href="#sheets">Contents</a><a class="" href="#locator">Next · Error correction →</a></div>
 <h3 id="locator">Repair the message</h3><details class="local"><summary>Definitions in this lesson (2)</summary><div><a class="" href="#error-locator">Error locator polynomial</a><a class="" href="#error-evaluator">Error evaluator polynomial</a></div></details>
-<p>The inner decoder has now chosen one byte per block. If one block decoded to \(\mathtt{02}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must find both the position and the value of each error.</p>
+<p>The inner decoder has now chosen one byte per block. If one block decoded to \(\mathtt{02}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must locate and correct any errors affecting the message bytes.</p>
 <h4>Evaluate at the generator roots</h4>
 <p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
 <div class="derivation">
@@ -2657,7 +2648,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <p>Berlekamp–Massey finds the shortest recurrence without guessing \(\nu\) in advance. Evaluate \(\Lambda(\alpha^{-j})\) at each allowed index \(j\). A zero locates a bad byte. We still need its magnitude.</p>
 <h4 id="evaluator">Isolate one error value at a time</h4>
-<p>With the locations known we could solve the original equations. The notebook’s polynomial \(Z(z)\) gives a direct way to isolate each value. First extend \(S_i\) formally by the error power sum for all \(i\ge1\). Only the first \(2t\) values come directly from evaluating \(R\) at generator roots.</p>
+<p>With the locations known we could solve the original equations. The v5.1 error evaluator \(Z(z)\) gives a direct way to isolate each value. First extend \(S_i\) formally by the error power sum for all \(i\ge1\). Only the first \(2t\) values come directly from evaluating \(R\) at generator roots.</p>
 <div class="derivation">
 <div class="formula-run">
 <div class="step">
@@ -2774,51 +2765,52 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 </div>
 </div>
-<p>Distinct positions give \(\beta_b\ne\beta_a\) for \(b\ne a\), so the divisor is nonzero. XOR \(E_a\) into byte \(j_a\), check that the corrected syndromes vanish, then read the \(K\) high coefficients. Outside the correction radius another valid word can pass those checks.</p>
-<h4>A numerical check in the v5.1 field</h4>
-<p>Take \(j=1\), \(E=\mathtt{02}\) and \(\alpha=\mathtt{03}\). All byte values below are hexadecimal.</p>
+<p>Distinct positions give \(\beta_b\ne\beta_a\) for \(b\ne a\), so the divisor is nonzero. In v5.1, <code>RS.Decode.ComputeErrorPositions</code> tests only the message positions \(j=n_1-k_1+i\), \(0\le i&lt;k_1\). The syndromes still use the entire received word. For HQC-1, positions 0–29 hold parity and positions 30–45 hold the message.</p>
+<p>At \(u=\alpha^{-j}\), the odd part \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) equals the product in the denominator when \(u\) is a locator root. <code>RS.Decode.CorrectErrors</code> copies the received message byte and XORs in \(Z(u)/\Lambda_{\rm odd}(u)\) only for a flagged position with a nonzero denominator. It returns the message directly. Outside the correction radius the result can be wrong.</p>
+<h4>Repair the first message byte in HQC-1</h4>
+<p>In the <a href="#division">46-byte example</a>, suppose position \(j=30\) changes from \(\mathtt{03}\) to \(\mathtt{01}\). The error is \(E=\mathtt{02}\) and the location number is \(\beta=\alpha^{30}=\mathtt{66}\). All bytes below are hexadecimal.</p>
 <div class="derivation">
 <div class="formula-run">
 <div class="math-row">
 <div class="step">
-<div class="eq">\[S_1=\mathtt{06}\]</div>
-<p>Multiply the error byte 02 by the location number 03 in the field.</p>
+<div class="eq">\[S_1=\mathtt{CC}\]</div>
+<p>Multiply the error byte 02 by the location number 66 in the field.</p>
 </div>
 <div class="step">
-<div class="eq">\[S_2=\mathtt{0A}\]</div>
-<p>Multiply once more by 03 to obtain the second check.</p>
+<div class="eq">\[S_2=\mathtt{BD}\]</div>
+<p>Multiply once more by 66 to obtain the second check.</p>
 </div>
 </div>
 <div class="step">
-<div class="eq">\[S_2/S_1=\mathtt{03}\]</div>
+<div class="eq">\[S_2/S_1=\mathtt{66}\]</div>
 <p>Field division cancels the error magnitude and recovers the location number.</p>
 </div>
 </div>
 <div class="formula-run">
 <div class="math-row">
 <div class="step">
-<div class="eq">\[\Lambda(z)=1+\mathtt{03}z\]</div>
+<div class="eq">\[\Lambda(z)=1+\mathtt{66}z\]</div>
 <p>The single location determines a degree-one locator.</p>
 </div>
 <div class="step">
-<div class="eq">\[Z(z)=1+(\mathtt{03}\oplus\mathtt{06})z=1+\mathtt{05}z\]</div>
-<p>XOR the linear locator coefficient with the first syndrome to obtain 05.</p>
+<div class="eq">\[Z(z)=1+(\mathtt{66}\oplus\mathtt{CC})z=1+\mathtt{AA}z\]</div>
+<p>XOR the linear locator coefficient with the first syndrome to obtain AA.</p>
 </div>
 </div>
 <div class="math-row">
 <div class="step">
-<div class="eq">\[\mathtt{03}^{-1}=\mathtt{F6}\]</div>
-<p>The inverse of 03 in this field is F6, the root at which to evaluate.</p>
+<div class="eq">\[\mathtt{66}^{-1}=\mathtt{36}\]</div>
+<p>The inverse of 66 in this field is 36, the root at which to evaluate.</p>
 </div>
 <div class="step">
-<div class="eq">\[Z(\mathtt{F6})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\]</div>
-<p>Multiplying 05 by F6 gives 03. XOR with the constant one recovers the error byte 02.</p>
+<div class="eq">\[Z(\mathtt{36})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\]</div>
+<p>Multiplying AA by 36 gives 03. XOR with the constant one recovers the error byte 02.</p>
 </div>
 </div>
 </div>
-<p class="takeaway">The ratio of the syndromes gives the location number 03. Evaluating at its inverse F6 recovers the error byte 02.</p>
+<p class="takeaway">The ratio of the syndromes gives the location number 66. Evaluating at its inverse 36 recovers the error byte 02.</p>
 </div>
-<p>The denominator is an empty product, equal to one. The location number gives position one and the evaluator returns the original error value. We can now trace how the receiver obtains the noisy word in the first place.</p>
+<p>The denominator is an empty product, equal to one. At position 30, the receiver restores \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). We can now trace how the receiver obtains the noisy word in the first place.</p>
 <div class="turn"><a class="" href="#hadamard">← Hadamard decoding</a><a class="" href="#sheets">Contents</a><a class="" href="#pke">Next · Generate the keys →</a></div>
 </section>
 
@@ -3185,7 +3177,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p class="takeaway">HQC uses implicit rejection, so decapsulation always returns a key. For an honest ciphertext, this must agree with the sender’s key up to the <a href="#def-6-2-2">correctness bound</a>.</p>
 </div>
 <p>So far we’ve explained how Bob recovers a message. The KEM adds one more idea. Alice derives <em>both</em> the shared key and her encryption randomness from the same inputs. If Bob recovers the right message, he can repeat her encryption and check the result.</p>
-<p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from \(m\), letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
+<p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from the public-key hash, \(m\) and the salt, letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
 <p>Here \(\mathsf{G},\mathsf{I}\) use SHA3-512 and \(\mathsf{H},\mathsf{J}\) use SHA3-256, each with its own domain separator. Hash names use sans serif \(\mathsf G,\mathsf H\). The code matrices remain \(G,H\). The message length \(L_m\) counts bytes, so the encoded prefix length is \(L=n_1n^\prime_2\) bits.</p>
 <h4>1 · KeyGen — Bob</h4>
 <p>Draw a 32-byte seed \(D\). Feed \(D\parallel L_m\) to SHAKE256 with \(L_m\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. The next \(L_m\) bytes provide a secret fallback value \(\sigma\).</p>
@@ -3667,23 +3659,26 @@ function encode(byte, z) {
 }
 
 function decode(bits) {
-  const scores = new Int16Array(128);
-  bits.forEach((bit, i) => scores[i % 128] += 1 - 2 * bit);
-  for (let stride = 1; stride < 128; stride *= 2) {
-    for (let i = 0; i < 128; i++) {
-      if (i & stride) continue;
-      const p = scores[i], q = scores[i + stride];
-      scores[i] = p + q;
-      scores[i + stride] = p - q;
+  const copies = bits.length / 128;
+  let scores = new Int16Array(128);
+  bits.forEach((bit, i) => scores[i % 128] += bit);
+  for (let stage = 0; stage < 7; stage++) {
+    const next = new Int16Array(128);
+    for (let j = 0; j < 64; j++) {
+      const p = scores[2*j], q = scores[2*j+1];
+      next[j] = p + q;
+      next[j+64] = p - q;
     }
+    scores = next;
   }
+  scores[0] -= 64 * copies;
   const peak = Math.max(...scores.map(Math.abs));
   const nearest = [];
   scores.forEach((score, a) => {
-    if (score === peak) nearest.push(a);
-    if (-score === peak) nearest.push(a + 128);
+    if (-score === peak) nearest.push(a);
+    if (score === peak) nearest.push(a + 128);
   });
-  return { nearest, scores, distance: (bits.length - peak) / 2 };
+  return { nearest, scores, distance: bits.length / 2 - peak };
 }
 
 function hex(byte) {
@@ -3709,8 +3704,8 @@ function render() {
   // Scores were visited in ascending peak-index order (HQC v5.1 §3.5.3).
   const winner = hex(nearest[0]);
   document.querySelector("#byte").textContent = winner;
-  const originalDistance = (bits.length - scores[3]) / 2;
-  const otherDistance = (bits.length - scores[2]) / 2;
+  const originalDistance = bits.length / 2 + scores[3];
+  const otherDistance = bits.length / 2 + scores[2];
   document.querySelector("#verdict").textContent = nearest.length > 1
     ? `Tie at distance ${distance}. Both patterns are equally close. HQC’s tie rule picks ${winner}.`
     : nearest[0] === 3
