@@ -815,73 +815,15 @@ body:not(.expanded) .math-row{display:flex;align-items:center;flex-wrap:wrap;col
 body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 @media(max-width:700px){body:not(.expanded) .math-row{column-gap:0}}
 
-/* HQC — computation above, reference text below */
-:root{--bg:#fbfcfe;--cream:#14283e;--muted:#50647b;--accent:#2653ac;--accent2:#006c68;--rule:#d5e1eb;--surface:#eaf2f7;--font-body:system-ui,sans-serif}
-body{background:var(--bg);color:var(--cream)}
-header,main{width:min(92%,1300px)}
-header,.intro{background:#0a192d;color:#f2f8ff;box-shadow:0 0 0 100vmax #0a192d;clip-path:inset(0 -100vmax)}
-header{padding:17px 0;border-bottom:1px solid #294057;font-size:.88rem}
-header span,header a:hover,.intro small,.intro a:hover{color:#71ebd9}
-.intro{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);gap:5%;padding:clamp(28px,4vw,60px) 0;margin-bottom:42px}
-.intro small,article small,article h3[id]::before{font:600 .78rem/1.5 ui-monospace,monospace;letter-spacing:.08em}
-h1,h2{font-family:var(--font-body);font-weight:740;letter-spacing:-.045em}
-h1{font-size:clamp(4.4rem,7.7vw,7.5rem);line-height:1;letter-spacing:-.075em;margin:.1em 0}
-h2{font-size:clamp(2rem,3.5vw,3.25rem)}
-.intro strong{font-size:clamp(1.2rem,2.1vw,1.75rem);letter-spacing:-.03em}
-.intro p{font-size:clamp(1rem,1.2vw,1.08rem);color:#c7d6e6;line-height:1.6;margin:.7rem 0 1.25rem;max-width:56ch}
-.trace{margin:1.3rem 0 1.5rem;border-top:1px solid #2d435b}
-.trace a{display:grid;grid-template-columns:2.2rem 1fr 1.2rem;padding:.7rem 0;border-bottom:1px solid #2d435b;font-size:.98rem;align-items:baseline;line-height:1.45}
-.trace a::after{content:"→";grid-area:1/3;color:#66dece}
-.trace a:hover{background:#112a41;text-decoration:none}
-.trace b{font:500 .84rem monospace;color:#66dece}
-.trace span{font-weight:650}
-.trace em{grid-column:2/-1;font:normal .92rem/1.6 var(--font-body);color:#c1d6ef;overflow-x:auto;padding:.12rem 0}
-.trace em>.katex{display:inline-block}.trace .katex{color:#c1d6ef}
-.start{background:#66e6d4;color:#07283a;border-radius:5px;font-size:.95rem}
-.intro .start:hover{background:#abf7ec;color:#07283a}
-.intro .jump{color:#e0eefb;font-size:.94rem}
-#experiment{background:#10243b;border:1px solid #304c65;box-shadow:none;border-radius:14px;padding:clamp(16px,2.2vw,32px);min-width:0;color:#eff7ff}
-#experiment p{font-size:.93rem;margin:.6rem 0 1rem}
-#experiment .readout{border-top:1px solid #304c65;padding-top:1rem;font-size:clamp(.85rem,1.3vw,1.06rem)}
-#experiment b,#experiment a,#experiment output{color:#79e9da}
-#experiment .key span:before{background:#3a506a}
-#experiment .key span:nth-child(2):before{background:#59e0cf}
-#experiment .key span:last-child:before{background:#ff915d}
-#experiment input{accent-color:#ff915d}
-#experiment .ticks,#experiment .key{color:#c4d6e8}
-#experiment button{color:#deedfb;background:transparent;border:1px solid #54718a;border-radius:5px;padding:.45em .6em;flex:1;cursor:pointer}
-#experiment button:is(:hover,[aria-pressed=true]){color:#11263b;background:#ffad85}
-#verdict{background:#0a192d;border-left:3px solid #59e0cf;padding:.7em 1em;margin:.85rem 0;font-size:.91rem;line-height:1.55;color:#e4eff8}
-.layout nav{margin:0;background:#fbfcfe;box-shadow:none;border:0;border-right:1px solid var(--rule);padding:0 1rem 0 0;scrollbar-width:thin}
-nav a[aria-current]{background:#def5f2}
-.jumpers select{background:white;color:var(--cream)}
-article{border:0;padding:0 0 5rem;max-width:940px;font-size:clamp(1rem,1.24vw,1.13rem);line-height:1.75}
-#sheets{padding:0;background:none;border:0;margin:0}
-.route{padding:1.3rem 0}
-.route p{color:var(--muted)}
-article h3[id]{margin-top:2.25rem}
-article h4{color:#19498a;letter-spacing:0}
-.formal-definition{padding:.9em 1.1em;border-left:3px solid #227f85;background:#eff8f8}
-.formal-definition h5{color:#005f60}
-body:not(.expanded) .formula-run,.eq{background:#edf2fd;border-color:#749acc}
-.formal-definition .formula-run,.formal-definition .eq,body:not(.expanded) .formal-definition .formula-run{background:#fff;border-color:#a9d8d6}
-.step p,.takeaway{color:#384f65}
-aside{background:#edf2fd}
-th{background:#e9f0f7}
-@media(min-width:801px){.layout nav{grid-area:2/1/3/2}.layout article{grid-area:2/2}}
-@media(max-width:980px){.trace em{font-size:.8rem}.intro{gap:3%}.intro .jump{margin:.6em 0}}
-@media(max-width:800px){
-.intro{grid-template-columns:minmax(0,1fr);gap:1.5rem;margin:0;padding:1.65rem 0}
-.layout{gap:1.3rem}
-#experiment{max-width:none}
-.layout nav{border:0;border-bottom:1px solid var(--rule);padding:0;box-shadow:0 0 0 1rem #fbfcfe;clip-path:inset(0 -1rem)}
-.formal-definition{padding:.8rem .5rem}
-#experiment .presets{gap:.3rem}
-#experiment button{padding:.5em .1em}
-.trace em{font-size:clamp(.72rem,3.35vw,.94rem)}
-.intro .jump{margin-left:.5rem}
-}
-@media print{header,.intro,#experiment,#verdict,.intro *,#experiment *{color:#152638!important;background:white!important;box-shadow:none;clip-path:none}.layout article{grid-area:auto}}
+.trace{margin:.6em 0 2.5em;border-top:2px solid var(--accent2)}
+.trace a{display:grid;grid-template-columns:2em 1fr;align-items:baseline;border-bottom:1px solid var(--rule);padding:.75em 0;text-decoration:none}
+.trace b{color:var(--accent);font-size:.85em}
+.trace span{font-weight:600}
+.trace span::after{content:" →"}
+.trace a:hover span{text-decoration:underline}
+.trace em{grid-column:2;font-style:normal;color:var(--cream);font-size:.96em;min-width:0;overflow-x:auto}
+.trace em>.katex{display:inline-block}
+@media(max-width:600px){.trace em{grid-column:1/-1;font-size:clamp(.73rem,3.55vw,.96rem)}}
 </style>
 </head>
 <body id="top">
@@ -894,17 +836,11 @@ th{background:#e9f0f7}
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
 <p>Alice and Bob want to share a secret key. With HQC, Bob can recover the key even when thousands of bits are wrong. The trick is to give him enough extra information to correct mistakes.</p>
-<div class="trace" aria-label="Follow the HQC computation">
-<a href="#pke"><b>01</b><span>Bob publishes the syndrome</span><em>\(s=x+hy\)</em></a>
-<a href="#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
-<a href="#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
-<a href="#kem"><b>04</b><span>Bob decodes and verifies</span><em>Recover the message, then check the ciphertext by re-encrypting.</em></a>
-</div>
+<p><b>Try it with one byte.</b> Each square is a bit. Move the slider to flip bits. Can the decoder still identify the original byte?</p>
 <a class="start" href="#sheets">Explore the 13 lessons ↓</a> <a class="jump" href="#scheme">Jump to encryption ↓</a>
 </div>
 <figure id="experiment">
-<small>One byte encoded as 384 bits</small><p><b>Try it with one byte.</b> Each square is a bit. Move the slider to flip bits. Can the decoder still identify the original byte?</p>
-
+<small>One byte encoded as 384 bits</small>
 <div class="readout">Original <b>0x03</b> <span>→</span> Decoded <b id="byte">…</b></div>
 <canvas width="960" height="360" aria-label="Three copies of a 128-bit pattern. Orange squares mark flipped bits."></canvas>
 <div class="key"><span>0</span><span>1</span><span>Flipped</span></div>
@@ -924,6 +860,13 @@ th{background:#e9f0f7}
 </div>
 <nav aria-label="Chapters"><a class="" href="#top">HQC · Overview</a><a class="" href="#sheets">Contents</a><div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div><a class="part" href="#coding">I · Foundations</a><a class="" href="#syndrome">01 &nbsp;Linear codes</a><a class="" href="#ring">02 &nbsp;Cyclic products</a><a class="" href="#toom">03 &nbsp;Toom–Cook</a><a class="" href="#qc">04 &nbsp;Quasi-cyclic codes</a><a class="part" href="#assumptions">II · Security assumptions</a><a class="" href="#search">05 &nbsp;Search and decision</a><a class="part" href="#correction">III · Error correction</a><a class="" href="#rs">06 &nbsp;Reed–Solomon</a><a class="" href="#rm">07 &nbsp;Reed–Muller</a><a class="" href="#hadamard">08 &nbsp;Hadamard decoding</a><a class="" href="#locator">09 &nbsp;Error correction</a><a class="part" href="#scheme">IV · Encryption</a><a class="" href="#pke">10 &nbsp;Generate the keys</a><a class="" href="#encrypt">11 &nbsp;Encrypt a message</a><a class="" href="#decrypt">12 &nbsp;Decrypt and correct</a><a class="part" href="#encapsulation">V · Key encapsulation</a><a class="" href="#kem">13 &nbsp;Encapsulate a key</a><a class="" href="#sources">References</a></nav>
 <article>
+<small>How HQC works</small>
+<div class="trace" aria-label="Follow the HQC computation">
+<a href="#pke"><b>01</b><span>Bob publishes the syndrome</span><em>\(s=x+hy\)</em></a>
+<a href="#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
+<a href="#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
+<a href="#kem"><b>04</b><span>Bob decodes and verifies</span><em>Recover the message, then check the ciphertext by re-encrypting.</em></a>
+</div>
 <div id="sheets"><small>Reading guide · 13 lessons</small><h2>Contents</h2><div class="routes"><div class="route"><a class="part" href="#coding">I &nbsp; Codes and cyclic arithmetic</a><p>How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?</p><div><a class="" href="#syndrome">01 &nbsp;Linear codes</a><a class="" href="#ring">02 &nbsp;Cyclic products</a><a class="" href="#toom">03 &nbsp;Toom–Cook</a><a class="" href="#qc">04 &nbsp;Quasi-cyclic codes</a></div></div><div class="route"><a class="part" href="#assumptions">II &nbsp; Syndrome decoding</a><p>What changes when a decoder has to find a sparse error, or decide whether one was used at all?</p><div><a class="" href="#search">05 &nbsp;Search and decision</a></div></div><div class="route"><a class="part" href="#correction">III &nbsp; The two layers of error correction</a><p>Follow 16 message bytes through both encoders. Then reverse the order to recover a message from noisy bits.</p><div><a class="" href="#rs">06 &nbsp;Reed–Solomon</a><a class="" href="#rm">07 &nbsp;Reed–Muller</a><a class="" href="#hadamard">08 &nbsp;Hadamard decoding</a><a class="" href="#locator">09 &nbsp;Error correction</a></div></div><div class="route"><a class="part" href="#scheme">IV &nbsp; Public-key encryption</a><p>Trace the same mask through key generation, encryption and decryption to see which terms cancel.</p><div><a class="" href="#pke">10 &nbsp;Generate the keys</a><a class="" href="#encrypt">11 &nbsp;Encrypt a message</a><a class="" href="#decrypt">12 &nbsp;Decrypt and correct</a></div></div><div class="route"><a class="part" href="#encapsulation">V &nbsp; Key encapsulation</a><p>How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?</p><div><a class="" href="#kem">13 &nbsp;Encapsulate a key</a></div></div></div><details><summary>Notebook index · six sheets</summary><ol>
 <li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes</a> · <a href="#hamming-weight">Hamming weight</a> · <a href="#hamming-distance">Hamming distance</a></li>
 <li><a href="#qc">Block matrices</a> → <a href="#search">search and decision</a></li>
@@ -3754,7 +3697,7 @@ function render() {
     const flip = i % 2 === 1 && ((i >> 1) * 73) % 192 < count;
     const bit = encode(3, i % 128) ^ Number(flip);
     bits.push(bit);
-    ctx.fillStyle = flip ? "#ff915d" : bit ? "#59e0cf" : "#3a506a";
+    ctx.fillStyle = flip ? "#bd4316" : bit ? "#1f5d3e" : "#ded2b9";
     ctx.fillRect(30 * (i % 32) + 3, 28 * Math.floor(i / 32) + 12 * Math.floor(i / 128) + 2, 24, 24);
   }
   const { nearest, distance, scores } = decode(bits);
