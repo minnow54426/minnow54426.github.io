@@ -25,7 +25,7 @@
 <strong>Hamming Quasi-Cyclic</strong>
 <p>Alice and Bob want to share a secret key. With HQC, Bob can recover the key even when thousands of bits are wrong. The trick is to give him enough extra information to correct mistakes.</p>
 <p><b>Try it with one byte.</b> Each square is a bit. Move the slider to flip bits. Can the decoder still identify the original byte?</p>
-<a class="start" href="#sheets">Explore all six sheets ↓</a> <a class="jump" href="#scheme">Jump to encryption ↓</a>
+<a class="start" href="#sheets">Explore all six sheets ↓</a> <a class="jump" href="#formal-definitions">Formal definitions ↓</a> <a class="jump" href="#scheme">Jump to encryption ↓</a>
 </div>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -50,6 +50,7 @@
 <a href="#top">HQC · Overview</a>
 <a href="#coding">Part I · Coding theory</a>
 <a href="#sheets">Notebook index</a>
+<a href="#formal-definitions">Formal definitions · HQC v5.1</a>
 <a href="#syndrome">01 &nbsp; Linear codes</a>
 <a href="#ring">02 &nbsp; Cyclic products</a>
 <a href="#toom">03 &nbsp; Toom–Cook</a>
@@ -74,6 +75,7 @@
 <p>The first question leads to the <a href="#search">security assumptions</a>. The second leads to a <a href="#rs">two-layer error-correcting code</a> that anyone can decode once the mask is removed.</p>
 <div class="sheet-index" id="sheets">
 <b>Notebook index · six sheets</b>
+<p><a href="#formal-definitions"><b>Formal definitions from the specification (numbered reference)</b></a></p>
 <ol>
 <li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes and distance</a></li>
 <li><a href="#qc">Block matrices</a> → <a href="#search">search and decision</a></li>
@@ -82,6 +84,221 @@
 <li><a href="#locator">Locator</a> → <a href="#evaluator">error values</a> → <a href="#rm">RM distance</a></li>
 <li><a href="#hadamard">Correlation</a> → <a href="#peak">recovering \(a\) and \(b\)</a></li>
 </ol>
+</div>
+<div class="spec-reference" id="formal-definitions">
+<h4>Formal definitions from the HQC specification</h4>
+<p><b>HQC v5.1 · 9 November 2026.</b> This reference restates the numbered mathematical definitions from §§2.2–2.3, with their original symbols and links to the corresponding PDF pages. Explanations use our own wording; the worked examples below retain the tutorial's notation. <a href="#syndrome">Skip to the worked examples ↓</a></p>
+<div class="definition-index"><a href="#spec-notation">Notation and weight</a> · <a href="#def-2-2-1">Linear codes (2.2.1–2.2.5)</a> · <a href="#def-2-2-6">QC codes (2.2.6–2.2.7)</a> · <a href="#def-2-3-1">SD / DSD</a> · <a href="#def-2-3-4">QCSD / DQCSD</a> · <a href="#def-2-3-6">Parity variants</a> · <a href="#def-2-3-8">Truncated variants</a> · <a href="#spec-truncate">Truncate</a></div>
+<h4 class="definition-group">§2.2 · Coding theory</h4>
+<div class="formal-definition" id="spec-notation">
+<h5>Preliminaries · §2.1</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=7">HQC v5.1 · PDF p. 7 ↗</a>
+<p>Use the notation of the specification inside this reference: a generic length is \(n\), dimension is \(k\), QC index is \(s\), a syndrome is \(\mathbf y\), and \(\omega(\cdot)\) is the Hamming-weight function. The scalar \(\omega\) is the target weight. Bold lowercase entries are row vectors, and \(\top\) transposes them.</p><div class="eq">\[\begin{aligned}
+V&amp;=\mathbb F_2^n,\\
+R&amp;=\mathbb F_2[X]/(X^n-1),\\
+\omega(\mathbf v)&amp;=\#\{i:v_i\ne0\},\\
+R_\omega&amp;=\{\mathbf v\in R:\omega(\mathbf v)=\omega\},\\
+d_H(\mathbf u,\mathbf v)&amp;=\omega(\mathbf u-\mathbf v).
+\end{aligned}\]</div><p>The last formula names the distance used in Definition 2.2.5. All binary vector arithmetic is over \(\mathbb F_2\). In binary coordinates, subtraction and addition are the same.</p>
+</div>
+<div class="formal-definition" id="def-2-2-1">
+<h5>Definition 2.2.1 · Linear code</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>For integers \(0\le k\le n\), a linear code of parameters \([n,k]\) is a linear subspace of the ambient binary vector space (identified with \(R\)).</p><div class="eq">\[\begin{aligned}
+C&amp;\le\mathbb F_2^n\cong R,\\
+\dim_{\mathbb F_2} C&amp;=k,\\
+\mathbf c\text{ is a codeword}&amp;\iff\mathbf c\in C.
+\end{aligned}\]</div><p>Thus \(|C|=2^k\); an arbitrary word need not be a codeword.</p>
+</div>
+<div class="formal-definition" id="def-2-2-2">
+<h5>Definition 2.2.2 · Generator matrix</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>A matrix \(\mathbf G\) generates the entire code by multiplying each possible message:</p><div class="eq">\[\begin{aligned}
+\mathbf G&amp;\in\mathbb F_2^{k\times n},\\
+C&amp;=\{\mathbf m\mathbf G:\mathbf m\in\mathbb F_2^k\}.
+\end{aligned}\]</div><p>The defining equality implies \(\operatorname{rank}(\mathbf G)=k\). Its rows constitute a basis of \(C\).</p>
+</div>
+<div class="formal-definition" id="def-2-2-3">
+<h5>Definition 2.2.3 · Parity-check matrix</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>The rows of \(\mathbf H\) generate the dual space; equivalently, its null space is the code itself.</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;\in\mathbb F_2^{(n-k)\times n},\\
+C^\perp&amp;=\{\mathbf u\mathbf H:\mathbf u\in\mathbb F_2^{n-k}\},\\
+C&amp;=\{\mathbf v\in\mathbb F_2^n:
+\mathbf H\mathbf v^\top=0\}.
+\end{aligned}\]</div><p>Consequently \(\operatorname{rank}(\mathbf H)=n-k\) and \(\mathbf G\mathbf H^\top=0\). The zero is a \(k\times(n-k)\) matrix.</p>
+</div>
+<div class="formal-definition" id="def-2-2-4">
+<h5>Definition 2.2.4 · Syndrome</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>For a word \(\mathbf v\) and a check matrix of an \([n,k]\) code, its syndrome in the specification is a column:</p><div class="eq">\[\begin{aligned}
+\operatorname{Syn}_{\mathbf H}(\mathbf v)&amp;=\mathbf H\mathbf v^\top\in\mathbb F_2^{(n-k)\times1},\\
+\mathbf v\in C&amp;\iff\mathbf H\mathbf v^\top=0.
+\end{aligned}\]</div><p>The tutorial sometimes names the syndrome as a row \(s\); its transpose is the column above.</p>
+</div>
+<div class="formal-definition" id="def-2-2-5">
+<h5>Definition 2.2.5 · Minimum distance</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>The distance of a code with at least two codewords is the least distance between unequal codewords. With the Hamming norm:</p><div class="eq">\[\begin{aligned}
+d&amp;=\min_{\substack{\mathbf u,\mathbf v\in C\\\mathbf u\ne\mathbf v}}
+\omega(\mathbf u-\mathbf v),\\
+\Delta&amp;=\left\lfloor\frac{d-1}{2}\right\rfloor.
+\end{aligned}\]</div><p>The specification uses \(\Delta\) for the guaranteed correction radius, called \(t\) in the tutorial. The resulting notation is \([n,k,d]\). The proof appears in <a href="#syndrome">Distance and syndromes</a>.</p>
+</div>
+<div class="formal-definition" id="def-2-2-6">
+<h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>Let \(C\le\mathbb F_2^{sn}\cong R^s\) be a linear \([sn,k,d]\) code. It has QC index \(s\) precisely when the following closure condition holds:</p><div class="eq">\[\begin{aligned}
+\forall\,\mathbf c=(\mathbf c_0,\ldots,
+\mathbf c_{s-1})&amp;\in C,\\
+(X\mathbf c_0,\ldots,X\mathbf c_{s-1})&amp;\in C.
+\end{aligned}\]</div><p>Every length-\(n\) block is rotated together; the multiplication by \(X\) takes place modulo \(X^n-1\).</p>
+</div>
+<div class="formal-definition" id="def-2-2-7">
+<h5>Definition 2.2.7 · Systematic quasi-cyclic codes</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=10">HQC v5.1 · PDF p. 10 ↗</a>
+<p>For QC index \(s\ge2\), a systematic \([sn,n]\) code of rate \(1/s\) is specified by a check matrix of the following form, with each \(\mathbf A_i\) a circulant of size \(n\times n\).</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;=\begin{bmatrix}
+I_n&amp;0&amp;\cdots&amp;0&amp;\mathbf A_0\\
+0&amp;I_n&amp;\cdots&amp;0&amp;\mathbf A_1\\
+\vdots&amp;&amp;\ddots&amp;\vdots&amp;\vdots\\
+0&amp;0&amp;\cdots&amp;I_n&amp;\mathbf A_{s-2}
+\end{bmatrix},\\
+\mathbf H&amp;\in\mathbb F_2^{(s-1)n\times sn},\\
+\mathbf A_i&amp;=\operatorname{rot}(\mathbf h_i),\quad \mathbf h_i\in R.
+\end{aligned}\]</div><p>The matrix form is the definition, not the special identity \(\mathbf G\mathbf G^\top=0\). The <a href="#qc">QC matrix examples</a> derive the corresponding generator.</p>
+</div>
+<h4 class="definition-group">§2.3 · Security assumptions</h4>
+<div class="formal-definition" id="def-2-3-1">
+<h5>Definition 2.3.1 · SD distribution</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=11">HQC v5.1 · PDF p. 11 ↗</a>
+<p>Define the random experiment \(\mathsf{SD}(n,k,\omega)\) for positive integer parameters and feasible weight:</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;\xleftarrow{\$}\mathbb F_2^{(n-k)\times n},\\
+\mathbf x&amp;\xleftarrow{\$}R_\omega,\\
+\mathbf y^\top&amp;=\mathbf H\mathbf x^\top,\\
+\operatorname{output}&amp;\ (\mathbf H,\mathbf y).
+\end{aligned}\]</div><p>The draws of matrix and error are independent. The syndrome belongs to \(\mathbb F_2^{n-k}\).</p>
+</div>
+<div class="formal-definition" id="def-2-3-2">
+<h5>Definition 2.3.2 · Computational SD problem</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=11">HQC v5.1 · PDF p. 11 ↗</a>
+<p>Instance: \((\mathbf H,\mathbf y)\sim\mathsf{SD}(n,k,\omega)\). The search output is any \(\mathbf x\) satisfying both constraints:</p><div class="eq">\[\begin{aligned}
+\mathbf x&amp;\in\mathbb F_2^n,\\
+\mathbf H\mathbf x^\top&amp;=\mathbf y^\top,\\
+\omega(\mathbf x)&amp;=\omega.
+\end{aligned}\]</div><p>A successful algorithm produces a witness, not necessarily the original sampled witness.</p>
+</div>
+<div class="formal-definition" id="def-2-3-3">
+<h5>Definition 2.3.3 · DSD problem</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=11">HQC v5.1 · PDF p. 11 ↗</a>
+<p>Distinguish the following two distributions on the public input \((\mathbf H,\mathbf y)\):</p><div class="eq">\[\begin{aligned}
+\mathcal D_0&amp;=\mathsf{SD}(n,k,\omega),\\
+\mathcal D_1&amp;=\mathsf U\!\left(
+\mathbb F_2^{(n-k)\times n}\times\mathbb F_2^{n-k}
+\right).
+\end{aligned}\]</div><p>Here \(\mathsf U(S)\) is the uniform distribution on a finite set \(S\). An efficient adversary must distinguish them with non-negligible advantage. For a bit-output adversary, the advantage can be expressed as</p><div class="eq">\[\begin{aligned}
+\operatorname{Adv}(\mathcal A)
+&amp;=\left|\Pr_{z\sim\mathcal D_0}[\mathcal A(z)=1]
+-\Pr_{z\sim\mathcal D_1}[\mathcal A(z)=1]\right|.
+\end{aligned}\]</div>
+</div>
+<div class="formal-definition" id="def-2-3-4">
+<h5>Definition 2.3.4 · s-QCSD distribution</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=11">HQC v5.1 · PDF p. 11 ↗</a>
+<p>Let \(\mathcal H_s\) denote the systematic QC check matrices in Definition 2.2.7. The source distribution is</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;\xleftarrow{\$}\mathcal H_s,\\
+\mathbf x&amp;=(\mathbf x_0,\ldots,\mathbf x_{s-1}),\\
+\mathbf x_i&amp;\xleftarrow{\$} R_\omega\quad(0\le i&lt;s),\\
+\mathbf y^\top&amp;=\mathbf H\mathbf x^\top,\\
+\operatorname{output}&amp;\ (\mathbf H,\mathbf y).
+\end{aligned}\]</div><p>All error blocks are sampled independently; the total weight is \(s\omega\), and \(\mathbf y\in\mathbb F_2^{sn-n}\).</p>
+</div>
+<div class="formal-definition" id="def-2-3-5">
+<h5>Definition 2.3.5 · s-DQCSD problem</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=12">HQC v5.1 · PDF p. 12 ↗</a>
+<p>The problem as printed compares \(s\text{-}\mathsf{QCSD}(n,\omega)\) with a uniform distribution on the indicated ambient matrix and syndrome spaces:</p><div class="eq">\[\begin{aligned}
+\mathcal D_0&amp;=s\text{-}\mathsf{QCSD}(n,\omega),\\
+\mathcal D_1^{\rm printed}&amp;=\mathsf U\!\left(
+\mathbb F_2^{(sn-n)\times sn}\times
+\mathbb F_2^{sn-n}\right).
+\end{aligned}\]</div><p><b>Reading note:</b> taken literally, the full uniform matrix space makes the structure of \(\mathbf H\) itself a trivial distinguisher. The meaningful QC comparison holds the QC matrix distribution fixed and randomizes only the syndrome, i.e. \(\mathsf U(\mathcal H_s\times\mathbb F_2^{sn-n})\). This is also the pattern of the explicit parity variants below. The two formulations are separated here rather than silently changing the printed expression.</p>
+</div>
+<div class="formal-definition" id="spec-parity-spaces">
+<h5>Parity-restricted spaces · §2.3</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=12">HQC v5.1 · PDF p. 12 ↗</a>
+<p>For \(b,b_1,b_2\in\{0,1\}\), define the vector and systematic matrix families using the source notation:</p><div class="eq">\[\begin{aligned}
+\mathbb F_{2,b}^{n}
+&amp;=\{\mathbf h\in\mathbb F_2^n:h(1)=b\},\\
+\mathbb F_{2,b_1}^{n\times2n}
+&amp;=\{[I_n\mid\operatorname{rot}(\mathbf h)]:
+\mathbf h\in\mathbb F_{2,b_1}^n\},\\
+\mathbb F_{2,b_1,b_2}^{2n\times3n}
+&amp;=\left\{\begin{bmatrix}
+I_n&amp;0&amp;\operatorname{rot}(\mathbf h_1)\\
+0&amp;I_n&amp;\operatorname{rot}(\mathbf h_2)
+\end{bmatrix}:
+\begin{array}{l}
+\mathbf h_1\in\mathbb F_{2,b_1}^n\\
+\mathbf h_2\in\mathbb F_{2,b_2}^n
+\end{array}\right\}.
+\end{aligned}\]</div><p>Here \(h(1)\) is the parity of the coefficients of the polynomial representing \(\mathbf h\).</p>
+</div>
+<div class="formal-definition" id="def-2-3-6">
+<h5>Definition 2.3.6 · 2-QCSD-P distribution</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=12">HQC v5.1 · PDF p. 12 ↗</a>
+<p>Set \(b_2=(\omega+b_1\omega)\bmod2\). For \(2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\):</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;\xleftarrow{\$}\mathbb F_{2,b_1}^{n\times2n},\\
+\mathbf x_1,\mathbf x_2&amp;\xleftarrow{\$}R_\omega
+\quad\text{independently},\\
+\mathbf y^\top&amp;=\mathbf H(\mathbf x_1,\mathbf x_2)^\top,\\
+\operatorname{output}&amp;\ (\mathbf H,\mathbf y)
+\in\mathbb F_{2,b_1}^{n\times2n}\times\mathbb F_{2,b_2}^n.
+\end{aligned}\]</div>
+</div>
+<div class="formal-definition" id="def-2-3-7">
+<h5>Definition 2.3.7 · 2-DQCSD-P problem</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=13">HQC v5.1 · PDF p. 13 ↗</a>
+<p>Keep \(b_2=(\omega+b_1\omega)\bmod2\). Distinguish with non-negligible advantage:</p><div class="eq">\[\begin{aligned}
+\mathcal D_0&amp;=2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2),\\
+\mathcal D_1&amp;=\mathsf U\!\left(
+\mathbb F_{2,b_1}^{n\times2n}\times
+\mathbb F_{2,b_2}^{n}\right).
+\end{aligned}\]</div><p>Both experiments use the same parity constraints on matrix and syndrome.</p>
+</div>
+<div class="formal-definition" id="def-2-3-8">
+<h5>Definition 2.3.8 · 3-QCSD-PT distribution</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=13">HQC v5.1 · PDF p. 13 ↗</a>
+<p>Set \(b_3=(\omega+b_1\omega)\bmod2\), and let \(\ell\) be the number of removed bits. Define \(3\text{-}\mathsf{QCSD\text{-}PT}(n,\omega,b_1,b_2,b_3,\ell)\) by</p><div class="eq">\[\begin{aligned}
+\mathbf H&amp;\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n},\\
+\mathbf x_i&amp;\xleftarrow{\$} R_\omega\quad (i=1,2,3),\\
+(\mathbf y_1,\mathbf y_2)^\top&amp;=\mathbf H(\mathbf x_1,\mathbf x_2,\mathbf x_3)^\top,\\
+\operatorname{output}&amp;\ (\mathbf H,(\mathbf y_1,
+\operatorname{Truncate}(\mathbf y_2,\ell))).
+\end{aligned}\]</div><p>The error blocks are independent. Only the second syndrome block is truncated. The output space is</p><div class="eq">\[\begin{aligned}
+\mathcal S&amp;=\mathbb F_{2,b_1,b_2}^{2n\times3n}\times
+(\mathbb F_{2,b_3}^n\times\mathbb F_2^{n-\ell}).
+\end{aligned}\]</div>
+</div>
+<div class="formal-definition" id="def-2-3-9">
+<h5>Definition 2.3.9 · 3-DQCSD-PT problem</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=13">HQC v5.1 · PDF p. 13 ↗</a>
+<p>For the same parameters and output space \(\mathcal S\) defined above, distinguish with non-negligible advantage:</p><div class="eq">\[\begin{aligned}
+\mathcal D_0&amp;=3\text{-}\mathsf{QCSD\text{-}PT}
+(n,\omega,b_1,b_2,b_3,\ell),\\
+\mathcal D_1&amp;=\mathsf U(\mathcal S).
+\end{aligned}\]</div><p>The name of the decisional problem is 3-DQCSD-PT (the printed heading omits the D). This is a decision problem rather than recovery of \(\mathbf x_1,\mathbf x_2,\mathbf x_3\).</p>
+</div>
+<div class="formal-definition" id="spec-truncate">
+<h5>Truncate · §3.2</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=15">HQC v5.1 · PDF p. 15 ↗</a>
+<p>For the byte-aligned output lengths in HQC, the algorithm takes a packed vector of \(\lceil n/8\rceil\) bytes and returns its first \((n-\ell)/8\) bytes.</p><div class="eq">\[\begin{aligned}
+\operatorname{Truncate}(\mathbf v,\ell)
+&amp;=\mathbf v[0:(n-\ell)/8]\quad\text{(bytes)},\\
+\operatorname{Truncate}((v_0,\ldots,v_{n-1}),\ell)
+&amp;=(v_0,\ldots,v_{n-\ell-1})\quad\text{(bits)}.
+\end{aligned}\]</div><p>The second equation is the bit-vector interpretation. Keep \(n-\ell\) coefficients; discard \(\ell\).</p>
+</div>
+<p><a href="#syndrome">Continue to the repetition-code example ↓</a> · <a href="#search">Continue to the security examples ↓</a></p>
 </div>
 <h3 id="syndrome">Distance and syndromes</h3>
 <p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
@@ -299,6 +516,7 @@ C_2&amp;=S+C_3.
 
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="qc">Quasi-cyclic matrices</h3>
+<p><a href="#def-2-2-6">Read Definitions 2.2.6 and 2.2.7 ↗</a></p>
 <p><b>Definition (HQC v5.1, §2.2.6).</b> Let \(B\ge1\) and \(R=\mathbb F_2[X]/(X^n-1)\). A linear code \(\mathcal C\subseteq R^B\) of length \(Bn\) and dimension \(K\) is quasi-cyclic of index \(B\) if</p>
 <div class="eq">\[
 (c_0,\ldots,c_{B-1})\in\mathcal C
@@ -371,6 +589,7 @@ G&amp;=[A_0^\top\mid\cdots\mid A_{B-2}^\top\mid I_n].
 
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="search">What a syndrome reveals</h3>
+<p><a href="#def-2-3-1">Read the numbered specification definitions for SD, DSD and QCSD ↗</a></p>
 <p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
 <h4>Search and decision</h4>
 <p>Draw a uniform binary matrix \(H\) of size \((N-K)\times N\) and an independent uniform weight-\(\omega\) vector \(e\). Publish \((H,s)\).</p>

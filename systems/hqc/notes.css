@@ -171,3 +171,15 @@ code {white-space:nowrap}
 .word-table th:first-child,.word-table td:first-child {text-align:left}
 .word-table th,.word-table td {vertical-align:middle}
 .word-table td:first-child {font-variant-numeric:tabular-nums;font-family:monospace}
+
+/* Numbered specification reference, kept distinct from the worked notebook. */
+.spec-reference {margin:2rem 0 3rem;padding:clamp(12px,2vw,28px);border:1px solid var(--rule);background:#faf3e3}
+.spec-reference>h4:first-child {margin-top:0;font-size:clamp(1.35rem,2.4vw,1.9rem)}
+.definition-index {padding:.8em 0;border-block:1px solid var(--rule);font-size:.9em;line-height:1.9}
+.definition-group {margin:1.8em 0 .8em}
+.formal-definition {padding:.9em 0;border-top:1px solid var(--rule);min-width:0}
+.formal-definition h5 {font-size:1.08em;line-height:1.4;margin:0 0 .2em;color:var(--cream)}
+.definition-source {font-size:.78em;color:var(--accent2);display:inline-block;margin-bottom:.65em}
+.formal-definition p {margin:.6em 0;line-height:1.65}
+.formal-definition .eq {margin:.8em 0}
+@media(max-width:800px){.spec-reference {padding:12px}.definition-index {font-size:.83em}}
