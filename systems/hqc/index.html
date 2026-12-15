@@ -779,8 +779,6 @@ code {white-space:nowrap}
 .route .part{font-weight:700;text-decoration:none;font-size:1.12em}
 .route p{margin:0;font-size:.94em;grid-column:1}
 .route>div{grid-column:2;grid-row:1/3;display:grid;align-content:center;font-size:.94em}
-.local{font-size:.9em;margin:.8em 0 1.5em}
-.local div{display:flex;flex-wrap:wrap;gap:.4em 1.1em;padding-bottom:.7em}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:.84em;border-top:1px solid var(--rule);margin-top:2.5em;padding-top:1em}
 .turn a:last-child{text-align:right}
 nav a.part{font:600 .78rem/1.5 var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:10px 0 3px;border-bottom:1px solid var(--rule)}
@@ -796,7 +794,7 @@ article [id],#sheets{scroll-margin-top:76px}
 .route{display:block}.route p{margin:.4em 0}.route>div{gap:.28em}
 .turn{flex-wrap:wrap}.turn a{max-width:44%}.turn a:nth-child(2){display:none}
 }
-@media print{.jumpers,.turn,.local{display:none}}
+@media print{.jumpers,.turn{display:none}}
 
 html{overflow-anchor:none}
 #note-mode{display:block;width:100%;margin-top:.45rem;cursor:pointer;padding:.45em .25em;font:600 .87rem var(--font-body);background:transparent;border:1px solid var(--accent2);border-radius:4px;color:var(--accent2)}
@@ -882,7 +880,7 @@ body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 <h2>Codes and cyclic arithmetic</h2>
 <p>HQC asks two decoding questions. Can an outsider recover the secret bits from the public key? Can Bob recover the original message when many of the encoded bits are wrong?</p>
 <p>The first question leads to the <a href="#search">security assumptions</a>. The second leads to a <a href="#rs">two-layer error-correcting code</a> that anyone can decode once the mask is removed.</p>
-<h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3><details class="local"><summary>Definitions in this lesson (11)</summary><div><a class="" href="#hamming-weight">Hamming weight</a><a class="" href="#hamming-distance">Hamming distance</a><a class="" href="#binary-xor">Binary addition (XOR)</a><a class="" href="#code">Code and codeword</a><a class="" href="#def-2-2-1">Linear code and codeword</a><a class="" href="#def-2-2-2">Generator matrix</a><a class="" href="#dual-code">Dual code</a><a class="" href="#def-2-2-3">Parity-check matrix</a><a class="" href="#def-2-2-4">Syndrome</a><a class="" href="#def-2-2-5">Minimum distance</a><a class="" href="#unique-radius">Unique decoding radius</a></div></details>
+<h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3>
 <p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
 <p>Agree that zero becomes \(\mathtt{000}\) and one becomes \(\mathtt{111}\). These two valid patterns are called <b>codewords</b>. Now suppose you receive \(\mathtt{101}\).</p>
 <p id="spec-notation">Let \(N\ge 1\) be an integer and \(q\) a prime power. A word of length \(N\) over the finite field \(\mathbb F_q\) is a tuple \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\). Write \(I_N=\{0,\ldots,N-1\}\) for its coordinate indices and \(|S|\) for the number of elements of a finite set \(S\). We use \(q=2\) for bits and \(q=256\) for Reed–Solomon symbols.</p>
@@ -1172,7 +1170,7 @@ body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 
 
 <div class="turn"><a class="" href="#experiment">← Experiment</a><a class="" href="#sheets">Contents</a><a class="" href="#ring">Next · Cyclic products →</a></div>
-<h3 id="ring">Cyclic multiplication</h3><details class="local"><summary>Definitions in this lesson (9)</summary><div><a class="" href="#cyclic-ring">Binary cyclic ring</a><a class="" href="#cyclic-shift">Cyclic shift</a><a class="" href="#convolution">Cyclic convolution</a><a class="" href="#circulant">Circulant matrix</a><a class="" href="#sparse">Sparse word</a><a class="" href="#pack">Bit packing</a><a class="" href="#fixed-weight">Fixed-weight words</a><a class="" href="#prefix">Prefix projection</a><a class="" href="#spec-truncate">Truncation</a></div></details>
+<h3 id="ring">Cyclic multiplication</h3>
 <p>Anyone can run the error-correcting decoder. To keep the message private, Alice hides the encoded bits under a mask. Two operations explain how Bob removes most of it.</p>
 <h4>Multiply with rotations and XOR</h4>
 <p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
@@ -1480,7 +1478,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 
 
 <div class="turn"><a class="" href="#ring">← Cyclic products</a><a class="" href="#sheets">Contents</a><a class="" href="#qc">Next · Quasi-cyclic codes →</a></div>
-<h3 id="qc">Quasi-cyclic matrices</h3><details class="local"><summary>Definitions in this lesson (2)</summary><div><a class="" href="#def-2-2-6">Quasi-cyclic codes</a><a class="" href="#def-2-2-7">Systematic quasi-cyclic codes</a></div></details>
+<h3 id="qc">Quasi-cyclic matrices</h3>
 
 <div class="formal-definition" id="def-2-2-6">
 <h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
@@ -1638,7 +1636,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="turn"><a class="" href="#toom">← Toom–Cook</a><a class="" href="#sheets">Contents</a><a class="" href="#search">Next · Search and decision →</a></div>
 </section>
 <section id="assumptions"><small>Part II · Lesson 05</small><h2>Syndrome decoding</h2>
-<h3 id="search">What a syndrome reveals</h3><details class="local"><summary>Definitions in this lesson (12)</summary><div><a class="" href="#uniform-law">Uniform distribution</a><a class="" href="#def-2-3-1">SD distribution</a><a class="" href="#def-2-3-2">Computational SD problem</a><a class="" href="#def-2-3-3">DSD problem</a><a class="" href="#def-2-3-4">B-QCSD distribution</a><a class="" href="#def-2-3-5">B-DQCSD problem</a><a class="" href="#bit-parity">Parity</a><a class="" href="#spec-parity-spaces">Parity-restricted spaces</a><a class="" href="#def-2-3-6">2-QCSD-P distribution</a><a class="" href="#def-2-3-7">2-DQCSD-P problem</a><a class="" href="#def-2-3-8">3-QCSD-PT distribution</a><a class="" href="#def-2-3-9">3-DQCSD-PT problem</a></div></details>
+<h3 id="search">What a syndrome reveals</h3>
 
 <p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
 <h4>Search and decision</h4>
@@ -2028,7 +2026,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="turn"><a class="" href="#qc">← Quasi-cyclic codes</a><a class="" href="#sheets">Contents</a><a class="" href="#rs">Next · Reed–Solomon →</a></div>
 </section>
 <section id="correction"><small>Part III · Lessons 06–09</small><h2>The two layers of error correction</h2>
-<h3 id="rs">Reed–Solomon encoding</h3><details class="local"><summary>Definitions in this lesson (2)</summary><div><a class="" href="#def-3-5-1">Concatenated codes</a><a class="" href="#def-3-5-2">Reed–Solomon codes</a></div></details>
+<h3 id="rs">Reed–Solomon encoding</h3>
 <p>Now follow one HQC-1 message through the public error-correcting code. The outer shortened Reed–Solomon (RS) encoder adds whole bytes of redundancy. The inner Reed–Muller (RM) encoder expands each byte into a block of bits.</p>
 <div class="flow"><div><b>16</b>message bytes</div><div><b>46</b>RS symbols</div><div><b>17,664</b>encoded bits</div></div>
 <ol>
@@ -2264,7 +2262,7 @@ T_{n-\ell}(s_2)))\]</div>
 
 
 <div class="turn"><a class="" href="#search">← Search and decision</a><a class="" href="#sheets">Contents</a><a class="" href="#rm">Next · Reed–Muller →</a></div>
-<h3 id="rm">Reed–Muller encoding</h3><details class="local"><summary>Definitions in this lesson (1)</summary><div><a class="" href="#def-3-5-3">Reed–Muller codes</a></div></details>
+<h3 id="rm">Reed–Muller encoding</h3>
 <p>Follow the byte \(\mathtt{03}\) from the long division. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
@@ -2365,7 +2363,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 
 
 <div class="turn"><a class="" href="#rs">← Reed–Solomon</a><a class="" href="#sheets">Contents</a><a class="" href="#hadamard">Next · Hadamard decoding →</a></div>
-<h3 id="hadamard">Recover a byte from noisy copies</h3><details class="local"><summary>Definitions in this lesson (1)</summary><div><a class="" href="#walsh">Walsh–Hadamard transform</a></div></details>
+<h3 id="hadamard">Recover a byte from noisy copies</h3>
 <p>In the <a href="#experiment">experiment above</a>, <code>0x03</code> and <code>0x02</code> are two byte values, written in hexadecimal. Their encoded patterns differ in 192 places. The slider deliberately flips only those places, so it stops at 192. Each flip moves the received pattern one step away from the first and one step closer to the second.</p>
 <table><caption>Number of bits that disagree with each pattern</caption>
 <thead><tr><th>Flips</th><th>0x03</th><th>0x02</th><th>Result</th></tr></thead>
@@ -2525,7 +2523,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 
 
 <div class="turn"><a class="" href="#rm">← Reed–Muller</a><a class="" href="#sheets">Contents</a><a class="" href="#locator">Next · Error correction →</a></div>
-<h3 id="locator">Repair the message</h3><details class="local"><summary>Definitions in this lesson (2)</summary><div><a class="" href="#error-locator">Error locator polynomial</a><a class="" href="#error-evaluator">Error evaluator polynomial</a></div></details>
+<h3 id="locator">Repair the message</h3>
 <p>The inner decoder has now chosen one byte per block. If one block decoded to \(\mathtt{02}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must locate and correct any errors affecting the message bytes.</p>
 <h4>Evaluate at the generator roots</h4>
 <p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
@@ -2820,7 +2818,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>A <b>key encapsulation mechanism</b>, or KEM, gives Alice and Bob a way to agree on a secret key. Alice sends an encrypted message, called a <b>ciphertext</b>, over a public channel and keeps the key. Bob uses his private key and the ciphertext to derive the same key.</p>
 <p>Inside HQC is a public-key encryption algorithm. We’ll follow the short random message \(m\) through that algorithm first, then see how both people turn it into a shared key.</p>
 <p>First follow the public-key encryption (PKE) primitive. We use HQC-1 throughout the example. <a href="#parameters">Compare all three parameter sets</a> below.</p>
-<h3 id="pke">Bob generates the keys</h3><details class="local"><summary>Definitions in this lesson (1)</summary><div><a class="" href="#pke-definition">Public-key encryption</a></div></details>
+<h3 id="pke">Bob generates the keys</h3>
 <div class="formal-definition" id="pke-definition">
 <h5>Definition · Public-key encryption</h5>
 <p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Here \(\bot\) denotes failure.</p>
@@ -2876,7 +2874,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 
 <div class="turn"><a class="" href="#locator">← Error correction</a><a class="" href="#sheets">Contents</a><a class="" href="#encrypt">Next · Encrypt a message →</a></div>
-<h3 id="encrypt">Alice encrypts a message</h3><details class="local"><summary>Definitions in this lesson (1)</summary><div><a class="" href="#def-2-4-1">PKE under chosen-plaintext attack</a></div></details>
+<h3 id="encrypt">Alice encrypts a message</h3>
 <p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
 <p>Let \(\operatorname{Encode}(m)\) be the <a href="#rs">concatenated encoding</a>. Keep the first 17,664 coefficients with \(T=T_{17\,664}\), dropping five from the end.</p>
 <div class="derivation">
@@ -2945,7 +2943,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 
 <div class="turn"><a class="" href="#pke">← Generate the keys</a><a class="" href="#sheets">Contents</a><a class="" href="#decrypt">Next · Decrypt and correct →</a></div>
-<h3 id="decrypt">Bob decrypts and corrects</h3><details class="local"><summary>Definitions in this lesson (3)</summary><div><a class="" href="#def-6-1-1">Independent coordinates</a><a class="" href="#def-6-1-2">Correlated hypergeometric model</a><a class="" href="#def-6-2-1">δ-correct public-key encryption</a></div></details>
+<h3 id="decrypt">Bob decrypts and corrects</h3>
 <p>Bob multiplies \(u\) by \(y\) and XORs the truncated product into \(v\). Since truncation is linear, we can combine the two masks before taking their prefix.</p>
 <div class="derivation">
 <div class="formula-run">
@@ -3160,7 +3158,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="turn"><a class="" href="#encrypt">← Encrypt a message</a><a class="" href="#sheets">Contents</a><a class="" href="#kem">Next · Encapsulate a key →</a></div>
 </section>
 <section id="encapsulation"><small>Part V · Lesson 13</small><h2>Key encapsulation</h2>
-<h3 id="kem">Encapsulate a shared key</h3><details class="local"><summary>Definitions in this lesson (3)</summary><div><a class="" href="#kem-definition">Key encapsulation mechanism</a><a class="" href="#def-6-2-2">δ-correct key encapsulation</a><a class="" href="#def-2-4-2">KEM under adaptive chosen-ciphertext attack</a></div></details>
+<h3 id="kem">Encapsulate a shared key</h3>
 <div class="formal-definition" id="kem-definition">
 <h5>Definition · Key encapsulation mechanism</h5>
 <p class="statement">A KEM is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), shared keys \(\mathcal K\) and ciphertexts \(\mathcal X\). For a finite set \(S\), let \(\mathcal P(S)\) denote the set of probability laws on \(S\).</p>
