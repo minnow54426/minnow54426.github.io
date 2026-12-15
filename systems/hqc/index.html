@@ -818,9 +818,9 @@ body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
 .trace{margin:.6em 0 2.5em;border-top:2px solid var(--accent2)}
 .trace a{display:grid;grid-template-columns:2em 1fr;align-items:baseline;border-bottom:1px solid var(--rule);padding:.75em 0;text-decoration:none}
 .trace b{color:var(--accent);font-size:.85em}
-.trace span{font-weight:600}
-.trace span::after{content:" →"}
-.trace a:hover span{text-decoration:underline}
+.trace a > span{font-weight:600}
+.trace a > span::after{content:" →"}
+.trace a:hover > span{text-decoration:underline}
 .trace em{grid-column:2;font-style:normal;color:var(--cream);font-size:.96em;min-width:0;overflow-x:auto}
 .trace em>.katex{display:inline-block}
 @media(max-width:600px){.trace em{grid-column:1/-1;font-size:clamp(.73rem,3.55vw,.96rem)}}
