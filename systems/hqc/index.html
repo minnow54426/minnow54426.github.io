@@ -809,6 +809,11 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 .jumpers select{font-size:.82rem;padding:.55em .2em}
 #note-mode{width:auto;margin:0;padding:0 .55em;font-size:.8rem}
 }
+
+.math-row{display:contents}
+body:not(.expanded) .math-row{display:flex;align-items:center;flex-wrap:wrap;column-gap:.65em}
+body:not(.expanded) .math-row .step{min-width:0;max-width:100%;flex:0 0 auto}
+@media(max-width:700px){body:not(.expanded) .math-row{column-gap:0}}
 </style>
 </head>
 <body id="top">
@@ -868,10 +873,12 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="formula-run">
 <div class="step"><div class="eq">\[\operatorname{supp}(a):=\{i\in I_N:a_i\ne 0\}\]</div>
 <p>For \(\mathtt{101}\), the support is \(\{0,2\}\), using zero-based indexing.</p></div>
+<div class="math-row">
 <div class="step"><div class="eq">\[\operatorname{wt}:\mathbb F_q^N\to\{0,\ldots,N\}\]</div>
 <p>The output is an integer. Only the zero word has weight zero.</p></div>
 <div class="step"><div class="eq">\[\operatorname{wt}(a):=|\operatorname{supp}(a)|\]</div>
 <p>Thus \(\operatorname{wt}(\mathtt{101})=2\). Each nonzero symbol counts once, regardless of its value.</p></div>
+</div>
 </div>
 <p class="takeaway">For \(\mathtt{101}\), the support is \(\{0,2\}\), so the weight is two. Only the zero word has weight zero.</p>
 </div>
@@ -879,14 +886,18 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <h5>Definition · Hamming distance</h5>
 <p class="statement">For any two words \(a,b\in\mathbb F_q^N\) of the same length, their Hamming distance is the number of coordinate indices at which their symbols differ.</p>
 <div class="formula-run">
+<div class="math-row">
 <div class="step"><div class="eq">\[d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\]</div>
 <p>The inputs are two words over the same alphabet. They need not be codewords.</p></div>
 <div class="step"><div class="eq">\[d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\]</div>
 <p>The words \(\mathtt{101}\) and \(\mathtt{111}\) differ only at index \(1\), so their distance is one.</p></div>
+</div>
+<div class="math-row">
 <div class="step"><div class="eq">\[d_H(a,b)=\operatorname{wt}(a-b)\]</div>
 <p>For each \(i\), the difference \(a_i-b_i\) is nonzero exactly when \(a_i\ne b_i\). In particular, \(d_H(a,0)=\operatorname{wt}(a)\).</p></div>
 <div class="step"><div class="eq">\[d_H(a,b)=\operatorname{wt}(a\oplus b)\quad(q=2)\]</div>
 <p>For bits, subtraction is XOR. Here \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\), a word of weight one.</p></div>
+</div>
 </div>
 <p class="takeaway">The words \(\mathtt{101}\) and \(\mathtt{111}\) differ only at index 1. Their XOR is \(\mathtt{010}\), of weight one. In any field, \(a_i-b_i\) is nonzero exactly when the symbols differ.</p>
 </div>
@@ -907,6 +918,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathtt{111}+\mathtt{010}=\mathtt{101}\]</div>
 <p>Flipping the middle bit changes the transmitted word into the received word.</p>
@@ -914,6 +926,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[\mathtt{101}+\mathtt{010}=\mathtt{111}\]</div>
 <p>Applying the same flip again recovers the original.</p>
+</div>
 </div>
 </div>
 </div>
@@ -930,6 +943,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <h5>Definition 2.2.1 · Linear code and codeword</h5>
 <p class="statement">Let \(K\) be an integer with \(0\le K\le N\). An \([N,K]\) binary linear code is a subspace \(\mathcal C\) of \(\mathbb F_2^N\) of dimension \(K\). Its elements are called <em>codewords</em>.</p>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\]</div>
 <p>The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words.</p>
@@ -939,6 +953,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p>Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words. Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>
 </div>
 <div class="formal-definition" id="def-2-2-2">
@@ -946,6 +961,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p class="statement">Let \(\mathcal C\) be an \([N,K]\) code. A matrix \(G\in\mathbb F_2^{K\times N}\) is a generator matrix of \(\mathcal C\) if and only if \(\mathcal C=\{mG:m\in\mathbb F_2^K\}\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[G\in\mathbb F_2^{K\times N}\]</div>
 <p>Each of the \(K\) message bits selects a row of length \(N\).</p>
@@ -953,6 +969,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[\operatorname{rank}(G)=K\]</div>
 <p>Full row rank means no row is an XOR of the others. This prevents distinct messages from colliding.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[\mathcal C=\{mG:m\in\mathbb F_2^K\}\]</div>
@@ -978,6 +995,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="eq">\[\mathcal C^\perp=\{z\in\mathbb F_2^N:cz^\top=0\ \forall c\in\mathcal C\}\]</div>
 <p>The binary dot product \(cz^\top=\bigoplus_i c_i z_i\) vanishes for every codeword exactly when \(z\) belongs to the dual.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H\in\mathbb F_2^{(N-K)\times N}\]</div>
 <p>There is one column per received coordinate and one row per check.</p>
@@ -987,7 +1005,9 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p>Every dual word is a linear combination of check rows.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\operatorname{rank}(H)=N-K\]</div>
 <p>The checks must be independent to leave exactly \(K\) free coordinates.</p>
@@ -995,6 +1015,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[\mathcal C=\{c\in\mathbb F_2^N:Hc^\top=0\}\]</div>
 <p>A word belongs to the code precisely when all checks return zero. This set is the kernel of \(H\).</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[GH^\top=0\ \Longleftrightarrow\ HG^\top=0\]</div>
@@ -1013,6 +1034,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="eq">\[G=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix}\]</div>
 <p>The only nonzero basis word supplies the single generator row.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[0G=\mathtt{000}\]</div>
 <p>A zero message selects no row, so every output bit is zero.</p>
@@ -1023,9 +1045,11 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 </div>
 </div>
 </div>
+</div>
 <p>Construct \(H\) by asking which words should pass the checks. Requiring the first and second bits to match gives \(c_0+c_1=0\); requiring the second and third to match gives \(c_1+c_2=0\). Put the coefficients of these equations into rows:</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H=\begin{bmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix}\]</div>
 <p>Put a one at both positions that must agree. Each row tests a different adjacent pair.</p>
@@ -1039,6 +1063,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p>Both checks vanish on the generator row, so they also vanish on every multiple of it.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">Put a one at both positions that must agree. Each row tests a different adjacent pair.</p>
 </div>
 <p>The rows of \(H\) are independent. Two independent checks leave one free bit, which must be repeated across all three positions. Thus the kernel is precisely \(\{\mathtt{000},\mathtt{111}\}\). Other independent check bases are possible; the generator and check matrices need not be unique.</p>
@@ -1048,6 +1073,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p class="statement">Given a parity-check matrix \(H\) for \(\mathcal C\) and a word \(r\in\mathbb F_2^N\), its syndrome \(s\) is defined by \(s^\top=Hr^\top\). Then \(r\in\mathcal C\iff s=0\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\operatorname{Syn}_H:\mathbb F_2^N\to\mathbb F_2^{N-K}\]</div>
 <p>A syndrome assigns one check bit to each of the \(N-K\) independent constraints.</p>
@@ -1055,6 +1081,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[\operatorname{Syn}_H(r)=(Hr^\top)^\top\]</div>
 <p>Compute the checks on a column, then transpose back to our row convention.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[r\in\mathcal C\iff\operatorname{Syn}_H(r)=0\]</div>
@@ -1067,6 +1094,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p>We store the syndrome as a row \(s\), so \(s^\top=Hr^\top\) is its column form. Write a received word as \(r=c+e\), with the error mask \(e\) marking flips. Since a valid codeword passes every check, its contribution vanishes:</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s^\top=H(c+e)^\top\]</div>
 <p>Replace the received word by the transmitted codeword plus the error.</p>
@@ -1074,6 +1102,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[s^\top=Hc^\top+He^\top=He^\top\]</div>
 <p>Linearity separates the two terms. The codeword contributes zero, leaving only the error syndrome.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Linearity separates the two terms. The codeword contributes zero, leaving only the error syndrome.</p>
@@ -1092,6 +1121,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p class="statement">For a code \(\mathcal C\subseteq\mathbb F_q^N\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\]</div>
 <p>Minimize the number of differing bits over distinct codewords.</p>
@@ -1103,6 +1133,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[t=\left\lfloor\frac{d-1}{2}\right\rfloor\]</div>
 <p>The largest integer radius strictly below half the distance guarantees a unique answer.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\).</p>
@@ -1132,6 +1163,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p class="statement">Fix an integer \(n\ge1\). The ring \(R\) consists of equivalence classes of binary polynomials, with \(f\sim g\) if and only if \(X^n-1\) divides \(f-g\). Addition and multiplication are induced by polynomial addition and multiplication modulo \(X^n-1\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[R=\mathbb F_2[X]/(X^n-1)\]</div>
 <p>In this quotient ring two polynomials are equal when their difference is divisible by \(X^n-1\).</p>
@@ -1139,6 +1171,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[u(X)=\sum_{i=0}^{n-1}u_i X^i\]</div>
 <p>Read bit \(i\) as the coefficient of \(X^i\).</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[X^n=1\]</div>
@@ -1157,6 +1190,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <p>For instance, \(\mathtt{101}\) represents \(1+X^2\). Multiplication by \(X\) shifts every coefficient one place to the right and wraps the last one to the front. For \(n=3\), call this rotation \(\rho\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathtt{001}\xrightarrow{\rho}\mathtt{100}\xrightarrow{\rho}\mathtt{010}\xrightarrow{\rho}\mathtt{001}\]</div>
 <p>Multiplying by \(X\) three times restores a three-bit word.</p>
@@ -1168,6 +1202,7 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 <div class="step">
 <div class="eq">\[\mathtt{001}\oplus\mathtt{100}=\mathtt{101}\]</div>
 <p>The coefficient vectors for \(X^2\) and one occupy different positions, so their XOR has two ones.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1185,6 +1220,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>Take \(u=u_0+u_1X+u_2X^2\) and similarly for \(v\). Replace \(X^3\) by \(1\) and \(X^4\) by \(X\). All three output coefficients follow.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[w_0=u_0v_0+u_1v_2+u_2v_1\]</div>
 <p>Degrees adding to zero or three land in the constant term.</p>
@@ -1196,6 +1232,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="step">
 <div class="eq">\[w_2=u_0v_2+u_1v_1+u_2v_0\]</div>
 <p>The three pairs with total degree two supply the final bit.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Each row collects products whose indices add to the same residue modulo three. For example, degrees one and four both contribute to \(w_1\).</p>
@@ -1246,10 +1283,12 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <h5>Definition · Fixed-weight words</h5>
 <p class="statement">For an integer \(0\le\omega\le n\), the weight class \(R_\omega\) consists of the elements of \(R\) whose unique degree-below-\(n\) representatives have exactly \(\omega\) nonzero coefficients.</p>
 <div class="formula-run">
+<div class="math-row">
 <div class="step"><div class="eq">\[R_\omega:=\{u\in R:\operatorname{wt}(u)=\omega\}\]</div>
 <p>For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace.</p></div>
 <div class="step"><div class="eq">\[|R_\omega|=\binom n\omega\]</div>
 <p>Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p></div>
+</div>
 </div>
 <p class="takeaway">For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace. Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p>
 </div>
@@ -1268,6 +1307,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="eq">\[\operatorname{Truncate}(u,\ell)=T_{n-\ell}(u)\]</div>
 <p>Subtract the number discarded from the original length to get the retained length.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[T_3(\mathtt{10110})=\operatorname{Truncate}(\mathtt{10110},2)\]</div>
 <p>Keeping three of five coordinates discards two.</p>
@@ -1279,6 +1319,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 </div>
 </div>
 </div>
+</div>
 <p>Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
 
 <div class="turn"><a class="" href="#syndrome">← Linear codes</a><a class="" href="#sheets">Contents</a><a class="" href="#toom">Next · Toom–Cook →</a></div>
@@ -1286,6 +1327,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>How can we compute the same product with fewer block multiplications? Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[A(T)=A_0+A_1T+A_2T^2\]</div>
 <p>Group the first operand into low, middle and high blocks. The auxiliary variable tracks block positions.</p>
@@ -1294,6 +1336,8 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="eq">\[B(T)=B_0+B_1T+B_2T^2\]</div>
 <p>Use the same block width for the second operand so equal powers line up.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[C(T)=A(T)B(T)\]</div>
 <p>Multiply the block polynomials before reducing modulo the HQC ring polynomial.</p>
@@ -1303,12 +1347,14 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>The degrees add to four, leaving five block coefficients to recover.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">The degrees add to four, leaving five block coefficients to recover.</p>
 </div>
 <h4>Five products instead of nine</h4>
 <p>The product has degree at most four. Evaluate at \(0,1,U,U+1,\infty\), where \(U=X^w\) for a word size such as \(w=64\). Multiplication by \(U\) shifts one word. Multiplication by \(U+1\) XORs that shift with the original. At infinity we read the leading coefficient.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[C(0)=A_0B_0=C_0\]</div>
 <p>Evaluation at zero isolates the low product.</p>
@@ -1316,6 +1362,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="step">
 <div class="eq">\[C(1)=(A_0+A_1+A_2) \quad\cdot(B_0+B_1+B_2)\]</div>
 <p>At one, XOR the three blocks of each operand before multiplying.</p>
+</div>
 </div>
 </div>
 <div class="formula-run">
@@ -1337,6 +1384,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>In characteristic two the cross terms in \((U+1)^2=U^2+1\) cancel. This lets us reuse two earlier evaluations.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[A(U+1)=A(U)+A_1+A_2\]</div>
 <p>In characteristic two the mixed term in the square of \(U+1\) vanishes, leaving two extra blocks.</p>
@@ -1344,6 +1392,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="step">
 <div class="eq">\[B(U+1)=B(U)+B_1+B_2\]</div>
 <p>Apply the same identity to the second operand to reuse its evaluation.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">In characteristic two the mixed term in the square of \(U+1\) vanishes, leaving two extra blocks.</p>
@@ -1369,6 +1418,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>At each nonzero finite point \(t\), strip off the known ends and divide out the common factor.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[D(t)=\frac{C(t)+C_0+C_4t^4}{t}\]</div>
 <p>XOR out the known endpoints. Every remaining term contains a factor of the evaluation point.</p>
@@ -1378,11 +1428,13 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>Exact division lowers each surviving degree by one, leaving a quadratic.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">XOR out the known endpoints. Every remaining term contains a factor of the evaluation point.</p>
 </div>
 <p>Adding \(D(U)\) and \(D(U+1)\) eliminates \(C_1\). The linear and quadratic factors each add to one.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[S=D(U)+D(U+1)=C_2+C_3\]</div>
 <p>Adding the two evaluations cancels the constant and leaves one copy each of the linear and quadratic coefficients.</p>
@@ -1391,6 +1443,8 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="eq">\[C_1=D(1)+S\]</div>
 <p>At one all three coefficients occur, so removing their known pair leaves the first.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[C_3=\frac{D(U)+C_1+US}{U^2+U}\]</div>
 <p>Substitute the pair sum to cancel the linear term. The remaining factor divides exactly.</p>
@@ -1398,6 +1452,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="step">
 <div class="eq">\[C_2=S+C_3\]</div>
 <p>Remove the recovered cubic coefficient from the pair sum to finish interpolation.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">The sum \(S\) eliminates \(C_1\). Subtracting the known terms from \(D(U)\) leaves just the cubic coefficient times a known factor.</p>
@@ -1443,6 +1498,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p><b>Build H.</b> Write an arbitrary word as \(c=(a,b)\). Membership requires \(b=aP\), equivalently \(P^\top a^\top+b^\top=0\). Thus the general check matrix for this systematic layout is \(H=[P^\top\mid I_3]\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[GH^\top=[I_3\mid P]\begin{bmatrix}P\\I_3\end{bmatrix}\]</div>
 <p>Transpose the check matrix so each generator row is paired with every check.</p>
@@ -1450,6 +1506,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <div class="step">
 <div class="eq">\[GH^\top=P+P=0_{3\times3}\]</div>
 <p>The two block products are identical, so their XOR is zero.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1479,6 +1536,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p>Now encode \(c=(p,q,m)=(mP,mP^2,m)\). The two parity blocks are successive rotations of the input, so for \(m=\mathtt{001}\) the word is \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\). Applying one simultaneous rotation produces the encoding of \(\mathtt{100}\), confirming QC closure.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[G=[P\mid P^2\mid I_3]\]</div>
 <p>Place the two rotated copies before the original message.</p>
@@ -1493,9 +1551,11 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 </div>
 </div>
 </div>
+</div>
 <p>The \(3\times9\) generator has rank three because its final block is an identity. Each row is the encoding of one basis message and each codeword combines those rows. This gives \([9,3]\), rate \(1/3\). Construct two sets of three checks, one for each redundant block:</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[p^\top+P^\top m^\top=0\]</div>
 <p>The first check compares the first block with a single rotation of the message.</p>
@@ -1503,6 +1563,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <div class="step">
 <div class="eq">\[q^\top+(P^2)^\top m^\top=0\]</div>
 <p>The second compares the next block with two rotations.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[H=\begin{bmatrix}I_3&amp;0&amp;P^\top\\0&amp;I_3&amp;(P^2)^\top\end{bmatrix}\]</div>
@@ -1514,6 +1575,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p>The first three checks compare \(p\) against the once-rotated message; the next three compare \(q\) against the twice-rotated message. The first six columns form an identity, so the \(6\times9\) matrix has rank six. It leaves exactly three free coordinates, those of the message.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[GH^\top=[P\mid P^2\mid I_3]
 \begin{bmatrix}I_3&amp;0\\0&amp;I_3\\P&amp;P^2\end{bmatrix}\]</div>
@@ -1525,6 +1587,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 </div>
 </div>
 </div>
+</div>
 <p>Both block columns vanish independently, verifying that all six checks hold. For our example, \(P^\top m^\top=(1,0,0)^\top=p^\top\) and \((P^2)^\top m^\top=(0,1,0)^\top=q^\top\); their XORs are zero. Unlike the two-block example, here \(GG^\top=PP^\top+P^2(P^2)^\top+I_3=I_3\), not zero. If the first bit of the second block flips, the received word becomes \(\mathtt{100}\mid\mathtt{110}\mid\mathtt{001}\). Its syndrome is \(\mathtt{000}\mid\mathtt{100}\): the first rotation check still passes and the second detects the discrepancy. In this toy example that syndrome identifies the single flipped bit. The generator and parity-check matrix remain different objects.</p>
 
 <div class="formal-definition" id="def-2-2-7">
@@ -1532,6 +1595,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p class="statement">A systematic quasi-cyclic \([Bn,n]\) code of index \(B\ge2\) and rate \(1/B\) admits a parity-check matrix \(H\) of size \((B-1)n\times Bn\) of the form below. Each \(A_i=\operatorname{rot}(h_i)\) is an \(n\times n\) circulant.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H=\left[\begin{array}{cccc|c}
 I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
@@ -1544,6 +1608,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="step">
 <div class="eq">\[G=[A_0^\top\mid\cdots\mid A_{B-2}^\top\mid I_n]\]</div>
 <p>The final identity leaves the message unchanged. The transposes generate precisely the blocks required by the checks.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1567,6 +1632,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <h5>Definition 2.3.1 · SD distribution</h5>
 <p class="statement">For \(0&lt;K&lt;N\) and \(0\le\omega\le N\), \(\mathsf{SD}(N,K,\omega)\) is the distribution of \((H,s)\) obtained by sampling \(H\) and \(e\) independently and uniformly as follows.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H\xleftarrow{\$}\mathbb F_2^{(N-K)\times N}\]</div>
 <p>The dollar arrow means uniform sampling. Choose each matrix entry as an independent fair bit.</p>
@@ -1575,6 +1641,8 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="eq">\[e\xleftarrow{\$}\{e\in\mathbb F_2^N:\operatorname{wt}(e)=\omega\}\]</div>
 <p>Independently choose a word uniformly among all words of the target weight.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s^\top=He^\top\]</div>
 <p>Compute one parity bit per row by multiplying the matrix by the error column.</p>
@@ -1584,6 +1652,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>Publish the matrix and syndrome. Keep the sampled error hidden.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">Publish the matrix and syndrome. Keep the sampled error hidden.</p>
 </div><p>The draws of matrix and error are independent. The syndrome belongs to \(\mathbb F_2^{N-K}\).</p>
 </div>
@@ -1591,6 +1660,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <h5>Definition 2.3.2 · Computational SD problem</h5>
 <p class="statement">Given \((H,s)\sim\mathsf{SD}(N,K,\omega)\), find any \(e\in\mathbb F_2^N\) such that \(He^\top=s^\top\) and \(\operatorname{wt}(e)=\omega\).</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[e\in\mathbb F_2^N\]</div>
 <p>A candidate witness must be a binary word of the original length.</p>
@@ -1604,6 +1674,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>Count its ones. A solution of any other weight fails the search condition.</p>
 </div>
 </div>
+</div>
 </div><p>A successful algorithm produces a witness, not necessarily the original sampled witness.</p>
 </div>
 
@@ -1612,6 +1683,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <h5>Definition 2.3.3 · DSD problem</h5>
 <p class="statement">The decisional syndrome decoding problem \(\mathsf{DSD}(N,K,\omega)\) asks an algorithm given \((H,s)\) to distinguish the following distributions with non-negligible advantage.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathcal D_0=\mathsf{SD}(N,K,\omega)\]</div>
 <p>The structured experiment uses a hidden error of the prescribed weight.</p>
@@ -1621,6 +1693,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 \mathbb F_2^{(N-K)\times N}\times\mathbb F_2^{N-K}
 \right)\]</div>
 <p>The comparison draws a matrix and an independent uniform syndrome. Every pair in the product space is equally likely.</p>
+</div>
 </div>
 </div>
 </div><p>Here \(\mathsf U(S)\) is the uniform distribution on a finite set \(S\). An efficient adversary must distinguish them with non-negligible advantage. Let the adversary output one bit. For each experiment, average over the public input and the adversary’s own random choices.</p><div class="eq">\[p_i=\Pr_{z\sim\mathcal D_i}[\mathcal A(z)=1]\]</div><p>For each branch \(i\in\{0,1\}\), record the probability that the observer outputs one. The absolute difference measures how much the sample changes that response.</p><div class="eq">\[\operatorname{Adv}(\mathcal A)=|p_0-p_1|\]</div>
@@ -1641,6 +1714,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="eq">\[H\xleftarrow{\$}\mathcal H_B\]</div>
 <p>Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[x=(x_0,\ldots,x_{B-1})\]</div>
 <p>Partition the hidden word into equal blocks, one per block column.</p>
@@ -1650,7 +1724,9 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>Impose the weight constraint separately on every block.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s^\top=Hx^\top\]</div>
 <p>Multiply once to obtain all syndrome blocks. Each includes a contribution from the same last error block.</p>
@@ -1658,6 +1734,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="step">
 <div class="eq">\[\operatorname{output}\ (H,s)\]</div>
 <p>Only the matrix and resulting syndrome are revealed.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly. Multiply once to obtain all syndrome blocks. Each includes a contribution from the same last error block.</p>
@@ -1668,6 +1745,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <h5>Definition 2.3.5 · B-DQCSD problem</h5>
 <p class="statement">Given \((H,s)\), the \(B\text{-}\mathsf{DQCSD}(n,\omega)\) problem asks for a distinction with non-negligible advantage between the following two distributions in HQC v5.1.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathcal D_0=B\text{-}\mathsf{QCSD}(n,\omega)\]</div>
 <p>The structured input comes from the block sampling experiment just described.</p>
@@ -1677,6 +1755,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 \mathbb F_2^{(Bn-n)\times Bn}\times
 \mathbb F_2^{Bn-n}\right)\]</div>
 <p>The printed comparison samples every entry freely, including the matrix entries. This changes a publicly visible property.</p>
+</div>
 </div>
 </div>
 </div><p><b>Reading note:</b> taken literally, the full uniform matrix space makes the structure of \(H\) itself a trivial distinguisher. The meaningful QC comparison holds the QC matrix distribution fixed and randomizes only the syndrome, i.e. \(\mathsf U(\mathcal H_B\times\mathbb F_2^{Bn-n})\). This is also the pattern of the explicit parity variants below. </p>
@@ -1726,6 +1805,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>The same result follows column by column. Take \(A=P^\top\) from the rotation example. Every row and column has parity one and rotation preserves weight.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[A=\begin{bmatrix}0&amp;0&amp;1\\1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}\]</div>
 <p>Each column contains one set bit, so every column has odd parity.</p>
@@ -1736,9 +1816,11 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 </div>
 </div>
 </div>
+</div>
 <p>More generally, all columns of \(A=\operatorname{rot}(h)\) have the same parity \(b\). Multiplication by \(e^\top\) selects precisely the columns where \(e\) has ones.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\operatorname{par}(Ae^\top)=\bigoplus_{j:e_j=1} b=b\operatorname{par}(e)\]</div>
 <p>Each selected column contributes the same parity bit. An even number of selections cancels it.</p>
@@ -1752,6 +1834,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>Apply those two rules to the direct and rotated contributions of the public syndrome.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">Each selected column contributes the same parity bit. An even number of selections cancels it.</p>
 </div>
 <p>For \(b=0\) the result is \(\omega\bmod 2\). For \(b=1\) the two contributions cancel even when \(\omega\) is odd.</p>
@@ -1760,6 +1843,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <h5>Definition · Parity-restricted spaces</h5>
 <p class="statement">For \(b,b_1,b_2\in\{0,1\}\), the following sets consist respectively of length-\(n\) words, two-block check matrices and three-block check matrices satisfying the indicated parity constraints.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathbb F_{2,b}^{n}
 =\{h\in\mathbb F_2^n:h(1)=b\}\]</div>
@@ -1783,6 +1867,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <p>For three blocks impose a separate parity condition on each circulant in the last block column.</p>
 </div>
 </div>
+</div>
 </div><p>Here \(h(1)\) is the parity of the coefficients of the polynomial representing \(h\).</p>
 </div>
 <p>The parity condition fixes one bit once the other \(n-1\) bits are known.</p>
@@ -1792,6 +1877,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <h5>Definition 2.3.6 · 2-QCSD-P distribution</h5>
 <p class="statement">Fix \(b_1\in\{0,1\}\) and \(b_2=(1+b_1)\omega\bmod 2\). The distribution \(2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\) outputs \((H,s)\) with \(s^\top=H(x_1,x_2)^\top\) under the following independent draws.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H\xleftarrow{\$}\mathbb F_{2,b_1}^{n\times2n}\]</div>
 <p>Sample the defining vector of the public circulant uniformly subject to its parity.</p>
@@ -1801,6 +1887,8 @@ h_2\in\mathbb F_{2,b_2}^n
 \quad\text{independently}\]</div>
 <p>Choose two independent error blocks, each of exactly the target weight.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s^\top=H(x_1,x_2)^\top\]</div>
 <p>XOR the first block with the cyclic product of the second and the public vector.</p>
@@ -1811,6 +1899,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <p>In the public-key example \(x_1=x\) and \(x_2=y\). The first parity bit constrains the matrix. The second constrains the syndrome that accompanies it.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">In the public-key example \(x_1=x\) and \(x_2=y\). The first parity bit constrains the matrix. The second constrains the syndrome that accompanies it.</p>
 </div>
 </div>
@@ -1818,6 +1907,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <h5>Definition 2.3.7 · 2-DQCSD-P problem</h5>
 <p class="statement">For \(b_2=(1+b_1)\omega\bmod 2\), the \(2\text{-}\mathsf{DQCSD\text{-}P}\) problem is to distinguish the following distributions of \((H,s)\) with non-negligible advantage.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathcal D_0=2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\]</div>
 <p>The structured pair contains a syndrome computed from sparse errors.</p>
@@ -1829,6 +1919,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <p>The random pair respects the same public parity constraints but chooses its syndrome independently.</p>
 </div>
 </div>
+</div>
 </div><p>Both experiments use the same parity constraints on matrix and syndrome.</p>
 </div>
 
@@ -1838,6 +1929,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <h5>Definition 2.3.8 · 3-QCSD-PT distribution</h5>
 <p class="statement">Fix \(b_1,b_2\in\{0,1\}\), \(b_3=(1+b_1)\omega\bmod 2\) and \(1\le\ell&lt;n\). The distribution \(3\text{-}\mathsf{QCSD\text{-}PT}(n,\omega,b_1,b_2,b_3,\ell)\) outputs \((H,(s_1,T_{n-\ell}(s_2)))\) under the following experiment.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[H\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n}\]</div>
 <p>Draw the two circulants independently from their respective parity classes.</p>
@@ -1846,6 +1938,8 @@ h_2\in\mathbb F_{2,b_2}^n
 <div class="eq">\[x_i\xleftarrow{\$} R_\omega\quad (i=1,2,3)\]</div>
 <p>Each of the three inputs is an independent uniform word of the specified weight.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[(s_1,s_2)^\top=H(x_1,x_2,x_3)^\top\]</div>
 <p>One matrix multiplication forms two syndromes that share the last input.</p>
@@ -1854,6 +1948,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <div class="eq">\[\operatorname{output}\ (H,(s_1,
 T_{n-\ell}(s_2)))\]</div>
 <p>Publish the first syndrome in full and only the retained prefix of the second.</p>
+</div>
 </div>
 </div>
 </div><p>The error blocks are independent. Only the second syndrome block is truncated. The output space is</p><div class="eq">\[\begin{aligned}
@@ -1865,6 +1960,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p>Apply \(H\) to \((x_1,x_2,x_3)^\top\), with each block independently uniform in \(R_\omega\). Both syndrome blocks depend on the same third input.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s_1=x_1+h_1x_3\]</div>
 <p>The first circulant multiplies the shared input and the first error masks the product.</p>
@@ -1873,6 +1969,8 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="eq">\[s_2=x_2+h_2x_3\]</div>
 <p>The second circulant multiplies the same input, now masked by the second error.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\operatorname{par}(s_1)=(\omega+b_1\omega)\bmod 2=b_3\]</div>
 <p>The first output has a fixed parity that can be checked publicly.</p>
@@ -1882,12 +1980,14 @@ T_{n-\ell}(s_2)))\]</div>
 <p>The second full output also has fixed parity, but some of its bits will be discarded.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">The second full output also has fixed parity, but some of its bits will be discarded.</p>
 </div>
 <div class="formal-definition" id="def-2-3-9">
 <h5>Definition 2.3.9 · 3-DQCSD-PT problem</h5>
 <p class="statement">The \(3\text{-}\mathsf{DQCSD\text{-}PT}\) problem is to distinguish the distribution of Definition 2.3.8 from the uniform distribution on \(\mathcal S\) with non-negligible advantage.</p><div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathcal D_0=3\text{-}\mathsf{QCSD\text{-}PT}
 (n,\omega,b_1,b_2,b_3,\ell)\]</div>
@@ -1896,6 +1996,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[\mathcal D_1=\mathsf U(\mathcal S)\]</div>
 <p>The comparison draws independently from the matrix family, the first parity class and the unrestricted prefix space.</p>
+</div>
 </div>
 </div>
 </div><p>The adversary outputs a bit indicating which experiment it believes produced the sample. It need not recover \(x_1,x_2,x_3\).</p>
@@ -1930,6 +2031,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="eq">\[\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\]</div>
 <p>Replace each outer symbol by the corresponding binary inner word and concatenate in order.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[N=n_1n'_2\]</div>
 <p>Every outer symbol expands to a full inner block.</p>
@@ -1941,6 +2043,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[d\ge d_1d_2\]</div>
 <p>Each differing outer symbol contributes at least the inner distance in bit differences.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Every outer symbol expands to a full inner block. Each outer information symbol carries as many independent bits as the inner dimension.</p>
@@ -1961,6 +2064,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p>The powers \(\alpha^0,\ldots,\alpha^{254}\) run through all 255 nonzero elements and \(\alpha^{255}=1\). Byte labels are hexadecimal. The same labels can multiply differently in the two representations.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathtt{80}\times\mathtt{02}\longleftrightarrow Z^8\]</div>
 <p>Multiplication by the byte representing \(Z\) shifts the top bit into degree eight.</p>
@@ -1968,6 +2072,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[\mathtt{80}\times\mathtt{02}\equiv\begin{cases}\mathtt{1D}&amp;\text{notebook},\\\mathtt{1B}&amp;\text{HQC v5.1}.\end{cases}\]</div>
 <p>Reduce by the chosen field polynomial. The two conventions have different low terms.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Reduce by the chosen field polynomial. The two conventions have different low terms.</p>
@@ -1979,6 +2084,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p class="statement">Let \(q=2^m\) and let \(\alpha\) generate \(\mathbb F_q^\times\). The full cyclic Reed–Solomon code over \(\mathbb F_q\) consists of coefficient vectors of multiples of \(g(Y)\) of degree below \(n_1=q-1\). It has parameters \([n_1,k_1,2t_1+1]_q\), where \(2t_1=n_1-k_1\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[n_1=q-1\]</div>
 <p>The full code uses all nonzero field elements.</p>
@@ -1991,6 +2097,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="eq">\[d_1=2t_1+1\]</div>
 <p>The minimum distance exceeds twice the correction radius by one.</p>
 </div>
+</div>
 <div class="step">
 <div class="eq">\[g(Y)=\prod_{i=1}^{2t_1}(Y+\alpha^i)\]</div>
 <p>Multiply the linear factors for the required consecutive roots to obtain the generator.</p>
@@ -2002,6 +2109,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p>When the code under discussion is the outer Reed–Solomon code, \((N,K,d,t)=(n_1,k_1,d_1,t_1)\). Length and dimension count bytes. With \(K\) message bytes and \(N\) total bytes, set \(p=N-K\). In the HQC parameter sets \(p=2t\). Read coefficients from low to high.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\]</div>
 <p>The message bytes supply the coefficients in increasing degree order.</p>
@@ -2009,6 +2117,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\]</div>
 <p>The transmitted polynomial includes both the check bytes and the message bytes.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2091,6 +2200,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p>In the evaluation description, choose \(N\) distinct field points \(\beta_0,\ldots,\beta_{N-1}\). Encode \(K\) coefficients by evaluating a polynomial of degree at most \(K-1\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[f(Y)=\sum_{l=0}^{K-1}a_lY^l\]</div>
 <p>The information symbols determine a polynomial of degree strictly below the dimension.</p>
@@ -2101,9 +2211,11 @@ T_{n-\ell}(s_2)))\]</div>
 </div>
 </div>
 </div>
+</div>
 <p>Where two distinct words agree, the difference \(f-g\) has a root. A nonzero polynomial of degree at most \(K-1\) has at most \(K-1\) roots. Taking the difference to be the product of \(K-1\) selected linear factors attains this bound.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[d=N-(K-1)=N-K+1\]</div>
 <p>A nonzero polynomial can vanish at most at its degree many points. Choosing that many distinct roots attains the bound.</p>
@@ -2111,6 +2223,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[t=\left\lfloor\frac{N-K}{2}\right\rfloor\]</div>
 <p>Two error patterns inside the correction radius cannot connect distinct codewords.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2155,6 +2268,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="eq">\[\mathrm{RM}(r,m):\quad n_3=2^m\]</div>
 <p>Each binary input gives one coordinate.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[k_3=\sum_{i=0}^r\binom mi\]</div>
 <p>Count square-free monomials by choosing the variables present in each degree.</p>
@@ -2162,6 +2276,7 @@ T_{n-\ell}(s_2)))\]</div>
 <div class="step">
 <div class="eq">\[d_3=2^{m-r}\]</div>
 <p>The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
@@ -2207,6 +2322,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[u=b'+\sum_{i\ne j}a'_iz_i\]</div>
 <p>Collect all terms that remain constant when one active variable changes.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[h(z_j=0)=u\]</div>
 <p>When the chosen input is zero, only the fixed terms remain.</p>
@@ -2217,9 +2333,11 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 </div>
 </div>
+</div>
 <p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains one zero and one one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\operatorname{RM}(1,7):\ [128,8,64]\]</div>
 <p>Seven input bits give 128 evaluations. Eight coefficients choose the word, and a nonconstant affine function is balanced.</p>
@@ -2227,6 +2345,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[d_{\rm repeated}=3\cdot64=192\]</div>
 <p>Repeating the word triples the number of differing positions between any two candidates.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\]</div>
@@ -2257,6 +2376,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. Let \(\mu\) be the copy multiplicity and \(L_{\rm RM}=128\mu\) the received block length. The symbol \(\ell\) remains reserved for truncation.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\]</div>
 <p>At each input turn zeros into positive votes and ones into negative votes. Sum across copies.</p>
@@ -2264,6 +2384,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\]</div>
 <p>Weight the votes by a candidate linear function’s signs and add over all inputs.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">At each input turn zeros into positive votes and ones into negative votes. Sum across copies.</p>
@@ -2297,6 +2418,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>If \(d=d(b,a)\) positions disagree, \(L_{\rm RM}-d\) agree. The score counts matches minus mismatches. Solving for the distance gives</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[Q(b,a)=(L_{\rm RM}-d)-d=L_{\rm RM}-2d\]</div>
 <p>Subtract disagreements from agreements. One flipped bit lowers the score by two.</p>
@@ -2306,7 +2428,9 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>Solve the score equation for the number of mismatches.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[d(0,a)=\frac{L_{\rm RM}-\widehat F(a)}{2}\]</div>
 <p>A zero constant preserves the transform sign.</p>
@@ -2314,6 +2438,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[d(1,a)=\frac{L_{\rm RM}+\widehat F(a)}{2}\]</div>
 <p>A one constant complements the candidate and reverses that sign.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[d(0,a)+d(1,a)=L_{\rm RM}\]</div>
@@ -2334,6 +2459,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[\min_b d(b,a)=\frac{L_{\rm RM}-|\widehat F(a)|}{2}\]</div>
 <p>Choose the sign giving the larger score. Its magnitude determines the best distance for this slope.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[a_*=\min\operatorname*{arg\,max}_{a}|\widehat F(a)|\]</div>
 <p>Pick the largest magnitude, breaking ties by the smallest index in this example.</p>
@@ -2341,6 +2467,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[b_*=\mathbf 1\{\widehat F(a_*)\lt0\}\]</div>
 <p>A negative score selects the complemented word. Zero selects the uncomplemented one.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[\text{byte}=128b_*+a_*\]</div>
@@ -2355,6 +2482,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[d(0,3)=k\]</div>
 <p>Each chosen flip adds a disagreement with the original word.</p>
@@ -2363,6 +2491,8 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[d(0,2)=192-k\]</div>
 <p>The same flip removes one of the 192 disagreements with the rival.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\widehat F(3)=384-2k\]</div>
 <p>Each flip costs the original pattern two correlation points.</p>
@@ -2370,6 +2500,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[\widehat F(2)=2k\]</div>
 <p>The rival starts with zero correlation and gains two points per flip.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2394,6 +2525,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\]</div>
 <p>Put one term at each damaged byte position. Its coefficient is the XOR needed to repair that byte.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\]</div>
 <p>Evaluate the received polynomial at a generator root. Evaluation distributes over addition.</p>
@@ -2403,11 +2535,13 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>The valid codeword vanishes there. Each error contributes its magnitude times a power of its location number.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">The valid codeword vanishes there. Each error contributes its magnitude times a power of its location number.</p>
 </div>
 <p>The <a href="#roots">generator roots</a> remove the transmitted polynomial just as \(H\) removed \(c\) in the binary syndrome. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[S_1=E_1\beta_1+\cdots+E_\nu\beta_\nu\]</div>
 <p>The first check weights each error by its location number.</p>
@@ -2422,9 +2556,11 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 </div>
 </div>
+</div>
 <p>For a single error of value \(E\ne0\) at position \(j\), the first two equations suffice. Division eliminates the magnitude, then recovers it once the location is known.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[S_1=E\alpha^j\]</div>
 <p>The first syndrome multiplies the error value by its location number.</p>
@@ -2433,6 +2569,8 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[S_2=E\alpha^{2j}\]</div>
 <p>The second uses the same magnitude and the square of that location.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\alpha^j=\frac{S_2}{S_1}\]</div>
 <p>Division cancels the nonzero error value and leaves the location number.</p>
@@ -2440,6 +2578,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[E=\frac{S_1}{\alpha^j}\]</div>
 <p>Divide the first check by the recovered location number to isolate the magnitude.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Division cancels the nonzero error value and leaves the location number. Divide the first check by the recovered location number to isolate the magnitude.</p>
@@ -2469,6 +2608,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>The decoder already knows \(S_i\). Multiply each zero by \(E_a\beta_a^i\) and sum over \(a\). For \(\nu\lt i\le2t\) we obtain a recurrence in known syndromes and unknown coefficients.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[0=\sum_a E_a\beta_a^i\Lambda(\beta_a^{-1})\]</div>
 <p>Every summand contains the locator evaluated at one of its roots.</p>
@@ -2478,11 +2618,13 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>Expand the locator. Grouping equal powers produces earlier syndromes and a linear recurrence.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">Expand the locator. Grouping equal powers produces earlier syndromes and a linear recurrence.</p>
 </div>
 <p>For two errors the first two equations become</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\lambda_1S_2+\lambda_2S_1=S_3\]</div>
 <p>For two errors the third syndrome gives one equation in the two unknown coefficients.</p>
@@ -2490,6 +2632,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[\lambda_1S_3+\lambda_2S_2=S_4\]</div>
 <p>Advance the recurrence once. The fourth syndrome provides the second equation.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2516,6 +2659,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>Put \(r=\beta_a z\). Subtracting the shifted series leaves only the first term. This formal identity requires no convergence assumption.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[D=r+r^2+r^3+\cdots\]</div>
 <p>Start with positive powers only because the first check has index one.</p>
@@ -2524,6 +2668,8 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="eq">\[rD=r^2+r^3+\cdots\]</div>
 <p>Multiplication shifts each term up by one degree.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[(1-r)D=r\]</div>
 <p>Subtract the shifted series to cancel every power above one.</p>
@@ -2531,6 +2677,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="step">
 <div class="eq">\[D=\frac r{1-r}\]</div>
 <p>Divide by the factor with constant term one. Its formal power series inverse exists.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Subtract the shifted series to cancel every power above one.</p>
@@ -2548,6 +2695,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[Z(z)=\Lambda(z)[1+S(z)]\]</div>
 <p>Multiply by the locator to clear the denominators of the individual series.</p>
@@ -2557,11 +2705,13 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Each term cancels its own locator factor and keeps every other factor. This lets us isolate a single error.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">Each term cancels its own locator factor and keeps every other factor. This lets us isolate a single error.</p>
 </div>
 <p>Each summand has degree at most \(1+(\nu-1)=\nu\). Thus \(\deg Z\le t\), and the first \(t\) syndromes suffice once \(\Lambda\) is known.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[Z(z)=\Lambda(z)(1+S_1z+\cdots+S_tz^t)\bmod z^{t+1}\]</div>
 <p>Only degrees through the correction capacity are needed. Higher terms disappear under truncation.</p>
@@ -2571,7 +2721,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>The constant terms of both factors are one.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[Z_1=\lambda_1+S_1\]</div>
 <p>The linear term comes from choosing degree one from either factor.</p>
@@ -2579,6 +2731,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[Z_2=\lambda_2+\lambda_1S_1+S_2\]</div>
 <p>For degree two the possible pairs of degrees are two and zero, one and one, or zero and two.</p>
+</div>
 </div>
 <div class="step">
 <div class="eq">\[Z_i=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k\]</div>
@@ -2590,6 +2743,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Here \(\lambda_0=1\) and \(\lambda_i=0\) for \(i\gt\nu\). Evaluate the recovered polynomial at \(\beta_a^{-1}\). The locator vanishes. Every term except \(a\) still contains \(1+\beta_a\beta_a^{-1}\), while the surviving term has \(\beta_a\beta_a^{-1}=1\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[Z(\beta_a^{-1})=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1})\]</div>
 <p>Substituting the inverse location kills every contribution except the matching error.</p>
@@ -2600,11 +2754,13 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 </div>
 </div>
+</div>
 <p>Distinct positions give \(\beta_b\ne\beta_a\) for \(b\ne a\), so the divisor is nonzero. XOR \(E_a\) into byte \(j_a\), check that the corrected syndromes vanish, then read the \(K\) high coefficients. Outside the correction radius another valid word can pass those checks.</p>
 <h4>A numerical check in the v5.1 field</h4>
 <p>Take \(j=1\), \(E=\mathtt{02}\) and \(\alpha=\mathtt{03}\). All byte values below are hexadecimal.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[S_1=\mathtt{06}\]</div>
 <p>Multiply the error byte 02 by the location number 03 in the field.</p>
@@ -2613,12 +2769,14 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[S_2=\mathtt{0A}\]</div>
 <p>Multiply once more by 03 to obtain the second check.</p>
 </div>
+</div>
 <div class="step">
 <div class="eq">\[S_2/S_1=\mathtt{03}\]</div>
 <p>Field division cancels the error magnitude and recovers the location number.</p>
 </div>
 </div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\Lambda(z)=1+\mathtt{03}z\]</div>
 <p>The single location determines a degree-one locator.</p>
@@ -2627,6 +2785,8 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[Z(z)=1+(\mathtt{03}\oplus\mathtt{06})z=1+\mathtt{05}z\]</div>
 <p>XOR the linear locator coefficient with the first syndrome to obtain 05.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathtt{03}^{-1}=\mathtt{F6}\]</div>
 <p>The inverse of 03 in this field is F6, the root at which to evaluate.</p>
@@ -2634,6 +2794,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[Z(\mathtt{F6})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\]</div>
 <p>Multiplying 05 by F6 gives 03. XOR with the constant one recovers the error byte 02.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">The ratio of the syndromes gives the location number 03. Evaluating at its inverse F6 recovers the error byte 02.</p>
@@ -2653,12 +2814,14 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <h5>Definition · Public-key encryption</h5>
 <p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Here \(\bot\) denotes failure.</p>
 <div class="formula-run">
+<div class="math-row">
 <div class="step"><div class="eq">\[\operatorname{KeyGen}()\in\mathcal E\times\mathcal D\]</div>
 <p>Randomized key generation samples a pair \((\mathrm{ek},\mathrm{dk})\).</p></div>
 <div class="step"><div class="eq">\[\operatorname{Encrypt}:\mathcal E\times\mathcal M\times\Theta\to\mathcal X\]</div>
 <p>For a given public key and message, sample fresh coins \(\theta\in\Theta\) to produce \(c\).</p></div>
 <div class="step"><div class="eq">\[\operatorname{Decrypt}:\mathcal D\times\mathcal X\to\mathcal M\cup\{\bot\}\]</div>
 <p>On honestly generated ciphertexts the output must satisfy the <a href="#def-6-2-1">correctness bound</a>.</p></div>
+</div>
 </div>
 <p class="takeaway">On honestly generated ciphertexts the output must satisfy the <a href="#def-6-2-1">correctness bound</a>.</p>
 </div>
@@ -2670,6 +2833,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[(\mathrm{seed}_{\rm dk},\mathrm{seed}_{\rm ek})=\mathsf{I}(\mathrm{seed}_{\rm PKE})\]</div>
 <p>Split the hash output into separate seeds for regenerating private and public material.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[n=17\,669\]</div>
 <p>This is the bit length of each HQC-1 ring element.</p>
@@ -2679,7 +2843,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Each secret has exactly 67 set bits.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s=x+hy\]</div>
 <p>Combine the two sparse secrets with the public multiplier to form the syndrome.</p>
@@ -2691,6 +2857,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[\mathrm{dk}_{\rm PKE}=\mathrm{seed}_{\rm dk}\]</div>
 <p>The private seed lets Bob reproduce the secret needed for decryption.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2724,6 +2891,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p class="statement">For a public-key encryption scheme and a two-stage adversary \(\mathcal A\), the IND-CPA experiment returns one exactly when the guessed bit \(b'\) equals the uniform challenge bit \(b\). The adversary chooses two equal-length messages and retains its state between stages.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\]</div>
 <p>Generate the keys for a fresh challenge.</p>
@@ -2732,6 +2900,8 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[(m_0,m_1)\leftarrow\mathcal A_{\rm choose}(\mathrm{ek})\]</div>
 <p>The adversary picks two messages after seeing the public key.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[b\xleftarrow{\$}\{0,1\}\]</div>
 <p>Choose which message to encrypt with a fair coin.</p>
@@ -2741,7 +2911,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Sample an independent random seed for this encryption.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[c\leftarrow\operatorname{Encrypt}(\mathrm{ek},m_b,\theta)\]</div>
 <p>Encrypt only the selected message.</p>
@@ -2755,6 +2927,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Measure the absolute gap between the probability of a correct guess and one half.</p>
 </div>
 </div>
+</div>
 <p class="takeaway">The adversary chooses the messages before the challenger draws the hidden bit. A correct guess has probability one half by chance alone.</p>
 </div>
 <p>Here \(\mathbb B\) is the byte alphabet. The two stages share state. This game measures success above chance. With equally likely branches this advantage is half the absolute difference of output-one probabilities used in <a href="#def-2-3-3">DSD</a>.</p>
@@ -2765,6 +2938,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Bob multiplies \(u\) by \(y\) and XORs the truncated product into \(v\). Since truncation is linear, we can combine the two masks before taking their prefix.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[w=v+T(uy)\]</div>
 <p>Bob multiplies the first component by his secret and XORs the retained part into the second.</p>
@@ -2775,9 +2949,11 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 </div>
 </div>
+</div>
 <p>Why does that help? The mask in \(v\) contains \(sr_2\). Substitute Bob’s public value \(s=x+hy\), then do the same for \(u\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[sr_2=xr_2+\underbrace{hyr_2}_{\text{in Alice's mask}}\]</div>
 <p>Expand the public syndrome inside Alice’s mask.</p>
@@ -2785,6 +2961,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[uy=r_1y+\underbrace{hr_2y}_{\text{from Bob}}\]</div>
 <p>Expand Bob’s product. Its three-factor term contains exactly the same factors in another order.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2808,6 +2985,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[w=\operatorname{Encode}(m)+\underbrace{T(xr_2+r_1y+e)}_{\text{remaining errors}}\]</div>
 <p>The decoder sees a genuine codeword corrupted by the retained part of the residual error.</p>
@@ -2818,12 +2996,14 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 </div>
 </div>
+</div>
 <p>The remaining errors come from encryption itself, even if the network delivered every bit perfectly. HQC chooses sparse strings so the errors are usually within reach of the decoder.</p>
 <p>To correct them, split \(w\) into 46 blocks of 384 bits. Each <a href="#hadamard">RM decision</a> yields one byte. The <a href="#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
 <h4>Check the cancellation by hand</h4>
 <p>Write the coefficients of \(1,X,X^2\) from left to right. For example, \(1+X\) is \(\mathtt{110}\). Three rotations bring the bits back to the start, so \(X^3=1\). Return to \(n=3\). Let \(T\) be the identity and encode one as \(\mathtt{111}\). The tiny numbers illustrate the algebra.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[h=1+X\]</div>
 <p>The public multiplier adds a word to its once-rotated copy.</p>
@@ -2837,7 +3017,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>The second secret rotates by one position.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[r_1=X^2\]</div>
 <p>Place the first temporary mask in position two.</p>
@@ -2851,7 +3033,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>The additive error flips the middle position.</p>
 </div>
 </div>
+</div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[s=u=\mathtt{111}\]</div>
 <p>The public syndrome and first ciphertext component happen to coincide for these choices.</p>
@@ -2860,6 +3044,8 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[v=\mathtt{010}\]</div>
 <p>The second ciphertext component masks the repeated message.</p>
 </div>
+</div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[uy=\mathtt{111}\]</div>
 <p>Rotating an all-ones word leaves it unchanged.</p>
@@ -2867,6 +3053,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[w=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}\]</div>
 <p>After XOR the received word differs from the repeated one in its middle bit.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2881,6 +3068,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\]</div>
 <p>Count overlaps of two fixed-size supports. Only odd overlaps produce a one after binary reduction.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\]</div>
 <p>Exactly one product bit must be set before the additive bit either preserves or reverses the result.</p>
@@ -2888,6 +3076,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\]</div>
 <p>The first model samples each coordinate independently with this one-bit probability.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Count overlaps of two fixed-size supports. Only odd overlaps produce a one after binary reduction.</p>
@@ -2907,6 +3096,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[t_j=Z_j\bmod 2\]</div>
 <p>Reduce each integer overlap count to its parity.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[e\xleftarrow{\$}R_{\omega_e}\]</div>
 <p>Choose the independent additive mask uniformly at its exact weight.</p>
@@ -2914,6 +3104,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[e'=t_1+t_2+e\]</div>
 <p>XOR the two product vectors with that mask to get the modeled error.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates.</p>
@@ -2925,6 +3116,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p class="statement">A public-key encryption scheme is \(\delta\)-correct if the expected maximum decryption failure probability over messages is at most \(\delta\). Write \(c_\theta=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\), with \(\theta\) sampled according to the encryption algorithm.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[f_{ek,dk}(m)=\Pr_{\theta}[\operatorname{Decrypt}(\mathrm{dk},c_\theta)\ne m]\]</div>
 <p>Hold the key pair and message fixed. Measure how often fresh encryption randomness leads to a wrong decryption.</p>
@@ -2932,6 +3124,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[\mathbb E_{(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()}\left[\max_{m\in\mathcal M} f_{ek,dk}(m)\right]\le\delta\]</div>
 <p>Take the worst message for each key pair and then average over keys. The resulting probability must stay below the stated bound.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Take the worst message for each key pair and then average over keys. The resulting probability must stay below the stated bound.</p>
@@ -2963,10 +3156,12 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="formula-run">
 <div class="step"><div class="eq">\[(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\]</div>
 <p>The randomized algorithm samples a pair in \(\mathcal E\times\mathcal D\).</p></div>
+<div class="math-row">
 <div class="step"><div class="eq">\[\operatorname{Encaps}:\mathcal E\to\mathcal P(\mathcal K\times\mathcal X)\]</div>
 <p>Given the public key, sample a shared key \(K_{\rm ss}\) and a ciphertext \(c\) jointly.</p></div>
 <div class="step"><div class="eq">\[\operatorname{Decaps}:\mathcal D\times\mathcal X\to\mathcal K\]</div>
 <p>HQC uses implicit rejection, so decapsulation always returns a key. For an honest ciphertext, this must agree with the sender’s key up to the <a href="#def-6-2-2">correctness bound</a>.</p></div>
+</div>
 </div>
 <p class="takeaway">HQC uses implicit rejection, so decapsulation always returns a key. For an honest ciphertext, this must agree with the sender’s key up to the <a href="#def-6-2-2">correctness bound</a>.</p>
 </div>
@@ -2977,6 +3172,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Draw a 32-byte seed \(D\). Feed \(D\parallel L_m\) to SHAKE256 with \(L_m\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. The next \(L_m\) bytes provide a secret fallback value \(\sigma\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\]</div>
 <p>Expand the master seed with the message length. The first 32 bytes seed encryption key generation and the remaining bytes supply the fallback secret.</p>
@@ -2984,6 +3180,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[(\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\]</div>
 <p>Regenerate the public key and the private encryption seed from the first portion.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2997,6 +3194,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="eq">\[(K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\]</div>
 <p>Bind the candidate key and encryption coins to the encoded public key’s hash, the message and the salt.</p>
 </div>
+<div class="math-row">
 <div class="step">
 <div class="eq">\[c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\]</div>
 <p>Use the derived coins so that Bob can reproduce the exact encryption.</p>
@@ -3004,6 +3202,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[c=(c_{\rm PKE},\mathrm{salt})\]</div>
 <p>Append the salt so the receiver can repeat the derivation.</p>
+</div>
 </div>
 </div>
 </div>
@@ -3036,6 +3235,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 </div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[c'=(c'_{\rm PKE},\mathrm{salt})\]</div>
 <p>Attach the same salt for a comparison with the full received ciphertext.</p>
@@ -3043,6 +3243,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <div class="step">
 <div class="eq">\[\overline{K}_{\rm ss}=\mathsf{J}(\mathsf{H}(\mathrm{ek})\parallel\sigma\parallel c)\]</div>
 <p>Derive a fallback from the secret fallback value, the public-key hash and the received ciphertext.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Derive a fallback from the secret fallback value, the public-key hash and the received ciphertext.</p>
@@ -3059,6 +3260,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <p class="statement">A KEM is \(\delta\)-correct if the probability of disagreement between encapsulation and decapsulation is at most \(\delta\) over the following honest experiment.</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\]</div>
 <p>Sample an honest key pair.</p>
@@ -3073,6 +3275,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 </div>
 </div>
 </div>
+</div>
 <p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>
 </div>
 <aside><b>What if a changed bit gets corrected?</b> Even if a flip in \(v\) leaves Bob with the original \(m\), re-encryption recreates Alice’s original \(v\). The received ciphertext differs, so the comparison fails. Error correction recovers a candidate message. Re-encryption checks whether that message explains the received ciphertext.</aside>
@@ -3081,6 +3284,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <p class="statement">For a KEM and adversary \(\mathcal A\), the IND-CCA2 experiment returns one exactly when \(\mathcal A\) correctly identifies whether the challenge key is real or uniform. Decapsulation queries may depend on previous answers and must exclude the challenge ciphertext \(c^\star\).</p>
 <div class="derivation">
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\]</div>
 <p>Generate the public and private keys for this trial.</p>
@@ -3089,12 +3293,14 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <div class="eq">\[b\xleftarrow{\$}\{0,1\}\]</div>
 <p>Choose the real or random branch with equal probability.</p>
 </div>
+</div>
 <div class="step">
 <div class="eq">\[(K_{\rm ss,0},c^\star)\leftarrow\operatorname{Encaps}(\mathrm{ek})\]</div>
 <p>Produce a genuine encapsulation. Its ciphertext is used in either branch.</p>
 </div>
 </div>
 <div class="formula-run">
+<div class="math-row">
 <div class="step">
 <div class="eq">\[K_{\rm ss,1}\xleftarrow{\$}\mathbb B^{|K_{\rm ss}|}\]</div>
 <p>Sample a second key independently from all byte strings of the same length.</p>
@@ -3106,6 +3312,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <div class="step">
 <div class="eq">\[\mathrm{Adv}_{\rm KEM}^{\rm IND\text{-}CCA2}=\left|\Pr[b'=b]-\tfrac12\right|\]</div>
 <p>A random guess wins half the time. The absolute difference from that baseline measures distinguishing advantage.</p>
+</div>
 </div>
 </div>
 <p class="takeaway">Both branches use a genuine ciphertext. Only the key changes, and the adversary may query decapsulation on any other ciphertext.</p>
