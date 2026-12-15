@@ -834,7 +834,7 @@ code {white-space:nowrap}
 <b>Notebook index · six sheets</b>
 
 <ol>
-<li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes and distance</a></li>
+<li><a href="#ring">Cyclic products</a> → <a href="#syndrome">linear codes</a> · <a href="#hamming-weight">Hamming weight</a> · <a href="#hamming-distance">Hamming distance</a></li>
 <li><a href="#qc">Block matrices</a> → <a href="#search">search and decision</a></li>
 <li><a href="#parity">Parity constraints</a> → <a href="#toom">Toom–Cook multiplication</a></li>
 <li><a href="#rs">Concatenation</a> → <a href="#division">byte division</a> → <a href="#roots">RS roots</a></li>
@@ -846,32 +846,44 @@ code {white-space:nowrap}
 <h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3>
 <p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
 <p>Agree that zero becomes \(\mathtt{000}\) and one becomes \(\mathtt{111}\). These two valid patterns are called <b>codewords</b>. Now suppose you receive \(\mathtt{101}\).</p>
+<p id="spec-notation">Let \(N\ge 1\) be an integer and \(q\) a prime power. A word of length \(N\) over the finite field \(\mathbb F_q\) is a tuple \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\). Write \(I_N=\{0,\ldots,N-1\}\) for its coordinate indices and \(|S|\) for the number of elements of a finite set \(S\). We use \(q=2\) for bits and \(q=256\) for Reed–Solomon symbols.</p>
+<div class="formal-definition" id="hamming-weight">
+<h5>Definition · Hamming weight</h5>
+<p class="statement">For every \(a\in\mathbb F_q^N\), the support of \(a\) is the set of indices of its nonzero coordinates. The Hamming weight of \(a\) is the cardinality of this support.</p>
+<div class="step"><div class="eq">\[\operatorname{supp}(a):=\{i\in I_N:a_i\ne 0\}\]</div>
+<p>For \(\mathtt{101}\), the support is \(\{0,2\}\), using zero-based indexing.</p></div>
+<div class="step"><div class="eq">\[\operatorname{wt}:\mathbb F_q^N\to\{0,\ldots,N\}\]</div>
+<p>The output is an integer. Only the zero word has weight zero.</p></div>
+<div class="step"><div class="eq">\[\operatorname{wt}(a):=|\operatorname{supp}(a)|\]</div>
+<p>Thus \(\operatorname{wt}(\mathtt{101})=2\). Each nonzero symbol counts once, regardless of its value.</p></div>
+</div>
+<div class="formal-definition" id="hamming-distance">
+<h5>Definition · Hamming distance</h5>
+<p class="statement">For any two words \(a,b\in\mathbb F_q^N\) of the same length, their Hamming distance is the number of coordinate indices at which their symbols differ.</p>
+<div class="step"><div class="eq">\[d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\]</div>
+<p>The inputs are two words over the same alphabet. They need not be codewords.</p></div>
+<div class="step"><div class="eq">\[d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\]</div>
+<p>The words \(\mathtt{101}\) and \(\mathtt{111}\) differ only at index \(1\), so their distance is one.</p></div>
+<div class="step"><div class="eq">\[d_H(a,b)=\operatorname{wt}(a-b)\]</div>
+<p>For each \(i\), the difference \(a_i-b_i\) is nonzero exactly when \(a_i\ne b_i\). In particular, \(d_H(a,0)=\operatorname{wt}(a)\).</p></div>
+<div class="step"><div class="eq">\[d_H(a,b)=\operatorname{wt}(a\oplus b)\quad(q=2)\]</div>
+<p>For bits, subtraction is XOR. Here \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\), a word of weight one.</p></div>
+</div>
+<p><b>Counting symbols and counting bits.</b> The bytes \(\mathtt{00}\) and \(\mathtt{FF}\) differ in one coordinate as words in \(\mathbb F_{256}^1\), but in eight coordinates as words in \(\mathbb F_2^8\). This distinction matters when the outer decoder counts incorrect bytes.</p>
 <table class="word-table"><caption>Which codeword is closer to \(\mathtt{101}\)?</caption>
 <thead><tr><th>Codeword</th><th>Where it differs</th><th>Distance</th></tr></thead>
 <tbody><tr><td>\(\mathtt{111}\)</td><td>Middle bit</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>First and last bits</td><td>2</td></tr></tbody></table>
 <p>The nearest codeword is \(\mathtt{111}\), so you decode the message as one.</p>
-<div class="formal-definition" id="spec-notation">
-<h5>Hamming weight and distance · §2.1</h5>
-<div class="derivation">
-<div class="step">
-<div class="eq">\[\operatorname{wt}(a)=\#\{i: a_i\ne0\}\]</div>
-<p>Count nonzero coordinates. In a binary word these are exactly the ones.</p>
-</div>
-<div class="step">
-<div class="eq">\[d_H(a,b)=\#\{i:a_i\ne b_i\}\]</div>
-<p>Count positions where the words differ. Their values elsewhere do not affect distance.</p>
-</div>
-<div class="step">
-<div class="eq">\[d_H(a,b)=\operatorname{wt}(a+b)\]</div>
-<p>XOR puts a one at each disagreement, so its weight gives the same count.</p>
-</div>
-</div>
-<p>For binary words \(a,b\in\mathbb F_2^N\), weight counts occupied positions; Hamming distance counts positions where two words disagree. XOR turns disagreement into a one. For example, \(\mathtt{101}+\mathtt{111}=\mathtt{010}\), whose weight is one; the distance to \(\mathtt{000}\) is two.</p>
-</div>
 <aside><b>Notation.</b> A linear code \(\mathcal C\) has length \(N\), dimension \(K\), minimum distance \(d\) and correction radius \(t\). Vectors are rows. The syndrome is \(s\), so the check equation is \(s^\top=Hr^\top\). Write \(\operatorname{wt}\) for Hamming weight and \(\omega\) for a prescribed weight. A quasi-cyclic word has \(B\) blocks of \(n\) bits. A prefix keeps \(L\) bits and drops \(\ell=n-L\).</aside>
 <h4>Add with XOR</h4>
-<p>Compare two bits. If they differ, write one. If they agree, write zero. We use \(+\) for this operation, called XOR, and apply it one position at a time.</p>
+<div class="formal-definition" id="binary-xor">
+<h5>Definition · Binary addition (XOR)</h5>
+<p class="statement">For \(a,b\in\mathbb F_2^N\), their sum \(a+b=a\oplus b\) is the unique word satisfying the following rule at every \(i\in I_N\).</p>
+<div class="step"><div class="eq">\[(a\oplus b)_i:=(a_i+b_i)\bmod 2\]</div>
+<p>Equal input bits give zero. Unequal input bits give one.</p></div>
+</div>
+
 <div class="derivation">
 <div class="step">
 <div class="eq">\[\mathtt{111}+\mathtt{010}=\mathtt{101}\]</div>
@@ -885,9 +897,15 @@ code {white-space:nowrap}
 <p>Adding the same mask twice removes it. In particular, \(1+1=0\), so addition and subtraction are identical.</p>
 <h4>Encode a message, then check a word</h4>
 
+<div class="formal-definition" id="code">
+<h5>Definition · Code and codeword</h5>
+<p class="statement">A code of length \(N\) over \(\mathbb F_q\) is a nonempty subset \(\mathcal C\subseteq\mathbb F_q^N\). A word \(c\) is a codeword of \(\mathcal C\) if and only if \(c\in\mathcal C\). The code is linear if it is a vector subspace over \(\mathbb F_q\).</p>
+<div class="step"><div class="eq">\[\mathcal C=\{\mathtt{000},\mathtt{111}\}\]</div>
+<p>In this binary repetition code, \(\mathtt{101}\) is a word outside \(\mathcal C\).</p></div>
+</div>
 <div class="formal-definition" id="def-2-2-1">
 <h5>Definition 2.2.1 · Linear code and codeword</h5>
-<p class="statement">An \([N,K]\) binary linear code is a subspace \(\mathcal C\) of \(\mathbb F_2^N\) of dimension \(K\). Its elements are called <em>codewords</em>.</p>
+<p class="statement">Let \(K\) be an integer with \(0\le K\le N\). An \([N,K]\) binary linear code is a subspace \(\mathcal C\) of \(\mathbb F_2^N\) of dimension \(K\). Its elements are called <em>codewords</em>.</p>
 <div class="step">
 <div class="eq">\[\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\]</div>
 <p>The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words.</p>
@@ -915,6 +933,12 @@ code {white-space:nowrap}
 </div>
 </div>
 
+<div class="formal-definition" id="dual-code">
+<h5>Definition · Dual code</h5>
+<p class="statement">For a linear code \(\mathcal C\le\mathbb F_q^N\), the dual \(\mathcal C^\perp\) is the set of all \(z\in\mathbb F_q^N\) orthogonal to every \(c\in\mathcal C\) under the following bilinear form.</p>
+<div class="step"><div class="eq">\[\langle c,z\rangle:=\sum_{i\in I_N}c_i z_i\]</div>
+<p>The sum is in \(\mathbb F_q\). Orthogonality means \(\langle c,z\rangle=0\).</p></div>
+</div>
 <div class="formal-definition" id="def-2-2-3">
 <h5>Definition 2.2.3 · Parity-check matrix</h5>
 <p class="statement">For an \([N,K]\) code \(\mathcal C\), a parity-check matrix is a matrix \(H\in\mathbb F_2^{(N-K)\times N}\) whose rows form a basis of \(\mathcal C^\perp\). Equivalently, \(\mathcal C=\{r\in\mathbb F_2^N:Hr^\top=0\}\).</p>
@@ -1019,21 +1043,27 @@ code {white-space:nowrap}
 <h4>When is the answer unique?</h4>
 <div class="formal-definition" id="def-2-2-5">
 <h5>Definition 2.2.5 · Minimum distance</h5>
-<p class="statement">For a code \(\mathcal C\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
+<p class="statement">For a code \(\mathcal C\subseteq\mathbb F_q^N\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
 <div class="derivation">
 <div class="step">
-<div class="eq">\[d=\min_{\substack{u,v\in\mathcal C\\u\ne v}}\operatorname{wt}(u+v)\]</div>
+<div class="eq">\[d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\]</div>
 <p>Minimize the number of differing bits over distinct codewords.</p>
 </div>
 <div class="step">
-<div class="eq">\[d=\min_{0\ne c\in\mathcal C}\operatorname{wt}(c)\]</div>
-<p>Closure under addition lets us compare every nonzero codeword with zero instead.</p>
+<div class="eq">\[d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\]</div>
+<p>For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\).</p>
 </div>
 <div class="step">
 <div class="eq">\[t=\left\lfloor\frac{d-1}{2}\right\rfloor\]</div>
 <p>The largest integer radius strictly below half the distance guarantees a unique answer.</p>
 </div>
 </div>
+</div>
+<div class="formal-definition" id="unique-radius">
+<h5>Definition · Unique decoding radius</h5>
+<p class="statement">For \(c\in\mathbb F_q^N\) and integer \(0\le j\le N\), the closed Hamming ball of radius \(j\) about \(c\) consists of all words at distance at most \(j\). The unique decoding radius \(t\) of a code with at least two words is the largest such \(j\) for which the balls about distinct codewords are pairwise disjoint.</p>
+<div class="step"><div class="eq">\[\mathcal B_j(c):=\{r\in\mathbb F_q^N:d_H(r,c)\le j\}\]</div>
+<p>A received word in exactly one such ball determines a unique candidate codeword.</p></div>
 </div>
 <p>Why the floor and the minus one? By the triangle inequality, if distinct codewords \(c,c'\) were both within \(t\) of a received word \(r\), then</p>
 <div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
@@ -1047,6 +1077,9 @@ code {white-space:nowrap}
 <h4>Multiply with rotations and XOR</h4>
 <p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
 <p>HQC works with long binary vectors. To multiply them, read the entries as polynomial coefficients starting at degree zero. The polynomial variable \(X\) records the position of a bit.</p>
+<div class="formal-definition" id="cyclic-ring">
+<h5>Definition · Binary cyclic ring</h5>
+<p class="statement">Fix an integer \(n\ge1\). The ring \(R\) consists of equivalence classes of binary polynomials, with \(f\sim g\) if and only if \(X^n-1\) divides \(f-g\). Addition and multiplication are induced by polynomial addition and multiplication modulo \(X^n-1\).</p>
 <div class="derivation">
 <div class="step">
 <div class="eq">\[R=\mathbb F_2[X]/(X^n-1)\]</div>
@@ -1054,12 +1087,19 @@ code {white-space:nowrap}
 </div>
 <div class="step">
 <div class="eq">\[u(X)=\sum_{i=0}^{n-1}u_i X^i\]</div>
-<p>Read bit i as the coefficient of the power with exponent i.</p>
+<p>Read bit \(i\) as the coefficient of \(X^i\).</p>
 </div>
 <div class="step">
 <div class="eq">\[X^n=1\]</div>
 <p>This relation wraps every exponent back into the range from zero to n minus one.</p>
 </div>
+</div>
+</div>
+<div class="formal-definition" id="cyclic-shift">
+<h5>Definition · Cyclic shift</h5>
+<p class="statement">The one-step right shift \(\rho:\mathbb F_2^n\to\mathbb F_2^n\) is the permutation specified for every \(u\in\mathbb F_2^n\) and \(i\in I_n\) by</p>
+<div class="step"><div class="eq">\[\rho(u)_i:=u_{(i-1)\bmod n}\]</div>
+<p>In the coefficient representation, \(\rho(u)\) corresponds to \(Xu(X)\) in \(R\).</p></div>
 </div>
 <p>For instance, \(\mathtt{101}\) represents \(1+X^2\). Multiplication by \(X\) shifts every coefficient one place to the right and wraps the last one to the front. For \(n=3\), call this rotation \(\rho\).</p>
 <div class="derivation">
@@ -1077,11 +1117,15 @@ code {white-space:nowrap}
 </div>
 </div>
 <h4>From polynomial coefficients to a matrix</h4>
+<div class="formal-definition" id="convolution">
+<h5>Definition · Cyclic convolution</h5>
+<p class="statement">For \(u,v\in\mathbb F_2^n\), the cyclic convolution \(w=uv\) is the unique word in \(\mathbb F_2^n\) satisfying the following identity for every \(k\in I_n\). The sum is in \(\mathbb F_2\).</p>
 <p>For \(w=uv\), collect all pairs with \(i+j\equiv k\pmod n\). This gives cyclic convolution.</p>
 <div class="eq">
 \[\begin{aligned}
 w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 \end{aligned}\]
+</div>
 </div>
 <p>Take \(u=u_0+u_1X+u_2X^2\) and similarly for \(v\). Replace \(X^3\) by \(1\) and \(X^4\) by \(X\). All three output coefficients follow.</p>
 <div class="derivation">
@@ -1098,7 +1142,13 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>The three pairs with total degree two supply the final bit.</p>
 </div>
 </div>
-<p>Put \(v\) in the first column and rotate it down once for each new column. Reading across a row gives exactly one coefficient above.</p>
+<div class="formal-definition" id="circulant">
+<h5>Definition · Circulant matrix</h5>
+<p class="statement">The map \(\operatorname{rot}:\mathbb F_2^n\to\mathbb F_2^{n\times n}\) assigns to each \(v\) the unique matrix with the following entries for all \(i,j\in I_n\).</p>
+<div class="step"><div class="eq">\[[\operatorname{rot}(v)]_{ij}:=v_{(i-j)\bmod n}\]</div>
+<p>Column \(j\) is the transpose of \(\rho^j(v)\). For \(n=3\), this gives the following matrix.</p></div>
+</div>
+
 <div class="derivation">
 <div class="step">
 <div class="eq">\[\operatorname{rot}(v)=\begin{bmatrix}v_0&amp;v_2&amp;v_1\\v_1&amp;v_0&amp;v_2\\v_2&amp;v_1&amp;v_0\end{bmatrix}\]</div>
@@ -1118,29 +1168,36 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 </div>
 </div>
 <p>Commutativity lets us swap the two factors. One \(n\)-bit column determines an \(n\times n\) matrix. A multiplier of weight \(\omega\) selects exactly \(\omega\) rotated copies to XOR.</p>
-<p>A bit string with very few ones is called <b>sparse</b>. Its weight tells us how many rotations contribute to the product. HQC uses this property when generating secrets and encryption randomness.</p>
+<div class="formal-definition" id="sparse">
+<h5>Definition · Sparse word</h5>
+<p class="statement">Given \(0\le j\le n\), a word \(u\in\mathbb F_2^n\) is \(j\)-sparse if \(\operatorname{wt}(u)\le j\). Membership in \(R_j\) requires equality. In a cyclic product the weight counts how many shifted copies are selected.</p>
+</div>
+
 <h4>Storage, weight and truncation</h4>
 <p>Index zero is the least significant bit when packed. The coefficient string \(\mathtt{001}\) represents \(X^2\) and packs as the integer \(4\). Ordinary integer multiplication would introduce carries.</p>
-<div class="derivation">
-<div class="step">
-<div class="eq">\[\operatorname{pack}(u)=\sum_{i=0}^{n-1}u_i2^i\]</div>
-<p>Packing uses integer powers of two. Coordinate zero contributes one when set.</p>
+<div class="formal-definition" id="pack">
+<h5>Definition · Bit packing</h5>
+<p class="statement">For \(n\ge1\), the little-endian packing map \(\operatorname{pack}:\mathbb F_2^n\to\{0,\ldots,2^n-1\}\) is defined using ordinary integer arithmetic.</p>
+<div class="step"><div class="eq">\[\operatorname{pack}(u):=\sum_{i=0}^{n-1}u_i2^i\]</div>
+<p>Coordinate \(i\) has place value \(2^i\).</p></div>
 </div>
-<div class="step">
-<div class="eq">\[R_\omega=\{u\in R\mid\operatorname{wt}(u)=\omega\}\]</div>
-<p>The weight class contains every length-\(n\) word with exactly the prescribed number of ones.</p>
+<div class="formal-definition" id="fixed-weight">
+<h5>Definition · Fixed-weight words</h5>
+<p class="statement">For an integer \(0\le\omega\le n\), the weight class \(R_\omega\) consists of the elements of \(R\) whose unique degree-below-\(n\) representatives have exactly \(\omega\) nonzero coefficients.</p>
+<div class="step"><div class="eq">\[R_\omega:=\{u\in R:\operatorname{wt}(u)=\omega\}\]</div>
+<p>For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace.</p></div>
+<div class="step"><div class="eq">\[|R_\omega|=\binom n\omega\]</div>
+<p>Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p></div>
 </div>
-<div class="step">
-<div class="eq">\[|R_\omega|=\binom n\omega\]</div>
-<p>Choosing the occupied positions uniquely specifies a word.</p>
+<div class="formal-definition" id="prefix">
+<h5>Definition · Prefix projection</h5>
+<p class="statement">For an integer \(0\le L\le n\), the linear map \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) is defined for every \(u\) by</p>
+<div class="step"><div class="eq">\[T_L(u):=(u_i)_{0\le i&lt;L}\]</div>
+<p>The endpoint \(L\) is excluded. Thus \(T_0\) returns the empty word and \(T_n\) is the identity.</p></div>
 </div>
-<div class="step">
-<div class="eq">\[T_L(u)=(u_0,\ldots,u_{L-1})\]</div>
-<p>Prefix projection retains indices zero through \(L-1\) in order.</p>
-</div>
-</div>
-<p>Formally \(R_\omega\subset R\) is the set of coefficient vectors with exactly \(\omega\) ones, for integer \(0\le\omega\le n\). It is not generally a subspace or a subring. A support is the set of nonzero indices; selecting it uniformly among the \(\binom n\omega\) possibilities samples uniformly from \(R_\omega\). For \(n=3,\omega=1\), the set is \(\{1,X,X^2\}\), or \(\{\mathtt{100},\mathtt{010},\mathtt{001}\}\). HQC samples fixed-weight secrets and masks from these sets.</p>
-<p><b>Prefix and truncation.</b> For \(0\le L\le n\), define the linear projection \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) by taking the first \(L\) coordinates. It keeps coefficients of degrees zero through \(L-1\); it is not multiplication in the quotient ring. HQC v5.1 counts the discarded bits instead: for \(0\le\ell\le n\), \(\operatorname{Truncate}:\mathbb F_2^n\times\{0,\ldots,n\}\to\bigcup_{j=0}^n\mathbb F_2^j\) takes a vector and a discard count.</p>
+<div class="formal-definition" id="spec-truncate">
+<h5>Definition · Truncation</h5>
+<p class="statement">For each integer \(0\le\ell\le n\), the map \(\operatorname{Truncate}(\cdot,\ell):\mathbb F_2^n\to\mathbb F_2^{n-\ell}\) deletes the last \(\ell\) coordinates. For a packed input and \(8\mid(n-\ell)\), its output is the first \((n-\ell)/8\) bytes.</p>
 <div class="derivation">
 <div class="step">
 <div class="eq">\[\operatorname{Truncate}(u,\ell)=T_{n-\ell}(u)\]</div>
@@ -1155,23 +1212,8 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>Read the first three bits in their original order.</p>
 </div>
 </div>
+</div>
 <p>Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
-<div class="formal-definition" id="spec-truncate">
-<h5>Truncate · §3.2</h5>
-<p>For the byte-aligned output lengths in HQC, the algorithm takes a packed vector of \(\lceil n/8\rceil\) bytes and returns its first \((n-\ell)/8\) bytes.</p><div class="derivation">
-<div class="step">
-<div class="eq">\[\operatorname{Truncate}(v,\ell)
-=v[0:(n-\ell)/8]\quad\text{(bytes)}\]</div>
-<p>For a byte-aligned prefix, divide its bit length by eight to obtain the exclusive byte endpoint.</p>
-</div>
-<div class="step">
-<div class="eq">\[\operatorname{Truncate}(v,\ell)
-=(v_0,\ldots,v_{n-\ell-1})\]</div>
-<p>At bit level the final retained index is one less than the retained length.</p>
-</div>
-</div><p>The second equation is the bit-vector interpretation. Keep \(n-\ell\) coefficients; discard \(\ell\).</p>
-</div>
-
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="toom">Toom–Cook multiplication</h3>
 <p>How can we compute the same product with fewer block multiplications? Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
@@ -1410,7 +1452,11 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 
 <p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
 <h4>Search and decision</h4>
-<p>A random experiment defines a distribution by specifying how to sample its output. Write \(x\xleftarrow{\$}S\) for a uniform draw from a finite set \(S\), so every element has probability \(1/|S|\).</p>
+<div class="formal-definition" id="uniform-law">
+<h5>Definition · Uniform distribution</h5>
+<p class="statement">For a finite nonempty set \(S\), the uniform law \(\mathsf U(S)\) is the unique probability distribution on \(S\) assigning mass \(1/|S|\) to every element. The notation \(x\xleftarrow{\$}S\) means \(x\sim\mathsf U(S)\).</p>
+</div>
+
 <div class="formal-definition" id="def-2-3-1">
 <h5>Definition 2.3.1 · SD distribution</h5>
 <p class="statement">For \(0&lt;K&lt;N\) and \(0\le\omega\le N\), \(\mathsf{SD}(N,K,\omega)\) is the distribution of \((H,s)\) obtained by sampling \(H\) and \(e\) independently and uniformly as follows.</p><div class="derivation">
@@ -1473,7 +1519,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <tbody><tr><td>Structured</td><td>Uniform</td><td>\(s^\top=He^\top\)</td></tr>
 <tr><td>Random</td><td>Uniform</td><td>Uniform \(N-K\) bits, independent of \(H\)</td></tr></tbody></table>
 <p>For multiple samples one can hold \(H\) fixed, draw a fresh error for each column of \(E\) and compare \(S=HE\) with equally many independent uniform syndrome columns. This is a separate question from the single-sample assumption.</p>
-<h4>What changes for a quasi-cyclic matrix?</h4>
+<p>For all QC experiments below let \(B\ge2\), \(n\ge1\) and \(0\le\omega\le n\) be integers. The set \(R_\omega^B\) is the Cartesian product of \(B\) copies of \(R_\omega\).</p><h4>What changes for a quasi-cyclic matrix?</h4>
 <div class="formal-definition" id="def-2-3-4">
 <h5>Definition 2.3.4 · B-QCSD distribution</h5>
 <p class="statement">Let \(\mathcal H_B\) be the family of check matrices in Definition 2.2.7. The distribution \(B\text{-}\mathsf{QCSD}(n,\omega)\) outputs \((H,s)\) with \(H\) uniform in \(\mathcal H_B\), \(x\) independently uniform in \(R_\omega^B\) and \(s^\top=Hx^\top\).</p><div class="derivation">
@@ -1531,6 +1577,10 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 </div>
 </div>
 <h4 id="parity">Why the random comparison must match parity</h4>
+<div class="formal-definition" id="bit-parity">
+<h5>Definition · Parity</h5>
+<p class="statement">The parity map \(\operatorname{par}:R\to\mathbb F_2\) sends \(u\) to \(u(1)\). This evaluation is independent of the representative because \(1^n-1=0\).</p>
+</div>
 <p>Evaluating a binary polynomial at one XORs all its coefficients. Each of \(x,y\) has weight \(\omega\). Put \(b=h(1)\).</p>
 <div class="derivation">
 <div class="step">
@@ -1576,8 +1626,8 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>For \(b=0\) the result is \(\omega\bmod 2\). For \(b=1\) the two contributions cancel even when \(\omega\) is odd.</p>
 <h4>Which matrices have the required parity?</h4>
 <div class="formal-definition" id="spec-parity-spaces">
-<h5>Parity-restricted spaces · §2.3</h5>
-<p>For \(b,b_1,b_2\in\{0,1\}\), define the vector and systematic matrix families using the source notation:</p><div class="derivation">
+<h5>Definition · Parity-restricted spaces</h5>
+<p class="statement">For \(b,b_1,b_2\in\{0,1\}\), the following sets consist respectively of length-\(n\) words, two-block check matrices and three-block check matrices satisfying the indicated parity constraints.</p><div class="derivation">
 <div class="step">
 <div class="eq">\[\mathbb F_{2,b}^{n}
 =\{h\in\mathbb F_2^n:h(1)=b\}\]</div>
@@ -1923,7 +1973,7 @@ T_{n-\ell}(s_2)))\]</div>
 <p>Follow the byte \(\mathtt{03}\) from the long division. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
-<p class="statement">For \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
+<p class="statement">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
 <div class="derivation">
 <div class="step">
 <div class="eq">\[\mathrm{RM}(r,m):\quad n_3=2^m\]</div>
@@ -2011,6 +2061,12 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · tie</td></tr>
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
 <p>There are 128 possible slopes \(a\) and two constants \(b\). A direct decoder could compare the received bits with all 256 candidate tables. The Walsh–Hadamard transform gives both distances for each slope from one signed score.</p>
+<div class="formal-definition" id="walsh">
+<h5>Definition · Walsh–Hadamard transform</h5>
+<p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by</p>
+<div class="step"><div class="eq">\[\widehat F(a):=\sum_{z\in\mathbb F_2^m}F(z)(-1)^{a\cdot z}\]</div>
+<p>The exponent is the binary dot product. The outer sum is over real numbers. HQC uses \(m=7\).</p></div>
+</div>
 <h4>Keep the strength of each vote</h4>
 <p>Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. Let \(\mu\) be the copy multiplicity and \(L_{\rm RM}=128\mu\) the received block length. The symbol \(\ell\) remains reserved for truncation.</p>
 <div class="derivation">
@@ -2178,7 +2234,11 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 </div>
 <h4>Why the locator uses inverse roots</h4>
-<p>For multiple errors, use \(\Lambda\) for the notebook’s locator \(\sigma\), reserving \(\sigma\) for the KEM fallback secret. The constant term is one. At \(z=\beta_a^{-1}\) one factor becomes \(1+1=0\).</p>
+<div class="formal-definition" id="error-locator">
+<h5>Definition · Error locator polynomial</h5>
+<p class="statement">For \(\nu\) distinct error positions \(j_a\), set \(\beta_a=\alpha^{j_a}\) for \(1\le a\le\nu\). The locator \(\Lambda\in\mathbb F_q[z]\) is the degree-\(\nu\) polynomial with constant term one and roots \(\beta_a^{-1}\). If \(\nu=0\), the empty product is one.</p>
+</div>
+
 <div class="derivation">
 <div class="step">
 <div class="eq">\[\Lambda(z)=\prod_{a=1}^{\nu}(1+\beta_a z)\]</div>
@@ -2257,7 +2317,11 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 \end{aligned}\]
 </div>
-<p>Multiply by \(\Lambda\) to cancel each matching denominator. The extra one inside the brackets sets the constant term of \(Z\) to one and contributes nothing at a locator root.</p>
+<div class="formal-definition" id="error-evaluator">
+<h5>Definition · Error evaluator polynomial</h5>
+<p class="statement">With the syndrome convention \(S(z)=\sum_{i\ge1}S_i z^i\), define \(Z(z):=\Lambda(z)(1+S(z))\) in \(\mathbb F_q[[z]]\). The expansion below shows that \(Z\) is a polynomial of degree at most \(\nu\).</p>
+</div>
+
 <div class="derivation">
 <div class="step">
 <div class="eq">\[Z(z)=\Lambda(z)[1+S(z)]\]</div>
@@ -2345,7 +2409,17 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>Inside HQC is a public-key encryption algorithm. We’ll follow the short random message \(m\) through that algorithm first, then see how both people turn it into a shared key.</p>
 <p>First follow the public-key encryption (PKE) primitive. We use HQC-1 throughout the example. <a href="#parameters">Compare all three parameter sets</a> below.</p>
 <h3 id="pke">Bob generates the keys</h3>
-<p>A public-key encryption scheme has three algorithms. Key generation produces a public encryption key \(\mathrm{ek}\) and a secret decryption key \(\mathrm{dk}\). Encryption combines \(\mathrm{ek}\), a message and fresh randomness into a ciphertext. Decryption uses \(\mathrm{dk}\) to recover a message or report failure \(\bot\).</p><p>A seed is a short value that lets us regenerate a longer sequence of bits. Bob uses one seed for the public string and keeps a separate seed private so he can reproduce his secrets.</p>
+<div class="formal-definition" id="pke-definition">
+<h5>Definition · Public-key encryption</h5>
+<p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Here \(\bot\) denotes failure.</p>
+<div class="step"><div class="eq">\[\operatorname{KeyGen}()\in\mathcal E\times\mathcal D\]</div>
+<p>Randomized key generation samples a pair \((\mathrm{ek},\mathrm{dk})\).</p></div>
+<div class="step"><div class="eq">\[\operatorname{Encrypt}:\mathcal E\times\mathcal M\times\Theta\to\mathcal X\]</div>
+<p>For a given public key and message, sample fresh coins \(\theta\in\Theta\) to produce \(c\).</p></div>
+<div class="step"><div class="eq">\[\operatorname{Decrypt}:\mathcal D\times\mathcal X\to\mathcal M\cup\{\bot\}\]</div>
+<p>On honestly generated ciphertexts the output must satisfy the <a href="#def-6-2-1">correctness bound</a>.</p></div>
+</div>
+<p>A seed is a short value that lets us regenerate a longer sequence of bits. Bob uses one seed for the public string and keeps a separate seed private so he can reproduce his secrets.</p>
 <p><b>Input</b> · A PKE seed. Hash it with \(\mathsf{I}\) and split the result into a private seed and a public seed. Expand the private seed to sample \(y\) then \(x\), each with exactly \(\omega\) ones. Expand the public seed to get a uniform \(n\)-bit vector \(h\).</p>
 <div class="derivation">
 <div class="step">
@@ -2600,7 +2674,17 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </tbody></table></details>
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="kem">Encapsulate a shared key</h3>
-<p>Write \(K_{\rm ss}\) for the shared secret. A KEM has three algorithms. Key generation returns \((\mathrm{ek},\mathrm{dk})\). Encapsulation takes \(\mathrm{ek}\) and fresh randomness and returns a key–ciphertext pair \((K_{\rm ss},c)\). Decapsulation takes \((\mathrm{dk},c)\) and returns a key. Honest participants should obtain the same key except with a small failure probability.</p><p>So far we’ve explained how Bob recovers a message. The KEM adds one more idea. Alice derives <em>both</em> the shared key and her encryption randomness from the same inputs. If Bob recovers the right message, he can repeat her encryption and check the result.</p>
+<div class="formal-definition" id="kem-definition">
+<h5>Definition · Key encapsulation mechanism</h5>
+<p class="statement">A KEM is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), shared keys \(\mathcal K\) and ciphertexts \(\mathcal X\). For a finite set \(S\), let \(\mathcal P(S)\) denote the set of probability laws on \(S\).</p>
+<div class="step"><div class="eq">\[(\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\]</div>
+<p>The randomized algorithm samples a pair in \(\mathcal E\times\mathcal D\).</p></div>
+<div class="step"><div class="eq">\[\operatorname{Encaps}:\mathcal E\to\mathcal P(\mathcal K\times\mathcal X)\]</div>
+<p>Given the public key, sample a shared key \(K_{\rm ss}\) and a ciphertext \(c\) jointly.</p></div>
+<div class="step"><div class="eq">\[\operatorname{Decaps}:\mathcal D\times\mathcal X\to\mathcal K\]</div>
+<p>HQC uses implicit rejection, so decapsulation always returns a key. For an honest ciphertext, this must agree with the sender’s key up to the <a href="#def-6-2-2">correctness bound</a>.</p></div>
+</div>
+<p>So far we’ve explained how Bob recovers a message. The KEM adds one more idea. Alice derives <em>both</em> the shared key and her encryption randomness from the same inputs. If Bob recovers the right message, he can repeat her encryption and check the result.</p>
 <p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from \(m\), letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
 <p>Here \(\mathsf{G},\mathsf{I}\) use SHA3-512 and \(\mathsf{H},\mathsf{J}\) use SHA3-256, each with its own domain separator. Hash names use sans serif \(\mathsf G,\mathsf H\). The code matrices remain \(G,H\). The message length \(L_m\) counts bytes, so the encoded prefix length is \(L=n_1n^\prime_2\) bits.</p>
 <h4>1 · KeyGen — Bob</h4>
