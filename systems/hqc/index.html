@@ -86,11 +86,18 @@
 <h3 id="syndrome">Distance and syndromes</h3>
 <p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
 <p>Agree that zero becomes \(\mathtt{000}\) and one becomes \(\mathtt{111}\). These two valid patterns are called <b>codewords</b>. Now suppose you receive \(\mathtt{101}\).</p>
-<table><caption>Which codeword is closer to \(\mathtt{101}\)?</caption>
+<table class="word-table"><caption>Which codeword is closer to \(\mathtt{101}\)?</caption>
 <thead><tr><th>Codeword</th><th>Where it differs</th><th>Distance</th></tr></thead>
 <tbody><tr><td>\(\mathtt{111}\)</td><td>Middle bit</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>First and last bits</td><td>2</td></tr></tbody></table>
-<p>The number of differing positions is the <b>Hamming distance</b>. The nearest codeword is \(\mathtt{111}\), so you decode the message as one.</p>
+<p>The nearest codeword is \(\mathtt{111}\), so you decode the message as one. Here are the definitions behind that comparison (HQC v5.1, §2.2).</p>
+<div class="eq">\[\begin{aligned}
+\operatorname{wt}(a)&amp;=\#\{i: a_i\ne0\},\\
+d_H(a,b)&amp;=\#\{i:a_i\ne b_i\}\\
+&amp;=\operatorname{wt}(a+b).
+\end{aligned}\]</div>
+<p>For binary words \(a,b\in\mathbb F_2^N\), weight counts occupied positions; Hamming distance counts positions where two words disagree. XOR turns disagreement into a one. For example, \(\mathtt{101}+\mathtt{111}=\mathtt{010}\), whose weight is one; the distance to \(\mathtt{000}\) is two.</p>
+<aside><b>Notation throughout.</b> We write vectors as rows, matrices with capital letters and transpose with \(\top\). Use \(N,K,d\) for a generic code’s length, dimension and minimum distance; \(n\) for HQC's ring length; \(B\) for the number of QC blocks (called \(s\) in the specification); \(\omega\) for a prescribed weight; \(\ell\) for discarded bits; \(L\) for retained bits; \(\operatorname{wt}\) for the weight function; \(s\) for a syndrome or HQC public component. In Part II, \(K\) denotes the shared key, not a code dimension. All binary matrix and vector arithmetic is over \(\mathbb F_2\).</aside>
 <h4>Add with XOR</h4>
 <p>Compare two bits. If they differ, write one. If they agree, write zero. We use \(+\) for this operation, called XOR, and apply it one position at a time.</p>
 <div class="eq">\[\begin{aligned}
@@ -100,31 +107,49 @@
 <p>Adding the same mask twice removes it. In particular, \(1+1=0\), so addition and subtraction are identical.</p>
 <h4>Encode a message, then check a word</h4>
 <p>In \(\mathbb F_2\), addition is XOR. Because \(1+1=0\), subtraction and addition coincide. We write messages and words as row vectors, using a transpose for column multiplication.</p>
-<p>A binary \([N,K,d]\) code is a \(K\)-dimensional linear subspace of \(\mathbb F_2^N\) with minimum distance \(d\). A full-rank generator \(G\) of size \(K\times N\) maps \(2^K\) messages to \(2^K\) distinct codewords. A full-rank check matrix \(H\) of size \((N-K)\times N\) tests membership.</p>
-<div class="eq">
-\[\begin{aligned}
-\mathcal C &amp;= \{mG\mid m\in\mathbb F_2^K\}\\
-&amp;=\{c\in\mathbb F_2^N\mid Hc^\top=0\},\\
-HG^\top&amp;=0.
-\end{aligned}\]
-</div>
-<p>For the \([3,1,3]\) repetition code the two checks force adjacent bits to agree.</p>
-<div class="eq">
-\[\begin{aligned}
-G&amp;=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix},\quad H=\begin{bmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix},\\
-0G&amp;=\mathtt{000},\qquad 1G=\mathtt{111},\\
-c_0+c_1&amp;=0,\qquad c_1+c_2=0.
-\end{aligned}\]
-</div>
-<p>Write the received word as the sum of the transmitted word and a vector marking the flips. Multiplication by \(H\) removes the transmitted word. The result is called the <b>syndrome</b>.</p>
-<div class="eq">
-\[\begin{aligned}
-r&amp;=c+e,\\
-Hr^\top&amp;=Hc^\top+He^\top=He^\top.
-\end{aligned}\]
-</div>
+<p><b>Linear code and codeword.</b> A binary linear code \(\mathcal C\) with parameters \([N,K,d]\) is a \(K\)-dimensional subspace of \(\mathbb F_2^N\) with minimum distance \(d\). A word is any vector in the ambient space; it is a <em>codeword</em> if and only if it belongs to \(\mathcal C\). There are exactly \(2^K\) codewords.</p>
+<p><b>Generator matrix.</b> Choose a basis of \(\mathcal C\) as the rows of \(G\). Formally,</p>
+<div class="eq">\[\begin{aligned}
+G&amp;\in\mathbb F_2^{K\times N},\quad \operatorname{rank}(G)=K,\\
+\mathcal C&amp;=\{mG:m\in\mathbb F_2^K\}.
+\end{aligned}\]</div>
+<p>Each message bit selects a basis row to XOR. Full row rank ensures different messages encode to different words.</p>
+<p><b>Parity-check matrix.</b> The dual code consists of all words orthogonal to every codeword. Choose a basis of this dual space as the rows of \(H\):</p>
+<div class="eq">\[\begin{aligned}
+\mathcal C^\perp&amp;=\{z\in\mathbb F_2^N:cz^\top=0\ \forall c\in\mathcal C\},\\
+H&amp;\in\mathbb F_2^{(N-K)\times N},\quad \operatorname{rank}(H)=N-K,\\
+\mathcal C&amp;=\{c\in\mathbb F_2^N:Hc^\top=0\},\\
+GH^\top&amp;=0\ \Longleftrightarrow\ HG^\top=0.
+\end{aligned}\]</div>
+<p>Each row of \(H\) specifies one XOR constraint. The last equality follows because every generator row is orthogonal to every check row. Conversely, if both matrices have these ranks and the product is zero, the row space of \(G\) lies inside the kernel of \(H\); both have dimension \(K\), so they describe exactly the same code.</p>
+<h4>Construct both matrices for the [3, 1, 3] code</h4>
+<p>We want three copies of the input bit. The only nonzero codeword is \(\mathtt{111}\), so a basis has one row, and the generator is \(G=[1\;1\;1]\). The two output words differ in every coordinate: length 3, dimension 1, minimum distance 3.</p>
+<div class="eq">\[
+G=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix},
+\quad 0G=\mathtt{000},\quad 1G=\mathtt{111}.
+\]</div>
+<p>Construct \(H\) by asking which words should pass the checks. Requiring the first and second bits to match gives \(c_0+c_1=0\); requiring the second and third to match gives \(c_1+c_2=0\). Put the coefficients of these equations into rows:</p>
+<div class="eq">\[\begin{aligned}
+H&amp;=\begin{bmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\end{bmatrix},\\
+Hc^\top&amp;=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix},\\
+GH^\top&amp;=\begin{bmatrix}1+1&amp;1+1\end{bmatrix}=\begin{bmatrix}0&amp;0\end{bmatrix}.
+\end{aligned}\]</div>
+<p>The rows of \(H\) are independent. Two independent checks leave one free bit, which must be repeated across all three positions. Thus the kernel is precisely \(\{\mathtt{000},\mathtt{111}\}\). Other independent check bases are possible; the generator and check matrices need not be unique.</p>
+<h4>Syndrome: a fingerprint of the error</h4>
+<p>For a parity-check matrix \(H\), define the syndrome map</p>
+<div class="eq">\[\begin{aligned}
+\operatorname{Syn}_H:\mathbb F_2^N&amp;\to\mathbb F_2^{N-K},\\
+\operatorname{Syn}_H(r)&amp;=(Hr^\top)^\top,\\
+r\in\mathcal C&amp;\iff\operatorname{Syn}_H(r)=0.
+\end{aligned}\]</div>
+<p>We store the syndrome as a row \(s\), so \(s^\top=Hr^\top\) is its column form. Write a received word as \(r=c+e\), with the error mask \(e\) marking flips. Since a valid codeword passes every check, its contribution vanishes:</p>
+<div class="eq">\[\begin{aligned}
+s^\top&amp;=H(c+e)^\top\\
+&amp;=Hc^\top+He^\top=He^\top.
+\end{aligned}\]</div>
+<p>In our example \(r=\mathtt{101}\), so the two check results are \(1+0=1\) and \(0+1=1\). The resulting syndrome is \(\mathtt{11}\), which does not depend on the transmitted codeword, only on the error.</p>
 <p>For one flip, \(e\) is a unit vector, so the syndrome is the corresponding column of \(H\). The middle column is \(\mathtt{11}\). That locates the flip in our example if at most one bit changed.</p>
-<table><caption>Starting with \(\mathtt{111}\)</caption>
+<table class="word-table"><caption>Starting with \(\mathtt{111}\)</caption>
 <thead><tr><th>Error \(e\)</th><th>Received \(r\)</th><th>\(Hr^\top\)</th><th>Flip</th></tr></thead>
 <tbody><tr><td>000</td><td>111</td><td>00</td><td>None</td></tr>
 <tr><td>100</td><td>011</td><td>10</td><td>First</td></tr>
@@ -139,7 +164,10 @@ d&amp;=\min_{\substack{u,v\in\mathcal C\\u\ne v}}\operatorname{wt}(u+v)\\
 t&amp;=\left\lfloor\frac{d-1}{2}\right\rfloor.
 \end{aligned}\]
 </div>
-<p>If two codewords were each within \(t\) flips of \(r\), they would be at most \(2t\) apart. The inequality \(2t\lt d\) rules this out. This guarantee requires no probability model. When each bit flips independently with the same probability below \(\tfrac12\), the nearest word also maximizes likelihood.</p>
+<p>Why the floor and the minus one? By the triangle inequality, if distinct codewords \(c,c'\) were both within \(t\) of a received word \(r\), then</p>
+<div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
+<p>To make that impossible we require \(2t&lt;d\). Because \(t,d\) are integers, this is equivalent to \(2t\le d-1\), hence the largest guaranteed radius is \(t=\lfloor(d-1)/2\rfloor\). For \(d=3\) or \(d=4\), it is one; for \(d=5\), it is two. This is a uniqueness guarantee, not a claim that every efficient decoder succeeds on every larger error.</p>
+<p>The bound is tight: take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
 <aside>Two flips can fool us. Starting at \(\mathtt{000}\) and flipping both ends also gives \(\mathtt{101}\). Even a zero syndrome only proves membership. An error may turn one valid word into another.</aside>
 
 <a class="return" href="#sheets">↑ Notebook index</a>
@@ -198,13 +226,15 @@ R_\omega&amp;=\{u\in R\mid\operatorname{wt}(u)=\omega\},\\
 T_L(u)&amp;=(u_0,\ldots,u_{L-1}).
 \end{aligned}\]
 </div>
-<p>Each support is a choice of \(\omega\) positions. The prefix operator \(T_L\) counts retained coefficients, whereas the specification counts the \(\ell\) discarded ones.</p>
+<p>Formally \(R_\omega\subset R\) is the set of coefficient vectors with exactly \(\omega\) ones, for integer \(0\le\omega\le n\). It is not generally a subspace or a subring. A support is the set of nonzero indices; selecting it uniformly among the \(\binom n\omega\) possibilities samples uniformly from \(R_\omega\). For \(n=3,\omega=1\), the set is \(\{1,X,X^2\}\), or \(\{\mathtt{100},\mathtt{010},\mathtt{001}\}\). HQC samples fixed-weight secrets and masks from these sets.</p>
+<p><b>Prefix and truncation.</b> For \(0\le L\le n\), define the linear projection \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) by the fourth line above. It keeps coefficients of degrees zero through \(L-1\); it is not multiplication in the quotient ring. HQC v5.1 counts the discarded bits instead: for \(0\le\ell\le n\), \(\operatorname{Truncate}:\mathbb F_2^n\times\{0,\ldots,n\}\to\bigcup_{j=0}^n\mathbb F_2^j\) takes a vector and a discard count.</p>
 <div class="eq">
 \[\begin{aligned}
 \operatorname{Truncate}(u,\ell)&amp;=T_{n-\ell}(u),\\
-T_3(\mathtt{10110})&amp;=\mathtt{101}.
+T_3(\mathtt{10110})&amp;=\operatorname{Truncate}(\mathtt{10110},2)\\&amp;=\mathtt{101}.
 \end{aligned}\]
 </div>
+<p>Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
 
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="toom">Toom–Cook multiplication</h3>
@@ -269,42 +299,75 @@ C_2&amp;=S+C_3.
 
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="qc">Quasi-cyclic matrices</h3>
-<p>A quasi-cyclic code stays closed when every block rotates simultaneously. A word of length \(sn\) has \(s\) blocks of \(n\) bits. No bit crosses a block boundary.</p>
-<div class="eq">
-\[\begin{aligned}
-(c_0,\ldots,c_{s-1})&amp;\in\mathcal C\\
-\Longrightarrow\quad(\rho(c_0),\ldots,\rho(c_{s-1}))&amp;\in\mathcal C.
-\end{aligned}\]
-</div>
+<p><b>Definition (HQC v5.1, §2.2.6).</b> Let \(B\ge1\) and \(R=\mathbb F_2[X]/(X^n-1)\). A linear code \(\mathcal C\subseteq R^B\) of length \(Bn\) and dimension \(K\) is quasi-cyclic of index \(B\) if</p>
+<div class="eq">\[
+(c_0,\ldots,c_{B-1})\in\mathcal C
+\ \Longrightarrow\
+(Xc_0,\ldots,Xc_{B-1})\in\mathcal C.
+\]</div>
+<p>Here multiplication by \(X\) rotates each n-bit block one position to the right. The blocks rotate together, with no bit crossing a block boundary. For \(B=1\) this is a cyclic code. The useful consequence for cryptography is that a circulant block is determined by only \(n\) bits, rather than \(n^2\).</p>
 <h4>Two blocks with the message first</h4>
-<p>Take \(\mathcal C=\{(a,\rho(a))\mid a\in\mathbb F_2^3\}\). Rotating \(\mathtt{001}\mid\mathtt{100}\) gives \(\mathtt{100}\mid\mathtt{010}\), another member. This encoding is systematic because one block preserves the message.</p>
-<p>For row vectors define \(aP=\rho(a)=(a_2,a_0,a_1)\). The full \([6,3]\) generator is</p>
-<div class="eq">
-\[\begin{aligned}
-P&amp;=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix},\\
-G&amp;=[I\mid P]\\
-&amp;=\left[\begin{array}{ccc|ccc}1&amp;0&amp;0&amp;0&amp;1&amp;0\\0&amp;1&amp;0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;1&amp;0&amp;0\end{array}\right].
-\end{aligned}\]
-</div>
-<p>Encode \(a\) as \(c=aG=(a,b)\), where \(b=aP\). Multiply the column \(c^\top\) by this same matrix.</p>
-<div class="eq">
-\[\begin{aligned}
-Gc^\top&amp;=\begin{bmatrix}a_0+b_1\\a_1+b_2\\a_2+b_0\end{bmatrix}=\begin{bmatrix}0\\0\\0\end{bmatrix},\\
-PP^\top&amp;=I,\qquad GG^\top=I+PP^\top=0.
-\end{aligned}\]
-</div>
-<p>These three independent rows supply all required checks, so \(H=G\) works here. For a general systematic binary generator \([I\mid A]\), use \([A^\top\mid I]\) as a check matrix.</p>
+<p>Take \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\). Rotating \(\mathtt{001}\mid\mathtt{100}\) gives \(\mathtt{100}\mid\mathtt{010}\), also a codeword. The map is linear and one block preserves the message, so this is a systematic \([6,3]\) code of rate one half.</p>
+<p><b>Build the rotation matrix P.</b> For row vectors we require \(mP=\rho(m)=(m_2,m_0,m_1)\). Apply the rotation to each basis row: \(\mathtt{100}\to\mathtt{010}\), \(\mathtt{010}\to\mathtt{001}\), \(\mathtt{001}\to\mathtt{100}\). These three outputs become the rows of \(P\). The ring convention from above gives \(P=\operatorname{rot}(X)^\top\).</p>
+<div class="eq">\[
+P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
+\]</div>
+<p><b>Build G.</b> To copy the message use \(I_3\); to produce its rotated copy use \(P\). Concatenate horizontally because the same message multiplies both blocks. The identity also ensures rank three.</p>
+<div class="eq">\[\begin{aligned}
+G&amp;=[I_3\mid P]\\
+&amp;=\left[\begin{array}{ccc|ccc}1&amp;0&amp;0&amp;0&amp;1&amp;0\\0&amp;1&amp;0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;1&amp;0&amp;0\end{array}\right],\\
+c=mG&amp;=(m,mP).
+\end{aligned}\]</div>
+<p><b>Build H.</b> Write an arbitrary word as \(c=(a,b)\). Membership requires \(b=aP\), equivalently \(P^\top a^\top+b^\top=0\). Thus the general check matrix for this systematic layout is \(H=[P^\top\mid I_3]\).</p>
+<div class="eq">\[\begin{aligned}
+GH^\top&amp;=[I_3\mid P]\begin{bmatrix}P\\I_3\end{bmatrix}\\
+&amp;=P+P=0_{3\times3}.
+\end{aligned}\]</div>
+<p>Each entry of the product is a dot product between one encoding basis row and one parity-check row. Zero means all encodings satisfy each check. This works for any binary matrix replacing \(P\), without requiring it to be a rotation or even invertible.</p>
+<p><b>Why G can also be H in this particular example.</b> Every row of our permutation matrix has exactly one one, in a different column. Their mutual dot products are zero and their self-dot products are one, giving</p>
+<div class="eq">\[\begin{aligned}
+PP^\top&amp;=I_3,\\
+GG^\top&amp;=[I_3\mid P]\begin{bmatrix}I_3\\P^\top\end{bmatrix}\\
+&amp;=I_3+PP^\top=I_3+I_3=0.
+\end{aligned}\]</div>
+<p>Transposition undoes the rotation (\(P^\top=P^{-1}=P^2\)). Multiplying a codeword by \(G\) in column form now tests that the rotated block agrees with the original; e.g. \(a=\mathtt{001},b=\mathtt{100}\) gives</p>
+<div class="eq">\[Gc^\top=\begin{bmatrix}a_0+b_1\\a_1+b_2\\a_2+b_0\end{bmatrix}=\begin{bmatrix}0+0\\0+0\\1+1\end{bmatrix}=0.\]</div>
+<p>Because \(G\) has three independent rows and the dual also has dimension three, choosing \(H=G\) is valid here: this code is self-dual. In general \(GG^\top=0\) is an additional property, not the definition of a generator or parity-check matrix; the universal condition is \(GH^\top=0\).</p>
 <h4>Three blocks with the message last</h4>
-<p>Let \((p,q,m)=(\rho(m),\rho^2(m),m)\). For \(m=\mathtt{001}\), the word is \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\). Three input bits become nine, giving rate \(3/9=1/3\).</p>
-<div class="eq">
-\[\begin{aligned}
-G&amp;=\begin{bmatrix}P&amp;P^2&amp;I\end{bmatrix},\\
-H&amp;=\begin{bmatrix}I&amp;0&amp;P^\top\\0&amp;I&amp;(P^2)^\top\end{bmatrix},\\
+<p>Now encode \(c=(p,q,m)=(mP,mP^2,m)\). The two parity blocks are successive rotations of the input, so for \(m=\mathtt{001}\) the word is \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\). Applying one simultaneous rotation produces the encoding of \(\mathtt{100}\), confirming QC closure.</p>
+<div class="eq">\[\begin{aligned}
+G&amp;=[P\mid P^2\mid I_3]\\
+&amp;=\left[\begin{array}{ccc|ccc|ccc}
+0&amp;1&amp;0&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0\\
+0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;0&amp;1&amp;0\\
+1&amp;0&amp;0&amp;0&amp;1&amp;0&amp;0&amp;0&amp;1
+\end{array}\right].
+\end{aligned}\]</div>
+<p>The \(3\times9\) generator has rank three because its final block is an identity. Each row is the encoding of one basis message and each codeword combines those rows. This gives \([9,3]\), rate \(1/3\). Construct two sets of three checks, one for each redundant block:</p>
+<div class="eq">\[\begin{aligned}
 p^\top+P^\top m^\top&amp;=0,\\
-q^\top+(P^2)^\top m^\top&amp;=0.
-\end{aligned}\]
-</div>
-<p>There are six check rows. Since \(P^3=I\), the two transposed rotation blocks are \(P^\top=P^2\) and \((P^2)^\top=P\).</p>
+q^\top+(P^2)^\top m^\top&amp;=0,\\
+H&amp;=\begin{bmatrix}I_3&amp;0&amp;P^\top\\0&amp;I_3&amp;(P^2)^\top\end{bmatrix}.
+\end{aligned}\]</div>
+<p>The first three checks compare \(p\) against the once-rotated message; the next three compare \(q\) against the twice-rotated message. The first six columns form an identity, so the \(6\times9\) matrix has rank six. It leaves exactly three free coordinates, those of the message.</p>
+<div class="eq">\[\begin{aligned}
+GH^\top&amp;=[P\mid P^2\mid I_3]
+\begin{bmatrix}I_3&amp;0\\0&amp;I_3\\P&amp;P^2\end{bmatrix}\\
+&amp;=[P+P\mid P^2+P^2]=0_{3\times6}.
+\end{aligned}\]</div>
+<p>Both block columns vanish independently, verifying that all six checks hold. For our example, \(P^\top m^\top=(1,0,0)^\top=p^\top\) and \((P^2)^\top m^\top=(0,1,0)^\top=q^\top\); their XORs are zero. Unlike the two-block example, here \(GG^\top=PP^\top+P^2(P^2)^\top+I_3=I_3\), not zero. If the first bit of the second block flips, the received word becomes \(\mathtt{100}\mid\mathtt{110}\mid\mathtt{001}\). Its syndrome is \(\mathtt{000}\mid\mathtt{100}\): the first rotation check still passes and the second detects the discrepancy. In this toy example that syndrome identifies the single flipped bit. The generator and parity-check matrix remain different objects.</p>
+<h4>General systematic QC form</h4>
+<p>HQC v5.1 §2.2.7 uses the message-last convention for a systematic index-\(B\), rate-\(1/B\) code. For circulant matrices \(A_i=\operatorname{rot}(h_i)\), define</p>
+<div class="eq">\[\begin{aligned}
+H&amp;=\left[\begin{array}{cccc|c}
+I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
+0&amp;I_n&amp;\cdots&amp;0&amp;A_1\\
+\vdots&amp; &amp;\ddots&amp;\vdots&amp;\vdots\\
+0&amp;0&amp;\cdots&amp;I_n&amp;A_{B-2}
+\end{array}\right],\\
+G&amp;=[A_0^\top\mid\cdots\mid A_{B-2}^\top\mid I_n].
+\end{aligned}\]</div>
+<p>Each check block enforces \(c_i^\top=A_i m^\top\). The check matrix has \((B-1)n\) independent rows and the generator has \(n\). Every block column of \(GH^\top\) cancels as above. Since circulant multiplication commutes with simultaneous rotation, the resulting code is QC. Not every QC code admits this systematic form.</p>
 
 <a class="return" href="#sheets">↑ Notebook index</a>
 <h3 id="search">What a syndrome reveals</h3>
@@ -316,13 +379,24 @@ q^\top+(P^2)^\top m^\top&amp;=0.
 s^\top&amp;=He^\top,\qquad \operatorname{wt}(e)=\omega.
 \end{aligned}\]
 </div>
-<p><b>Search (SD).</b> Find any error vector satisfying both conditions. Linear algebra alone may return a dense solution. The prescribed weight is essential.</p>
-<p><b>Decision (DSD).</b> Given the pair, distinguish which experiment generated it.</p>
+<p><b>Search (SD), v5.1 Definitions 2.3.1–2.3.2.</b> Let \(H\overset{\$}{\leftarrow}\mathbb F_2^{(N-K)\times N}\), \(e\overset{\$}{\leftarrow}\{z\in\mathbb F_2^N:\operatorname{wt}(z)=\omega\}\) independently, and publish \((H,s)\) with \(s^\top=He^\top\). A search algorithm must output any \(e'\) such that</p>
+<div class="eq">\[
+e'\in\mathbb F_2^N,\quad He'^\top=s^\top,\quad\operatorname{wt}(e')=\omega.
+\]</div>
+<p>The output need not be the original sample if there are multiple weight-\(\omega\) solutions. Linear algebra alone may return a dense solution: the prescribed weight is what makes finding a valid witness difficult. This is an exact-weight search problem, not a request to find an arbitrary closest word.</p>
+<p><b>Decision (DSD), v5.1 Definition 2.3.3.</b> Let \(\mathcal D_0\) be the structured distribution just defined, and let \(\mathcal D_1\) draw \(H\) as before and \(s\) independently uniformly from \(\mathbb F_2^{N-K}\). Given one sample from either distribution, a decision algorithm \(\mathcal A\) outputs a single bit. Its distinguishing advantage is</p>
+<div class="eq">\[
+\operatorname{Adv}_{\rm DSD}(\mathcal A)=
+\left|\Pr_{(H,s)\sim\mathcal D_0}[\mathcal A(H,s)=1]-
+\Pr_{(H,s)\sim\mathcal D_1}[\mathcal A(H,s)=1]\right|.
+\]</div>
+<p>A successful efficient distinguisher achieves non-negligible advantage as the security parameter grows. A decision algorithm need not recover any error vector; it distinguishes distributions, not merely whether an unrestricted linear system is solvable.</p>
 <table><caption>Decisional syndrome decoding (DSD)</caption>
 <thead><tr><th>Experiment</th><th>Choose \(H\)</th><th>Choose \(s\)</th></tr></thead>
 <tbody><tr><td>Structured</td><td>Uniform</td><td>\(s^\top=He^\top\)</td></tr>
 <tr><td>Random</td><td>Uniform</td><td>Uniform \(N-K\) bits, independent of \(H\)</td></tr></tbody></table>
 <p>For multiple samples one can hold \(H\) fixed, draw a fresh error for each column of \(E\) and compare \(S=HE\) with equally many independent uniform syndrome columns. This is a separate question from the single-sample assumption.</p>
+<p><b>QCSD search and decisional QCSD.</b> In the structured version sample the systematic QC matrix \(H\) defined above with independent uniform circulant-defining vectors, and independently sample \(x_i\in R_\omega\) for \(0\le i&lt;B\). Publish \((H,s)\) with \(s^\top=H(x_0,\ldots,x_{B-1})^\top\). Search asks for any tuple of witness blocks of weight \(\omega\) satisfying this equation; decision compares the planted syndrome distribution with a random syndrome of matching length under the same public matrix distribution. The HQC parity and truncation variants below specify the actual comparison spaces so they cannot be distinguished by a trivial public test.</p>
 <p>For \(B\) quasi-cyclic blocks at rate \(1/B\), the matrix has \((B-1)n\) rows, \(Bn\) columns, an identity part and one final column of circulant blocks. Each error block has weight \(\omega\), for a total of \(B\omega\). With two blocks we get the public-key equation.</p>
 <div class="eq">
 \[\begin{aligned}
@@ -365,7 +439,7 @@ b_2&amp;=(\omega+b_1\omega)\bmod 2,\\
 (H,s)&amp;\in\mathcal H_2(b_1)\times V_{b_2}.
 \end{aligned}\]
 </div>
-<p>The structured experiment draws \(x,y\) independently and uniformly from \(R_\omega\) and computes \(s=x+hy\). The comparison keeps the same matrix distribution and samples \(s\) uniformly from \(V_{b_2}\). The assumption is that an efficient observer cannot distinguish these experiments with non-negligible advantage.</p>
+<p><b>Formal 2-DQCSD-P game (Definitions 2.3.6–2.3.7).</b> Both experiments use the same uniform matrix from \(\mathcal H_2(b_1)\), and the decision advantage is the absolute difference of output-one probabilities as in DSD. </p><p>The structured experiment draws \(x,y\) independently and uniformly from \(R_\omega\) and computes \(s=x+hy\). The comparison keeps the same matrix distribution and samples \(s\) uniformly from \(V_{b_2}\). The assumption is that an efficient observer cannot distinguish these experiments with non-negligible advantage.</p>
 <h4>Three blocks · 3-DQCSD-PT</h4>
 <p>Now \(b_2\) describes the second circulant. Draw \(h_1,h_2\) independently from \(V_{b_1},V_{b_2}\) respectively. The family \(\mathcal H_3(b_1,b_2)\) consists of \(2n\times3n\) matrices of the following form.</p>
 <div class="eq">
@@ -388,6 +462,7 @@ y_1&amp;=x_1+h_1x_3,\quad y_2=x_2+h_2x_3,\\
 &amp;\quad\in\mathcal H_3(b_1,b_2)\times V_{b_3}\times\mathbb F_2^{n-\ell}.
 \end{aligned}\]
 </div>
+<p><b>Formal 3-DQCSD-PT game (Definitions 2.3.8–2.3.9).</b> The structured distribution is the joint law of \((H,y_1,T_{n-\ell}(y_2))\) generated above; the null distribution draws the same uniform \(H\) and independently draws the two output blocks uniformly from their indicated spaces. Distinguishing advantage uses the same probability difference as DSD.</p>
 <p>The comparison draws the first block uniformly from \(V_{b_3}\) and the second from all \((n-\ell)\)-bit strings. For \(\ell\ge1\), every prefix has \(2^{\ell-1}\) completions of either prescribed parity, so full parity alone cannot rule out any prefix.</p>
 <aside><b>Connection to encryption.</b> In <a href="#encrypt">Part II</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output gives \(u\). The truncated second output masks the encoded message. The separate two-block assumption concerns the generation of \(s\).</aside>
 
@@ -425,7 +500,7 @@ y_1&amp;=x_1+h_1x_3,\quad y_2=x_2+h_2x_3,\\
 </div>
 <p>Keep the convention fixed within a calculation. The second row reproduces the generator coefficients in <a href="#sources">§3.5 of v5.1</a>.</p>
 <h4>Reserve space for the parity bytes</h4>
-<p>With \(K\) message bytes and \(N\) total bytes, set \(p=N-K\). In the HQC parameter sets \(p=2t\). Read coefficients from low to high.</p>
+<p>For the outer Reed–Solomon code, \(N,K,d\) count field symbols (bytes), not bits. With \(K\) message bytes and \(N\) total bytes, set \(p=N-K\). In the HQC parameter sets \(p=2t\). Read coefficients from low to high.</p>
 <div class="eq">
 \[\begin{aligned}
 M(Y)&amp;=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1},\\
@@ -560,14 +635,14 @@ t_{\rm repeated}&amp;=\left\lfloor\frac{192-1}{2}\right\rfloor=95.
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
 <p>There are 128 possible slopes \(a\) and two constants \(b\). A direct decoder could compare the received bits with all 256 candidate tables. The Walsh–Hadamard transform gives both distances for each slope from one signed score.</p>
 <h4>Keep the strength of each vote</h4>
-<p>Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. In this section \(\ell\) counts copies and \(L=128\ell\) counts received bits.</p>
+<p>Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. Let \(\mu\) be the copy multiplicity and \(L_{\rm RM}=128\mu\) the received block length. The symbol \(\ell\) remains reserved for truncation.</p>
 <div class="eq">
 \[\begin{aligned}
-F(z)&amp;=\sum_{j=1}^{\ell}(-1)^{r_j(z)},\\
+F(z)&amp;=\sum_{j=1}^{\mu}(-1)^{r_j(z)},\\
 \widehat F(a)&amp;=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}.
 \end{aligned}\]
 </div>
-<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers. These are all four vote strengths when \(\ell=3\).</p>
+<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers. These are all four vote strengths when \(\mu=3\).</p>
 <table><caption>Votes at one input \(z\) across three copies</caption>
 <thead><tr><th>Bits</th><th>\(F(z)\)</th><th>Interpretation</th></tr></thead>
 <tbody><tr><td>000</td><td>\(+3\)</td><td>All vote for 0</td></tr>
@@ -578,19 +653,19 @@ F(z)&amp;=\sum_{j=1}^{\ell}(-1)^{r_j(z)},\\
 <p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
 <div class="eq">
 \[\begin{aligned}
-Q(b,a)&amp;=\sum_z\sum_{j=1}^{\ell}(-1)^{r_j(z)}(-1)^{b+a\cdot z}\\
+Q(b,a)&amp;=\sum_z\sum_{j=1}^{\mu}(-1)^{r_j(z)}(-1)^{b+a\cdot z}\\
 &amp;=(-1)^b\sum_z F(z)(-1)^{a\cdot z}\\
 &amp;=(-1)^b\widehat F(a).
 \end{aligned}\]
 </div>
-<p>If \(d=d(b,a)\) positions disagree, \(L-d\) agree. The score counts matches minus mismatches. Solving for the distance gives</p>
+<p>If \(d=d(b,a)\) positions disagree, \(L_{\rm RM}-d\) agree. The score counts matches minus mismatches. Solving for the distance gives</p>
 <div class="eq">
 \[\begin{aligned}
-Q(b,a)&amp;=(L-d)-d=L-2d,\\
-d(b,a)&amp;=\frac{L-(-1)^b\widehat F(a)}{2},\\
-d(0,a)&amp;=\frac{L-\widehat F(a)}{2},\\
-d(1,a)&amp;=\frac{L+\widehat F(a)}{2},\\
-d(0,a)+d(1,a)&amp;=L.
+Q(b,a)&amp;=(L_{\rm RM}-d)-d=L_{\rm RM}-2d,\\
+d(b,a)&amp;=\frac{L_{\rm RM}-(-1)^b\widehat F(a)}{2},\\
+d(0,a)&amp;=\frac{L_{\rm RM}-\widehat F(a)}{2},\\
+d(1,a)&amp;=\frac{L_{\rm RM}+\widehat F(a)}{2},\\
+d(0,a)+d(1,a)&amp;=L_{\rm RM}.
 \end{aligned}\]
 </div>
 <h4 id="peak">The sign gives \(b\). Which \(a\) wins?</h4>
@@ -601,16 +676,16 @@ d(0,a)+d(1,a)&amp;=L.
 </ol>
 <div class="eq">
 \[\begin{aligned}
-\min_b d(b,a)&amp;=\frac{L-|\widehat F(a)|}{2},\\
+\min_b d(b,a)&amp;=\frac{L_{\rm RM}-|\widehat F(a)|}{2},\\
 a_*&amp;=\min\operatorname*{arg\,max}_{a}|\widehat F(a)|,\\
 b_*&amp;=\mathbf 1\{\widehat F(a_*)\lt0\},\\
 \text{byte}&amp;=128b_*+a_*.
 \end{aligned}\]
 </div>
 <p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The last line reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
-<aside><b>Why v5.1 uses the opposite sign.</b> It sums received ones, so the per-position count is \((\ell-F(z))/2\). The constant part contributes only at index zero. Subtracting \(64\ell\) there gives the adjusted transform \(-\widehat F(a)/2\). The peak index is unchanged and the specification sets the high bit on a positive adjusted score.</aside>
+<aside><b>Why v5.1 uses the opposite sign.</b> It sums received ones, so the per-position count is \((\mu-F(z))/2\). The constant part contributes only at index zero. Subtracting \(64\mu\) there gives the adjusted transform \(-\widehat F(a)/2\). The peak index is unchanged and the specification sets the high bit on a positive adjusted score.</aside>
 <h4>Read the scores in the experiment</h4>
-<p>For \(\ell=3\), we have \(L=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
+<p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
 <div class="eq">
 \[\begin{aligned}
 d(0,3)&amp;=k,\qquad d(0,2)=192-k,\\
@@ -816,7 +891,7 @@ v&amp;=\mathtt{010},\qquad uy=\mathtt{111},\\
 w&amp;=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.
 \end{aligned}\]
 </div>
-<p>The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="#syndrome">opening example</a>.</p>
+<p>First \(s=1+(1+X)X=1+X+X^2\) and \(u=X^2+(1+X)\) are both \(\mathtt{111}\). Then \(v=\mathtt{111}+\mathtt{111}+\mathtt{010}=\mathtt{010}\). Multiplying \(u\) by \(X\) rotates its three ones, leaving it unchanged. Bob XORs this product into \(v\) to obtain \(\mathtt{101}\). The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="#syndrome">opening example</a>.</p>
 <details id="parameters"><summary>Compare all three parameter sets</summary>
 <table>
 <caption>HQC v5.1 · Tables 6–9</caption>
@@ -888,7 +963,8 @@ K_{\rm out}&amp;=\begin{cases}K'&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline K&a
 </section>
 <footer id="sources">
 <h3>References</h3>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.2–2.3 for code assumptions, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.3 for definitions and code assumptions, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
+<p><a href="https://csrc.nist.gov/pubs/ir/8545/final">NIST IR 8545 ↗</a> · NIST selected HQC for standardization in March 2025. The HQC team’s v5.1 specification is the reference for these notes, not a published final FIPS 207.</p>
 <p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
 <a href="#top">Back to top ↑</a>
 </footer>

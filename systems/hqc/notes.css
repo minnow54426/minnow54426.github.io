@@ -166,3 +166,8 @@ code {white-space:nowrap}
  .presets button {font-size:.82rem}
  .flow {font-size:.72rem}
 }
+
+/* Match codeword headers and data cells; align every bit string consistently. */
+.word-table th:first-child,.word-table td:first-child {text-align:left}
+.word-table th,.word-table td {vertical-align:middle}
+.word-table td:first-child {font-variant-numeric:tabular-nums;font-family:monospace}
