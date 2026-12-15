@@ -87,8 +87,8 @@
 </div>
 <div class="spec-reference" id="formal-definitions">
 <h4>Formal definitions from the HQC specification</h4>
-<p><b>HQC v5.1 · 9 November 2026.</b> This reference restates the numbered mathematical definitions from §§2.2–2.3, with their original symbols and links to the corresponding PDF pages. Explanations use our own wording; the worked examples below retain the tutorial's notation. <a href="#syndrome">Skip to the worked examples ↓</a></p>
-<div class="definition-index"><a href="#spec-notation">Notation and weight</a> · <a href="#def-2-2-1">Linear codes (2.2.1–2.2.5)</a> · <a href="#def-2-2-6">QC codes (2.2.6–2.2.7)</a> · <a href="#def-2-3-1">SD / DSD</a> · <a href="#def-2-3-4">QCSD / DQCSD</a> · <a href="#def-2-3-6">Parity variants</a> · <a href="#def-2-3-8">Truncated variants</a> · <a href="#spec-truncate">Truncate</a></div>
+<p><b>HQC v5.1 · 9 November 2026.</b> This reference restates all 25 numbered definitions in §§2.2–2.4, 3.5 and 6.1–6.2. Each entry links to its PDF page. Some symbols are shortened locally. Explanations use our own wording; the worked examples below retain the tutorial's notation. <a href="#syndrome">Skip to the worked examples ↓</a></p>
+<div class="definition-index"><a href="#spec-notation">Notation and weight</a> · <a href="#def-2-2-1">Linear codes (2.2.1–2.2.5)</a> · <a href="#def-2-2-6">QC codes (2.2.6–2.2.7)</a> · <a href="#def-2-3-1">SD / DSD</a> · <a href="#def-2-3-4">QCSD / DQCSD</a> · <a href="#def-2-3-6">Parity variants</a> · <a href="#def-2-3-8">Truncated variants</a> · <a href="#spec-truncate">Truncate</a> · <a href="#def-2-4-1">Security games</a> · <a href="#def-3-5-1">Concatenated codes</a> · <a href="#def-6-1-1">Error models</a> · <a href="#def-6-2-1">Correctness</a></div>
 <h4 class="definition-group">§2.2 · Coding theory</h4>
 <div class="formal-definition" id="spec-notation">
 <h5>Preliminaries · §2.1</h5>
@@ -298,6 +298,112 @@ I_n&amp;0&amp;\operatorname{rot}(\mathbf h_1)\\
 &amp;=(v_0,\ldots,v_{n-\ell-1})\quad\text{(bits)}.
 \end{aligned}\]</div><p>The second equation is the bit-vector interpretation. Keep \(n-\ell\) coefficients; discard \(\ell\).</p>
 </div>
+<h4 class="definition-group">§2.4 · Security games</h4>
+<div class="formal-definition" id="def-2-4-1">
+<h5>Definition 2.4.1 · PKE under chosen-plaintext attack</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=13">HQC v5.1 · PDF p. 13 ↗</a>
+<p>After key generation, the adversary chooses two equal-length messages using the public key. The challenger encrypts one with fresh randomness. Can the adversary tell which one?</p>
+<div class="eq">\[\begin{aligned}
+(ek,dk)&amp;\leftarrow\mathsf{Keygen}(),\\
+(m_0,m_1)&amp;\leftarrow\mathcal A_{\rm choose}(ek),\\
+b&amp;\xleftarrow{\$}\{0,1\},\quad\theta\xleftarrow{\$}\mathbb B^{|\mathrm{seed}|},\\
+c&amp;\leftarrow\mathsf{Encrypt}(ek,m_b,\theta),\\
+b'&amp;\leftarrow\mathcal A_{\rm guess}(ek,c),\\
+\mathrm{Adv}_{\rm PKE}^{\rm IND\text{-}CPA}&amp;=\left|\Pr[b'=b]-\tfrac12\right|.
+\end{aligned}\]</div>
+<p>Here \(\mathbb B\) is the byte alphabet. The two stages share state. The <a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=14">game in Figure 1</a> measures success above chance. With equally likely branches this advantage is half the absolute difference of output-one probabilities used in <a href="#def-2-3-3">DSD</a>.</p>
+</div>
+<div class="formal-definition" id="def-2-4-2">
+<h5>Definition 2.4.2 · KEM under adaptive chosen-ciphertext attack</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=14">HQC v5.1 · PDF p. 14 ↗</a>
+<p>The challenge ciphertext always comes from a real encapsulation. The accompanying key is either its shared secret or an independent uniform key of the same length.</p>
+<div class="eq">\[\begin{aligned}
+(ek,dk)&amp;\leftarrow\mathsf{Keygen}(),\quad b\xleftarrow{\$}\{0,1\},\\
+(K_0,c^\star)&amp;\leftarrow\mathsf{Encaps}(ek),\\
+K_1&amp;\xleftarrow{\$}\mathbb B^{|K|},\\
+b'&amp;\leftarrow\mathcal A_{\rm guess}^{\mathcal O}(K_b,c^\star),\\
+\mathrm{Adv}_{\rm KEM}^{\rm IND\text{-}CCA2}&amp;=\left|\Pr[b'=b]-\tfrac12\right|.
+\end{aligned}\]</div>
+<p>Figure 2 abbreviates the oracle. Under the usual challenge restriction, \(\mathcal O(c)=\mathsf{Decaps}(dk,c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="#kem">how HQC handles modified ciphertexts</a>.</p>
+</div>
+<h4 class="definition-group">§3.5 · The concatenated code</h4>
+<div class="formal-definition" id="def-3-5-1">
+<h5>Definition 3.5.1 · Concatenated codes</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=23">HQC v5.1 · PDF p. 23 ↗</a>
+<p>Let the outer code have parameters \([n_1,k_1,d_1]_q\), where \(q=2^{k_2}\). Fix a binary basis and map each symbol bijectively and linearly to a word of the inner \([n'_2,k_2,d_2]_2\) code via \(\phi\).</p>
+<div class="eq">\[\begin{aligned}
+C&amp;=\{(\phi(c_1),\ldots,\phi(c_{n_1})):c\in C_{\rm out}\},\\
+N&amp;=n_1n'_2,\quad K=k_1k_2,\quad d\ge d_1d_2.
+\end{aligned}\]</div>
+<p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(46\cdot384=17\,664\) bits and \(d\ge31\cdot192=5\,952\).</p>
+</div>
+<div class="formal-definition" id="def-3-5-2">
+<h5>Definition 3.5.2 · Reed–Solomon codes</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=23">HQC v5.1 · PDF p. 23 ↗</a>
+<p>For \(q=2^m\), choose a primitive \(\alpha\in\mathbb F_q\). The full cyclic code uses consecutive roots starting at \(\alpha\). Its words are multiples of \(g\) with degree below \(n_1\).</p>
+<div class="eq">\[\begin{aligned}
+n_1&amp;=q-1,\quad n_1-k_1=2t_1,\\
+d_1&amp;=2t_1+1,\quad g(X)=\prod_{i=1}^{2t_1}(X+\alpha^i).
+\end{aligned}\]</div>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=24">Table 6</a> shortens HQC-1 from \([255,225,31]\) to \([46,16,31]\). Both correct 15 symbol errors. See the <a href="#rs">encoding derivation</a>.</p>
+</div>
+<div class="formal-definition" id="def-3-5-3">
+<h5>Definition 3.5.3 · Reed–Muller codes</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=32">HQC v5.1 · PDF p. 32 ↗</a>
+<p>Evaluate every multilinear binary polynomial of degree at most \(r\) on all inputs in \(\mathbb F_2^m\), in a fixed order. For \(0\le r\le m\), the parameters are</p>
+<div class="eq">\[\begin{aligned}
+\mathrm{RM}(r,m)&amp;:\quad n_3=2^m,\quad k_3=\sum_{i=0}^r\binom mi,\\
+d_3&amp;=2^{m-r}.
+\end{aligned}\]</div>
+<p>Each monomial supplies a basis vector. HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
+</div>
+<h4 class="definition-group">§6.1 · Models for the decryption error</h4>
+<div class="formal-definition" id="def-6-1-1">
+<h5>Definition 6.1.1 · Independent coordinates</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=55">HQC v5.1 · PDF p. 55 ↗</a>
+<p>Before truncation, <a href="#decrypt">decryption</a> leaves \(e'=xr_2+r_1y+e\). Let \(p\) be the probability that one product coefficient is odd. Write \(\omega,\omega_r,\omega_e\) for the secret, ephemeral and additive error weights.</p>
+<div class="eq">\[\begin{aligned}
+p&amp;=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}},\\
+p^\star&amp;=2p(1-p)(1-2\omega_e/n)+\omega_e/n,\\
+e'&amp;\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}.
+\end{aligned}\]</div>
+<p>Exactly one product bit is set with probability \(2p(1-p)\). The additive bit flips that result with probability \(\omega_e/n\). Model 1 assumes independence across coordinates, which does not follow from this single-bit calculation.</p>
+</div>
+<div class="formal-definition" id="def-6-1-2">
+<h5>Definition 6.1.2 · Correlated hypergeometric model</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=55">HQC v5.1 · PDF p. 55 ↗</a>
+<p>Independently for each of two products, draw a vector of integer overlap counts. Condition each vector on its own sum before reducing modulo two.</p>
+<div class="eq">\[\begin{aligned}
+Z_j&amp;\sim\operatorname{Hypergeom}(n,\omega,\omega_r)^{\otimes n}\\
+&amp;\quad\text{conditioned on }\sum_i Z_{j,i}=\omega\omega_r,\quad j=1,2,\\
+t_j&amp;=Z_j\bmod 2,\quad e\xleftarrow{\$}R_{\omega_e},\\
+e'&amp;=t_1+t_2+e.
+\end{aligned}\]</div>
+<p>Every pair of occupied input positions contributes once to the integer cyclic product. Fixing the total preserves this constraint and couples coordinates. The independent mask \(e\) also has fixed weight. Both definitions describe models for estimating decoding failure.</p>
+</div>
+<h4 class="definition-group">§6.2 · Correctness</h4>
+<div class="formal-definition" id="def-6-2-1">
+<h5>Definition 6.2.1 · δ-correct public-key encryption</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=64">HQC v5.1 · PDF p. 64 ↗</a>
+<p>For each generated key pair, take the largest decryption failure probability over messages. Average that maximum over key generation.</p>
+<div class="eq">\[\begin{aligned}
+f_{ek,dk}(m)&amp;=\Pr_{\theta}[\mathsf{Decrypt}(dk,\mathsf{Encrypt}(ek,m,\theta))\ne m],\\
+\mathbb E_{(ek,dk)\leftarrow\mathsf{Keygen}}&amp;\left[\max_{m\in\mathcal M} f_{ek,dk}(m)\right]\le\delta.
+\end{aligned}\]</div>
+<p>The maximum is inside the expectation. A different message may be worst for each key pair.</p>
+</div>
+<div class="formal-definition" id="def-6-2-2">
+<h5>Definition 6.2.2 · δ-correct key encapsulation</h5>
+<a class="definition-source" href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf#page=64">HQC v5.1 · PDF p. 64 ↗</a>
+<p>Generate a key pair and encapsulate honestly. The probability that the receiver derives a different key must be at most \(\delta\).</p>
+<div class="eq">\[\begin{aligned}
+(ek,dk)&amp;\leftarrow\mathsf{Keygen}(),\\
+(K,c)&amp;\leftarrow\mathsf{Encaps}(ek),\\
+\Pr[\mathsf{Decaps}(dk,c)&amp;\ne K]\le\delta.
+\end{aligned}\]</div>
+<p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>
+</div>
+
 <p><a href="#syndrome">Continue to the repetition-code example ↓</a> · <a href="#search">Continue to the security examples ↓</a></p>
 </div>
 <h3 id="syndrome">Distance and syndromes</h3>
@@ -1182,7 +1288,7 @@ K_{\rm out}&amp;=\begin{cases}K'&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline K&a
 </section>
 <footer id="sources">
 <h3>References</h3>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.3 for definitions and code assumptions, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.4 for definitions and security games, §§6.1–6.2 for error models and correctness, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
 <p><a href="https://csrc.nist.gov/pubs/ir/8545/final">NIST IR 8545 ↗</a> · NIST selected HQC for standardization in March 2025. The HQC team’s v5.1 specification is the reference for these notes, not a published final FIPS 207.</p>
 <p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
 <a href="#top">Back to top ↑</a>
