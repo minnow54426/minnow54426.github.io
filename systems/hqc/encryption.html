@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQC · 05 · Encryption and decryption</title>
+<meta name="description" content="Trace the same mask through key generation, encryption and decryption to see which terms cancel.">
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="notes.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/auto-render.min.js"></script>
+<script defer src="notes.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#scheme">Skip to notes</a>
+<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
+<main class="layout">
+<nav aria-label="HQC chapters">
+<a href="index.html#sheets">HQC · Contents</a>
+<div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
+<a class="part" href="index.html">01 · Basics</a>
+<a class="part" href="rs.html">02 · Reed–Solomon</a>
+<a class="part" href="rm.html">03 · Reed–Muller</a>
+<a class="part" href="security.html">04 · Security analysis</a>
+<a class="part" aria-current="page" href="#top">05 · Encryption</a>
+<a class="topic" href="#pke">Generate the keys</a>
+<a class="topic" href="#encrypt">Encrypt a message</a>
+<a class="topic" href="#decrypt">Decrypt and correct</a>
+<a class="topic" href="#parameters">Parameter sets</a>
+<a class="part" href="kem.html">06 · KEM</a>
+<a class="topic" href="#sources">References</a>
+</nav>
+<article>
+<section id="scheme">
+<small>HQC · 05 / 06</small>
+<h1>Encryption and decryption</h1>
+<p>A <b>key encapsulation mechanism</b>, or KEM, gives Alice and Bob a way to agree on a secret key. Alice sends an encrypted message, called a <b>ciphertext</b>, over a public channel and keeps the key. Bob uses his private key and the ciphertext to derive the same key.</p>
+<p>Inside HQC is a public-key encryption algorithm. We’ll follow the short random message \(m\) through that algorithm first, then see how both people turn it into a shared key.</p>
+<p>First follow the public-key encryption (PKE) primitive. We use HQC-1 throughout the example. <a href="#parameters">Compare all three parameter sets</a> below.</p>
+<h3 id="pke">Bob generates the keys</h3>
+<div class="formal-definition" id="pke-definition">
+<h5>Definition · Public-key encryption</h5>
+<p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Here \(\bot\) denotes failure.</p>
+<div class="step">
+<p class="lead">Key generation returns a pair, <span class="eq">\(\operatorname{KeyGen}()\in\mathcal E\times\mathcal D\)</span>. Encryption maps a public key, message and randomness to a ciphertext, <span class="eq">\(\operatorname{Encrypt}:\mathcal E\times\mathcal M\times\Theta\to\mathcal X\)</span>. Decryption uses the private key, <span class="eq">\(\operatorname{Decrypt}:\mathcal D\times\mathcal X\to\mathcal M\cup\{\bot\}\)</span>.</p>
+<p class="step-note">Randomized key generation samples a pair \((\mathrm{ek},\mathrm{dk})\). For a given public key and message, sample fresh coins \(\theta\in\Theta\) to produce \(c\). On honestly generated ciphertexts the output must satisfy the <a href="security.html#def-6-2-1">correctness bound</a>.</p>
+</div>
+<p class="takeaway">On honestly generated ciphertexts the output must satisfy the <a href="security.html#def-6-2-1">correctness bound</a>.</p>
+</div>
+<p>A seed is a short value that lets us regenerate a longer sequence of bits. Bob uses one seed for the public string and keeps a separate seed private so he can reproduce his secrets.</p>
+<p><b>Input</b> · A PKE seed. Hash it with \(\mathsf{I}\) and split the result into a private seed and a public seed. Expand the private seed to sample \(y\) then \(x\), each with exactly \(\omega\) ones. Expand the public seed to get a uniform \(n\)-bit vector \(h\).</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Splitting the hash output gives <span class="eq">\((\mathrm{seed}_{\rm dk},\mathrm{seed}_{\rm ek})=\mathsf{I}(\mathrm{seed}_{\rm PKE})\)</span>. For HQC-1, the ring length is <span class="eq">\(n=17\,669\)</span> and each secret has weight <span class="eq">\(\omega=67\)</span>.</p>
+<p class="step-note">Split the hash output into separate seeds for regenerating private and public material. This is the bit length of each HQC-1 ring element. Each secret has exactly 67 set bits.</p>
+</div>
+<div class="step">
+<p class="lead">The two sparse secrets give the public syndrome <span class="eq">\(s=x+hy\)</span>. The public key is <span class="eq">\(\mathrm{ek}=(\mathrm{seed}_{\rm ek},s)\)</span>. The private seed reproduces the secret vectors, so <span class="eq">\(\mathrm{dk}_{\rm PKE}=\mathrm{seed}_{\rm dk}\)</span>.</p>
+<p class="step-note">Combine the two sparse secrets with the public multiplier to form the syndrome. The public seed reconstructs the multiplier, so only that seed and the syndrome need to travel. The private seed lets Bob reproduce the secret needed for decryption.</p>
+</div>
+</div>
+<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="index.html#ring">cyclic ring</a>.</p>
+<p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
+<h3 id="encrypt">Alice encrypts a message</h3>
+<p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
+<p>Let \(\operatorname{Encode}(m)\) be the <a href="rs.html#rs">concatenated encoding</a>. Keep the first 17,664 coefficients with \(T=T_{17\,664}\), dropping five from the end.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">The random vectors give <span class="eq">\(u=r_1+hr_2\)</span>. Masking the encoded message gives <span class="eq">\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</span>. Together these form the ciphertext <span class="eq">\(c_{\rm PKE}=(u,v)\)</span>.</p>
+<p class="step-note">The first component uses fresh sparse randomness and has the full ring length. The second masks the encoded message. Truncation makes the mask exactly as long as the codeword. Keep the two components in order. Bob needs both to cancel the shared term.</p>
+</div>
+</div>
+<p><b>Output</b> · The first component has \(n\) bits. The second has the same length as \(\operatorname{Encode}(m)\). Multiply at full length before truncating because even high coefficients can wrap back to the start.</p>
+<aside>Notice where \(r_2\) appears. Alice uses the same random string in both pieces of this ciphertext. That’s what lets Bob cancel the largest part of the mask.</aside>
+<p>See the <a href="security.html#def-2-4-1">chosen-plaintext experiment</a> for the security definition.</p>
+<h3 id="decrypt">Bob decrypts and corrects</h3>
+<p>Bob multiplies \(u\) by \(y\) and XORs the truncated product into \(v\). Since truncation is linear, we can combine the two masks before taking their prefix.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Bob adds the truncated secret product, giving <span class="eq">\(w=v+T(uy)\)</span>. Combining the masks before truncation yields <span class="eq">\(w=\operatorname{Encode}(m)+T(sr_2+e+uy)\)</span>.</p>
+<p class="step-note">Bob multiplies the first component by his secret and XORs the retained part into the second. Substitute the expression for the second component. Linearity combines the masks inside one projection.</p>
+</div>
+</div>
+<p>Why does that help? The mask in \(v\) contains \(sr_2\). Substitute Bob’s public value \(s=x+hy\), then do the same for \(u\).</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Alice’s mask contains <span class="eq">\(sr_2=xr_2+\underbrace{hyr_2}_{\text{in Alice's mask}}\)</span>. Bob’s product expands to <span class="eq">\(uy=r_1y+\underbrace{hr_2y}_{\text{from Bob}}\)</span>. The marked terms are equal.</p>
+<p class="step-note">Expand the public syndrome inside Alice’s mask. Expand Bob’s product. Its three-factor term contains exactly the same factors in another order.</p>
+</div>
+</div>
+<p>Expand \(s\) and \(u\) inside the prefix. The two crossed terms are equal because changing the order of the factors leaves the product unchanged. Their XOR vanishes.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Substitution gives <span class="eq">\(sr_2+e+uy=(x+hy)r_2+e+(r_1+hr_2)y\)</span>. The identical terms cancel under XOR, <span class="eq">\(sr_2+e+uy=xr_2+\cancel{hyr_2}+e+r_1y+\cancel{hr_2y}\)</span>, leaving <span class="eq">\(sr_2+e+uy=xr_2+r_1y+e\)</span>.</p>
+<p class="step-note">Substitute both public expressions before truncation. Commutativity makes the marked terms equal. Their XOR vanishes. Two products of sparse words and one additive error survive.</p>
+</div>
+<p class="step-note">Commutativity makes the marked terms equal. Their XOR vanishes.</p>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">Bob now has a noisy codeword, <span class="eq">\(w=\operatorname{Encode}(m)+\underbrace{T(xr_2+r_1y+e)}_{\text{remaining errors}}\)</span>. Decoding it gives the candidate message <span class="eq">\(m'=\operatorname{Decode}(w)\)</span>.</p>
+<p class="step-note">The decoder sees a genuine codeword corrupted by the retained part of the residual error. Run the inner decoder on each block and then the outer decoder across the recovered symbols.</p>
+</div>
+</div>
+<p>The remaining errors come from encryption itself, even if the network delivered every bit perfectly. HQC chooses sparse strings so the errors are usually within reach of the decoder.</p>
+<p class="brief">Decode each of the 46 blocks to one byte. Reed–Solomon can correct up to 15 wrong bytes.</p>
+<p class="step-note">To correct them, split \(w\) into 46 blocks of 384 bits. Each <a href="rm.html#hadamard">RM decision</a> yields one byte. The <a href="rs.html#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
+<h4>Check the cancellation by hand</h4>
+<p class="brief">Use three bits, keep all three, and encode one as \(\mathtt{111}\).</p>
+<p class="step-note">Write the coefficients of \(1,X,X^2\) from left to right. For example, \(1+X\) is \(\mathtt{110}\). Three rotations bring the bits back to the start, so \(X^3=1\). Return to \(n=3\). Let \(T\) be the identity and encode one as \(\mathtt{111}\). The tiny numbers illustrate the algebra.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Choose the public multiplier <span class="eq">\(h=1+X\)</span> and the two secrets <span class="eq">\(x=1\)</span> and <span class="eq">\(y=X\)</span>.</p>
+<p class="step-note">The public multiplier adds a word to its once-rotated copy. The first secret occupies the constant position. The second secret rotates by one position.</p>
+</div>
+<div class="step">
+<p class="lead">Set the random vectors to <span class="eq">\(r_1=X^2\)</span> and <span class="eq">\(r_2=1\)</span>. Place the error in the middle bit with <span class="eq">\(e=X\)</span>.</p>
+<p class="step-note">Place the first temporary mask in position two. The second temporary mask is the multiplicative identity. The additive error flips the middle position.</p>
+</div>
+<div class="step">
+<p class="lead">The public syndrome and first ciphertext component coincide, <span class="eq">\(s=u=\mathtt{111}\)</span>. Masking the message gives <span class="eq">\(v=\mathtt{010}\)</span>. Bob computes <span class="eq">\(uy=\mathtt{111}\)</span> and recovers the noisy word <span class="eq">\(w=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}\)</span>.</p>
+<p class="step-note">The public syndrome and first ciphertext component happen to coincide for these choices. The second ciphertext component masks the repeated message. Rotating an all-ones word leaves it unchanged. After XOR the received word differs from the repeated one in its middle bit.</p>
+</div>
+</div>
+<p class="brief">The middle bit flipped, just as in the <a href="index.html#syndrome">opening example</a>.</p>
+<p class="step-note">First \(s=1+(1+X)X=1+X+X^2\) and \(u=X^2+(1+X)\) are both \(\mathtt{111}\). Then \(v=\mathtt{111}+\mathtt{111}+\mathtt{010}=\mathtt{010}\). Multiplying \(u\) by \(X\) rotates its three ones, leaving it unchanged. Bob XORs this product into \(v\) to obtain \(\mathtt{101}\). The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="index.html#syndrome">opening example</a>.</p>
+<p>The <a href="security.html#failure">error models and correctness bounds</a> describe how often this last step can fail.</p>
+<details id="parameters"><summary>Compare all three parameter sets</summary>
+<table>
+<caption>HQC v5.1 · Tables 6–9</caption>
+<thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead>
+<tbody>
+<tr><th>Ring bits</th><td>17,669</td><td>35,851</td><td>57,637</td></tr>
+<tr><th>Message bytes</th><td>16</td><td>24</td><td>32</td></tr>
+<tr><th>RS bytes</th><td>46</td><td>56</td><td>90</td></tr>
+<tr><th>RS corrections</th><td>15</td><td>16</td><td>29</td></tr>
+<tr><th>RM copies</th><td>3</td><td>5</td><td>5</td></tr>
+<tr><th>Dropped bits</th><td>5</td><td>11</td><td>37</td></tr>
+<tr><th>\(\operatorname{wt}(x),\operatorname{wt}(y)\)</th><td>67</td><td>101</td><td>132</td></tr>
+<tr><th>\(\operatorname{wt}(r_1),\operatorname{wt}(r_2),\operatorname{wt}(e)\)</th><td>76</td><td>114</td><td>150</td></tr>
+</tbody></table></details>
+</section>
+<div class="turn"><a href="security.html">← Security analysis</a><a href="index.html#sheets">Contents</a><a href="kem.html">Next · KEM →</a></div>
+<footer id="sources">
+<h3>References</h3><p>Numbered definitions follow HQC v5.1. For comparison with the paper, its generic \([n,k,d]\), QC index \(s\), syndrome \(\mathbf y\), weight function \(\omega(\cdot)\) and correction radius \(\Delta\) appear here as \([N,K,d]\), \(B\), \(s\), \(\operatorname{wt}(\cdot)\) and \(t\), respectively.</p>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.4 for definitions and security games, §§6.1–6.2 for error models and correctness, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
+<p><a href="https://csrc.nist.gov/pubs/ir/8545/final">NIST IR 8545 ↗</a> · NIST selected HQC for standardization in March 2025. The HQC team’s v5.1 specification is the reference for these notes, not a published final FIPS 207.</p>
+<p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
+<a href="#top">Back to top ↑</a>
+</footer>
+</article>
+</main>
+</body></html>

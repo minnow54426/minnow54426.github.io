@@ -9,23 +9,26 @@ function encode(byte, z) {
 }
 
 function decode(bits) {
-  const scores = new Int16Array(128);
-  bits.forEach((bit, i) => scores[i % 128] += 1 - 2 * bit);
-  for (let stride = 1; stride < 128; stride *= 2) {
-    for (let i = 0; i < 128; i++) {
-      if (i & stride) continue;
-      const p = scores[i], q = scores[i + stride];
-      scores[i] = p + q;
-      scores[i + stride] = p - q;
+  const copies = bits.length / 128;
+  let scores = new Int16Array(128);
+  bits.forEach((bit, i) => scores[i % 128] += bit);
+  for (let stage = 0; stage < 7; stage++) {
+    const next = new Int16Array(128);
+    for (let j = 0; j < 64; j++) {
+      const p = scores[2*j], q = scores[2*j+1];
+      next[j] = p + q;
+      next[j+64] = p - q;
     }
+    scores = next;
   }
+  scores[0] -= 64 * copies;
   const peak = Math.max(...scores.map(Math.abs));
   const nearest = [];
   scores.forEach((score, a) => {
-    if (score === peak) nearest.push(a);
-    if (-score === peak) nearest.push(a + 128);
+    if (-score === peak) nearest.push(a);
+    if (score === peak) nearest.push(a + 128);
   });
-  return { nearest, scores, distance: (bits.length - peak) / 2 };
+  return { nearest, scores, distance: bits.length / 2 - peak };
 }
 
 function hex(byte) {
@@ -51,8 +54,8 @@ function render() {
   // Scores were visited in ascending peak-index order (HQC v5.1 §3.5.3).
   const winner = hex(nearest[0]);
   document.querySelector("#byte").textContent = winner;
-  const originalDistance = (bits.length - scores[3]) / 2;
-  const otherDistance = (bits.length - scores[2]) / 2;
+  const originalDistance = bits.length / 2 + scores[3];
+  const otherDistance = bits.length / 2 + scores[2];
   document.querySelector("#verdict").textContent = nearest.length > 1
     ? `Tie at distance ${distance}. Both patterns are equally close. HQC’s tie rule picks ${winner}.`
     : nearest[0] === 3
