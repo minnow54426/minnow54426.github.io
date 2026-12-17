@@ -29,6 +29,7 @@
 <a class="topic" href="#keygen-kem">Key generation</a>
 <a class="topic" href="#encaps">Encapsulation</a>
 <a class="topic" href="#decaps">Decapsulation</a>
+<a class="topic" href="#sizes">Key and ciphertext sizes</a>
 <a class="topic" href="#sources">References</a>
 </nav>
 <article>
@@ -48,20 +49,24 @@
 </div>
 <p>So far we’ve explained how Bob recovers a message. The KEM adds one more idea. Alice derives <em>both</em> the shared key and her encryption randomness from the same inputs. If Bob recovers the right message, he can repeat her encryption and check the result.</p>
 <p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from the public-key hash, \(m\) and the salt, letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
-<p class="brief">The hash functions \(\mathsf G,\mathsf I\) use SHA3-512. The functions \(\mathsf H,\mathsf J\) use SHA3-256. Each has a distinct domain separator.</p>
-<p class="step-note">Here \(\mathsf{G},\mathsf{I}\) use SHA3-512 and \(\mathsf{H},\mathsf{J}\) use SHA3-256, each with its own domain separator. Hash names use sans serif \(\mathsf G,\mathsf H\). The code matrices remain \(G,H\). The message length \(L_m\) counts bytes, so the encoded prefix length is \(L=n_1n^\prime_2\) bits.</p>
+<p>Write \(L_m=k/8\) for the message length in bytes, respectively 16, 24 and 32 for HQC-1, HQC-3 and HQC-5. The encoded prefix has \(L=n_1n'_2\) bits. Sans-serif letters denote hashes and \(G,H\) denote code matrices.</p>
+<table><caption>Hash functions · v5.1 §3.1, Tables 2 and 3</caption><thead><tr><th>Function</th><th>Hash</th><th>Byte appended to input</th></tr></thead><tbody>
+<tr><th>\(\mathsf G\)</th><td>SHA3-512</td><td>0x00</td></tr>
+<tr><th>\(\mathsf H\)</th><td>SHA3-256</td><td>0x01</td></tr>
+<tr><th>\(\mathsf I\)</th><td>SHA3-512</td><td>0x02</td></tr>
+<tr><th>\(\mathsf J\)</th><td>SHA3-256</td><td>0x03</td></tr></tbody></table>
 <h4 id="keygen-kem">1 · KeyGen — Bob</h4>
-<p>Draw a 32-byte seed \(D\). Feed \(D\parallel L_m\) to SHAKE256 with \(L_m\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. The next \(L_m\) bytes provide a secret fallback value \(\sigma\).</p>
+<p>Draw a 32-byte seed \(D\). Feed \(D\parallel L_m\) to SHAKE256 with \(L_m\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. Key generation stops there. During decapsulation Bob reproduces the stream and reads the next \(L_m\) bytes for \(\sigma\). The expression below shows both reads together.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
+<p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq">\(\begin{gathered}\mathrm{seed}_{\rm PKE}\parallel\sigma\\=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\end{gathered}\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
 <p class="step-note">Expand the master seed with the message length. The first 32 bytes seed encryption key generation and the remaining bytes supply the fallback secret. Regenerate the public key and the private encryption seed from the first portion.</p>
 </div>
 </div>
 <p>The output length here is in bytes. Publish \(\mathrm{ek}\) and keep \(D\) as the KEM decapsulation key. Bob can reproduce both PKE keys and \(\sigma\) whenever needed.</p>
 <h4 id="encaps">2 · Encaps — Alice</h4>
 <p>The salt is a fresh public random value. Alice hashes Bob’s public key, joins that result with the message and salt, then hashes again. One half of the result becomes the shared key. The other half lets Bob reproduce the encryption.</p>
-<p>Given \(\mathrm{ek}\), sample \(L_m\) random bytes \(m\) and an independent 16-byte salt. Split the hash output into the shared key and the encryption randomness.</p>
+<p>Given \(\mathrm{ek}\), sample \(L_m\) random bytes \(m\) and an independent 16-byte salt. The first 32 bytes of the 64-byte output of \(\mathsf G\) form the shared key. The last 32 bytes supply \(\theta\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Derive the shared key and encryption randomness together, <span class="eq">\((K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\)</span>. Encrypt the message with that randomness, <span class="eq">\(c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)</span>, then attach the public salt, <span class="eq">\(c=(c_{\rm PKE},\mathrm{salt})\)</span>.</p>
@@ -76,21 +81,21 @@
 </div>
 <h4 id="decaps">3 · Decaps — Bob</h4>
 <ol>
-<li><b>Decrypt.</b> Bob uses his secret key to recover a candidate message \(m'\). Error correction can occasionally get this wrong.</li>
+<li><b>Decrypt.</b> Bob uses his secret key to recover a candidate message \(m'\). A reported failure is written \(m'=\bot\). The decoder may also return a plausible but incorrect message, which is why Bob checks the ciphertext again.</li>
 <li><b>Rebuild.</b> Using \(m'\), his public key and the received salt, Bob derives a candidate key and randomness. He encrypts again with that randomness.</li>
 <li><b>Compare.</b> If decoding succeeded and the entire rebuilt ciphertext matches, Bob returns the candidate key. Otherwise he returns a secret fallback key derived from his private material and the received ciphertext. This is called <b>implicit rejection</b>.</li>
 </ol>
 <p>Given \(D,c\), regenerate \(\mathrm{ek},\mathrm{dk}_{\rm PKE},\sigma\). Parse \(c=((u,v),\mathrm{salt})\). Decrypt to obtain a candidate \(m'\) and reproduce Alice’s computation with the received salt.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Decryption gives the candidate <span class="eq">\(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\)</span>. Recompute the key and randomness, <span class="eq">\((K_{\rm ss}^{\prime},\theta')=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m'\parallel\mathrm{salt})\)</span>. Encrypt the candidate again to get <span class="eq">\(c'_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m',\theta')\)</span>.</p>
+<p class="lead">Decryption gives the candidate <span class="eq">\(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\)</span>. For a message candidate, recompute the key and randomness, <span class="eq">\((K_{\rm ss}^{\prime},\theta')=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m'\parallel\mathrm{salt})\)</span>. Encrypt the candidate again to get <span class="eq">\(c'_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m',\theta')\)</span>.</p>
 <p class="step-note">Decrypt the two encryption components to obtain a candidate message. Repeat Alice’s key derivation with the candidate and the received salt. Use the regenerated coins to reproduce the expected ciphertext components.</p>
 </div>
 <div class="step">
 <p class="lead">Attach the received salt to rebuild the ciphertext, <span class="eq">\(c'=(c'_{\rm PKE},\mathrm{salt})\)</span>. Derive the fallback key independently from the received ciphertext and private material, <span class="eq">\(\overline{K}_{\rm ss}=\mathsf{J}(\mathsf{H}(\mathrm{ek})\parallel\sigma\parallel c)\)</span>.</p>
 <p class="step-note">Attach the same salt for a comparison with the full received ciphertext. Derive a fallback from the secret fallback value, the public-key hash and the received ciphertext.</p>
 </div>
-<p class="step-note">Derive a fallback from the secret fallback value, the public-key hash and the received ciphertext.</p>
+
 </div>
 <p>Return the candidate only if decoding succeeded and the entire ciphertext matches. Otherwise select the rejection key.</p>
 <div class="eq">
@@ -101,13 +106,22 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <p>The caller receives a key in either case. Implementations must handle decode failure, comparison and selection without leaking the chosen path. The shared key can then be used in a suitable authenticated encryption protocol for application data.</p>
 <aside><b>What if a changed bit gets corrected?</b> Even if a flip in \(v\) leaves Bob with the original \(m\), re-encryption recreates Alice’s original \(v\). The received ciphertext differs, so the comparison fails. Error correction recovers a candidate message. Re-encryption checks whether that message explains the received ciphertext.</aside>
 <p>See the <a href="security.html#agreement">key agreement bound</a> and the <a href="security.html#def-2-4-2">chosen-ciphertext security game</a> for the two guarantees.</p>
+<h4 id="sizes">Key and ciphertext sizes</h4>
+<p>The public key stores a 32-byte seed and \(\lceil n/8\rceil\) syndrome bytes. The ciphertext contains \(\lceil n/8\rceil\) bytes for \(u\), \(L/8\) bytes for \(v\) and 16 salt bytes.</p>
+<table><caption>HQC-KEM sizes in bytes · v5.1 Table 9</caption><thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead><tbody>
+<tr><th>Public key</th><td>2,241</td><td>4,514</td><td>7,237</td></tr>
+<tr><th>Private seed</th><td>32</td><td>32</td><td>32</td></tr>
+<tr><th>Ciphertext</th><td>4,433</td><td>8,978</td><td>14,421</td></tr>
+<tr><th>Shared key</th><td>32</td><td>32</td><td>32</td></tr></tbody></table>
+<h4>What each party keeps</h4>
+<p>Bob publishes his encapsulation key and keeps \(D\) private. Alice keeps \(K_{\rm ss}\) and sends only \((u,v,\mathrm{salt})\). When Bob recovers the message and verifies the ciphertext, he obtains the same 32-byte key. If verification fails, his secret fallback key stays local.</p>
 </section>
 <div class="turn"><a href="encryption.html">← Encryption</a><a href="index.html#sheets">Contents</a><a href="index.html">Back to basics →</a></div>
 <footer id="sources">
-<h3>References</h3><p>Numbered definitions follow HQC v5.1. For comparison with the paper, its generic \([n,k,d]\), QC index \(s\), syndrome \(\mathbf y\), weight function \(\omega(\cdot)\) and correction radius \(\Delta\) appear here as \([N,K,d]\), \(B\), \(s\), \(\operatorname{wt}(\cdot)\) and \(t\), respectively.</p>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.4 for definitions and security games, §§6.1–6.2 for error models and correctness, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
-<p><a href="https://csrc.nist.gov/pubs/ir/8545/final">NIST IR 8545 ↗</a> · NIST selected HQC for standardization in March 2025. The HQC team’s v5.1 specification is the reference for these notes, not a published final FIPS 207.</p>
-<p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
+<h3>References</h3>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.1 and 3.7 for hashes and encapsulation, §4.2 and Table 9 for byte counts.</p>
+<p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
+
 <a href="#top">Back to top ↑</a>
 </footer>
 </article>

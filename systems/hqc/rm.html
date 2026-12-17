@@ -39,10 +39,10 @@
 <p>The <a href="rs.html#rs">outer code</a> produced 46 bytes. Here we encode each byte into 384 bits and turn each noisy block back into a candidate byte. The <a href="rs.html#locator">Reed–Solomon decoder</a> repairs any remaining byte errors within its correction radius.</p>
 <h3 id="rm">Reed–Muller encoding</h3>
 <p>Follow the byte \(\mathtt{03}\) from the <a href="rs.html#division">long division</a>. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
+<p>The byte chooses the function. The integer \(z\) indexes a column of its evaluation table. In copy \(j\), numbered from zero, that output occupies bit \(128j+z\). Here \(m\) counts input variables.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
-<p class="brief">Evaluate every multilinear polynomial of degree at most \(r\) on all \(m\)-bit inputs, with \(0\le r\le m\).</p>
-<p class="statement step-note">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
+<p class="statement">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Multilinear means that each variable has exponent at most one in each monomial. Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">One output bit per input gives <span class="eq">\(\mathrm{RM}(r,m):\quad n_3=2^m\)</span>. Counting monomials gives the dimension <span class="eq">\(k_3=\sum_{i=0}^r\binom mi\)</span>. The minimum distance is <span class="eq">\(d_3=2^{m-r}\)</span>.</p>
@@ -51,6 +51,8 @@
 <p class="takeaway">Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
 </div>
 <p>The evaluation of each monomial supplies a basis vector. HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
+<details><summary>Why every nonzero word weighs at least \(2^{m-r}\)</summary>
+<p>Induct on the number of variables. A nonzero constant gives all ones, and for \(r=m\) the bound is one. Otherwise write \(f=g+z_{m-1}h\). The two halves evaluate \(g\) and \(g+h\). If \(h=0\), the weight doubles, giving at least \(2\cdot2^{m-1-r}\). If \(h\ne0\), wherever \(h=1\) exactly one half contributes a one. Since \(\deg h\le r-1\), induction gives at least \(2^{(m-1)-(r-1)}\) such positions. A product of \(r\) distinct variables attains the bound.</p></details>
 </div>
 <p>Each input \(z\) gives one output bit.</p>
 <div class="eq">
@@ -96,7 +98,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <small>One byte encoded as 384 bits</small>
 <div class="readout">Original <b>0x03</b> <span>→</span> Decoded <b id="byte">…</b></div>
 <canvas width="960" height="360" aria-label="Three copies of a 128-bit pattern. Orange squares mark flipped bits."></canvas>
-<div class="key"><span>0</span><span>1</span><span>Flipped</span></div>
+<div class="key"><span>Bit 0</span><span>Bit 1</span><span>Flipped</span></div>
 <label for="noise">Flipped bits <output for="noise" id="count"></output></label>
 <input type="range" min="0" max="192" value="48" id="noise">
 <div class="ticks"><span>0</span><span>96 · tie</span><span>192</span></div>
@@ -122,8 +124,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p>There are 128 possible slopes \(a\) and two constants \(b\). A direct decoder could compare the received bits with all 256 candidate tables. The Walsh–Hadamard transform gives both distances for each slope from one signed score.</p>
 <div class="formal-definition" id="walsh">
 <h5>Definition · Walsh–Hadamard transform</h5>
-<p class="brief">Let \(F\) assign a real number to each \(m\)-bit input.</p>
-<p class="statement step-note">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by</p>
+<p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by the following sum.</p>
 <div class="step">
 <p class="lead">The transform compares \(F\) with each linear sign pattern. <span class="eq">\(\widehat F(a):=\sum_{z\in\mathbb F_2^m}F(z)(-1)^{a\cdot z}\)</span></p>
 <p class="step-note">The exponent is the binary dot product. The outer sum is over real numbers. HQC uses \(m=7\).</p>
@@ -137,7 +138,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="lead">Sum the signed votes at each position, <span class="eq">\(F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\)</span>. Comparing these totals with each slope gives <span class="eq">\(\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\)</span>.</p>
 <p class="step-note">At each input turn zeros into positive votes and ones into negative votes. Sum across copies. Weight the votes by a candidate linear function’s signs and add over all inputs.</p>
 </div>
-<p class="step-note">At each input turn zeros into positive votes and ones into negative votes. Sum across copies.</p>
+
 </div>
 <p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers. These are all four vote strengths when \(\mu=3\).</p>
 <table><caption>Votes at one input \(z\) across three copies</caption>
@@ -153,7 +154,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="lead">Comparing every received bit with the candidate gives <span class="eq">\(Q(b,a)=\sum_z\sum_{j=1}^{\mu}(-1)^{r_j(z)}(-1)^{b+a\cdot z}\)</span>. Factoring out the constant sign yields <span class="eq">\(Q(b,a)=(-1)^b\sum_z F(z)(-1)^{a\cdot z}\)</span>. The remaining sum is the transform, so <span class="eq">\(Q(b,a)=(-1)^b\widehat F(a)\)</span>.</p>
 <p class="step-note">Each agreement contributes one and each mismatch subtracts one. Pull the constant sign outside the sum and combine the copies into their vote totals. The remaining sum is exactly the transform coefficient for the candidate slope.</p>
 </div>
-<p class="step-note">Pull the constant sign outside the sum and combine the copies into their vote totals.</p>
+
 </div>
 <p>If \(d=d(b,a)\) positions disagree, \(L_{\rm RM}-d\) agree. Each mismatch reduces the score by two.</p>
 <div class="derivation">
@@ -168,8 +169,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="takeaway">Changing the constant bit complements the candidate. Every match becomes a mismatch, so the two distances add up to the block length.</p>
 </div>
 <h4 id="peak">From correlation to the v5.1 decoder</h4>
-<p class="brief">Count the ones at each position, \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). Adjust the transform at index zero.</p>
-<p class="step-note">The signed votes above explain the distance formula. The decoder itself counts received ones. At each position, let \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). Since \(F(z)=\mu-2U(z)\), the constant term affects only the transform at zero. The v5.1 Hadamard routine subtracts \(64\mu\) from that coefficient.</p>
+<p>The signed votes above explain the distance formula. The decoder itself counts received ones. At each position, let \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). Since \(F(z)=\mu-2U(z)\), the constant term affects only the transform at zero. At zero all 128 signs are positive, so the constant contributes \(128\mu\). At every other index the signs balance. Dividing by \(-2\) explains why v5.1 subtracts \(64\mu\) from that coefficient.</p>
 <div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2\]</div>
 <p>The experiment displays these adjusted coefficients \(A(a)\). The two distances are \(d(0,a)=64\mu+A(a)\) and \(d(1,a)=64\mu-A(a)\).</p>
 <h4>The sign gives \(b\). Which \(a\) wins?</h4>
@@ -183,10 +183,10 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="lead">The better of the two distances is <span class="eq">\(\min_b d(b,a)=64\mu-|A(a)|\)</span>. Select the largest absolute score, breaking ties by the smallest index, <span class="eq">\(a_*=\min\operatorname*{arg\,max}_{a}|A(a)|\)</span>. The sign gives <span class="eq">\(b_*=\mathbf 1\{A(a_*)>0\}\)</span>. Combine the high bit and the index to obtain <span class="eq">\(\text{byte}=128b_*+a_*\)</span>.</p>
 <p class="step-note">Choose the smaller of the two distances. The magnitude of the adjusted coefficient gives the improvement over half the block length. Pick the largest magnitude, breaking ties by the smallest index. Only a positive adjusted coefficient sets the high bit. Place the chosen constant in the high bit and the slope in the low seven bits.</p>
 </div>
-<p class="step-note">Pick the largest magnitude, breaking ties by the smallest index. Only a positive adjusted coefficient sets the high bit.</p>
+
 </div>
-<p class="brief">Seven rounds of pairwise sums and differences compute all 128 scores.</p>
-<p class="step-note">The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
+<p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
+<p>For example, start with \((3,1,2,0)\). Pair adjacent entries to get \((4,2,2,2)\), keeping each sum next to its difference. Pair positions 0 and 2, then 1 and 3. The result is \((6,4,2,0)\). Two rounds cover four entries, just as seven cover 128.</p>
 <h4>Read the scores in the experiment</h4>
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
 <div class="derivation">
@@ -201,15 +201,15 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <tr><td>95</td><td>−97</td><td>−95</td><td>03</td></tr>
 <tr><td>96</td><td>−96</td><td>−96</td><td>02 · tie</td></tr>
 <tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
-<aside><a href="#experiment">Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
+<aside><a href="#experiment" data-try-tie>Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
 <p><b>Why use two codes?</b> Even when this first decision is wrong, the second code can still save the message. That’s what Bob will rely on after removing the encryption mask.</p>
 </section>
 <div class="turn"><a href="rs.html">← Reed–Solomon</a><a href="index.html#sheets">Contents</a><a href="security.html">Next · Security analysis →</a></div>
 <footer id="sources">
-<h3>References</h3><p>Numbered definitions follow HQC v5.1. For comparison with the paper, its generic \([n,k,d]\), QC index \(s\), syndrome \(\mathbf y\), weight function \(\omega(\cdot)\) and correction radius \(\Delta\) appear here as \([N,K,d]\), \(B\), \(s\), \(\operatorname{wt}(\cdot)\) and \(t\), respectively.</p>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.1–2.4 for definitions and security games, §§6.1–6.2 for error models and correctness, §3.5 for the decoders, §§3.6–3.7 for PKE and KEM, and §4 for parameters.</p>
-<p><a href="https://csrc.nist.gov/pubs/ir/8545/final">NIST IR 8545 ↗</a> · NIST selected HQC for standardization in March 2025. The HQC team’s v5.1 specification is the reference for these notes, not a published final FIPS 207.</p>
-<p><a href="https://pqc-hqc.org/resources.html">HQC project resources ↗</a> · Specification and reference implementation. This guide omits serialization and sampler details. The interactive example implements only the inner code.</p>
+<h3>References</h3>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §3.5.3 and Table 7 for repeated RM encoding and the Hadamard decoder.</p>
+<p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
+
 <a href="#top">Back to top ↑</a>
 </footer>
 </article>

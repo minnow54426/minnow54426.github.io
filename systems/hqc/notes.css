@@ -261,3 +261,4 @@ nav a[aria-current="page"] {color:var(--accent2)}
   .layout > nav:first-child + article {padding-top:0}
   .lab figure {max-width:none}
 }
+article p code {white-space:normal;overflow-wrap:anywhere}

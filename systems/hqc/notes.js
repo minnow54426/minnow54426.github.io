@@ -43,7 +43,7 @@ const destinations = {
     "kem",
     "keygen-kem",
     "encaps",
-    "decaps"
+    "decaps", "sizes"
   ]
 };
 const definitions = {
@@ -87,6 +87,7 @@ const definitions = {
     "def-2-3-2": "Computational SD problem",
     "def-2-3-3": "DSD problem",
     "def-2-3-4": "B-QCSD distribution",
+    "qc-search": "Computational QCSD",
     "def-2-3-5": "B-DQCSD problem",
     "bit-parity": "Parity",
     "spec-parity-spaces": "Parity-restricted spaces",
@@ -96,6 +97,7 @@ const definitions = {
     "def-2-3-9": "3-DQCSD-PT problem",
     "def-2-4-1": "PKE under chosen-plaintext attack",
     "def-2-4-2": "KEM under adaptive chosen-ciphertext attack",
+    "hypergeom": "Hypergeometric distribution",
     "def-6-1-1": "Independent coordinates",
     "def-6-1-2": "Correlated hypergeometric model",
     "def-6-2-1": "δ-correct public-key encryption",

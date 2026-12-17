@@ -75,3 +75,8 @@ for (const button of presets) {
 }
 slider.addEventListener("input", render);
 render();
+
+document.querySelector("[data-try-tie]")?.addEventListener("click", () => {
+  slider.value = "96";
+  render();
+});
