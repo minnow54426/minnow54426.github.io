@@ -466,21 +466,22 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 </div>
 </div>
 <p>Each entry of the product is a dot product between one encoding basis row and one parity-check row. Zero means all encodings satisfy each check. This works for any binary matrix replacing \(P\), without requiring it to be a rotation or even invertible.</p>
-<p><b>Why G can also be H in this particular example.</b> Every row of our permutation matrix has exactly one one, in a different column. Their mutual dot products are zero and their self-dot products are one, giving</p>
+<p id="self-dual"><b>Why \(G\) can serve as \(H\) here.</b> Each row of \(P\) has a single \(1\), and those entries lie in distinct columns. Each row has dot product \(1\) with itself and \(0\) with every other row. These dot products are the entries of <span class="eq">\(PP^\top=I_3\)</span>.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Since \(P\) permutes coordinates, <span class="eq">\(PP^\top=I_3\)</span>. Using the generator itself as the check matrix gives <span class="eq">\(GG^\top=[I_3\mid P]\begin{bmatrix}I_3\\P^\top\end{bmatrix}\)</span>. The identity blocks cancel, so <span class="eq">\(GG^\top=I_3+PP^\top=I_3+I_3=0\)</span>.</p>
-<p class="step-note">A permutation has orthogonal unit rows. Its transpose reverses the permutation. Testing the generator against itself pairs the identity with itself and the rotation with its inverse. Both products equal the identity. Their sum vanishes over the binary field.</p>
+<p class="lead">For \(G=[I_3\mid P]\), multiplying the two blocks gives <span class="eq">\(GG^\top=[I_3\mid P]\begin{bmatrix}I_3\\P^\top\end{bmatrix}=I_3+PP^\top\)</span>. Over \(\mathbb F_2\), the two identity matrices cancel, so <span class="eq">\(GG^\top=I_3+I_3=0_{3\times3}\)</span>.</p>
+<p class="step-note">Each row of \(G\) has two set bits, one in each block. Its dot product with itself is \(1+1=0\). Distinct rows have no set bits in common, so their dot product is also zero.</p>
 </div>
-<p class="step-note">A permutation has orthogonal unit rows. Its transpose reverses the permutation. Both products equal the identity. Their sum vanishes over the binary field.</p>
 </div>
-<p>Transposition undoes the rotation (\(P^\top=P^{-1}=P^2\)). Multiplying a codeword by \(G\) in column form now tests that the rotated block agrees with the original; e.g. \(a=\mathtt{001},b=\mathtt{100}\) gives</p>
+<p>Transposition undoes the rotation because \(P^\top=P^{-1}=P^2\). For \(c=(a,b)\), the check \(Gc^\top=0\) tests whether \(b=aP\). Take \(a=\mathtt{001}\) and \(b=\mathtt{100}\).</p>
 <div class="eq">\[Gc^\top=\begin{bmatrix}a_0+b_1\\a_1+b_2\\a_2+b_0\end{bmatrix}=\begin{bmatrix}0+0\\0+0\\1+1\end{bmatrix}=0.\]</div>
 <p class="brief">This code is self-dual, so \(H=G\) works here.</p>
 <p class="step-note">Because \(G\) has three independent rows and the dual also has dimension three, choosing \(H=G\) is valid here: this code is self-dual. In general \(GG^\top=0\) is an additional property, not the definition of a generator or parity-check matrix; the universal condition is \(GH^\top=0\).</p>
-<h4>Three blocks with the message last</h4>
-<p class="brief">For \(m=\mathtt{001}\), the two rotations followed by the message give \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\).</p>
-<p class="step-note">Now encode \(c=(p,q,m)=(mP,mP^2,m)\). The two parity blocks are successive rotations of the input, so for \(m=\mathtt{001}\) the word is \(\mathtt{100}\mid\mathtt{010}\mid\mathtt{001}\). Applying one simultaneous rotation produces the encoding of \(\mathtt{100}\), confirming QC closure.</p>
+<h4 id="rotation-checks">Three blocks with the message last</h4>
+<p>Read the nine coordinates of \(c=mG=(p\mid q\mid m)\) from left to right, starting at index 0. The first three bits are \(p=mP\), the next three are \(q=mP^2\), and the final three are the original message \(m\).</p>
+<p>For \(m=\mathtt{001}\), rotating right once gives \(p=\mathtt{100}\). Rotating right again gives \(q=\mathtt{010}\).</p>
+<div class="eq">\[c=(\underbrace{\mathtt{100}}_{p\, (0\text{–}2)}\mid\underbrace{\mathtt{010}}_{q\, (3\text{–}5)}\mid\underbrace{\mathtt{001}}_{m\, (6\text{–}8)})\]</div>
+<p class="step-note">Rotating all three blocks once gives \(\mathtt{010}\mid\mathtt{001}\mid\mathtt{100}\), the encoding of \(\mathtt{100}\). This illustrates quasi-cyclic closure.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Place the unmodified message after the two rotations using <span class="eq">\(G=[P\mid P^2\mid I_3]\)</span>. Expanding the blocks gives <span class="eq">\(G=\left[\begin{array}{ccc|ccc|ccc}
@@ -491,14 +492,11 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p class="step-note">Place the two rotated copies before the original message. Reading a row from left to right traces one input bit through all nine coordinates.</p>
 </div>
 </div>
-<p>The \(3\times9\) generator has rank three because its final block is an identity. Each row is the encoding of one basis message and each codeword combines those rows. This gives \([9,3]\), rate \(1/3\). Construct two sets of three checks, one for each redundant block:</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">The two rotation checks are <span class="eq">\(p^\top+P^\top m^\top=0\)</span> and <span class="eq">\(q^\top+(P^2)^\top m^\top=0\)</span>. Stacking them gives <span class="eq">\(H=\begin{bmatrix}I_3&amp;0&amp;P^\top\\0&amp;I_3&amp;(P^2)^\top\end{bmatrix}\)</span>.</p>
-<p class="step-note">The first check compares the first block with a single rotation of the message. The second compares the next block with two rotations. Stack the checks. Each identity selects one received block and the last column computes its expected value.</p>
-</div>
-<p class="step-note">Stack the checks. Each identity selects one received block and the last column computes its expected value.</p>
-</div>
+<p>The \(3\times9\) generator has rank three because its final block is an identity. Each row is the encoding of one basis message and each codeword combines those rows. This gives \([9,3]\), rate \(1/3\). </p>
+<p>The columns of \(H\) follow the same order as \(c\). Columns 0–2 multiply \(p^\top\), columns 3–5 multiply \(q^\top\), and columns 6–8 multiply \(m^\top\).</p>
+<div class="eq">\[Hc^\top=\begin{bmatrix}I_3&amp;0&amp;P^\top\\0&amp;I_3&amp;(P^2)^\top\end{bmatrix}\begin{bmatrix}p^\top\\q^\top\\m^\top\end{bmatrix}\]</div>
+<p><b>Rows 0–2</b> select \(p\) and ignore \(q\). They check the first rotation by testing <span class="eq">\(p^\top+P^\top m^\top=0\)</span>.</p>
+<p><b>Rows 3–5</b> select \(q\) and ignore \(p\). They check the second rotation by testing <span class="eq">\(q^\top+(P^2)^\top m^\top=0\)</span>.</p>
 <p class="brief">Six independent checks leave three free message bits.</p>
 <p class="step-note">The first three checks compare \(p\) against the once-rotated message; the next three compare \(q\) against the twice-rotated message. The first six columns form an identity, so the \(6\times9\) matrix has rank six. It leaves exactly three free coordinates, those of the message.</p>
 <div class="derivation">
