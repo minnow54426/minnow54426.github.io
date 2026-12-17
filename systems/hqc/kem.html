@@ -59,7 +59,7 @@
 <p>Draw a 32-byte seed \(D\). Feed \(D\parallel L_m\) to SHAKE256 with \(L_m\) encoded in one byte. Use the first 32 output bytes to generate the PKE key pair. Key generation stops there. During decapsulation Bob reproduces the stream and reads the next \(L_m\) bytes for \(\sigma\). The expression below shows both reads together.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq">\(\begin{gathered}\mathrm{seed}_{\rm PKE}\parallel\sigma\\=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\end{gathered}\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
+<p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq fit">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
 <p class="step-note">Expand the master seed with the message length. The first 32 bytes seed encryption key generation and the remaining bytes supply the fallback secret. Regenerate the public key and the private encryption seed from the first portion.</p>
 </div>
 </div>

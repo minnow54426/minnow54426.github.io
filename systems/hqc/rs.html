@@ -115,12 +115,12 @@
 </div>
 <h4 id="division">Long division in HQC-1</h4>
 <p>Take a 16-byte message starting with \(\mathtt{03\ 01}\) followed by fourteen zero bytes. This gives \(M(Y)=\mathtt{03}+Y\). We use the full degree-30 generator from <a href="#sources">v5.1 §3.5.2</a>.</p>
-<div class="eq" style="font-size:min(1em, 3.7vw)">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
+<div class="eq fit">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
 <details><summary>All 31 generator coefficients, constant term first</summary><p><code>4A 51 E0 72 DD 73 6E 58 5B 97 8B 97 54 B8 15 F2 61 C7 57 71 68 B8 C5 6F 59 51 9C 47 80 D9 01</code></p></details>
 <p>The dividend \(D(Y)=Y^{30}M(Y)=Y^{31}+\mathtt{03}Y^{30}\) has only two nonzero terms. Long division therefore takes two cancellation steps.</p>
 <ol>
 <li>Add \(Yg_1(Y)\) to cancel \(Y^{31}\). The next coefficient is \(\mathtt{03}\oplus\mathtt{D9}=\mathtt{DA}\).
-<div class="eq">\[\begin{aligned}D(Y)+Yg_1(Y)&amp;=\mathtt{DA}Y^{30}+\mathtt{80}Y^{29}\\&amp;\quad+\cdots+\mathtt{4A}Y\end{aligned}\]</div></li>
+<div class="eq fit">\[D(Y)+Yg_1(Y)=\mathtt{DA}Y^{30}+\mathtt{80}Y^{29}+\cdots+\mathtt{4A}Y\]</div></li>
 <li>Add \(\mathtt{DA}g_1(Y)\) to cancel the degree-30 term. The remaining polynomial has degree below 30, so it is the remainder \(B(Y)\).</li>
 </ol>
 <div class="derivation"><div class="step">

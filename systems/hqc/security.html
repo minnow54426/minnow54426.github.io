@@ -160,14 +160,14 @@
 <p class="lead">The words of parity \(b\) form the set <span class="eq">\(\mathbb F_{2,b}^{n}
 =\{h\in\mathbb F_2^n:h(1)=b\}\)</span>. For two blocks, the defining word of the circulant fixes the matrix family, <span class="eq">\(\mathbb F_{2,b_1}^{n\times2n}
 =\{[I_n\mid\operatorname{rot}(h)]:
-h\in\mathbb F_{2,b_1}^n\}\)</span>. For three blocks, prescribe both parities, <span class="eq">\(\begin{gathered}\mathbb F_{2,b_1,b_2}^{2n\times3n}\\=\left\{\begin{bmatrix}
+h\in\mathbb F_{2,b_1}^n\}\)</span>. For three blocks, prescribe both parities, <span class="eq wrap-math">\(\mathbb F_{2,b_1,b_2}^{2n\times3n}=\left\{\begin{bmatrix}
 I_n&amp;0&amp;\operatorname{rot}(h_1)\\
 0&amp;I_n&amp;\operatorname{rot}(h_2)
 \end{bmatrix}:
 \begin{array}{l}
 h_1\in\mathbb F_{2,b_1}^n\\
 h_2\in\mathbb F_{2,b_2}^n
-\end{array}\right\}\end{gathered}\)</span>.</p>
+\end{array}\right\}\)</span>.</p>
 <p class="step-note">Restrict a binary vector by requiring its coefficient sum to equal the chosen bit. For two blocks the one circulant must come from the specified parity class. For three blocks impose a separate parity condition on each circulant in the last block column.</p>
 </div>
 </div><p>Here \(h(1)\) is the parity of the coefficients of the polynomial representing \(h\).</p>
@@ -292,7 +292,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p class="statement">Model 2 takes independent integer vectors \(Z_1,Z_2\) with the conditioned distribution below. For \(j=1,2\) let \(t_j=Z_j\bmod 2\) coordinatewise. With \(e\) independently uniform in \(R_{\omega_e}\), the model sets \(e'=t_1+t_2+e\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Sample the overlap counts subject to their total, <span class="eq">\(\begin{aligned}Z_j&amp;\sim\operatorname{Hypergeom}(n,\omega,\omega_r)^{\otimes n}\\&amp;\text{given }\sum_i Z_{j,i}=\omega\omega_r\end{aligned}\)</span>. Keep their parities, <span class="eq">\(t_j=Z_j\bmod 2\)</span>. Draw an independent fixed-weight error, <span class="eq">\(e\xleftarrow{\$}R_{\omega_e}\)</span>, then combine the three vectors, <span class="eq">\(e'=t_1+t_2+e\)</span>.</p>
+<p class="lead">Sample the overlap counts subject to their total, <span class="eq wrap-math">\(Z_j\sim\operatorname{Hypergeom}(n,\omega,\omega_r)^{\otimes n}\)</span> conditioned on <span class="eq">\(\sum_i Z_{j,i}=\omega\omega_r\)</span>. Keep their parities, <span class="eq">\(t_j=Z_j\bmod 2\)</span>. Draw an independent fixed-weight error, <span class="eq">\(e\xleftarrow{\$}R_{\omega_e}\)</span>, then combine the three vectors, <span class="eq">\(e'=t_1+t_2+e\)</span>.</p>
 <p class="step-note">For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates. Reduce each integer overlap count to its parity. Choose the independent additive mask uniformly at its exact weight. XOR the two product vectors with that mask to get the modeled error.</p>
 </div>
 <p class="takeaway">For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates.</p>

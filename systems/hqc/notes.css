@@ -262,3 +262,9 @@ nav a[aria-current="page"] {color:var(--accent2)}
   .lab figure {max-width:none}
 }
 article p code {white-space:normal;overflow-wrap:anywhere}
+
+/* Keep short identities together and let long sums break at KaTeX operators. */
+.eq.fit .katex-display > .katex {font-size:min(1.12em, 3.9vw)}
+span.eq.fit .katex {font-size:min(1.09em, 4.4vw)}
+span.eq.product .katex {font-size:min(1.09em, 3.95vw)}
+.eq.wrap-math .katex-html {white-space:normal}
