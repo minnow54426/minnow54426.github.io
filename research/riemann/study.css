@@ -1,0 +1,20 @@
+.recall{border-block:1px solid var(--rule);padding:13px 0;margin:26px 0;line-height:1.8}
+.recall summary{display:flex;align-items:baseline;gap:12px;list-style:none}
+.recall summary::-webkit-details-marker{display:none}
+.recall summary:before{content:'回想';font-size:.8em;color:#a53c18;flex:none;letter-spacing:.08em}
+.recall summary:after{content:'＋';margin-left:auto}
+.recall[open] summary:after{content:'−'}
+.recall p{margin:12px 0 2px}
+.route{border-left:3px solid #1f5d3e;padding-left:16px;margin:24px 0;font-size:.94rem}
+.route a{display:inline-block;color:#1f5d3e;margin:5px 16px 4px 0;text-decoration:underline;text-underline-offset:4px}
+.labbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.labbar button,figure .slice button{padding:6px 11px;font-size:14px;line-height:1.5}
+.labbar button[aria-pressed=true]{background:#1f5d3e;color:white}
+.labbar .gap{margin-left:auto}
+.stage{position:relative;background:#f5ecd8;overflow:hidden;margin:12px 0;height:clamp(260px,43vw,390px)}
+.stage canvas{margin:0;touch-action:none;cursor:grab;height:100%}
+.stage canvas:active{cursor:grabbing}
+.stage span{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:600 12px system-ui;color:#392b1c;text-shadow:0 0 3px #fff,0 0 4px #fff;white-space:nowrap}
+figure .labnote{font-size:.88rem;line-height:1.65;margin:9px 0;color:#584832}
+figure [hidden]{display:none!important}
+@media print{.stage,.labbar,.labnote{display:none}figure canvas[hidden]{display:block!important}}
