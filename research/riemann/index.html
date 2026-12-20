@@ -327,7 +327,22 @@ function uniqueProduct(box,cap){
 document.querySelectorAll('figure').forEach((f,i)=>{let id=i+1,el=f.querySelector('canvas'),box=f.querySelector('div'),cap=f.querySelector('figcaption'),inputs=[...f.querySelectorAll('input')];
 function update(){let v=inputs.map(n=>{n.nextElementSibling.value=n.value;return +n.value}),[a,b]=v;
 if([5,7,8].includes(id)){el.hidden=true;if(id===5&&!box.children.length)uniqueProduct(box,cap);
-if(id==7){let r=range(a).map(i=>i+1);box.style.overflow='auto';box.innerHTML='<table>'+r.map(j=>'<tr>'+r.map(k=>'<td class="'+(j*k==a?'on':'')+'">'+j*k+'</td>').join('')+'</tr>').join('')+'</table>';cap.textContent='共有 '+r.filter(j=>!(a%j)).length+' 对，分别为 '+r.filter(j=>!(a%j)).map(j=>j+'×'+a/j).join('、')}
+if(id===7){
+  if(!box.firstElementChild){
+    const axes=range(12).map(i=>i+1);
+    box.style.overflow='auto';
+    box.innerHTML='<table aria-label="12 行 12 列乘法表">'+axes.map(j=>
+      '<tr>'+axes.map(k=>'<td>'+j*k+'</td>').join('')+'</tr>'
+    ).join('')+'</table>';
+  }
+  const pairs=[];
+  box.querySelectorAll('td').forEach((cell,index)=>{
+    const j=Math.floor(index/12)+1,k=index%12+1;
+    cell.classList.toggle('on',j*k===a);
+    if(j*k===a)pairs.push(j+'×'+k);
+  });
+  cap.textContent='共有 '+pairs.length+' 对，分别为 '+pairs.join('、');
+}
 if(id==8){let r=range(a).map(i=>i+1),ds=r.filter(i=>a%i==0),phi=n=>r.filter(i=>i<=n&&gcd(i,n)==1).length;box.innerHTML='<p>'+r.map(i=>'<span style="display:inline-block;text-align:center;width:29px" class="'+(gcd(i,a)==1?'on':'')+'">'+i+'</span>').join(' ')+'</p>';cap.textContent='绿色共 '+phi(a)+' 个。分母 '+ds.join('、')+' 对应的组大小之和为 '+ds.map(phi).join(' + ')+' = '+a}return}
 if(id==10){box.innerHTML='<button>切换到'+(f.dataset.side=='1'?'竖切':'横切')+'</button>';box.firstChild.onclick=()=>{f.dataset.side=f.dataset.side=='1'?'0':'1';update()}}
 if(id==14)el.onpointermove=e=>{if(e.pointerType!='mouse')return;inputs[0].value=(e.offsetX-28)/(el.clientWidth-44)*6-3;inputs[1].value=18*(201-e.offsetY)/196;update()};
