@@ -73,6 +73,11 @@ canvas[hidden]{display:none}
 .powerRow span{font-size:.85em;color:#69553e}
 .powers button,.powers button:hover,.powers button.on{padding:4px 0;min-height:44px;font:1.2rem/1.5 KaTeX_Main,serif}
 .powers sup,.product sup{font-size:.7em;line-height:0}
+.factor-grid{min-width:34rem;table-layout:fixed}
+.factor-key{font-size:.94rem;line-height:1.7;margin:10px 0;position:sticky;left:0}
+.factor-grid th{background:#e3d4b3;color:#713415;font-weight:600}
+.factor-grid th:first-child{position:sticky;left:0;width:3.6rem}
+.factor-grid i,.factor-key i{font-family:KaTeX_Math,serif}
 </style></head><body id="top">
 <noscript><style>figure,.experiment,.mobile{display:none}</style>静态阅读模式。启用 JavaScript 即可操作图表。</noscript>
 <header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../">← Research</a></header>
@@ -331,9 +336,13 @@ if(id===7){
   if(!box.firstElementChild){
     const axes=range(12).map(i=>i+1);
     box.style.overflow='auto';
-    box.innerHTML='<table aria-label="12 行 12 列乘法表">'+axes.map(j=>
-      '<tr>'+axes.map(k=>'<td>'+j*k+'</td>').join('')+'</tr>'
-    ).join('')+'</table>';
+    box.innerHTML='<p class="factor-key">'+
+      '左侧是行因数 <i>a</i>，上方是列因数 <i>b</i>。交叉格显示乘积 <i>a</i> × <i>b</i>，绿色表示乘积等于目标数 <i>n</i>。</p><table class="factor-grid" aria-label="有序因数对乘法表">'+
+      '<thead><tr><th><i>a</i> × <i>b</i></th>'+
+      axes.map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead>'+
+      '<tbody>'+axes.map(j=>'<tr><th scope="row">'+j+'</th>'+
+        axes.map(k=>'<td>'+j*k+'</td>').join('')+'</tr>'
+      ).join('')+'</tbody></table>';
   }
   const pairs=[];
   box.querySelectorAll('td').forEach((cell,index)=>{
