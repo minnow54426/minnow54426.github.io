@@ -7,10 +7,10 @@
 <meta name="description" content="Trace the same mask through key generation, encryption and decryption to see which terms cancel.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#scheme">Skip to notes</a>
@@ -35,10 +35,12 @@
 <section id="scheme">
 <small>HQC · 05 / 06</small>
 <h1>Encryption and decryption</h1>
-<p>A <b>key encapsulation mechanism</b>, or KEM, gives Alice and Bob a way to agree on a secret key. Alice sends an encrypted message, called a <b>ciphertext</b>, over a public channel and keeps the key. Bob uses his private key and the ciphertext to derive the same key.</p>
-<p>Inside HQC is a public-key encryption algorithm. We’ll follow the short random message \(m\) through that algorithm first, then see how both people turn it into a shared key.</p>
+<p>Anyone can run the <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders. If Alice sends the encoded message alone, everyone can read it. How can she mask it so that Bob can recover it with his private key?</p>
+<p>Start from what Bob needs. The decoder can tolerate some wrong bits, so Bob only needs an approximation to Alice’s mask. XORing that approximation into the ciphertext leaves the encoded message plus the places where the two masks disagree. The design question is how to make their largest shared term cancel exactly.</p>
+<p>Here we follow a random message \(m\) through public-key encryption (PKE). The <a href="kem.html#kem">key encapsulation mechanism (KEM)</a> then uses that message to give Alice and Bob a shared key.</p>
 <p>We use HQC-1 throughout. <a href="#parameters">Compare all parameter sets</a>.</p>
 <h3 id="pke">Bob generates the keys</h3>
+<p>Think of the public value \(s=x+hy\) as a noisy product. Bob knows \(y\), while Alice knows \(h\) and \(s\). If Alice multiplies \(s\) by a fresh \(r_2\) and Bob multiplies \(hr_2\) by \(y\), both products contain \(hyr_2\). That shared term explains the form of the key. Next we account for the extra terms in the actual ciphertext.</p>
 <div class="formal-definition" id="pke-definition">
 <h5>Definition · Public-key encryption</h5>
 <p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Write \(\mathcal P(S)\) for the probability laws on \(S\). Here \(\bot\) denotes failure.</p>
@@ -64,6 +66,7 @@
 <p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="index.html#ring">cyclic ring</a>.</p>
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 <h3 id="encrypt">Alice encrypts a message</h3>
+<p>Alice needs to send two things. One component gives Bob the input to his multiplication by \(y\). The other carries the masked codeword. Reusing the same \(r_2\) in both components is what makes the cancellation possible.</p>
 <p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
 <p>The same message \(m\) is a 128-bit string or 16 consecutive bytes. Each byte is one field symbol for RS. The concatenated encoder maps the message to a longer binary word.</p>
 <p>Let \(\operatorname{Encode}(m)\) be the <a href="rs.html#rs">concatenated encoding</a>. Keep the first 17,664 coefficients with \(T=T_{17\,664}\), dropping five from the end.</p>
@@ -108,6 +111,7 @@
 <p class="brief">Decode each of the 46 blocks to one byte. Reed–Solomon can correct up to 15 wrong bytes.</p>
 <p class="step-note">To correct them, split \(w\) into 46 blocks of 384 bits. Each <a href="rm.html#hadamard">RM decision</a> yields one byte. The <a href="rs.html#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
 <h4>Check the cancellation by hand</h4>
+<p>In this three-bit example, check two results separately. First compare the word after cancellation with the encoded word to find the residual error. Then check whether a majority vote still recovers the bit.</p>
 <p>Write the coefficients of \(1,X,X^2\) from left to right. For example, \(1+X\) is \(\mathtt{110}\). Three rotations bring the bits back to the start, so \(X^3=1\). Return to \(n=3\). Let \(T\) be the identity and encode one as \(\mathtt{111}\). The tiny numbers illustrate the algebra.</p>
 <div class="derivation">
 <div class="step">

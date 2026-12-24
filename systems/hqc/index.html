@@ -7,10 +7,10 @@
 <meta name="description" content="How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 <script defer src="decoder.js"></script>
 </head>
 <body id="top">
@@ -115,6 +115,7 @@
 <p>The nearest codeword is \(\mathtt{111}\), so you decode the message as one.</p>
 <aside><b>Notation.</b> A linear code \(\mathcal C\) has length \(N\), dimension \(K\), minimum distance \(d\) and correction radius \(t\). Vectors are rows. The syndrome is \(s\), so the check equation is \(s^\top=Hr^\top\). Write \(\operatorname{wt}\) for Hamming weight and \(\omega\) for a prescribed weight. A quasi-cyclic word has \(B\) blocks of \(n\) bits. A prefix keeps \(L\) bits and drops \(\ell=n-L\).</aside>
 <h4>Add with XOR</h4>
+<p>How can we record the change from \(\mathtt{111}\) to \(\mathtt{101}\) without carrying both words around? Write a one where they differ and a zero where they agree. This gives \(\mathtt{010}\). Applying the same change twice restores the original, so the same operation can describe the error and undo it.</p>
 <div class="formal-definition" id="binary-xor">
 <h5>Definition · Binary addition (XOR)</h5>
 <p class="statement">For \(a,b\in\mathbb F_2^N\), their sum \(a+b=a\oplus b\) is the unique word satisfying the following rule at every \(i\in I_N\).</p>
@@ -131,6 +132,7 @@
 </div>
 <p>Adding the same mask twice removes it. In particular, \(1+1=0\), so addition and subtraction are identical.</p>
 <h4>Encode a message, then check a word</h4>
+<p>Listing the two valid words works for one bit. A 128-bit message would require a list of \(2^{128}\) words. Instead we want two short rules. The sender needs a recipe for building a word from a message. The receiver needs a test that every valid word passes without knowing the message. These become the generator and parity-check matrices.</p>
 <div class="formal-definition" id="code">
 <h5>Definition · Code and codeword</h5>
 <p class="statement">A code of length \(N\) over \(\mathbb F_q\) is a nonempty subset \(\mathcal C\subseteq\mathbb F_q^N\). A word \(c\) is a codeword of \(\mathcal C\) if and only if \(c\in\mathcal C\). The code is linear if it is a vector subspace over \(\mathbb F_q\).</p>
@@ -202,7 +204,7 @@
 </div>
 <p class="brief">Two independent checks leave one free bit. The only valid words are \(\mathtt{000}\) and \(\mathtt{111}\).</p>
 <p class="step-note">The rows of \(H\) are independent. Two independent checks leave one free bit, which must be repeated across all three positions. Thus the kernel is precisely \(\{\mathtt{000},\mathtt{111}\}\). Other independent check bases are possible; the generator and check matrices need not be unique.</p>
-<h4>Syndrome: a fingerprint of the error</h4>
+<h4>What the syndrome tells us</h4>
 <div class="formal-definition" id="def-2-2-4">
 <h5>Definition 2.2.4 · Syndrome</h5>
 <p class="statement">Given a parity-check matrix \(H\) for \(\mathcal C\) and a word \(r\in\mathbb F_2^N\), its syndrome \(s\) is defined by \(s^\top=Hr^\top\). Then \(r\in\mathcal C\iff s=0\).</p>
@@ -231,6 +233,7 @@
 <tr><td>010</td><td>101</td><td>11</td><td>Middle</td></tr>
 <tr><td>001</td><td>110</td><td>01</td><td>Last</td></tr></tbody></table>
 <h4>When is the answer unique?</h4>
+<p>There are two ways to get \(\mathtt{101}\). Flip the middle bit of \(\mathtt{111}\), or flip both outside bits of \(\mathtt{000}\). Both explanations give syndrome \(\mathtt{11}\). The table picks the first because it assumes at most one flip. How much noise can we allow before two explanations both qualify?</p>
 <div class="formal-definition" id="def-2-2-5">
 <h5>Definition 2.2.5 · Minimum distance</h5>
 <p class="statement">For a code \(\mathcal C\subseteq\mathbb F_q^N\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
@@ -291,6 +294,7 @@
 </div>
 <p>Polynomial multiplication collects products with the same total exponent. Cyclic convolution also combines exponents that differ by multiples of \(n\). Both operations here add coefficients modulo two, so there are no carries as in integer multiplication.</p>
 <h4>From polynomial coefficients to a matrix</h4>
+<p>Follow one coefficient. A term at position \(i\) times one at position \(j\) lands at \(i+j\), wrapping after \(n\) positions. To contribute to output \(k\), its partner must therefore sit at \(j=(k-i)\bmod n\). XOR all such contributions. This gives one output bit and explains the index in the next sum.</p>
 <div class="formal-definition" id="convolution">
 <h5>Definition · Cyclic convolution</h5>
 <p class="statement">For \(u,v\in\mathbb F_2^n\), the cyclic convolution \(w=uv\) is the unique word in \(\mathbb F_2^n\) satisfying the following identity for every \(k\in I_n\). The sum is in \(\mathbb F_2\).</p>
@@ -369,6 +373,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
 <p class="step-note">Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
 <h3 id="qc">Quasi-cyclic matrices</h3>
+<p>A cyclic product can be stored by keeping one row and generating the rest by rotation. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
 <div class="formal-definition" id="def-2-2-6">
 <h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
 <p class="statement">Let \(R=\mathbb F_2[X]/(X^n-1)\). An \([Bn,K,d]\) code \(\mathcal C\subseteq R^B\) is quasi-cyclic of index \(B\) if for every \(c=(c_0,\ldots,c_{B-1})\in\mathcal C\), the simultaneous shift \((Xc_0,\ldots,Xc_{B-1})\) also belongs to \(\mathcal C\).</p>

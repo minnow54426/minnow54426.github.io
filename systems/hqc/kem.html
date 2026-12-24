@@ -7,10 +7,10 @@
 <meta name="description" content="How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#encapsulation">Skip to notes</a>
@@ -36,8 +36,10 @@
 <section id="encapsulation">
 <small>HQC · 06 / 06</small>
 <h1>Key encapsulation</h1>
-<p>Alice uses Bob’s public key to derive a shared secret and a ciphertext. Bob uses his private key and the received ciphertext to reconstruct the secret. The <a href="encryption.html#scheme">encryption algorithm</a> carries a fresh random message between them.</p>
+<p>The <a href="encryption.html#scheme">encryption layer</a> gives Bob a candidate message. Alice and Bob need a shared key. How can Bob check that his candidate reproduces what Alice sent, and what should he return if it does not?</p>
 <h3 id="kem">Encapsulate a shared key</h3>
+<p>Suppose Bob simply encrypts the recovered message with fresh randomness. Even with the correct message, he would generally get a different ciphertext. For a meaningful comparison he needs to reproduce Alice’s randomness exactly.</p>
+<p>They already share two public inputs, Bob’s public key and the salt sent with the ciphertext. Once Bob recovers the message, he has the third input. Both parties can now derive the same encryption randomness and a separate key from those inputs.</p>
 <div class="formal-definition" id="kem-definition">
 <h5>Definition · Key encapsulation mechanism</h5>
 <p class="statement">A KEM is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), shared keys \(\mathcal K\) and ciphertexts \(\mathcal X\). For a finite set \(S\), let \(\mathcal P(S)\) denote the set of probability laws on \(S\).</p>
@@ -47,7 +49,7 @@
 </div>
 <p class="takeaway">HQC uses implicit rejection, so decapsulation always returns a key. For an honest ciphertext, this must agree with the sender’s key up to the <a href="security.html#def-6-2-2">correctness bound</a>.</p>
 </div>
-<p>So far we’ve explained how Bob recovers a message. The KEM adds one more idea. Alice derives <em>both</em> the shared key and her encryption randomness from the same inputs. If Bob recovers the right message, he can repeat her encryption and check the result.</p>
+<p>There is still a case to handle. A candidate message can have the right length and fail the comparison. Returning a distinct error would tell the caller which path Bob took. Instead the interface returns a key of the same length in either case.</p>
 <p>HQC v5.1 uses a Fujisaki–Okamoto transform with implicit rejection. Alice derives the encryption randomness from the public-key hash, \(m\) and the salt, letting Bob reproduce her ciphertext exactly. The symbol \(\parallel\) joins byte strings.</p>
 <p>Write \(L_m=k/8\) for the message length in bytes, respectively 16, 24 and 32 for HQC-1, HQC-3 and HQC-5. The encoded prefix has \(L=n_1n'_2\) bits. Sans-serif letters denote hashes and \(G,H\) denote code matrices.</p>
 <table><caption>Hash functions · v5.1 §3.1, Tables 2 and 3</caption><thead><tr><th>Function</th><th>Hash</th><th>Byte appended to input</th></tr></thead><tbody>
@@ -65,7 +67,7 @@
 </div>
 <p>The output length here is in bytes. Publish \(\mathrm{ek}\) and keep \(D\) as the KEM decapsulation key. Bob can reproduce both PKE keys and \(\sigma\) whenever needed.</p>
 <h4 id="encaps">2 · Encaps — Alice</h4>
-<p>The salt is a fresh public random value. Alice hashes Bob’s public key, joins that result with the message and salt, then hashes again. One half of the result becomes the shared key. The other half lets Bob reproduce the encryption.</p>
+<p>Alice draws a fresh public salt. It travels with the ciphertext so Bob can repeat the derivation. Their shared key stays local.</p>
 <p>Given \(\mathrm{ek}\), sample \(L_m\) random bytes \(m\) and an independent 16-byte salt. The first 32 bytes of the 64-byte output of \(\mathsf G\) form the shared key. The last 32 bytes supply \(\theta\).</p>
 <div class="derivation">
 <div class="step">
@@ -107,6 +109,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <aside><b>What if a changed bit gets corrected?</b> Even if a flip in \(v\) leaves Bob with the original \(m\), re-encryption recreates Alice’s original \(v\). The received ciphertext differs, so the comparison fails. Error correction recovers a candidate message. Re-encryption checks whether that message explains the received ciphertext.</aside>
 <p>See the <a href="security.html#agreement">key agreement bound</a> and the <a href="security.html#def-2-4-2">chosen-ciphertext security game</a> for the two guarantees.</p>
 <h4 id="sizes">Key and ciphertext sizes</h4>
+<p>To find the ciphertext size, count only the bytes Alice sends. The two binary strings in the ciphertext are packed separately, so round each length up to a whole byte before adding the salt. Neither the recovered message nor the shared key is transmitted as a separate field.</p>
 <p>The public key stores a 32-byte seed and \(\lceil n/8\rceil\) syndrome bytes. The ciphertext contains \(\lceil n/8\rceil\) bytes for \(u\), \(L/8\) bytes for \(v\) and 16 salt bytes.</p>
 <table><caption>HQC-KEM sizes in bytes · v5.1 Table 9</caption><thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead><tbody>
 <tr><th>Public key</th><td>2,241</td><td>4,514</td><td>7,237</td></tr>

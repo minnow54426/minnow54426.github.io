@@ -7,10 +7,10 @@
 <meta name="description" content="Turn each byte into a repeated bit pattern and recover it from noisy copies.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 <script defer src="decoder.js"></script>
 </head>
 <body id="top">
@@ -36,10 +36,12 @@
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
-<p>The <a href="rs.html#rs">outer code</a> produced 46 bytes. Here we encode each byte into 384 bits and turn each noisy block back into a candidate byte. The <a href="rs.html#locator">Reed–Solomon decoder</a> repairs any remaining byte errors within its correction radius.</p>
+<p>The <a href="rs.html#rs">outer encoder</a> gives us 46 bytes. A single flipped bit can change any one of them into another valid byte. How can we spend 384 bits per byte so that even many flips leave the original recognizable?</p>
 <h3 id="rm">Reed–Muller encoding</h3>
+<p>Try repeating each of the eight bits 48 times. Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ in just one bit, so their repeated words differ in only 48 places. Changing 24 of those places creates a tie. We can do better if each output bit depends on a combination of input bits.</p>
+<p>Keep one bit as a constant and let the other seven decide which bits to XOR. There are \(2^7=128\) subsets of seven positions. For each subset, XOR the selected bits with the constant. This gives 128 answers. Repeat the table three times to fill the same 384 positions. We will see why even the closest pair now differs in 192 places.</p>
 <p>Follow the byte \(\mathtt{03}\) from the <a href="rs.html#division">long division</a>. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
-<p>The byte chooses the function. The integer \(z\) indexes a column of its evaluation table. In copy \(j\), numbered from zero, that output occupies bit \(128j+z\). Here \(m\) counts input variables.</p>
+<p>The seven bits of \(z\) specify the subset. A one selects that position. For \(\mathtt{03}\), the first four masks select neither low bit, the lowest, the next, then both. The outputs are \(0,1,1,0\). In copy \(j\), numbered from 1, output \(z\) occupies zero-based position \(128(j-1)+z\). Below, \(m\) counts input variables.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
 <p class="statement">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Multilinear means that each variable has exponent at most one in each monomial. Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
@@ -131,6 +133,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 </div>
 <h4>Keep the strength of each vote</h4>
+<p>At a single position, both \(\mathtt{000}\) and \(\mathtt{001}\) vote for zero. But choosing zero over one saves three mismatches in the first case and only one in the second. A majority bit loses that distinction. Giving each zero a vote of \(+1\) and each one a vote of \(-1\) preserves the exact difference.</p>
 <p class="brief">Let \(r_j(z)\) be the received bit at position \(z\) in copy \(j\). With \(\mu\) copies, the block length is \(L_{\rm RM}=128\mu\).</p>
 <p class="step-note">Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. Let \(\mu\) be the copy multiplicity and \(L_{\rm RM}=128\mu\) the received block length. The symbol \(\ell\) remains reserved for truncation.</p>
 <div class="derivation">
@@ -148,6 +151,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <tr><td>011</td><td>\(-1\)</td><td>Two vote for 1</td></tr>
 <tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
 <h4>Why correlation gives distance</h4>
+<p>A candidate with \(d\) mismatches among \(L_{\rm RM}\) bits has \(L_{\rm RM}-d\) matches. Its net score is \(L_{\rm RM}-2d\). Each extra mismatch costs two points, so maximizing this score picks a nearest word. We can compute it by grouping all copies of the same position together.</p>
 <p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
 <div class="derivation">
 <div class="step">

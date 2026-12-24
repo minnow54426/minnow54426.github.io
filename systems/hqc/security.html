@@ -7,10 +7,10 @@
 <meta name="description" content="What changes when a decoder has to find a sparse error, or decide whether one was used at all?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#assumptions">Skip to notes</a>
@@ -36,7 +36,8 @@
 <section id="assumptions">
 <small>HQC · 04 / 06</small>
 <h1>Security assumptions and analysis</h1>
-<p>Can an observer distinguish a public syndrome from a random string? Can an honest receiver decode the message reliably? The security games address the first kind of question. The error models address the second.</p>
+<p>Imagine a system that sends a fresh key in plain sight. Bob always agrees with Alice, and so does anyone listening. Now imagine that Alice and Bob each draw a private key independently. Their draws stay private, but they almost never agree. A useful key encapsulation mechanism needs both secrecy and agreement.</p>
+<p>To read the definitions below, keep track of what is sampled, what is visible and what counts as success. The <a href="#games">security games</a> concern an observer’s information. The <a href="#agreement">correctness experiment</a> concerns two honest parties using the same ciphertext.</p>
 <h3 id="search">What a syndrome reveals</h3>
 <p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
 <h4>Search and decision</h4>
@@ -270,6 +271,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p class="step-note">An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
 </div>
 <h4 id="failure">How often does decoding fail?</h4>
+<p>Start with an honest transmission and assume every ciphertext bit arrives unchanged. Bob’s cancellation still leaves an error pattern. Trace that pattern through the two decoders. Which blocks produce a wrong byte, and can the outer code still recover the message?</p>
 <p>After <a href="encryption.html#decrypt">decryption</a> the remaining error is \(e'=xr_2+r_1y+e\) before truncation. Here \(x,y\) are secret vectors, \(r_1,r_2\) are fresh random vectors and \(e\) is the added error. The following models describe how many bits change.</p>
 <div class="formal-definition" id="hypergeom"><h5>Definition · Hypergeometric distribution</h5>
 <p>Draw \(r\) positions uniformly without replacement from \(n\) positions, of which \(w\) are marked. For integers \(0\le w,r\le n\), the number \(J\) of marked positions drawn has law \(\operatorname{Hypergeom}(n,w,r)\).</p>
@@ -300,6 +302,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>Every pair of occupied input positions contributes once to the integer cyclic product. Fixing the total preserves this constraint and couples coordinates. The independent mask \(e\) also has fixed weight. Both definitions describe models for estimating decoding failure.</p>
 </div>
 <h4>From residual bits to message failure</h4>
+<p>Consider two blocks of 384 bits each. With 96 flips split evenly, both blocks are within the 95-flip guarantee. Concentrate all 96 in one block and that block can tie, as in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even a wrong decision there costs the outer decoder only one byte. The total number of flipped bits alone cannot tell us whether the message is lost.</p>
 <p>After truncation, decode each repeated RM block to one byte. Let \(W\) count incorrect bytes. RS guarantees recovery when \(W\le t_1\), so message failure requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. A single block exceeding 95 flips does not imply a failed message.</p>
 <table><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
 <tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>

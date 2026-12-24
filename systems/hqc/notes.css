@@ -70,8 +70,7 @@ section+section,footer {border-top:1px solid var(--cream);padding-top:44px}
 h3 {font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.035em;margin:1.7em 0 .5em}
 h4 {font-size:1rem;color:var(--accent2);margin:2em 0 .5em}
 footer h3 {margin:0}
-details {border-block:1px solid var(--rule);margin:1.2em 0}
-summary {cursor:pointer;padding:16px 0;color:var(--accent2);font-weight:600}
+summary {cursor:pointer;color:var(--accent2);font-weight:600}
 aside {border-left:3px solid var(--accent);padding:18px 22px;margin:1.5em 0}
 .flow {display:grid;grid-template-columns:repeat(3,1fr);background:var(--accent2);color:white;padding:20px 0;text-align:center;font-size:.86rem}
 .flow div+div {border-left:1px solid #ffffff55}
@@ -144,18 +143,50 @@ nav a:hover {color:var(--accent)}
 .presets button[aria-pressed=true],.presets button:hover {background:var(--accent2);color:white}
 figure>a {font-size:.9rem;text-decoration:underline;color:var(--accent2)}
 figcaption {margin-bottom:.55em}
-/* Mark the full extent of a disclosure, including any equations and tables. */
-details[open] {
-  --inset:clamp(10px,2vw,20px);
-  margin-inline:calc(-1 * var(--inset));
-  padding:0 var(--inset) .85em;
-  background:rgba(189,67,22,.065);
-  box-shadow:inset 3px 0 var(--accent);
-  border-color:rgba(189,67,22,.3);
+/* Open a continuous margin around the explanation, including its last line. */
+article details {
+  --gutter:clamp(10px,2vw,20px);
+  margin:1.4em calc(-1 * var(--gutter));
+  padding-inline:var(--gutter);
+  border:0;
 }
-details[open] > summary {color:var(--accent);border-bottom:1px solid rgba(189,67,22,.22)}
-details[open] > :last-child {margin-bottom:0}
-summary:focus-visible {outline:2px solid var(--accent2);outline-offset:2px}
+article summary {
+  margin-inline:calc(-1 * var(--gutter));
+  padding:.8em var(--gutter);
+  background:#faf4e7;
+  box-shadow:inset 0 0 0 1px #938870;
+  line-height:1.45;
+}
+article summary:hover {text-decoration:underline;text-underline-offset:.18em}
+article details[open] {
+  background:#fffdf6;
+  box-shadow:inset 0 0 0 1px #24523f,inset 4px 0 #24523f;
+}
+article details[open] > summary {
+  background:#194c39;
+  color:white;
+  box-shadow:none;
+  margin-bottom:1em;
+}
+article summary:focus-visible,.fold-close:focus-visible {
+  outline:3px solid #a23912;
+  outline-offset:3px;
+}
+.fold-close {
+  display:block;
+  width:calc(100% + 2 * var(--gutter));
+  margin:1em calc(-1 * var(--gutter)) 0;
+  border:1px solid #24523f;
+  border-left-width:4px;
+  background:#dae8de;
+  color:#123e2e;
+  cursor:pointer;
+  padding:.65em var(--gutter);
+  text-align:right;
+  font:600 .9rem var(--font-body);
+  min-height:44px;
+}
+.fold-close:hover {background:#c8dccd}
 #sheets {padding:1em 1.3em;margin:1.5em 0;background:#faf3e3;border-left:3px solid var(--accent2)}
 #sheets ol {margin:.45em 0 0}
 #sheets li {margin:.2em 0}
@@ -227,13 +258,26 @@ body:not(.expanded) .step-note,.expanded :is(.takeaway,.brief){display:none}
 article .step {margin:1em 0}
 article .step p.lead {font-size:1em;margin:0;line-height:1.75}
 article p.step-note {
-  margin:.55em 0 .9em;
-  padding:.55em .8em;
-  border-left:3px solid var(--accent2);
-  background:rgba(31,93,62,.075);
+  margin:.65em 0 1.15em;
+  padding:.72em .95em .82em;
+  background:#eff6ef;
+  border:1px solid #709381;
+  border-left:4px solid #215942;
   color:#194c34;
   font-size:.95em;
   line-height:1.65;
+}
+article .note-label {
+  display:table;
+  font-size:.72rem;
+  line-height:1.55;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  margin-bottom:.45em;
+  color:white;
+  padding:.1em .55em;
+  background:#215942;
 }
 article .step .eq {display:inline-block;max-width:100%;vertical-align:middle;margin:0;padding:.1em 0;font-size:inherit}
 article .takeaway{margin:.45em 0 1em}

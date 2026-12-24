@@ -7,10 +7,10 @@
 <meta name="description" content="Follow 16 message bytes through the outer encoder, then locate and repair wrong bytes.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="notes.css?v=6">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js"></script>
+<script defer src="notes.js?v=6"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#correction">Skip to notes</a>
@@ -228,7 +228,8 @@
 <p><b>Why must \(i\) exceed \(\nu\)?</b> The last term needs \(S_{i-\nu}\). The available checks start at \(S_1\), so \(i-\nu\ge1\). At \(i=\nu\) we would need \(S_0\). Evaluating \(R\) at \(1=\alpha^0\) need not remove the codeword because 1 is outside the prescribed roots.</p>
 <p>For two errors the first usable index is 3. Moving \(S_i\) to the other side leaves its sign unchanged in characteristic two. The first two equations are \(\lambda_1S_2+\lambda_2S_1=S_3\) and \(\lambda_1S_3+\lambda_2S_2=S_4\).</p>
 <h4 id="berlekamp-massey">Finding the recurrence with Berlekamp–Massey</h4>
-<p>The number of errors is unknown. Berlekamp–Massey reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
+<p>If we knew there were two errors, we could start with the two equations above. But the receiver does not know how many coefficients to solve for. Start with the shortest possible prediction, zero, and let a failed prediction tell us when the rule needs to change.</p>
+<p>Berlekamp–Massey reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
 <p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result tells us exactly how far it missed in the field.</p>
 <div class="formal-definition" id="discrepancy"><h5>Definition · Discrepancy</h5>
 <p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>

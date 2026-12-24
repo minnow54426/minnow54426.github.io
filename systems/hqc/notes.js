@@ -157,6 +157,26 @@ for (const picker of [lessons,terms]) {
   });
 }
 
+for (const panel of document.querySelectorAll("article details")) {
+  const heading = panel.querySelector("summary");
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "fold-close";
+  close.textContent = "Collapse section ↑";
+  close.addEventListener("click", () => {
+    panel.open = false;
+    heading.focus({preventScroll:true});
+    panel.scrollIntoView({block:"nearest", behavior:"instant"});
+  });
+  panel.append(close);
+}
+for (const note of document.querySelectorAll("article .step-note")) {
+  const label = document.createElement("span");
+  label.className = "note-label";
+  label.textContent = "Step note";
+  note.prepend(label);
+}
+
 function labelMode() {
   const on = document.body.classList.contains("expanded");
   const label = on ? "Hide step notes" : "Show step notes";
