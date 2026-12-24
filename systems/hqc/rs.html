@@ -43,9 +43,9 @@
 <section id="correction">
 <small>HQC · 02 / 06</small>
 <h1>Reed–Solomon code</h1>
-<p>Suppose a receiver reads \(\mathtt{01}\) where the sender wrote \(\mathtt{03}\). Both are valid bytes. What extra information lets the receiver find the mistake and recover the original byte?</p>
+<p>In the repetition example, \(\mathtt{101}\) was easy to recognize as a damaged word. Now suppose Bob reads the byte \(\mathtt{01}\) where Alice wrote \(\mathtt{03}\). Both are valid bytes. What can tell him which byte changed and how to restore it?</p>
 <h3 id="rs">Concatenated codes in HQC-1</h3>
-<p>With 16 unrestricted message bytes, every possible sequence is a valid message. Changing one byte just produces another valid message. Reed–Solomon (RS) adds check bytes so that only some sequences are valid codewords.</p>
+<p>Every sequence of 16 bytes is a possible HQC-1 message. To make a change detectable, the Reed–Solomon (RS) encoder adds check bytes. Only sequences that satisfy all the checks are valid codewords.</p>
 <div class="flow"><div><b>16</b>message bytes</div><div><b>46</b>RS symbols</div><div><b>17,664</b>encoded bits</div></div>
 <div class="eq">
 \[(16+30)\times(128\times3)=17\,664\text{ bits}.\]
@@ -65,10 +65,10 @@
 <h4 id="budget">Why 15 errors require 30 check bytes</h4>
 <p>Imagine two valid words that differ in just 30 positions. Copy the first word, then change 15 of those positions to match the second. The result is 15 errors away from either word. The same ambiguity arises for any smaller distance by splitting the differences as evenly as possible. To guarantee correction of 15 errors, every pair must differ in at least 31 positions.</p>
 <p>Now hide any 30 positions of every valid word. At least one difference between each pair survives, so the visible bytes must still distinguish all \(256^{16}\) messages. That takes at least 16 visible bytes. The total length must therefore be at least \(30+16=46\) bytes.</p>
-<p>This counting argument gives a lower bound. Our task is to construct a code that attains it and then find a way to decode without comparing all possible messages.</p>
+<p>We now know that 46 bytes are necessary. To show they suffice, we need 30 checks that separate every pair of codewords by at least 31 positions. What should those checks measure?</p>
 <h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
 <p>Start with a simple check. Require the XOR of all bytes to be zero. A single change by \(\mathtt{02}\) makes the XOR equal \(\mathtt{02}\) wherever it occurs. Two such changes cancel. To tell positions apart, we need checks that give the same change different weights at different positions.</p>
-<p>We will multiply bytes by these weights and divide by nonzero weights to undo the multiplication. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
+<p>A useful weight should let us undo its effect by division. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
 <p>\(X\) rotates binary vectors in the HQC ring. \(Z\) indexes bits inside a field element. \(Y\) indexes the bytes in a codeword. In \(\mathbb F_{256}\), addition is XOR and multiplication reduces a binary polynomial modulo an irreducible polynomial of degree eight.</p>
 <div class="eq">
 \[\begin{aligned}
@@ -145,7 +145,7 @@
 <tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
 </tbody></table>
 <h4 id="roots">Minimum distance and shortening</h4>
-<p>We need to show that no two valid words agree in 16 or more of the 46 positions. We first prove a distance formula for a full evaluation code, then connect it to our generator and remove the unused positions.</p>
+<p>The example shows how to generate a valid word. We still owe a proof that any two such words differ in at least 31 positions. Equivalently, they can agree in at most 15 of the 46 positions. It is easier to count agreements if we first describe the full code by polynomial evaluation.</p>
 <p>Keep two polynomials separate. In \(C(Y)\) the bytes are <em>coefficients</em>. In the evaluation description the bytes are <em>values</em> of a lower-degree polynomial \(f\) at \(N\) distinct points \(\beta_0,\ldots,\beta_{N-1}\).</p>
 <div class="derivation">
 <div class="step">
@@ -174,7 +174,7 @@
 <p>Every generator root is a root of \(C\). Since these roots are distinct, their product of linear factors divides \(C\). Conversely, the multiples of \(g\) of degree below 255 have dimension \(K\), matching the evaluation code. Both descriptions give the same full code.</p>
 <aside id="shortening"><b>Why the sum needs 255 terms.</b> In general \(w^{46}\ne1\). Shortening fixes message symbols to zero and removes those coordinates. HQC-1 shortens \([255,225,31]\) by fixing the highest 209 message coefficients to zero and removing those positions. Distance cannot decrease because those symbols agree. The <a href="#budget">same counting argument</a> (the Singleton bound) gives \(d\le46-16+1=31\), so the shortened distance is still 31.</aside>
 <h3 id="locator">The received word and unique decoding</h3>
-<p>Suppose the <a href="rm.html#hadamard">inner decoder</a> returns \(\mathtt{01}\) for the first message byte, originally \(\mathtt{03}\). Bob sees only the 46 received bytes. How can he identify the bad position and recover its value?</p>
+<p>Return to the message beginning with \(\mathtt{03\ 01}\). Suppose the <a href="rm.html#hadamard">inner decoder</a> returns \(\mathtt{01}\) in place of the first \(\mathtt{03}\). We know which byte changed. Bob sees only the 46 received bytes. Before trying to locate the error, how can he be sure that just one repair fits?</p>
 <p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
 <h5 id="unique-repair">Why only one repair is possible</h5>
 <p>Suppose the same received word admits two explanations, \(R=C+E=C'+E'\), with both error weights at most \(t\). Weight here counts nonzero byte coefficients. Subtracting gives \(C-C'=E'-E\). In this field subtraction and addition are both XOR.</p>
@@ -182,14 +182,14 @@
 <div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
 <p>The same word cannot satisfy both bounds. Hence \(C=C'\), and subtracting this common codeword from \(R\) forces \(E=E'\). For HQC-1 two repairs of at most 15 bytes can differ in at most 30 places, while distinct codewords differ in at least 31.</p>
 <h4 id="syndromes">Syndromes and single-error recovery</h4>
-<p>Uniqueness tells us there is only one nearby word to look for. To find it, apply the <a href="#generator">weighted checks</a> to the received bytes. Every valid word contributes zero, so each result, called a syndrome, depends only on the errors.</p>
+<p>Within the correction radius there is exactly one possible repair. To find it, Bob applies the <a href="#generator">weighted checks</a> to the received bytes. Every valid word contributes zero, so each check result, or syndrome, depends only on the errors.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Each wrong byte contributes one term to <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>. Evaluating the received word at a generator root gives <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>. The codeword vanishes, leaving <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>.</p>
 <p class="step-note">The exponent identifies the byte position. The coefficient is the field element to XOR into that byte to repair it.</p>
 </div>
 </div>
-<p>The <a href="#roots">generator roots</a> remove the transmitted polynomial just as \(H\) removed \(c\) in the binary syndrome. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
+<p>Evaluating at a <a href="#generator">generator root</a> plays the same role as multiplying by \(H\) in the <a href="index.html#syndrome">binary example</a>. Both operations cancel the codeword. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The first two checks give <span class="eq">\(S_1=E_1\beta_1+\cdots+E_\nu\beta_\nu\)</span> and <span class="eq">\(S_2=E_1\beta_1^2+\cdots+E_\nu\beta_\nu^2\)</span>. The final check raises each location number to the power \(2t\), giving <span class="eq">\(S_{2t}=E_1\beta_1^{2t}+\cdots+E_\nu\beta_\nu^{2t}\)</span>.</p>
@@ -228,9 +228,9 @@
 <p><b>Why must \(i\) exceed \(\nu\)?</b> The last term needs \(S_{i-\nu}\). The available checks start at \(S_1\), so \(i-\nu\ge1\). At \(i=\nu\) we would need \(S_0\). Evaluating \(R\) at \(1=\alpha^0\) need not remove the codeword because 1 is outside the prescribed roots.</p>
 <p>For two errors the first usable index is 3. Moving \(S_i\) to the other side leaves its sign unchanged in characteristic two. The first two equations are \(\lambda_1S_2+\lambda_2S_1=S_3\) and \(\lambda_1S_3+\lambda_2S_2=S_4\).</p>
 <h4 id="berlekamp-massey">Finding the recurrence with Berlekamp–Massey</h4>
-<p>If we knew there were two errors, we could start with the two equations above. But the receiver does not know how many coefficients to solve for. Start with the shortest possible prediction, zero, and let a failed prediction tell us when the rule needs to change.</p>
-<p>Berlekamp–Massey reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
-<p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result tells us exactly how far it missed in the field.</p>
+<p>With exactly two errors, we could solve the two equations above. Bob, however, does not know the error count. How can he choose the length of the recurrence before he knows how many coefficients it needs?</p>
+<p>Berlekamp–Massey starts by predicting zero and reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
+<p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result is the field element we must add to the prediction to make it match.</p>
 <div class="formal-definition" id="discrepancy"><h5>Definition · Discrepancy</h5>
 <p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>
 <div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
@@ -322,7 +322,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p class="brief">The decoder XORs the recovered error value into the flagged byte. Beyond the correction radius it can return the wrong message.</p>
 <p class="step-note">At \(u=\alpha^{-j}\), the odd part \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) equals the product in the denominator when \(u\) is a locator root. <code>RS.Decode.CorrectErrors</code> copies the received message byte and XORs in \(Z(u)/\Lambda_{\rm odd}(u)\) only for a flagged position with a nonzero denominator. It returns the message directly. Outside the correction radius the result can be wrong.</p>
 <h4 id="repair">Worked repair of the first message byte</h4>
-<p>Return to the <a href="#syndromes">single error</a>. The ratio located position 30. Bob can now recover the missing value in two ways.</p>
+<p>We can now check the general method against the <a href="#syndromes">single error</a> we solved by division. The syndrome ratio located position 30. Does the evaluator give the same correction?</p>
 <div class="derivation">
 <div class="step">
 <p class="lead"><b>Direct division.</b> \(E=S_1/\beta=\mathtt{CC}/\mathtt{66}=\mathtt{02}\).</p>
@@ -334,6 +334,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <p>The denominator is an empty product, equal to one. At position 30, the receiver restores \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). The remaining 15 message bytes stay unchanged.</p>
 <p>As a final check, correcting position 30 changes syndrome \(i\) by \(\mathtt{02}(\alpha^{30})^i\). That cancels the entire contribution of the single error, so all 30 checks return to zero. This verifies codeword membership. The <a href="#unique-repair">distance guarantee</a> is what identifies that word as the original when at most 15 bytes were wrong.</p>
+<p>Throughout this repair we took the 46 received bytes as given. Where did those byte decisions come from? The inner decoder makes each one from a block of 384 noisy bits.</p>
 </section>
 <div class="turn"><a href="index.html">← Basics</a><a href="index.html#sheets">Contents</a><a href="rm.html">Next · Reed–Muller →</a></div>
 <footer id="sources">

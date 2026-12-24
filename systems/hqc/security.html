@@ -36,10 +36,10 @@
 <section id="assumptions">
 <small>HQC · 04 / 06</small>
 <h1>Security assumptions and analysis</h1>
-<p>Imagine a system that sends a fresh key in plain sight. Bob always agrees with Alice, and so does anyone listening. Now imagine that Alice and Bob each draw a private key independently. Their draws stay private, but they almost never agree. A useful key encapsulation mechanism needs both secrecy and agreement.</p>
-<p>To read the definitions below, keep track of what is sampled, what is visible and what counts as success. The <a href="#games">security games</a> concern an observer’s information. The <a href="#agreement">correctness experiment</a> concerns two honest parties using the same ciphertext.</p>
+<p>Suppose Alice sends a fresh key in plain sight. Bob always gets the right key, but so does anyone listening. Now suppose Alice and Bob each choose a key independently and keep it private. They almost never agree. A key encapsulation mechanism needs both secrecy and agreement.</p>
+<p>These requirements lead to different experiments. The <a href="#games">security games</a> ask what an observer can learn. The <a href="#agreement">correctness experiment</a> asks how often two honest parties end up with different keys. We’ll start with the public information and return to decoding errors in the second half.</p>
 <h3 id="search">What a syndrome reveals</h3>
-<p>In the repetition example a single syndrome column identified one error. With a large random check matrix, finding a sparse combination of columns can be difficult. Two questions separate recovering the error from recognizing its distribution.</p>
+<p>In the <a href="index.html#syndrome">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
 <h4>Search and decision</h4>
 <p>Let \(\lambda\) index a family of problem sizes. An efficient adversary is a randomized algorithm running in time polynomial in \(\lambda\). A nonnegative function \(\epsilon\) is negligible if for every positive integer \(c\), eventually \(\epsilon(\lambda)\lt\lambda^{-c}\). A hardness assumption says every efficient adversary has negligible search success or distinguishing advantage, as applicable.</p>
 <div class="formal-definition" id="uniform-law">
@@ -237,7 +237,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>For example, \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\). The retained coordinates are 0 through 2, and the two full words have opposite parity.</p>
 <h4>From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p> In <a href="encryption.html#encrypt">Part V</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
 <h4 id="games">Security games for encryption and key encapsulation</h4>
-<p>In the <a href="encryption.html#pke">encryption scheme</a>, the challenger hides one of two messages. In the <a href="kem.html#kem">KEM</a>, the challenger hides whether a shared key is genuine. The two games below specify what the adversary can observe.</p>
+<p>So far the experiments have described individual pieces of public information. We can now ask about the complete protocol. In the <a href="encryption.html#pke">encryption game</a>, the hidden choice is which of two messages was encrypted. In the <a href="kem.html#kem">KEM game</a>, it is whether a proposed shared key is genuine.</p>
 <div class="formal-definition" id="def-2-4-1">
 <h5>Definition 2.4.1 · PKE under chosen-plaintext attack</h5>
 <p class="statement">For a public-key encryption scheme and a two-stage adversary \(\mathcal A\), the IND-CPA experiment returns one exactly when the guessed bit \(b'\) equals the uniform challenge bit \(b\). The adversary chooses two equal-length messages and retains its state between stages.</p>
@@ -271,7 +271,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p class="step-note">An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
 </div>
 <h4 id="failure">How often does decoding fail?</h4>
-<p>Start with an honest transmission and assume every ciphertext bit arrives unchanged. Bob’s cancellation still leaves an error pattern. Trace that pattern through the two decoders. Which blocks produce a wrong byte, and can the outer code still recover the message?</p>
+<p>Now change the question. Alice and Bob follow the protocol, and every ciphertext bit arrives unchanged. Can they still end up with different keys? To answer, follow the noise left after Bob removes the mask through both decoders.</p>
 <p>After <a href="encryption.html#decrypt">decryption</a> the remaining error is \(e'=xr_2+r_1y+e\) before truncation. Here \(x,y\) are secret vectors, \(r_1,r_2\) are fresh random vectors and \(e\) is the added error. The following models describe how many bits change.</p>
 <div class="formal-definition" id="hypergeom"><h5>Definition · Hypergeometric distribution</h5>
 <p>Draw \(r\) positions uniformly without replacement from \(n\) positions, of which \(w\) are marked. For integers \(0\le w,r\le n\), the number \(J\) of marked positions drawn has law \(\operatorname{Hypergeom}(n,w,r)\).</p>
@@ -302,8 +302,8 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>Every pair of occupied input positions contributes once to the integer cyclic product. Fixing the total preserves this constraint and couples coordinates. The independent mask \(e\) also has fixed weight. Both definitions describe models for estimating decoding failure.</p>
 </div>
 <h4>From residual bits to message failure</h4>
-<p>Consider two blocks of 384 bits each. With 96 flips split evenly, both blocks are within the 95-flip guarantee. Concentrate all 96 in one block and that block can tie, as in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even a wrong decision there costs the outer decoder only one byte. The total number of flipped bits alone cannot tell us whether the message is lost.</p>
-<p>After truncation, decode each repeated RM block to one byte. Let \(W\) count incorrect bytes. RS guarantees recovery when \(W\le t_1\), so message failure requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. A single block exceeding 95 flips does not imply a failed message.</p>
+<p>Where the errors land matters. Split 96 flips evenly between two 384-bit blocks and both stay within the 95-flip guarantee. Put all 96 in one block and a tie becomes possible, as in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even if the tie goes against Bob, the outer decoder sees just one wrong byte.</p>
+<p>Let \(W\) count the wrong bytes after the inner decoder processes every block of the truncated word. Reed–Solomon guarantees recovery for \(W\le t_1\). A message failure therefore requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. This threshold tells us where the guarantee ends.</p>
 <table><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
 <tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>
 <tr><th>HQC-3</th><td>16</td><td>\(2^{-196.4}\)</td></tr>
@@ -322,6 +322,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>The maximum is inside the expectation. A different message may be worst for each key pair.</p>
 </div>
 <h4 id="agreement">When do the two parties agree?</h4>
+<p>The decoder returns a message, but the two parties ultimately use keys. To state correctness for the whole system, we compare the key Alice keeps with the one Bob returns for her ciphertext.</p>
 <div class="formal-definition" id="def-6-2-2">
 <h5>Definition 6.2.2 · δ-correct key encapsulation</h5>
 <p class="statement">A KEM is \(\delta\)-correct if the probability of disagreement between encapsulation and decapsulation is at most \(\delta\) over the following honest experiment.</p>
@@ -333,6 +334,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 </div>
 <p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>
 </div>
+<p>To see where the residual errors come from, follow one message through key generation, encryption and decryption. The next chapter shows which terms cancel and which reach the decoder.</p>
 </section>
 <div class="turn"><a href="rm.html">← Reed–Muller</a><a href="index.html#sheets">Contents</a><a href="encryption.html">Next · Encryption →</a></div>
 <footer id="sources">

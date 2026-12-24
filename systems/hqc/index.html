@@ -22,8 +22,8 @@
 <small>Post-quantum cryptography · Study notes</small>
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
-<p>Alice and Bob want to share a secret key. HQC deliberately mixes noise into the encryption. Bob uses his secret to remove part of that noise, then corrects the remaining errors. If the transmitted ciphertext changes, a separate verification step protects the key.</p>
-<p><b>Try one byte.</b> Three copies of a 128-bit pattern protect the byte 03. Each flip moves it closer to the pattern for 02. This experiment targets their differences to show when the decoder can change its mind.</p>
+<p>Alice and Bob want to agree on a secret key over a public channel. In HQC, Alice encrypts a random message and deliberately adds noise. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce Alice’s ciphertext before accepting the shared key.</p>
+<p><b>Try decoding one byte.</b> The byte <code>03</code> is encoded as three copies of a 128-bit pattern. Move the slider to flip bits where the patterns for <code>03</code> and <code>02</code> differ. How many flips does it take before the decoder chooses <code>02</code>?</p>
 <a class="start" href="#sheets">Explore all six pages ↓</a> <a class="jump" href="encryption.html#scheme">Jump to encryption ↓</a>
 </div>
 <figure id="experiment">
@@ -62,8 +62,8 @@
 </nav>
 <article>
 <small>How HQC works</small>
-<p>Bob keeps two sparse binary vectors \(x,y\) secret. His public seed generates the multiplier \(h\). Alice chooses a random message \(m\) and a public salt. From the public-key hash, message and salt she derives a shared key and the randomness for three sparse vectors \(r_1,r_2,e\).</p>
-<p>Below, addition is XOR, products are cyclic and \(T\) keeps the prefix that fits the encoded message. Alice sends \(u,v\) and the salt.</p>
+<p>That experiment shows one small part of Bob’s job. To see where the noisy bits come from, follow one exchange. Bob keeps two binary vectors \(x,y\) secret. Both are sparse, meaning that few of their bits are ones. A public seed generates the multiplier \(h\).</p>
+<p>Alice chooses a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She sends \(u,v\) and the salt. In the equations below, addition means XOR, products are cyclic and \(T\) keeps a prefix the length of the encoded message.</p>
 <div class="trace" aria-label="Follow the HQC computation">
 <a href="encryption.html#pke"><b>01</b><span>Bob publishes the public seed and syndrome</span><em>\(s=x+hy\)</em></a>
 <a href="encryption.html#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
@@ -82,8 +82,8 @@
 <small>HQC · 01 / 06</small>
 <h2>Basics</h2>
 <h4>Codes and cyclic arithmetic</h4>
-<p>HQC asks two decoding questions. Can an outsider recover the secret bits from the public key? Can Bob recover the original message when many of the encoded bits are wrong?</p>
-<p>The first question leads to the <a href="security.html#search">security assumptions</a>. The second leads to a <a href="rs.html#rs">two-layer error-correcting code</a> that anyone can decode once the mask is removed.</p>
+<p>Why can Bob recover the message if anyone can run the decoder? His private key lets him cancel a term in the mask. Only then does the decoder see a word close enough to the original for error correction to work reliably.</p>
+<p>We’ll start with the smallest example of error correction, then build the cyclic arithmetic behind that cancellation. The <a href="rs.html#rs">next two chapters</a> show how HQC protects an entire message. The <a href="security.html#search">security chapter</a> asks what an observer can learn from the public information.</p>
 <h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3>
 <p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
 <p>Agree that zero becomes \(\mathtt{000}\) and one becomes \(\mathtt{111}\). These two valid patterns are called <b>codewords</b>. Now suppose you receive \(\mathtt{101}\).</p>
@@ -216,7 +216,7 @@
 <p class="takeaway">The all-zero syndrome certifies code membership. A change to another codeword would also pass.</p>
 </div>
 </div>
-<p>We store the syndrome as a row \(s\), so \(s^\top=Hr^\top\) is its column form. Write a received word as \(r=c+e\), with the error mask \(e\) marking flips. Since a valid codeword passes every check, its contribution vanishes:</p>
+<p>Write the received word as \(r=c+e\), where \(e\) marks the flipped bits. We can calculate the syndrome without knowing \(c\). To see why, expand its column form \(s^\top=Hr^\top\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Substituting the received word gives <span class="eq">\(s^\top=H(c+e)^\top\)</span>. The codeword contributes zero, leaving <span class="eq">\(s^\top=Hc^\top+He^\top=He^\top\)</span>.</p>
@@ -257,12 +257,12 @@
 <p>Why the floor and the minus one? By the triangle inequality, if distinct codewords \(c,c'\) were both within \(t\) of a received word \(r\), then</p>
 <div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
 <p class="brief">To guarantee a unique answer, require \(2t\lt d\). Distances three and four allow one error. Distance five allows two.</p>
-<p class="step-note">To make that impossible we require \(2t&lt;d\). Because \(t,d\) are integers, this is equivalent to \(2t\le d-1\), hence the largest guaranteed radius is \(t=\lfloor(d-1)/2\rfloor\). For \(d=3\) or \(d=4\), it is one; for \(d=5\), it is two. This is a uniqueness guarantee, not a claim that every efficient decoder succeeds on every larger error.</p>
+<p class="step-note">If \(2t\lt d\), the two balls cannot overlap. Since \(t\) and \(d\) are integers, \(2t\le d-1\), giving \(t=\lfloor(d-1)/2\rfloor\). For \(d=3\) or \(d=4\), the radius is one. For \(d=5\), it is two. A decoder may still succeed beyond this radius on particular error patterns.</p>
 <p class="brief">At the next radius, two codewords can both explain the received word.</p>
-<p class="step-note">The bound is tight: take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
-<aside>Two flips can fool us. Starting at \(\mathtt{000}\) and flipping both ends also gives \(\mathtt{101}\). Even a zero syndrome only proves membership. An error may turn one valid word into another.</aside>
+<p class="step-note">To see why the bound is tight, take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
+<aside>For the repetition code, the radius is one. Receiving \(\mathtt{101}\) therefore tells us the sender chose \(\mathtt{111}\) only if we can rule out two or more flips. Even a word that passes every check could have changed from one valid word to another.</aside>
 <h3 id="ring">Cyclic multiplication</h3>
-<p>Anyone can run the error-correcting decoder. To keep the message private, Alice hides the encoded bits under a mask. Two operations explain how Bob removes most of it.</p>
+<p>We now know what a decoder needs from Bob. He must bring the received word close to the encoded message. The mask he removes is built from cyclic products, which we can understand one rotation at a time.</p>
 <h4>Multiply with rotations and XOR</h4>
 <p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
 <p>HQC works with long binary vectors. To multiply them, read the entries as polynomial coefficients starting at degree zero. The polynomial variable \(X\) records the position of a bit.</p>
@@ -373,7 +373,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
 <p class="step-note">Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
 <h3 id="qc">Quasi-cyclic matrices</h3>
-<p>A cyclic product can be stored by keeping one row and generating the rest by rotation. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
+<p>A single row determines a circulant matrix because every other row is a rotation of it. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
 <div class="formal-definition" id="def-2-2-6">
 <h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
 <p class="statement">Let \(R=\mathbb F_2[X]/(X^n-1)\). An \([Bn,K,d]\) code \(\mathcal C\subseteq R^B\) is quasi-cyclic of index \(B\) if for every \(c=(c_0,\ldots,c_{B-1})\in\mathcal C\), the simultaneous shift \((Xc_0,\ldots,Xc_{B-1})\) also belongs to \(\mathcal C\).</p>
@@ -465,7 +465,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="brief">Each check enforces \(c_i^\top=A_i m^\top\). The circulant blocks preserve simultaneous rotation.</p>
 <p class="step-note">Each check block enforces \(c_i^\top=A_i m^\top\). The check matrix has \((B-1)n\) independent rows and the generator has \(n\). Every block column of \(GH^\top\) cancels as above. Since circulant multiplication commutes with simultaneous rotation, the resulting code is QC.</p>
 <h3 id="toom">Toom–Cook multiplication</h3>
-<p>How can we compute a cyclic product with fewer block multiplications? Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
+<p>The rotation examples show what a cyclic product means. For longer inputs, we can reduce the work by computing five smaller products in place of nine. Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Split the inputs into three blocks each, <span class="eq">\(A(T)=A_0+A_1T+A_2T^2\)</span> and <span class="eq">\(B(T)=B_0+B_1T+B_2T^2\)</span>. Their product <span class="eq">\(C(T)=A(T)B(T)\)</span> has five coefficient blocks, <span class="eq">\(C(T)=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4\)</span>.</p>
@@ -519,6 +519,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="step-note">The sum \(S\) eliminates \(C_1\). Subtracting the known terms from \(D(U)\) leaves just the cubic coefficient times a known factor.</p>
 </div>
 <p>The numerator used to recover \(C_3\) is \(C_3(U^2+U)\). These divisions are exact in \(\mathbb F_2[X]\) before reduction. Finally substitute \(T=X^m\), XOR the shifted blocks and fold exponents modulo \(n\).</p>
+<p>We have followed two different operations. Cyclic multiplication helps Bob remove the mask. Error correction handles what remains. The next chapter returns to the second task and replaces the three-bit example with HQC-1’s 16-byte message.</p>
 </section>
 <div class="turn"><a href="#top">↑ Overview</a><a href="#sheets">Contents</a><a href="rs.html">Next · Reed–Solomon →</a></div>
 <footer id="sources">

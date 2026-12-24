@@ -36,10 +36,10 @@
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
-<p>The <a href="rs.html#rs">outer encoder</a> gives us 46 bytes. A single flipped bit can change any one of them into another valid byte. How can we spend 384 bits per byte so that even many flips leave the original recognizable?</p>
+<p>The <a href="rs.html#rs">Reed–Solomon encoder</a> turns 16 message bytes into 46 bytes. Each of those 46 needs protection of its own. If we can spend 384 bits on each byte, how should we arrange them so that the decoder can still recognize the byte after many flips?</p>
 <h3 id="rm">Reed–Muller encoding</h3>
 <p>Try repeating each of the eight bits 48 times. Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ in just one bit, so their repeated words differ in only 48 places. Changing 24 of those places creates a tie. We can do better if each output bit depends on a combination of input bits.</p>
-<p>Keep one bit as a constant and let the other seven decide which bits to XOR. There are \(2^7=128\) subsets of seven positions. For each subset, XOR the selected bits with the constant. This gives 128 answers. Repeat the table three times to fill the same 384 positions. We will see why even the closest pair now differs in 192 places.</p>
+<p>Set aside the high bit as a constant. Use the other seven bits to build a table. There are \(2^7=128\) subsets of seven positions. For each subset, XOR the selected bits with the constant. This gives 128 answers. Repeat the table three times to fill the same 384 positions. We will see why even the closest pair now differs in 192 places.</p>
 <p>Follow the byte \(\mathtt{03}\) from the <a href="rs.html#division">long division</a>. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
 <p>The seven bits of \(z\) specify the subset. A one selects that position. For \(\mathtt{03}\), the first four masks select neither low bit, the lowest, the next, then both. The outputs are \(0,1,1,0\). In copy \(j\), numbered from 1, output \(z\) occupies zero-based position \(128(j-1)+z\). Below, \(m\) counts input variables.</p>
 <div class="formal-definition" id="def-3-5-3">
@@ -56,7 +56,7 @@
 <details><summary>Why every nonzero word weighs at least \(2^{m-r}\)</summary>
 <p>Induct on the number of variables. A nonzero constant gives all ones, and for \(r=m\) the bound is one. Otherwise write \(f=g+z_{m-1}h\). The two halves evaluate \(g\) and \(g+h\). If \(h=0\), the weight doubles, giving at least \(2\cdot2^{m-1-r}\). If \(h\ne0\), wherever \(h=1\) exactly one half contributes a one. Since \(\deg h\le r-1\), induction gives at least \(2^{(m-1)-(r-1)}\) such positions. A product of \(r\) distinct variables attains the bound.</p></details>
 </div>
-<p>Each input \(z\) gives one output bit.</p>
+<p>For HQC, only the constant and the seven single-variable terms are needed. Evaluating them at \(z\) gives exactly the subset XOR we used for \(\mathtt{03}\).</p>
 <div class="eq">
 \[\begin{aligned}
 f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
@@ -94,8 +94,8 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
 </div>
-<p>The sender now has the full encoded message. To understand what happens after decryption, run the two codes in reverse, starting with a noisy 384-bit block.</p>
-<div class="lab"><p>Try the decoder with one byte. The slider changes only the positions where the patterns for 03 and 02 differ.</p>
+<p>We can now run the process in reverse. After Bob removes the mask, the inner decoder must choose one byte for each noisy 384-bit block.</p>
+<div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
 <div class="readout">Original <b>0x03</b> <span>→</span> Decoded <b id="byte">…</b></div>
@@ -116,14 +116,14 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </figure>
 </div>
 <h3 id="hadamard">Recover a byte from noisy copies</h3>
-<p class="brief">The slider changes only the 192 positions where the patterns for 03 and 02 differ.</p>
+<p class="brief">The slider flips only the 192 bits where the patterns for <code>03</code> and <code>02</code> differ. Each flip increases the distance to the first by one and decreases the distance to the second by one.</p>
 <p class="step-note">In the <a href="#experiment">experiment above</a>, <code>0x03</code> and <code>0x02</code> are two byte values, written in hexadecimal. Their encoded patterns differ in 192 places. The slider deliberately flips only those places, so it stops at 192. Each flip moves the received pattern one step away from the first and one step closer to the second.</p>
 <table><caption>Number of bits that disagree with each pattern</caption>
 <thead><tr><th>Flips</th><th>0x03</th><th>0x02</th><th>Result</th></tr></thead>
 <tbody><tr><td>95</td><td>95</td><td>97</td><td>0x03</td></tr>
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · tie</td></tr>
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
-<p>There are 128 possible slopes \(a\) and two constants \(b\). A direct decoder could compare the received bits with all 256 candidate tables. The Walsh–Hadamard transform gives both distances for each slope from one signed score.</p>
+<p>The experiment compares two bytes. Bob has to choose among all 256. For each of the 128 slopes \(a\), the two choices of \(b\) give complementary patterns. A match for one is a mismatch for the other. That lets Bob score both candidates at once with the Walsh–Hadamard transform.</p>
 <div class="formal-definition" id="walsh">
 <h5>Definition · Walsh–Hadamard transform</h5>
 <p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by the following sum.</p>
@@ -151,7 +151,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <tr><td>011</td><td>\(-1\)</td><td>Two vote for 1</td></tr>
 <tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
 <h4>Why correlation gives distance</h4>
-<p>A candidate with \(d\) mismatches among \(L_{\rm RM}\) bits has \(L_{\rm RM}-d\) matches. Its net score is \(L_{\rm RM}-2d\). Each extra mismatch costs two points, so maximizing this score picks a nearest word. We can compute it by grouping all copies of the same position together.</p>
+<p>We have grouped the votes by position. To see why this preserves the nearest byte, follow one received bit through the calculation.</p>
 <p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
 <div class="derivation">
 <div class="step">
@@ -160,11 +160,11 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 
 </div>
-<p>If \(d=d(b,a)\) positions disagree, \(L_{\rm RM}-d\) agree. Each mismatch reduces the score by two.</p>
+<p>Now count the contributions to \(Q(b,a)\). If \(d=d(b,a)\) positions disagree, the other \(L_{\rm RM}-d\) agree.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Subtracting mismatches from matches gives <span class="eq">\(Q(b,a)=(L_{\rm RM}-d)-d=L_{\rm RM}-2d\)</span>. Solving for the distance yields <span class="eq">\(d(b,a)=\frac{L_{\rm RM}-(-1)^b\widehat F(a)}{2}\)</span>.</p>
-<p class="step-note">Subtract disagreements from agreements. One flipped bit lowers the score by two. Solve the score equation for the number of mismatches.</p>
+<p class="step-note">A perfect match scores \(L_{\rm RM}\). Changing a match into a mismatch replaces \(+1\) with \(-1\), so every two points below that maximum account for one mismatch.</p>
 </div>
 <div class="step">
 <p class="lead">For the two possible constant bits, <span class="eq">\(d(0,a)=\frac{L_{\rm RM}-\widehat F(a)}{2}\)</span> and <span class="eq">\(d(1,a)=\frac{L_{\rm RM}+\widehat F(a)}{2}\)</span>. The candidate words are complements, so <span class="eq">\(d(0,a)+d(1,a)=L_{\rm RM}\)</span>.</p>
@@ -189,7 +189,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 
 </div>
-<p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. The fast transform computes all 128 scores in seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
+<p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. </p><h5>How to compute all 128 scores</h5><p>The fast transform takes seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
 <p>For example, start with \((3,1,2,0)\). Pair adjacent entries to get \((4,2,2,2)\), keeping each sum next to its difference. Pair positions 0 and 2, then 1 and 3. The result is \((6,4,2,0)\). Two rounds cover four entries, just as seven cover 128.</p>
 <h4>Read the scores in the experiment</h4>
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
@@ -206,7 +206,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <tr><td>96</td><td>−96</td><td>−96</td><td>02 · tie</td></tr>
 <tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
 <aside><a href="#experiment" data-try-tie>Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
-<p><b>Why use two codes?</b> Even when this first decision is wrong, the second code can still save the message. That’s what Bob will rely on after removing the encryption mask.</p>
+<p>Bob repeats this decision for all 46 blocks. If the tie above costs him one byte, the <a href="rs.html#locator">outer decoder</a> can still recover the message, provided at most 14 other bytes are wrong. How often does the combined decoder fail, and what does reliable decoding tell us about secrecy?</p>
 </section>
 <div class="turn"><a href="rs.html">← Reed–Solomon</a><a href="index.html#sheets">Contents</a><a href="security.html">Next · Security analysis →</a></div>
 <footer id="sources">
