@@ -25,6 +25,9 @@
 <a class="topic" href="#division">Long division</a>
 <a class="topic" href="#roots">Distance and roots</a>
 <a class="topic" href="#locator">RS error correction</a>
+<a class="topic" href="#recurrence">Syndrome recurrence</a>
+<a class="topic" href="#berlekamp-massey">Berlekamp–Massey</a>
+<a class="topic" href="#evaluator">Error values</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" href="security.html">04 · Security analysis</a>
 <a class="part" href="encryption.html">05 · Encryption</a>
@@ -174,8 +177,14 @@
 <p>To see where the candidate bytes come from, visit the <a href="rm.html#hadamard">inner decoder</a>. Here we follow those bytes through the outer decoder.</p>
 <h3 id="locator">Repair the message</h3>
 <p>The <a href="rm.html#hadamard">inner decoder</a> has now chosen one byte per block. In a separate example from the slider, if one block decoded to \(\mathtt{01}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must locate and correct any errors affecting the message bytes.</p>
-<h4>Evaluate at the generator roots</h4>
+
 <p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
+<h4 id="unique-repair">Why can there be only one repair?</h4>
+<p>Suppose the same received word admits two explanations, \(R=C+E=C'+E'\), with both error weights at most \(t\). Weight here counts nonzero byte coefficients. Subtracting gives \(C-C'=E'-E\). In this field subtraction and addition are both XOR.</p>
+<p>If \(C\ne C'\), their difference is a nonzero codeword. By <a href="#roots">minimum distance</a> it has weight at least \(d=2t+1\). But the error difference can be nonzero only where at least one error occurred.</p>
+<div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
+<p>The same word cannot satisfy both bounds. Hence \(C=C'\), and subtracting this common codeword from \(R\) forces \(E=E'\). For HQC-1 two repairs of at most 15 bytes can differ in at most 30 places, while distinct codewords differ in at least 31.</p>
+<h4>What the decoder can measure</h4>
 <div class="derivation">
 <div class="step">
 <p class="lead">Each wrong byte contributes one term to <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>. Evaluating the received word at a generator root gives <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>. The codeword vanishes, leaving <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>.</p>
@@ -210,24 +219,58 @@
 </div>
 </div>
 <p>For example, position 30 has location number \(\alpha^{30}=\mathtt{66}\). Its factor \(1+\mathtt{66}z\) vanishes at \(\mathtt{36}\), since \(\mathtt{66}\cdot\mathtt{36}=\mathtt{01}\) in the field.</p>
-<p>The decoder already knows \(S_i\). Multiply each zero by \(E_a\beta_a^i\) and sum over \(a\). For \(\nu\lt i\le2t\) we obtain a recurrence in known syndromes and unknown coefficients.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Weighting and summing the root equations gives <span class="eq">\(0=\sum_a E_a\beta_a^i\Lambda(\beta_a^{-1})\)</span>. Collecting equal powers produces the recurrence <span class="eq">\(0=S_i+\lambda_1S_{i-1}+\cdots+\lambda_\nu S_{i-\nu}\)</span>.</p>
-<p class="step-note">Every summand contains the locator evaluated at one of its roots. Expand the locator. Grouping equal powers produces earlier syndromes and a linear recurrence.</p>
-</div>
-
-</div>
-<div class="derivation">
-<div class="step">
-<p class="lead">For two errors, the first three syndromes give <span class="eq">\(\lambda_1S_2+\lambda_2S_1=S_3\)</span>. Shifting by one position gives <span class="eq">\(\lambda_1S_3+\lambda_2S_2=S_4\)</span>.</p>
-<p class="step-note">For two errors the third syndrome gives one equation in the two unknown coefficients. Advance the recurrence once. The fourth syndrome provides the second equation.</p>
-</div>
-</div>
-<p>Berlekamp–Massey builds the shortest recurrence one syndrome at a time. At step \(i\), test the current degree-\(L\) recurrence by computing its discrepancy \(D=S_i+\sum_{j=1}^L\lambda_j S_{i-j}\). Zero means it already predicts the next syndrome.</p>
-<details><summary>How a nonzero discrepancy changes the locator</summary>
-<p>Start with \(\Lambda=B=1\), \(L=0\), saved discrepancy \(b=1\) and shift \(h=1\). For each \(i=1,\ldots,2t\), if \(D=0\), increment \(h\) and continue. Otherwise save \(C=\Lambda\) and update \(\Lambda\gets\Lambda+(D/b)z^h B\). The shift aligns the saved discrepancy with the current position and the scale makes their XOR zero.</p>
-<p>If \(2L\lt i\), set \(L=i-L\), \(B=C\), \(b=D\) and \(h=1\). Otherwise increment \(h\). For the single error below, the first update gives \(1+\mathtt{CC}z\). The second changes the coefficient to \(S_2/S_1=\mathtt{66}\). This is the ordinary field recurrence, shown here to explain the coefficients.</p></details>
+<h4 id="recurrence">Why the syndromes satisfy a recurrence</h4>
+<p>Fix one error \(a\). Substitute its inverse location into the locator, then multiply by \(E_a\beta_a^i\). Each power of \(\beta_a^{-1}\) lowers the exponent by one.</p>
+<div class="eq">\[1+\lambda_1\beta_a^{-1}+\cdots+\lambda_\nu\beta_a^{-\nu}=0.\]</div>
+<div class="eq">\[E_a\beta_a^i+\lambda_1 E_a\beta_a^{i-1}+\cdots+\lambda_\nu E_a\beta_a^{i-\nu}=0.\]</div>
+<p>Now add these equations over all \(\nu\) errors. Set \(\lambda_0=1\). The coefficient \(\lambda_k\) is common to every error, so we can collect the terms with the same exponent.</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu}E_a\beta_a^i\Lambda(\beta_a^{-1})
+=\sum_{a=1}^{\nu}\sum_{k=0}^{\nu}\lambda_k E_a\beta_a^{i-k}.\]</div>
+<div class="eq">\[0=\sum_{k=0}^{\nu}\lambda_k\underbrace{\sum_{a=1}^{\nu}E_a\beta_a^{i-k}}_{S_{i-k}}.\]</div>
+<p>Each inner sum is a syndrome. For \(\nu\lt i\le 2t\), this gives the recurrence</p>
+<div class="eq">\[S_i+\lambda_1S_{i-1}+\cdots+\lambda_\nu S_{i-\nu}=0.\]</div>
+<p><b>Why must \(i\) exceed \(\nu\)?</b> The last term needs \(S_{i-\nu}\). The available checks start at \(S_1\), so \(i-\nu\ge1\). At \(i=\nu\) we would need \(S_0\). Evaluating \(R\) at \(1=\alpha^0\) need not remove the codeword because 1 is outside the prescribed roots.</p>
+<p>For two errors the first usable index is 3. Moving \(S_i\) to the other side leaves its sign unchanged in characteristic two. The first two equations are \(\lambda_1S_2+\lambda_2S_1=S_3\) and \(\lambda_1S_3+\lambda_2S_2=S_4\).</p>
+<h4 id="berlekamp-massey">Finding the recurrence with Berlekamp–Massey</h4>
+<p>Bob knows \(S_1,\ldots,S_{2t}\), but he does not know how many errors occurred. Berlekamp–Massey reads these checks in order, keeping the shortest recurrence that fits the prefix seen so far. Write its candidate as \(P(z)=1+p_1z+\cdots+p_Lz^L\). We use \(P\) here to keep it distinct from the codeword \(C(Y)\).</p>
+<p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result tells us exactly how far it missed in the field.</p>
+<div class="formal-definition" id="discrepancy"><h5>Definition · Discrepancy</h5>
+<p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>
+<div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
+<p>The padded values are bookkeeping. A length-\(L\) recurrence is required to fit only indices greater than \(L\).</p></div>
+<h4>How a previous discrepancy repairs this one</h4>
+<p>If \(D_i=0\), keep \(P\). Otherwise seek a correction \(A\) such that \(\Delta_i(P+A)=0\). Linearity gives \(\Delta_i(P+A)=D_i+\Delta_i(A)\), so we need \(\Delta_i(A)=D_i\).</p>
+<p>Suppose the last increase in length occurred at step \(q\). Save the candidate from just before that increase as \(B(z)=\sum_{k=0}^{\ell}b_kz^k\), with old length \(\ell\) and nonzero discrepancy \(d_B=\Delta_q(B)\). Here \(q\) is a step index and \(m=i-q\) is the shift. Multiplying by \(z^m\) shifts every coefficient \(m\) places.</p>
+<div class="eq">\[z^mB(z)=b_0z^m+\cdots+b_\ell z^{m+\ell}.\]</div>
+<p>At step \(i\), those coefficients now select syndromes starting at \(S_{i-m}=S_q\). This reproduces the saved discrepancy exactly.</p>
+<div class="eq fit">\[\Delta_i(z^mB)=\sum_{k=0}^{\ell}b_kS_{i-m-k}
+=\sum_{k=0}^{\ell}b_kS_{q-k}=d_B.\]</div>
+<p>Scale by \(D_i/d_B\) to turn \(d_B\) into \(D_i\). Since \(m\ge1\), the correction leaves the constant coefficient one.</p>
+<div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^mB(z).\]</div>
+<p>The new discrepancy is \(D_i+(D_i/d_B)d_B=D_i+D_i=0\).</p>
+<h4>When does the length grow?</h4>
+<p>The shifted correction has length at most \(m+\ell=i-L\), because the last increase set \(L=q-\ell\). Thus the updated length is \(L'=\max(L,i-L)\). It grows exactly when \(2L\lt i\).</p>
+<p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-m\lt q\). The saved candidate already fit those indices, so \(\Delta_j(z^mB)=\Delta_{j-m}(B)=0\). This preserves every earlier prediction required at the new length.</p>
+<details><summary>Why no shorter recurrence can work after a miss</summary>
+<p>Suppose \(Q(z)=1+\cdots+q_rz^r\) fits through step \(i\) with \(L+r\lt i\). Compute \(\Delta_i(PQ)\) in two orders. Applying \(Q\) first gives zero because \(i-k>r\) for \(0\le k\le L\). Applying \(P\) first gives \(D_i\) because all the earlier indices \(i-1,\ldots,i-r\) exceed \(L\) and already fit. This contradicts \(D_i\ne0\). Hence \(r\ge i-L\), and the previous prefix already required length \(L\).</p></details>
+<p><b>Initialization.</b> Start with \(P=B=1\), \(L=0\), \(d_B=1\) and \(m=1\). Before the first miss there is no saved step. At the first miss \(m=i\), so adding \(D_i z^i\) raises the length to \(i\). Predictions then start at \(i+1\). The cancellation argument above applies once a real discrepancy has been saved.</p>
+<p><b>After each check.</b> If the length grows, save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(m=1\). Otherwise increment \(m\), including when \(D_i=0\). Continue through \(S_{2t}\).</p>
+<h4 id="bm-example">Five checks by hand</h4>
+<p>Take two errors of value \(\mathtt{01}\) at positions 0 and 1. Their location numbers are \(\mathtt{01}\) and \(\mathtt{03}\), so \(S_i=1+\alpha^i\). The table uses hexadecimal field elements. Each row shows the candidate after the check.</p>
+<table><caption>Building the locator over \(\mathbb F_{256}\)</caption><thead><tr><th>\(i\)</th><th>\(S_i\)</th><th>\(D_i\)</th><th>\(L\)</th><th>\(P(z)\)</th></tr></thead><tbody>
+<tr><td>1</td><td>02</td><td>02</td><td>1</td><td>\(1+2z\)</td></tr>
+<tr><td>2</td><td>04</td><td>00</td><td>1</td><td>\(1+2z\)</td></tr>
+<tr><td>3</td><td>0E</td><td>06</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
+<tr><td>4</td><td>10</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
+<tr><td>5</td><td>32</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
+</tbody></table>
+<p>Step 1 saves \(B=1\) and \(d_B=\mathtt{02}\). Step 2 succeeds, so the shift reaches 2. At step 3 the prediction is \(\mathtt{02}\cdot\mathtt{04}=\mathtt{08}\), giving \(D_3=\mathtt{0E}\oplus\mathtt{08}=\mathtt{06}\). The ratio \(\mathtt{06}/\mathtt{02}=\mathtt{03}\) supplies the correction \(3z^2\).</p>
+<p>At step 5 the prediction is \(\mathtt{02}\cdot\mathtt{10}\oplus\mathtt{03}\cdot\mathtt{0E}=\mathtt{20}\oplus\mathtt{12}=\mathtt{32}\). The candidate stays unchanged. Indeed \((1+z)(1+3z)=1+2z+3z^2\).</p>
+<p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
+<details><summary>Why the shortest recurrence gives the locator</summary>
+<p>For \(\nu>0\), the locator supplies a recurrence of length \(\nu\), so the shortest length is at most \(\nu\). Substitute the syndrome sums into the candidate recurrence at indices \(\nu+1,\ldots,2\nu\). All these checks exist because \(2\nu\le2t\).</p>
+<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu,\]</div>
+<p>Here \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). The coefficient matrix has columns of successive powers of distinct location numbers. Its Vandermonde determinant \(\prod_{a\lt b}(\beta_b-\beta_a)\) is nonzero, so every \(u_a=0\). Since the magnitudes and locations are nonzero, \(P\) has all \(\nu\) inverse roots. Its degree is at most \(\nu\) and its constant term is one, forcing \(P=\Lambda\).</p></details>
 <p>Evaluate \(\Lambda(\alpha^{-j})\) at each allowed position \(j\). A zero locates an error. We still need its magnitude.</p>
 <h4 id="evaluator">Isolate one error value at a time</h4>
 <p>With the locations known we could solve the original equations. The v5.1 error evaluator \(Z(z)\) gives a direct way to isolate each value. First extend \(S_i\) formally by the error power sum for all \(i\ge1\). Only the first \(2t\) values come directly from evaluating \(R\) at generator roots.</p>
