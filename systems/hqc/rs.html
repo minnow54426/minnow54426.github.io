@@ -21,13 +21,17 @@
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
 <a class="part" href="index.html">01 · Basics</a>
 <a class="part" aria-current="page" href="#top">02 · Reed–Solomon</a>
-<a class="topic" href="#rs">RS encoding</a>
-<a class="topic" href="#division">Long division</a>
-<a class="topic" href="#roots">Distance and roots</a>
-<a class="topic" href="#locator">RS error correction</a>
-<a class="topic" href="#recurrence">Syndrome recurrence</a>
+<a class="topic" href="#rs">Concatenated codes</a>
+<a class="topic" href="#field">Byte arithmetic</a>
+<a class="topic" href="#generator">Generator polynomial</a>
+<a class="topic" href="#division">Systematic encoding</a>
+<a class="topic" href="#roots">Distance and shortening</a>
+<a class="topic" href="#locator">Unique decoding</a>
+<a class="topic" href="#syndromes">Syndromes</a>
+<a class="topic" href="#inverse-roots">Error locator</a>
 <a class="topic" href="#berlekamp-massey">Berlekamp–Massey</a>
-<a class="topic" href="#evaluator">Error values</a>
+<a class="topic" href="#evaluator">Error evaluator</a>
+<a class="topic" href="#repair">Worked repair</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" href="security.html">04 · Security analysis</a>
 <a class="part" href="encryption.html">05 · Encryption</a>
@@ -38,33 +42,26 @@
 <section id="correction">
 <small>HQC · 02 / 06</small>
 <h1>Reed–Solomon code</h1>
-<p>HQC uses two layers of error correction. Follow 16 message bytes through both encoders. Then reverse the order to recover a message from noisy bits. This page covers the outer code. The <a href="rm.html#rm">next page</a> explains how each byte survives bit flips.</p>
-<h3 id="rs">Reed–Solomon encoding</h3>
-<p>Now follow one HQC-1 message through the public error-correcting code. The outer shortened Reed–Solomon (RS) encoder adds whole bytes of redundancy. The inner Reed–Muller (RM) encoder expands each byte into a block of bits.</p>
+<p>Follow one HQC-1 message from 16 bytes to a binary codeword, then use the check bytes to recover a damaged message.</p>
+<h3 id="rs">Concatenated codes in HQC-1</h3>
+<p>The outer Reed–Solomon (RS) code protects whole bytes. The inner <a href="rm.html#rm">Reed–Muller (RM) code</a> protects each byte against bit errors.</p>
 <div class="flow"><div><b>16</b>message bytes</div><div><b>46</b>RS symbols</div><div><b>17,664</b>encoded bits</div></div>
-<ol>
-<li><b>Reed–Solomon adds 30 check bytes.</b> They depend on the 16 message bytes. Together the 46 bytes contain enough information to repair up to 15 wrong bytes, wherever they occur.</li>
-<li><b>Reed–Muller protects each byte.</b> It assigns each of the 256 possible byte values a distinct 128-bit pattern. HQC-1 uses three copies of that pattern, giving 384 bits per byte.</li>
-</ol>
 <div class="eq">
-\[\begin{aligned}
-\underbrace{16+30}_{\text{RS symbols}}\times\underbrace{128\times3}_{\text{bits per symbol}}&amp;=17\,664.
-\end{aligned}\]
+\[(16+30)\times(128\times3)=17\,664\text{ bits}.\]
 </div>
-<p>Decoding runs in reverse. RM first makes one decision per block. Even if seven bits of one recovered byte are wrong, RS counts one bad symbol.</p>
+<p>RS adds 30 check bytes, enough to correct up to 15 wrong symbols. RM maps each of the 46 symbols to a distinct 128-bit pattern for its value and repeats that pattern three times. Decoding reverses the order. Even if seven bits of one recovered byte are wrong, RS counts one bad symbol.</p>
 <div class="formal-definition" id="def-3-5-1">
 <h5>Definition 3.5.1 · Concatenated codes</h5>
 <p class="statement">Let \(\mathcal C_{\rm out}\) be an \([n_1,k_1,d_1]_q\) code and \(\mathcal C_{\rm in}\) an \([n'_2,k_2,d_2]_2\) code, with \(q=2^{k_2}\). A bijection \(\phi:\mathbb F_q\to\mathcal C_{\rm in}\) applied coordinatewise defines their concatenation. With a binary-linear bijection the resulting linear code has parameters \([n_1n'_2,k_1k_2,d\ge d_1d_2]_2\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Encoding each outer symbol gives <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>. The combined code has length <span class="eq">\(N=n_1n'_2\)</span> and dimension <span class="eq">\(K=k_1k_2\)</span>. Its minimum distance satisfies <span class="eq">\(d\ge d_1d_2\)</span>.</p>
-<p class="step-note">Replace each outer symbol by the corresponding binary inner word and concatenate in order. Every outer symbol expands to a full inner block. Each outer information symbol carries as many independent bits as the inner dimension. Each differing outer symbol contributes at least the inner distance in bit differences.</p>
+<p class="lead">Encoding each outer symbol gives <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>.</p>
+<p class="step-note">Each outer information symbol carries \(k_2\) bits because \(q=2^{k_2}\). The bijection preserves all \(k_1k_2\) independent bits even though the transmitted word is longer.</p>
 </div>
-
 </div>
-<p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(46\cdot384=17\,664\) bits and \(d\ge31\cdot192=5\,952\).</p>
+<p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(d\ge31\cdot192=5\,952\).</p>
 </div>
-<h4>Keep the three polynomial variables separate</h4>
+<h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
 <p>\(X\) rotates binary vectors in the HQC ring. \(Z\) indexes bits inside a field element. \(Y\) indexes the bytes in a codeword. In \(\mathbb F_{256}\), addition is XOR and multiplication reduces a binary polynomial modulo an irreducible polynomial of degree eight.</p>
 <div class="eq">
 \[\begin{aligned}
@@ -81,42 +78,36 @@
 </div>
 <p class="takeaway">Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
 </div>
-<h4>Reserve space for the parity bytes</h4>
+<h4 id="generator">Defining the RS code by its roots</h4>
 <div class="formal-definition" id="def-3-5-2">
 <h5>Definition 3.5.2 · Reed–Solomon codes</h5>
 <p class="statement">Let \(q=2^m\) and let \(\alpha\) generate \(\mathbb F_q^\times\). The full cyclic Reed–Solomon code over \(\mathbb F_q\) consists of coefficient vectors of multiples of \(g(Y)\) of degree below \(n_1=q-1\). It has parameters \([n_1,k_1,2t_1+1]_q\), where \(2t_1=n_1-k_1\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">The full code uses every nonzero field element, so <span class="eq">\(n_1=q-1\)</span>. The number of check symbols is <span class="eq">\(n_1-k_1=2t_1\)</span> and the minimum distance is <span class="eq">\(d_1=2t_1+1\)</span>. Each prescribed root contributes a factor to <span class="eq">\(g(Y)=\prod_{i=1}^{2t_1}(Y+\alpha^i)\)</span>.</p>
-<p class="step-note">The full code uses all nonzero field elements. Reserve two check symbols per correctable symbol error. The minimum distance exceeds twice the correction radius by one. Multiply the linear factors for the required consecutive roots to obtain the generator.</p>
+<p class="lead">Choose the consecutive roots \(\alpha,\ldots,\alpha^{2t_1}\). The unique monic polynomial of degree \(2t_1\) with these roots is <span class="eq">\(g(Y)=\prod_{i=1}^{2t_1}(Y+\alpha^i)\)</span>. In characteristic two, \(Y-\alpha^i=Y+\alpha^i\).</p>
+<p class="step-note">Consecutive exponents make the parity checks successive powers of the same location numbers. That shared structure will give us a <a href="#recurrence">recurrence</a> for finding errors.</p>
 </div>
 </div>
-<p>Shortening fixes selected systematic message positions to zero and deletes those positions from every word. HQC-1 removes 209 positions this way, taking the outer code from \([255,225,31]\) to \([46,16,31]\). Both correct 15 symbol errors. See the <a href="#division">encoding derivation</a>.</p>
+<p>HQC-1 uses a shortened code with 46 symbols. It keeps the full code’s degree-30 generator. We will <a href="#shortening">prove why shortening preserves the distance</a> after encoding the message.</p>
 </div>
-<p>When the code under discussion is the outer Reed–Solomon code, \((N,K,d,t)=(n_1,k_1,d_1,t_1)\). Length and dimension count bytes. With \(K\) message bytes and \(N\) total bytes, set \(p=N-K\). In the HQC parameter sets \(p=2t\). Read coefficients from low to high.</p>
+<h4 id="division">Systematic encoding and long division</h4>
+<p>From here on, \((N,K,d,t)\) refer to the outer code in symbols. Set \(p=N-K=2t\). A systematic encoder keeps the \(K\) message bytes intact and puts \(p\) check bytes before them.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">In increasing coefficient order, the message is <span class="eq">\(M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\)</span> and the encoded word is <span class="eq">\(C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\)</span>.</p>
-<p class="step-note">The message bytes supply the coefficients in increasing degree order. The transmitted polynomial includes both the check bytes and the message bytes.</p>
 </div>
 </div>
-<p>Choose \(2t\) distinct consecutive roots \(\alpha,\alpha^2,\ldots,\alpha^{2t}\). Their linear factors give the unique monic polynomial of degree \(2t\) with these roots. In characteristic two, \(Y-\alpha^i=Y+\alpha^i\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Use consecutive powers as roots to form <span class="eq">\(g(Y)=\prod_{i=1}^{p}(Y+\alpha^i)\)</span>. The remainder supplies the check bytes, <span class="eq">\(B(Y)=Y^pM(Y)\bmod g(Y)\)</span>. Adding them to the shifted message gives <span class="eq">\(C(Y)=Y^pM(Y)+B(Y)\)</span>.</p>
-<p class="step-note">Choose a monic generator with one factor for each required root. Shift the message to make room for parity, then divide by the generator and keep the remainder. XOR that remainder into the vacant low positions. The high message coefficients stay unchanged.</p>
+<p class="lead">Multiplying by \(Y^p\) reserves the lowest \(p\) coefficients for parity. The remainder supplies the check bytes, <span class="eq">\(B(Y)=Y^pM(Y)\bmod g(Y)\)</span>. Adding them to the shifted message gives <span class="eq">\(C(Y)=Y^pM(Y)+B(Y)\)</span>.</p>
 </div>
-
 </div>
-<p>The shift leaves \(p\) low positions for parity. Adding the remainder cancels it, leaving a multiple of \(g\). The low coefficients contain the parity bytes, followed by the unchanged message.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Polynomial division gives <span class="eq">\(Y^pM(Y)=Q(Y)g(Y)+B(Y)\)</span>. Adding the remainder again yields <span class="eq">\(C(Y)=Q(Y)g(Y)+B(Y)+B(Y)\)</span>. The two copies cancel, leaving <span class="eq">\(C(Y)=Q(Y)g(Y)\)</span>. Every generator root is therefore a codeword root, <span class="eq">\(C(\alpha)=C(\alpha^2)=\cdots=C(\alpha^p)=0\)</span>.</p>
-<p class="step-note">Polynomial division splits the shifted message into a multiple of the generator and a remainder. Encoding adds the same remainder again. The two copies cancel, proving divisibility by the generator. At any generator root the product evaluates to zero. These are the checks used by the decoder.</p>
 </div>
-
 </div>
-<h4 id="division">Long division in HQC-1</h4>
+<h5>HQC-1 · Encoding the first two nonzero bytes</h5>
 <p>Take a 16-byte message starting with \(\mathtt{03\ 01}\) followed by fourteen zero bytes. This gives \(M(Y)=\mathtt{03}+Y\). We use the full degree-30 generator from <a href="#sources">v5.1 §3.5.2</a>.</p>
 <div class="eq fit">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
 <details><summary>All 31 generator coefficients, constant term first</summary><p><code>4A 51 E0 72 DD 73 6E 58 5B 97 8B 97 54 B8 15 F2 61 C7 57 71 68 B8 C5 6F 59 51 9C 47 80 D9 01</code></p></details>
@@ -127,10 +118,10 @@
 <li>Add \(\mathtt{DA}g_1(Y)\) to cancel the degree-30 term. The remaining polynomial has degree below 30, so it is the remainder \(B(Y)\).</li>
 </ol>
 <div class="derivation"><div class="step">
-<p class="lead">The leading terms determine the quotient, <span class="eq">\(Q(Y)=Y+\mathtt{DA}\)</span>. Removing the multiple of the generator gives <span class="eq">\(B(Y)=D(Y)+(Y+\mathtt{DA})g_1(Y)\)</span>. Adding the remainder produces <span class="eq">\(C(Y)=D(Y)+B(Y)=(Y+\mathtt{DA})g_1(Y)\)</span>.</p>
-<p class="step-note">The two multipliers give the quotient. The constant parity byte comes from \(\mathtt{DA}\cdot\mathtt{4A}\) in the v5.1 field. Adding the remainder a second time cancels it. The result vanishes at all 30 generator roots.</p>
+<p class="lead">The quotient is \(Q(Y)=Y+\mathtt{DA}\), so the transmitted polynomial is \(C(Y)=(Y+\mathtt{DA})g_1(Y)\).</p>
+<p class="step-note">The constant parity byte is \(\mathtt{DA}\cdot\mathtt{4A}=\mathtt{19}\). Only the constant terms can contribute to degree zero.</p>
 </div></div>
-<p>Read the coefficients from low to high. The first 30 bytes are parity, followed by the original 16 bytes. Substitution gives \(C(\alpha^i)=0\) for every \(1\le i\le30\).</p>
+<p>Read from low to high. Positions 0–29 contain parity and positions 30–45 contain the original message.</p>
 <table><caption>HQC-1 outer codeword · hexadecimal bytes</caption><thead><tr><th>Indices</th><th>Coefficients</th></tr></thead><tbody>
 <tr><td>0–5</td><td><code>19 A3 0B 62 2C 85</code></td></tr>
 <tr><td>6–11</td><td><code>31 D7 94 1C 10 CC</code></td></tr>
@@ -141,30 +132,25 @@
 <tr><td>36–41</td><td><code>00 00 00 00 00 00</code></td></tr>
 <tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
 </tbody></table>
-<aside>The \([46,16,31]\) outer code corrects up to 15 wrong bytes. Three copies of each 128-bit inner word give \(46\times128\times3=17\,664\) bits.</aside>
-<h4 id="roots">Why the distance is \(N-K+1\)</h4>
-<p>In the evaluation description, choose \(N\) distinct field points \(\beta_0,\ldots,\beta_{N-1}\). Encode \(K\) coefficients by evaluating a polynomial of degree at most \(K-1\).</p>
+<h4 id="roots">Minimum distance and shortening</h4>
+<p>To find the minimum distance, view a codeword as evaluations at \(N\) distinct field points \(\beta_0,\ldots,\beta_{N-1}\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Form the message polynomial <span class="eq">\(f(Y)=\sum_{l=0}^{K-1}a_lY^l\)</span> and evaluate it at the selected points to obtain <span class="eq">\(c=\big(f(\beta_0),\ldots,f(\beta_{N-1})\big)\)</span>.</p>
-<p class="step-note">The information symbols determine a polynomial of degree strictly below the dimension. Evaluate it at distinct field points to obtain one symbol per coordinate.</p>
 </div>
 </div>
 <p>Where two distinct words agree, the difference \(f-g\) has a root. A nonzero polynomial of degree at most \(K-1\) has at most \(K-1\) roots. Taking the difference to be the product of \(K-1\) selected linear factors attains this bound.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Two distinct words agree at most \(K-1\) times, so <span class="eq">\(d=N-(K-1)=N-K+1\)</span>. The correction radius is <span class="eq">\(t=\left\lfloor\frac{N-K}{2}\right\rfloor\)</span>.</p>
-<p class="step-note">A nonzero polynomial can vanish at most at its degree many points. Choosing that many distinct roots attains the bound. Two error patterns inside the correction radius cannot connect distinct codewords.</p>
 </div>
 </div>
-<h4>From evaluations to generator roots</h4>
+<h5>Why the evaluation and generator descriptions agree</h5>
 <p>For the full length take \(N=255\) and \(\beta_j=\alpha^j\). Use the values \(c_j=f(\alpha^j)\) as coefficients of a second polynomial \(C\). The input coefficients \(a_l\) here need not equal the systematic message bytes.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Evaluating the codeword at a generator root gives <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}f(\alpha^j)\alpha^{ij}\)</span>. Expanding each message value gives <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}\left(\sum_{l=0}^{K-1}a_l\alpha^{jl}\right)\alpha^{ij}\)</span>. Grouping by message coefficient yields <span class="eq">\(C(\alpha^i)=\sum_{l=0}^{K-1}a_l\sum_{j=0}^{254}(\alpha^{l+i})^j\)</span>.</p>
-<p class="step-note">Substitute the evaluation symbols into the transmitted polynomial and evaluate at a proposed root. Expand every symbol into its message coefficients. Swap the finite sums. The inner geometric sum now depends only on the sum of the exponents.</p>
 </div>
-
 </div>
 <p>For \(1\le i\le255-K\) and \(0\le l\le K-1\), we have \(1\le l+i\le254\). Thus \(w=\alpha^{l+i}\ne1\), while \(w^{255}=1\). Every inner sum vanishes.</p>
 <div class="eq">
@@ -173,41 +159,35 @@
 \end{aligned}\]
 </div>
 <p>Every generator root is a root of \(C\). Since these roots are distinct, their product of linear factors divides \(C\). Conversely, the multiples of \(g\) of degree below 255 have dimension \(K\), matching the evaluation code. Both descriptions give the same full code.</p>
-<aside><b>Why the sum needs 255 terms.</b> In general \(w^{46}\ne1\). HQC-1 shortens \([255,225,31]\) by fixing the highest 209 message coefficients to zero and removing those positions. Distance cannot decrease because those symbols agree. The Singleton bound gives \(d\le46-16+1=31\), so the shortened distance is still 31.</aside>
-<p>To see where the candidate bytes come from, visit the <a href="rm.html#hadamard">inner decoder</a>. Here we follow those bytes through the outer decoder.</p>
-<h3 id="locator">Repair the message</h3>
-<p>The <a href="rm.html#hadamard">inner decoder</a> has now chosen one byte per block. In a separate example from the slider, if one block decoded to \(\mathtt{01}\) instead of \(\mathtt{03}\), the outer decoder has just one symbol to repair. It must locate and correct any errors affecting the message bytes.</p>
-
+<aside id="shortening"><b>Why the sum needs 255 terms.</b> In general \(w^{46}\ne1\). Shortening fixes message symbols to zero and removes those coordinates. HQC-1 shortens \([255,225,31]\) by fixing the highest 209 message coefficients to zero and removing those positions. Distance cannot decrease because those symbols agree. The Singleton bound gives \(d\le46-16+1=31\), so the shortened distance is still 31.</aside>
+<h3 id="locator">The received word and unique decoding</h3>
+<p>Suppose the <a href="rm.html#hadamard">inner decoder</a> returns \(\mathtt{01}\) for the first message byte, originally \(\mathtt{03}\). Bob sees only the 46 received bytes. How can he identify the bad position and recover its value?</p>
 <p>Write the received polynomial as \(R(Y)=C(Y)+E(Y)\). All three degrees are below \(N\). Suppose \(\nu\le t\) distinct positions \(j_1,\ldots,j_\nu\) have nonzero error values \(E_1,\ldots,E_\nu\). The decoder must determine the count, the positions and the values.</p>
-<h4 id="unique-repair">Why can there be only one repair?</h4>
+<h5 id="unique-repair">Why only one repair is possible</h5>
 <p>Suppose the same received word admits two explanations, \(R=C+E=C'+E'\), with both error weights at most \(t\). Weight here counts nonzero byte coefficients. Subtracting gives \(C-C'=E'-E\). In this field subtraction and addition are both XOR.</p>
 <p>If \(C\ne C'\), their difference is a nonzero codeword. By <a href="#roots">minimum distance</a> it has weight at least \(d=2t+1\). But the error difference can be nonzero only where at least one error occurred.</p>
 <div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
 <p>The same word cannot satisfy both bounds. Hence \(C=C'\), and subtracting this common codeword from \(R\) forces \(E=E'\). For HQC-1 two repairs of at most 15 bytes can differ in at most 30 places, while distinct codewords differ in at least 31.</p>
-<h4>What the decoder can measure</h4>
+<h4 id="syndromes">Syndromes and single-error recovery</h4>
 <div class="derivation">
 <div class="step">
 <p class="lead">Each wrong byte contributes one term to <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>. Evaluating the received word at a generator root gives <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>. The codeword vanishes, leaving <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>.</p>
-<p class="step-note">Put one term at each damaged byte position. Its coefficient is the XOR needed to repair that byte. Evaluate the received polynomial at a generator root. Evaluation distributes over addition. The valid codeword vanishes there. Each error contributes its magnitude times a power of its location number.</p>
+<p class="step-note">The exponent identifies the byte position. The coefficient is the field element to XOR into that byte to repair it.</p>
 </div>
-
 </div>
 <p>The <a href="#roots">generator roots</a> remove the transmitted polynomial just as \(H\) removed \(c\) in the binary syndrome. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The first two checks give <span class="eq">\(S_1=E_1\beta_1+\cdots+E_\nu\beta_\nu\)</span> and <span class="eq">\(S_2=E_1\beta_1^2+\cdots+E_\nu\beta_\nu^2\)</span>. The final check raises each location number to the power \(2t\), giving <span class="eq">\(S_{2t}=E_1\beta_1^{2t}+\cdots+E_\nu\beta_\nu^{2t}\)</span>.</p>
-<p class="step-note">The first check weights each error by its location number. The second uses squared locations while keeping the same magnitudes. Continue increasing the exponent through the last available check. This supplies two checks per correctable error.</p>
 </div>
 </div>
-<p>For a single error of value \(E\ne0\) at position \(j\), the first two equations suffice. Division eliminates the magnitude, then recovers it once the location is known.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">For one error the first two syndromes are <span class="eq">\(S_1=E\alpha^j\)</span> and <span class="eq">\(S_2=E\alpha^{2j}\)</span>. Their ratio isolates the location, <span class="eq">\(\alpha^j=\frac{S_2}{S_1}\)</span>. A second division recovers the error value, <span class="eq">\(E=\frac{S_1}{\alpha^j}\)</span>.</p>
-<p class="step-note">The first syndrome multiplies the error value by its location number. The second uses the same magnitude and the square of that location. Division cancels the nonzero error value and leaves the location number. Divide the first check by the recovered location number to isolate the magnitude.</p>
+<p class="step-note">With one error, \(S_1\ne0\) because both factors are nonzero. With multiple errors their contributions may cancel, so this ratio alone is unreliable.</p>
 </div>
-
-</div>
-<h4>Why the locator uses inverse roots</h4>
+</div><p>For the damaged word above, the checks give \(S_1=\mathtt{CC}\) and \(S_2=\mathtt{BD}\). Their ratio is \(\mathtt{66}=\alpha^{30}\), locating the first message byte. The general decoder must also handle several wrong bytes.</p>
+<h4 id="inverse-roots">Error locations and inverse roots</h4>
 <div class="formal-definition" id="error-locator">
 <h5>Definition · Error locator polynomial</h5>
 <p class="statement">For \(\nu\) distinct error positions \(j_a\), set \(\beta_a=\alpha^{j_a}\) for \(1\le a\le\nu\). The locator \(\Lambda\in\mathbb F_q[z]\) is the degree-\(\nu\) polynomial with constant term one and roots \(\beta_a^{-1}\). If \(\nu=0\), the empty product is one.</p>
@@ -215,11 +195,9 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Each error location contributes one factor to <span class="eq">\(\Lambda(z)=\prod_{a=1}^{\nu}(1+\beta_a z)\)</span>. Expanding gives <span class="eq">\(\Lambda(z)=1+\lambda_1z+\cdots+\lambda_\nu z^\nu\)</span>. The inverse location makes its factor zero, so <span class="eq">\(\Lambda(\beta_a^{-1})=0\)</span>.</p>
-<p class="step-note">Give each error position a linear factor whose root is its inverse location. Expand the product. The unknown coefficients encode the whole set of locations. At the matching inverse, one factor becomes zero. Testing possible inverses locates the damaged positions.</p>
 </div>
-</div>
-<p>For example, position 30 has location number \(\alpha^{30}=\mathtt{66}\). Its factor \(1+\mathtt{66}z\) vanishes at \(\mathtt{36}\), since \(\mathtt{66}\cdot\mathtt{36}=\mathtt{01}\) in the field.</p>
-<h4 id="recurrence">Why the syndromes satisfy a recurrence</h4>
+</div><p>For position 30 the factor is \(1+\mathtt{66}z\). Its root is \(\mathtt{36}\) because \(\mathtt{66}\cdot\mathtt{36}=\mathtt{01}\).</p>
+<h5 id="recurrence">Why the syndromes satisfy a recurrence</h5>
 <p>Fix one error \(a\). Substitute its inverse location into the locator, then multiply by \(E_a\beta_a^i\). Each power of \(\beta_a^{-1}\) lowers the exponent by one.</p>
 <div class="eq">\[1+\lambda_1\beta_a^{-1}+\cdots+\lambda_\nu\beta_a^{-\nu}=0.\]</div>
 <div class="eq">\[E_a\beta_a^i+\lambda_1 E_a\beta_a^{i-1}+\cdots+\lambda_\nu E_a\beta_a^{i-\nu}=0.\]</div>
@@ -232,38 +210,40 @@
 <p><b>Why must \(i\) exceed \(\nu\)?</b> The last term needs \(S_{i-\nu}\). The available checks start at \(S_1\), so \(i-\nu\ge1\). At \(i=\nu\) we would need \(S_0\). Evaluating \(R\) at \(1=\alpha^0\) need not remove the codeword because 1 is outside the prescribed roots.</p>
 <p>For two errors the first usable index is 3. Moving \(S_i\) to the other side leaves its sign unchanged in characteristic two. The first two equations are \(\lambda_1S_2+\lambda_2S_1=S_3\) and \(\lambda_1S_3+\lambda_2S_2=S_4\).</p>
 <h4 id="berlekamp-massey">Finding the recurrence with Berlekamp–Massey</h4>
-<p>Bob knows \(S_1,\ldots,S_{2t}\), but he does not know how many errors occurred. Berlekamp–Massey reads these checks in order, keeping the shortest recurrence that fits the prefix seen so far. Write its candidate as \(P(z)=1+p_1z+\cdots+p_Lz^L\). We use \(P\) here to keep it distinct from the codeword \(C(Y)\).</p>
+<p>The number of errors is unknown. Berlekamp–Massey reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
 <p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result tells us exactly how far it missed in the field.</p>
 <div class="formal-definition" id="discrepancy"><h5>Definition · Discrepancy</h5>
 <p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>
 <div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
 <p>The padded values are bookkeeping. A length-\(L\) recurrence is required to fit only indices greater than \(L\).</p></div>
-<h4>How a previous discrepancy repairs this one</h4>
-<p>If \(D_i=0\), keep \(P\). Otherwise seek a correction \(A\) such that \(\Delta_i(P+A)=0\). Linearity gives \(\Delta_i(P+A)=D_i+\Delta_i(A)\), so we need \(\Delta_i(A)=D_i\).</p>
-<p>Suppose the last increase in length occurred at step \(q\). Save the candidate from just before that increase as \(B(z)=\sum_{k=0}^{\ell}b_kz^k\), with old length \(\ell\) and nonzero discrepancy \(d_B=\Delta_q(B)\). Here \(q\) is a step index and \(m=i-q\) is the shift. Multiplying by \(z^m\) shifts every coefficient \(m\) places.</p>
-<div class="eq">\[z^mB(z)=b_0z^m+\cdots+b_\ell z^{m+\ell}.\]</div>
-<p>At step \(i\), those coefficients now select syndromes starting at \(S_{i-m}=S_q\). This reproduces the saved discrepancy exactly.</p>
-<div class="eq fit">\[\Delta_i(z^mB)=\sum_{k=0}^{\ell}b_kS_{i-m-k}
-=\sum_{k=0}^{\ell}b_kS_{q-k}=d_B.\]</div>
-<p>Scale by \(D_i/d_B\) to turn \(d_B\) into \(D_i\). Since \(m\ge1\), the correction leaves the constant coefficient one.</p>
-<div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^mB(z).\]</div>
+<p><b>Initialization.</b> Set \(P=B=1\), length \(L=0\), saved discrepancy \(d_B=1\) and shift \(h=1\). The saved polynomial \(B(z)\) plays a different role from the encoding remainder \(B(Y)\). On a correct prediction, keep the same candidate.</p>
+<p>The first miss at index \(i\) has no previous miss to draw on. At that point \(h=i\). Add \(D_i z^i\) to \(P\) and raise the length to \(i\). Predictions now start at \(i+1\). Save the old candidate and its discrepancy as described below.</p>
+<h5>How a previous discrepancy repairs this one</h5>
+<p>On a later miss, seek a correction \(A\) such that \(\Delta_i(P+A)=0\). Linearity gives \(\Delta_i(P+A)=D_i+\Delta_i(A)\), so we need \(\Delta_i(A)=D_i\).</p>
+<p>Let \(s\) be the last step that increased the length. The candidate saved just before that update was \(B(z)=\sum_{k=0}^{\ell}b_kz^k\), with length \(\ell\) and discrepancy \(d_B=\Delta_s(B)\ne0\). The shift \(h=i-s\) aligns that miss with the current check.</p>
+<div class="eq">\[z^hB(z)=b_0z^h+\cdots+b_\ell z^{h+\ell}.\]</div>
+<p>At step \(i\), those coefficients now select syndromes starting at \(S_{i-h}=S_s\). This reproduces the saved discrepancy exactly.</p>
+<div class="eq fit">\[\Delta_i(z^hB)=\sum_{k=0}^{\ell}b_kS_{i-h-k}
+=\sum_{k=0}^{\ell}b_kS_{s-k}=d_B.\]</div>
+<p>Scale by \(D_i/d_B\) to turn \(d_B\) into \(D_i\). Since \(h\ge1\), the correction leaves the constant coefficient one.</p>
+<div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^hB(z).\]</div>
 <p>The new discrepancy is \(D_i+(D_i/d_B)d_B=D_i+D_i=0\).</p>
-<h4>When does the length grow?</h4>
-<p>The shifted correction has length at most \(m+\ell=i-L\), because the last increase set \(L=q-\ell\). Thus the updated length is \(L'=\max(L,i-L)\). It grows exactly when \(2L\lt i\).</p>
-<p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-m\lt q\). The saved candidate already fit those indices, so \(\Delta_j(z^mB)=\Delta_{j-m}(B)=0\). This preserves every earlier prediction required at the new length.</p>
+<h5>When does the length grow?</h5>
+<p>The shifted correction has length at most \(h+\ell=i-L\), because the last increase set \(L=s-\ell\). Thus the updated length is \(L'=\max(L,i-L)\). It grows exactly when \(2L\lt i\).</p>
+<p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-h\lt s\). The saved candidate already fit those indices, so \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\). This preserves every earlier prediction required at the new length.</p>
 <details><summary>Why no shorter recurrence can work after a miss</summary>
 <p>Suppose \(Q(z)=1+\cdots+q_rz^r\) fits through step \(i\) with \(L+r\lt i\). Compute \(\Delta_i(PQ)\) in two orders. Applying \(Q\) first gives zero because \(i-k>r\) for \(0\le k\le L\). Applying \(P\) first gives \(D_i\) because all the earlier indices \(i-1,\ldots,i-r\) exceed \(L\) and already fit. This contradicts \(D_i\ne0\). Hence \(r\ge i-L\), and the previous prefix already required length \(L\).</p></details>
-<p><b>Initialization.</b> Start with \(P=B=1\), \(L=0\), \(d_B=1\) and \(m=1\). Before the first miss there is no saved step. At the first miss \(m=i\), so adding \(D_i z^i\) raises the length to \(i\). Predictions then start at \(i+1\). The cancellation argument above applies once a real discrepancy has been saved.</p>
-<p><b>After each check.</b> If the length grows, save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(m=1\). Otherwise increment \(m\), including when \(D_i=0\). Continue through \(S_{2t}\).</p>
-<h4 id="bm-example">Five checks by hand</h4>
-<p>Take two errors of value \(\mathtt{01}\) at positions 0 and 1. Their location numbers are \(\mathtt{01}\) and \(\mathtt{03}\), so \(S_i=1+\alpha^i\). The table uses hexadecimal field elements. Each row shows the candidate after the check.</p>
-<table><caption>Building the locator over \(\mathbb F_{256}\)</caption><thead><tr><th>\(i\)</th><th>\(S_i\)</th><th>\(D_i\)</th><th>\(L\)</th><th>\(P(z)\)</th></tr></thead><tbody>
+<p><b>Saving the state.</b> If the length grows (including the first miss), save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(h=1\). Otherwise increment \(h\). Continue through \(S_{2t}\).</p>
+<h5 id="bm-example">Five checks by hand</h5>
+<p>Take two errors of value \(\mathtt{01}\) at positions 0 and 1. Their location numbers are \(\mathtt{01}\) and \(\mathtt{03}\), so \(S_i=1+\alpha^i\). The table uses hexadecimal field elements. Each row shows the state after processing that check.</p>
+<table><caption>Prediction and update · hexadecimal bytes</caption><thead><tr><th>\(i\)</th><th>\(S_i\)</th><th>\(D_i\)</th><th>\(L\)</th><th>\(P(z)\)</th></tr></thead><tbody>
 <tr><td>1</td><td>02</td><td>02</td><td>1</td><td>\(1+2z\)</td></tr>
 <tr><td>2</td><td>04</td><td>00</td><td>1</td><td>\(1+2z\)</td></tr>
 <tr><td>3</td><td>0E</td><td>06</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
 <tr><td>4</td><td>10</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
 <tr><td>5</td><td>32</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
 </tbody></table>
+<table><caption>Saved state for the next check</caption><thead><tr><th>After \(i\)</th><th>\(B(z)\)</th><th>\(d_B\)</th><th>\(h\)</th></tr></thead><tbody><tr><td>1</td><td>\(1\)</td><td>02</td><td>1</td></tr><tr><td>2</td><td>\(1\)</td><td>02</td><td>2</td></tr><tr><td>3</td><td>\(1+2z\)</td><td>06</td><td>1</td></tr><tr><td>4</td><td>\(1+2z\)</td><td>06</td><td>2</td></tr><tr><td>5</td><td>\(1+2z\)</td><td>06</td><td>3</td></tr></tbody></table>
 <p>Step 1 saves \(B=1\) and \(d_B=\mathtt{02}\). Step 2 succeeds, so the shift reaches 2. At step 3 the prediction is \(\mathtt{02}\cdot\mathtt{04}=\mathtt{08}\), giving \(D_3=\mathtt{0E}\oplus\mathtt{08}=\mathtt{06}\). The ratio \(\mathtt{06}/\mathtt{02}=\mathtt{03}\) supplies the correction \(3z^2\).</p>
 <p>At step 5 the prediction is \(\mathtt{02}\cdot\mathtt{10}\oplus\mathtt{03}\cdot\mathtt{0E}=\mathtt{20}\oplus\mathtt{12}=\mathtt{32}\). The candidate stays unchanged. Indeed \((1+z)(1+3z)=1+2z+3z^2\).</p>
 <p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
@@ -271,23 +251,20 @@
 <p>For \(\nu>0\), the locator supplies a recurrence of length \(\nu\), so the shortest length is at most \(\nu\). Substitute the syndrome sums into the candidate recurrence at indices \(\nu+1,\ldots,2\nu\). All these checks exist because \(2\nu\le2t\).</p>
 <div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu,\]</div>
 <p>Here \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). The coefficient matrix has columns of successive powers of distinct location numbers. Its Vandermonde determinant \(\prod_{a\lt b}(\beta_b-\beta_a)\) is nonzero, so every \(u_a=0\). Since the magnitudes and locations are nonzero, \(P\) has all \(\nu\) inverse roots. Its degree is at most \(\nu\) and its constant term is one, forcing \(P=\Lambda\).</p></details>
-<p>Evaluate \(\Lambda(\alpha^{-j})\) at each allowed position \(j\). A zero locates an error. We still need its magnitude.</p>
-<h4 id="evaluator">Isolate one error value at a time</h4>
-<p>With the locations known we could solve the original equations. The v5.1 error evaluator \(Z(z)\) gives a direct way to isolate each value. First extend \(S_i\) formally by the error power sum for all \(i\ge1\). Only the first \(2t\) values come directly from evaluating \(R\) at generator roots.</p>
+<p>A zero of \(\Lambda(\alpha^{-j})\) flags position \(j\). The next step finds the byte to XOR into that position.</p>
+<h4 id="evaluator">Recovering error values</h4>
+<p>Extend \(S_i\) formally by the error power sum for every \(i\ge1\). Only the first \(2t\) checks come from evaluating \(R\) at generator roots.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Collect the syndromes into the series <span class="eq">\(S(z)=\sum_{i\ge1}S_i z^i\)</span>. Substituting each error contribution gives <span class="eq">\(S(z)=\sum_{i\ge1}\sum_a E_a\beta_a^iz^i\)</span>. Grouping by location yields <span class="eq">\(S(z)=\sum_a E_a\sum_{i\ge1}(\beta_a z)^i\)</span>.</p>
-<p class="step-note">Use the syndrome index as the exponent of a formal variable. Replace each syndrome by its sum of individual error contributions. Group powers belonging to the same position. Each position now gives a geometric series.</p>
 </div>
-
 </div>
-<p>Put \(r=\beta_a z\). Subtracting the shifted series leaves only the first term. This formal identity requires no convergence assumption.</p>
+<p>Put \(r=\beta_a z\). The following identity holds for formal power series without a convergence assumption.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Start with <span class="eq">\(D=r+r^2+r^3+\cdots\)</span>. Multiplying by \(r\) gives <span class="eq">\(rD=r^2+r^3+\cdots\)</span>. Subtracting cancels every term after the first, so <span class="eq">\((1-r)D=r\)</span> and hence <span class="eq">\(D=\frac r{1-r}\)</span>.</p>
-<p class="step-note">Start with positive powers only because the first check has index one. Multiplication shifts each term up by one degree. Subtract the shifted series to cancel every power above one. Divide by the factor with constant term one. Its formal power series inverse exists.</p>
+<p class="step-note">The series starts at degree one because the first check is \(S_1\). Starting at zero would change the numerator and the evaluator convention.</p>
 </div>
-
 </div>
 <p>In characteristic two \(1-r=1+r\), so each location contributes a rational term.</p>
 <div class="eq">
@@ -301,55 +278,47 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <div class="derivation">
 <div class="step">
-<p class="lead">Form the evaluator <span class="eq">\(Z(z)=\Lambda(z)[1+S(z)]\)</span>. Canceling the matching denominator in each term gives <span class="eq">\(Z(z)=\Lambda(z)+\sum_a E_a\beta_a z\prod_{b\ne a}(1+\beta_b z)\)</span>.</p>
-<p class="step-note">Multiply by the locator to clear the denominators of the individual series. Each term cancels its own locator factor and keeps every other factor. This lets us isolate a single error.</p>
+<p class="lead">Canceling the matching denominator in each term gives <span class="eq">\(Z(z)=\Lambda(z)+\sum_a E_a\beta_a z\prod_{b\ne a}(1+\beta_b z)\)</span>.</p>
 </div>
-
 </div>
 <p>Each summand has degree at most \(1+(\nu-1)=\nu\). Thus \(\deg Z\le t\), and the first \(t\) syndromes suffice once \(\Lambda\) is known.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Keep only coefficients through degree \(t\), giving <span class="eq">\(Z(z)=\Lambda(z)(1+S(z))\bmod z^{t+1}\)</span>. Here only \(S_1,\ldots,S_t\) contribute. The constant term is <span class="eq">\(Z_0=1\)</span>.</p>
-<p class="step-note">Only degrees through the correction capacity are needed. Higher terms disappear under truncation. The constant terms of both factors are one.</p>
+<p class="lead">Keep only coefficients through degree \(t\), giving <span class="eq">\(Z(z)=\Lambda(z)(1+S(z))\bmod z^{t+1}\)</span>. The constant term is <span class="eq">\(Z_0=1\)</span>.</p>
 </div>
 <div class="step">
 <p class="lead">The linear term is <span class="eq">\(Z_1=\lambda_1+S_1\)</span>. The quadratic term includes a cross product, <span class="eq">\(Z_2=\lambda_2+\lambda_1S_1+S_2\)</span>. In general, collect products of total degree \(i\) to get <span class="eq">\(Z_i=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k\)</span>.</p>
 <p class="step-note">The linear term comes from choosing degree one from either factor. For degree two the possible pairs of degrees are two and zero, one and one, or zero and two. For any desired coefficient sum the products of coefficients whose degrees add to its index.</p>
 </div>
-
 </div>
 <p>Here \(\lambda_0=1\) and \(\lambda_i=0\) for \(i\gt\nu\). Evaluate the recovered polynomial at \(\beta_a^{-1}\). The locator vanishes. Every term except \(a\) still contains \(1+\beta_a\beta_a^{-1}\), while the surviving term has \(\beta_a\beta_a^{-1}=1\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">At the inverse location, only one error contributes, so <span class="eq">\(Z(\beta_a^{-1})=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1})\)</span>. Dividing out the remaining factors gives <span class="eq">\(E_a=\frac{Z(\beta_a^{-1})}{\displaystyle\prod_{b\ne a}(1+\beta_b\beta_a^{-1})}\)</span>.</p>
-<p class="step-note">Substituting the inverse location kills every contribution except the matching error. Divide out the remaining factors. Distinct locations ensure no factor in the denominator is zero.</p>
+<p class="lead">The surviving term gives <span class="eq">\(Z(\beta_a^{-1})=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1})\)</span>. Dividing out the remaining factors gives <span class="eq">\(E_a=\frac{Z(\beta_a^{-1})}{\displaystyle\prod_{b\ne a}(1+\beta_b\beta_a^{-1})}\)</span>.</p>
 </div>
 </div>
 <p class="brief">Distinct error locations keep the denominator nonzero.</p>
 <p class="step-note">Distinct positions give \(\beta_b\ne\beta_a\) for \(b\ne a\), so the divisor is nonzero. In v5.1, <code>RS.Decode.ComputeErrorPositions</code> tests only the message positions \(j=n_1-k_1+i\), \(0\le i&lt;k_1\). The syndromes still use the entire received word. For HQC-1, positions 0–29 hold parity and positions 30–45 hold the message.</p>
 <p class="brief">The decoder XORs the recovered error value into the flagged byte. Beyond the correction radius it can return the wrong message.</p>
 <p class="step-note">At \(u=\alpha^{-j}\), the odd part \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) equals the product in the denominator when \(u\) is a locator root. <code>RS.Decode.CorrectErrors</code> copies the received message byte and XORs in \(Z(u)/\Lambda_{\rm odd}(u)\) only for a flagged position with a nonzero denominator. It returns the message directly. Outside the correction radius the result can be wrong.</p>
-<h4>Repair the first message byte in HQC-1</h4>
-<p>In the <a href="#division">46-byte example</a>, suppose position \(j=30\) changes from \(\mathtt{03}\) to \(\mathtt{01}\). The error is \(E=\mathtt{02}\) and the location number is \(\beta=\alpha^{30}=\mathtt{66}\). All bytes below are hexadecimal.</p>
+<h4 id="repair">Worked repair of the first message byte</h4>
+<p>Return to the <a href="#syndromes">single error</a>. The ratio located position 30. Bob can now recover the missing value in two ways.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">The first two syndromes are <span class="eq">\(S_1=\mathtt{CC}\)</span> and <span class="eq">\(S_2=\mathtt{BD}\)</span>. Their ratio gives the location number, <span class="eq">\(S_2/S_1=\mathtt{66}\)</span>.</p>
-<p class="step-note">Multiply the error byte 02 by the location number 66 in the field. Multiply once more by 66 to obtain the second check. Field division cancels the error magnitude and recovers the location number.</p>
+<p class="lead"><b>Direct division.</b> \(E=S_1/\beta=\mathtt{CC}/\mathtt{66}=\mathtt{02}\).</p>
+<p class="step-note">Check the diagnosis by multiplying back. The error predicts \(\mathtt{02}\cdot\mathtt{66}=\mathtt{CC}\), then \(\mathtt{CC}\cdot\mathtt{66}=\mathtt{BD}\).</p>
 </div>
 <div class="step">
-<p class="lead">The locator is <span class="eq">\(\Lambda(z)=1+\mathtt{66}z\)</span>. Combining it with the first syndrome gives <span class="eq">\(Z(z)=1+(\mathtt{66}\oplus\mathtt{CC})z=1+\mathtt{AA}z\)</span>. The inverse location is <span class="eq">\(\mathtt{66}^{-1}=\mathtt{36}\)</span>, so evaluating there recovers <span class="eq">\(Z(\mathtt{36})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\)</span>.</p>
-<p class="step-note">The single location determines a degree-one locator. XOR the linear locator coefficient with the first syndrome to obtain AA. The inverse of 66 in this field is 36, the root at which to evaluate. Multiplying AA by 36 gives 03. XOR with the constant one recovers the error byte 02.</p>
+<p class="lead"><b>Evaluator.</b> The locator is <span class="eq">\(\Lambda(z)=1+\mathtt{66}z\)</span>. Combining it with the first syndrome gives <span class="eq">\(Z(z)=1+(\mathtt{66}\oplus\mathtt{CC})z=1+\mathtt{AA}z\)</span>. The inverse location is <span class="eq">\(\mathtt{66}^{-1}=\mathtt{36}\)</span>, so evaluating there recovers <span class="eq">\(Z(\mathtt{36})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\)</span>.</p>
 </div>
-<p class="step-note">The ratio of the syndromes gives the location number 66. Evaluating at its inverse 36 recovers the error byte 02.</p>
 </div>
-<p>The denominator is an empty product, equal to one. At position 30, the receiver restores \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). We can now trace how the receiver obtains the noisy word in the first place.</p>
+<p>The denominator is an empty product, equal to one. At position 30, the receiver restores \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). The remaining 15 message bytes stay unchanged.</p>
 </section>
 <div class="turn"><a href="index.html">← Basics</a><a href="index.html#sheets">Contents</a><a href="rm.html">Next · Reed–Muller →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.5.1–3.5.2 and Table 6 for concatenation, the RS generator and decoding.</p>
 <p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
-
 <a href="#top">Back to top ↑</a>
 </footer>
 </article>
