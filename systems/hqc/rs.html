@@ -239,7 +239,18 @@
 <p>What happens the first time we guess wrong? Say it’s at step \(i\). Until now every syndrome was zero, so no combination of earlier values could have predicted this one. We need a rule of length \(i\). Here \(h=i\), and we add \(D_i z^i\) to \(P\). The new rule starts making predictions at \(i+1\). Keep the old rule and its miss handy. We’ll use both the next time a prediction fails.</p>
 <h5>How a previous discrepancy repairs this one</h5>
 <p>Now suppose we miss again. We want to add a correction \(A\) to \(P\) so that \(\Delta_i(P+A)=0\). Since \(\Delta_i(P+A)=D_i+\Delta_i(A)\), we need a correction that produces exactly the same miss, \(\Delta_i(A)=D_i\). XOR the two together and they cancel.</p>
-<p>We already have a rule that missed once. Call it \(B(z)=\sum_{k=0}^{\ell}b_kz^k\). We saved it at step \(s\), the last time the length grew, along with \(d_B=\Delta_s(B)\ne0\). To replay that check at step \(i\), shift \(B\) by the number of steps since then, \(h=i-s\).</p>
+<p>Which old rule should we use? Go back to the last time we needed a longer recurrence. We saved the rule that missed just before that increase. We may have changed the coefficients several times since then, but we kept that same saved rule.</p>
+<table id="bm-state"><caption>What we keep at step \(i\) after the first miss</caption>
+<thead><tr><th scope="col">Symbol</th><th scope="col" style="text-align:left">What it tells us</th></tr></thead>
+<tbody style="text-align:left">
+<tr><th scope="row">\(s\)</th><td style="text-align:left">The last step when the length grew.</td></tr>
+<tr><th scope="row">\(\ell\)</th><td style="text-align:left">The length just before that increase.</td></tr>
+<tr><th scope="row">\(B(z)\)</th><td style="text-align:left">The rule we used to predict \(S_s\), before we changed it.</td></tr>
+<tr><th scope="row">\(d_B\)</th><td style="text-align:left">How much that prediction missed by, \(d_B=\Delta_s(B)\ne0\).</td></tr>
+<tr><th scope="row">\(L\)</th><td style="text-align:left">The length we switched to at step \(s\) and still use now.</td></tr>
+<tr><th scope="row">\(h=i-s\)</th><td style="text-align:left">How many steps have passed since that increase.</td></tr>
+</tbody></table>
+<p>To see how the saved rule helps now, write \(B(z)=\sum_{k=0}^{\ell}b_kz^k\). Shifting it by \(h\) places makes it look back at the same syndromes it used at step \(s\).</p>
 <div class="eq">\[z^hB(z)=b_0z^h+\cdots+b_\ell z^{h+\ell}.\]</div>
 <p>At step \(i\), those coefficients now select syndromes starting at \(S_{i-h}=S_s\). This reproduces the saved discrepancy exactly.</p>
 <div class="eq fit">\[\Delta_i(z^hB)=\sum_{k=0}^{\ell}b_kS_{i-h-k}
@@ -248,7 +259,20 @@
 <div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^hB(z).\]</div>
 <p>The new discrepancy is \(D_i+(D_i/d_B)d_B=D_i+D_i=0\).</p>
 <h5>When does the length grow?</h5>
-<p>On a later miss, the shifted correction has length at most \(h+\ell=i-L\), because the last increase set \(L=s-\ell\). This gives a recurrence of length \(L'=\max(L,i-L)\). The proof below shows this is the shortest possible length. It grows exactly when \(2L\lt i\).</p>
+<p>Changing the coefficients fixes the missed prediction. But do we also have to look further back? Our current rule uses \(L\) previous syndromes. Let’s see how far back the correction reaches.</p>
+<p>When we saved \(B\), it used at most \(\ell\) previous syndromes. That’s why \(\deg B\le\ell\). The last coefficient could be zero. Shifting the rule back by \(h\) steps adds \(h\) to each exponent, so</p>
+<div class="eq">\[\deg(z^h B)\le h+\ell.\]</div>
+<p>We can write that limit using just \(i\) and \(L\). At step \(s\), the length grew from \(\ell\) to \(L=s-\ell\), so \(\ell=s-L\). Since \(h=i-s\), the two copies of \(s\) cancel.</p>
+<div class="eq">\[h+\ell=(i-s)+(s-L)=i-L.\]</div>
+<p>The old rule needs room for \(L\) steps and the correction fits in \(i-L\). Taking the larger of the two gives \(L'=\max(L,i-L)\). The proof below shows why we can’t do better.</p>
+<table id="bm-update"><caption>What changes after checking \(S_i\)?</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Coefficients</th><th scope="col">New length</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(D_i=0\)</th><td>Keep</td><td>\(L\)</td></tr>
+<tr><th scope="row">\(D_i\ne0,\ i\le2L\)</th><td>Update</td><td>\(L\)</td></tr>
+<tr><th scope="row">\(D_i\ne0,\ i\gt2L\)</th><td>Update</td><td>\(i-L\)</td></tr>
+</tbody></table>
+<p>For example, if \(L=2\), a miss at step 4 changes the coefficients but still uses two steps of history. A miss at step 5 with that same \(L\) needs three, because \(5-2=3\).</p>
 <p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-h\lt s\). The saved candidate already fit those indices, so \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\). This preserves every earlier prediction required at the new length.</p>
 <details id="shortest-recurrence"><summary>Why no shorter recurrence can work after a miss</summary>
 <p>We’ve found a rule of length \(L^\prime=\max(L,i-L)\) that works. But what if we started over and picked completely different coefficients? Could we get away with looking back fewer steps?</p>
@@ -266,7 +290,7 @@
 <p>We only changed the order of addition. How could the answer change from zero to \(D_i\ne0\)? It can’t. That rules out \(r\lt i-L\). Together with \(r\ge L\), this gives \(r\ge\max(L,i-L)\), exactly the length we found.</p>
 <p>So when we miss, we have to change the rule. We only need to look further back if \(i-L\gt L\), or \(i\gt2L\). Right at \(i=2L\), changing the coefficients is enough.</p>
 </details>
-<p><b>Saving the state.</b> If the length grows (including the first miss), save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(h=1\). Otherwise increment \(h\). Continue through \(S_{2t}\).</p>
+<p><b>What do we save for next time?</b> Only when the length grows, save the old \(P\) as \(B\) and the old \(L\) as \(\ell\). Record \(s=i\) and \(d_B=D_i\), then set \(L=i-\ell\) and reset \(h=1\) for the next step. Otherwise keep the saved rule and its discrepancy, even if the coefficients of \(P\) changed, and increase \(h\) by one. Continue through \(S_{2t}\).</p>
 <p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
 <details id="recurrence-locator"><summary>Why the shortest recurrence gives the locator</summary>
 <p>The <a href="#shortest-recurrence">previous proof</a> tells us we’ve found a shortest rule. But we only saw \(2t\) syndromes. Could another rule of the same length fit those numbers just as well and point us to the wrong bytes?</p>
