@@ -24,9 +24,11 @@
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" aria-current="page" href="#top">03 · Reed–Muller</a>
 <a class="topic" href="#rm">RM encoding</a>
+<a class="topic" href="#packing">Byte layout</a>
+<a class="topic" href="#decode-block">Decoding</a>
 <a class="topic" href="#experiment">Decoder experiment</a>
 <a class="topic" href="#hadamard">Hadamard decoding</a>
-<a class="topic" href="#peak">Peak selection</a>
+<a class="topic" href="#peak">Transform and peak</a>
 <a class="part" href="security.html">04 · Security analysis</a>
 <a class="part" href="encryption.html">05 · Encryption</a>
 <a class="part" href="kem.html">06 · KEM</a>
@@ -38,7 +40,8 @@
 <h1>Reed–Muller code</h1>
 <h3 id="rm">How Reed–Muller encodes one byte</h3>
 <p>Reed–Muller takes one byte at a time. It turns the eight bits into a pattern of 128 bits. In HQC-1, we put three copies of that pattern side by side to make <b>one 384-bit block</b>.</p>
-<p>How do we get 128 bits from just eight? Each output bit starts with the leftmost bit of the byte. We then XOR in a different selection of the other seven bits. Each selected 1 flips the result, and each selected 0 leaves it alone.</p>
+<p>Here’s where that byte comes from. HQC-1 starts with 16 message bytes. Reed–Solomon (RS) adds 30 check bytes so it can repair whole bytes later. Reed–Muller (RM) protects each of those 46 bytes against bit flips, including the check bytes. We call RM the <em>inner code</em> because it runs last when encoding and first when decoding.</p>
+<p>How do we get 128 bits from just eight? Each output bit starts with the leftmost bit of the byte. We then XOR in a different selection of the other seven bits. XOR means that each selected 1 flips the result and each selected 0 leaves it alone.</p>
 <p>The position tells us which bits to select. Number the positions from 0 to 127 and write each number in seven binary digits. Line those digits up with the last seven bits of the byte. A 1 means “include this bit” and a 0 means “skip it.”</p>
 <table class="word-table" id="rm-first-four">
 <caption>How the first four output bits are built</caption>
@@ -49,14 +52,16 @@
 <tr><th scope="row">2</th><td><code>0000010</code></td><td>Leftmost XOR next-to-last</td></tr>
 <tr><th scope="row">3</th><td><code>0000011</code></td><td>Leftmost XOR both last bits</td></tr>
 </tbody></table>
-<p>By position 127, we’ve used every possible selection once. That’s where the length comes from. Each of seven bits can be included or skipped, giving \(2^7=128\) choices.</p>
+<p>By position 127, we’ve used every possible selection once. Position 0 includes none of the seven optional bits, and position 127 includes all seven. That’s where the length comes from. Each of seven bits can be included or skipped, giving \(2^7=128\) choices.</p>
 <h4>Where the copies go</h4>
 <p>Within each block, the three copies start at positions 0, 128 and 256. So the bit at position \(z\) appears at \(z\), \(128+z\) and \(256+z\). In general, its position in copy \(j\) is \(128(j-1)+z\), counting copies from 1.</p>
 <p>Now zoom out to the full <a href="rs.html#rs">Reed–Solomon output</a>. Its 46 bytes contain 368 bits. Each byte gets its own 384-bit block, so the 46 blocks together contain \(46\times384=17{,}664\) bits.</p>
 <h4>Writing the encoding rule as a formula</h4>
-<p>Write the byte as \((b_7,b_6,\ldots,b_0)\). Call the leftmost bit \(b=b_7\) and the remaining bits \(a=(b_6,\ldots,b_0)\). Write the position as \(z=(z_6,\ldots,z_0)\), so the rightmost digit \(z_0\) selects \(b_0\). The dot product \(a\cdot z\) XORs the selected bits. Adding the starting bit gives the output at that position.</p>
+<p>Write the byte as \((b_7,b_6,\ldots,b_0)\). Call the leftmost bit \(b=b_7\) and the remaining bits \(a=(b_6,\ldots,b_0)\). Write the position as \(z=(z_6,\ldots,z_0)\), so the rightmost digit \(z_0\) selects \(b_0\). We use \(z\) for both a position number and its seven binary digits. The two views agree because \(z=\sum_{i=0}^6 2^i z_i\).</p>
+<p>Inside the encoder we work in \(\mathbb F_2=\{0,1\}\). Multiplication is AND, so \(b_i z_i\) keeps \(b_i\) when the switch is on and gives zero otherwise. Addition is XOR, so two ones cancel and the result is 1 exactly when an odd number of ones remain. The dot product \(a\cdot z\) XORs the selected bits. Adding the starting bit gives the output at that position.</p>
 <div class="eq">\[f(z)=b+a\cdot z\quad\text{in }\mathbb F_2.\]</div>
 <p>This is an <em>affine</em> function, a linear rule plus a constant. The name \(\mathrm{RM}(1,7)\) tells us that the degree is at most one and there are seven input variables. Each of the 256 possible bytes gives a different pattern.</p>
+<p>How do we know two bytes can’t give the same pattern? Read position 0 to get \(b=f(0)\). Then look at positions 1, 2, 4, 8, 16, 32 and 64. Each turns on just one switch, so \(f(2^i)=b+b_i\). XOR with \(f(0)\) to recover \(b_i\). Those eight positions determine the original byte when there’s no noise. The other positions help us when some bits flip.</p>
 <h4>Putting all 128 choices in one matrix</h4>
 <p>The generator matrix in v5.1 §3.5.3 puts one selection in each column. A 1 at the top of every column ensures that the leftmost bit always participates.</p>
 <div class="derivation">
@@ -72,9 +77,37 @@
 \end{aligned}\]
 </div>
 <p>To get the 128-bit word, XOR together the rows whose corresponding byte bits are 1. The resulting word occupies 16 bytes, so three copies take 48 bytes.</p>
+<h4 id="packing">How the bits fit into bytes</h4>
+<p>The 128 answers form a <em>codeword</em>, the bit string produced by the encoder. Pack them eight at a time, starting at the most significant bit of each output byte. Positions 0 through 7 fill the first byte from left to right. Position 8 starts the next byte.</p>
+<p>More precisely, let \(q\) run from 0 to 15. The output byte \(W[q]\) gets the eight bits \(f(8q+k)\) for \(0\le k&lt;8\). The first bit has weight 128 and the last has weight 1. We’re back to ordinary integer addition here.</p>
+<div class="eq">\[W[q]=\sum_{k=0}^{7}2^{7-k}f(8q+k).\]</div>
+<details><summary>How RM.Encode builds the same 16 bytes with XOR</summary>
+<p>Start with 16 zero bytes. Read the input from bit 7 down to bit 0. For each 1, XOR the corresponding row below into those 16 bytes, matching byte positions. Skip the row for a 0. This works because XOR acts independently on each bit.</p>
+<table><caption>Each row fills 16 bytes. The byte values are hexadecimal.</caption>
+<thead><tr><th>Input bit</th><th>Row</th><th>Bytes in order</th></tr></thead><tbody>
+<tr><td>\(b_7\)</td><td>1</td><td>16 copies of <code>FF</code></td></tr>
+<tr><td>\(b_6\)</td><td>\(z_6\)</td><td>8 zeros, then 8 copies of <code>FF</code></td></tr>
+<tr><td>\(b_5\)</td><td>\(z_5\)</td><td>4 zeros, then 4 copies of <code>FF</code>. Repeat twice in total.</td></tr>
+<tr><td>\(b_4\)</td><td>\(z_4\)</td><td><code>00 00 FF FF</code> four times</td></tr>
+<tr><td>\(b_3\)</td><td>\(z_3\)</td><td><code>00 FF</code> eight times</td></tr>
+<tr><td>\(b_2\)</td><td>\(z_2\)</td><td>16 copies of <code>0F</code></td></tr>
+<tr><td>\(b_1\)</td><td>\(z_1\)</td><td>16 copies of <code>33</code></td></tr>
+<tr><td>\(b_0\)</td><td>\(z_0\)</td><td>16 copies of <code>55</code></td></tr>
+</tbody></table>
+<p>There’s no need to memorize these values. As the position counts up, \(z_i\) alternates between runs of \(2^i\) zeros and \(2^i\) ones. That’s why the bottom row reads <code>01010101</code> in every byte, which is <code>55</code> in hexadecimal.</p>
+</details>
+<h4>How the blocks fit together</h4>
+<p>HQC calls the repeated code dRM. Let \(n_1\) be the number of RS bytes and \(\mu\) the total number of copies per byte, including the first. One block occupies \(n_2=16\mu\) bytes, or \(n'_2=128\mu\) bits. Keep all copies of one word together before moving to the next RS byte.</p>
+<p>Number RS bytes from \(i=0\). Block \(i\) starts at byte offset \(i n_2\). Within that block, copy \(j\) starts another \(16(j-1)\) bytes along. So byte \(q\) of that copy goes at offset \(i n_2+16(j-1)+q\) in the full encoded string.</p>
+<table><caption>Same 128-bit encoder, different numbers of blocks and copies</caption>
+<thead><tr><th>Instance</th><th>RS bytes</th><th>Copies</th><th>Bits per block</th><th>Total bits</th></tr></thead>
+<tbody><tr><th>HQC-1</th><td>46</td><td>3</td><td>384</td><td>17,664</td></tr>
+<tr><th>HQC-3</th><td>56</td><td>5</td><td>640</td><td>35,840</td></tr>
+<tr><th>HQC-5</th><td>90</td><td>5</td><td>640</td><td>57,600</td></tr></tbody></table>
 <h4>How far apart are two encoded bytes?</h4>
+<p>The <em>Hamming weight</em> of a binary word \(x\) is the number of ones, \(\operatorname{wt}(x)=|\{i:x_i=1\}|\). The <em>Hamming distance</em> between equal-length words counts the places where they disagree, \(d_H(x,y)=\operatorname{wt}(x\oplus y)\). The smallest distance between distinct codewords is the code’s <em>minimum distance</em>.</p>
 <p>Changing the leftmost bit alone flips every output. Changing any one of the other seven bits flips exactly half the outputs because half the selections include it. What if several bits change together? To count the differences, XOR the two patterns. Each place where they disagree becomes a one.</p>
-<p>The result is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
+<p>Suppose the two bytes have coefficients \((b,a)\) and \((\tilde b,\tilde a)\). XOR their outputs at each position. The constant terms combine into \(b'=b+\tilde b\), and the seven other coefficients combine into \(a'=a+\tilde a\). Because the bytes differ, these eight differences can’t all be zero. The result is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Collect the terms independent of \(z_j\) into <span class="eq">\(u=b'+\sum_{i\ne j}a'_iz_i\)</span>. The two choices of the remaining bit give <span class="eq">\(h(z_j=0)=u\)</span> and <span class="eq">\(h(z_j=1)=u+1\)</span>, so exactly one output is one.</p>
@@ -84,11 +117,15 @@
 <p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains a zero and a one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
+<p class="lead">In the notation \([n,k,d]\), \(n\) counts encoded bits, \(k\) counts independent input bits and \(d\) is the minimum distance. The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
 <p class="step-note">Seven input bits give 128 evaluations. Eight coefficients choose the word, and a nonconstant affine function is balanced. Repeating the word triples the number of differing positions between any two candidates. With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
 </div>
 <p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
 </div>
+<h4>Why the guarantee stops at 95 flips</h4>
+<p>Bob chooses the valid block closest to what he received. Suppose \(e\) bits flipped. The original block is now \(e\) bits away. Every other block started at least 192 bits away, and each flip can bring it closer by at most one. So every competitor is still at least \(192-e\) bits away.</p>
+<p>For a guaranteed win we need \(e&lt;192-e\), or \(2e&lt;192\). At 95 flips the closest competitor is at least 97 bits away. At 96 flips, a tie is possible if all the flips fall among the 192 differences of a closest pair. Other patterns of 96 flips can still decode correctly.</p>
+<p>With \(\mu\) copies, two distinct words differ in at least \(64\mu\) positions. Five copies give \([640,8,320]\) and guarantee correction of up to 159 bit flips per block. These bounds apply separately to each block.</p>
 <details><summary>How this fits the general Reed–Muller definition</summary>
 <p>So far we’ve used seven switches and added individual bits. The general code lets us change the number of switches \(m\) and include products of up to \(r\) different switches. For example, \(z_1z_0\) is one only when both switches are on. HQC uses \(r=1\), so it never needs a product like that.</p>
 <div class="formal-definition" id="def-3-5-3">
@@ -101,7 +138,8 @@
 </div>
 <p class="takeaway">Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
 </div>
-<p>The evaluation of each monomial supplies a basis vector. HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
+<p>Why does counting terms give the dimension? For a set of variables \(S\), evaluate the polynomial with exactly those variables set to 1. Only products using variables entirely inside \(S\) survive. First recover the constant by setting every variable to zero. Then work through sets in increasing order of size. XOR away the coefficients already recovered for proper subsets of \(S\). What remains is the coefficient of the product indexed by \(S\). So the table determines every coefficient, and the monomial tables are independent.</p>
+<p>Because XOR of two valid tables is another valid table and the zero table belongs to the code, the minimum distance equals the smallest nonzero weight. This is why the proof below only has to count ones in a single word.</p><p> HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
 <details><summary>Why every nonzero word weighs at least \(2^{m-r}\)</summary>
 <p>What happens if we set the last input bit to zero, then to one? We get two smaller tables. That lets us prove the bound by induction on the number of variables.</p>
 <p>A nonzero constant fills the table with ones. At the other extreme, when \(r=m\), we only need one nonzero entry. For the cases in between, write \(f=g+z_{m-1}h\). With the last bit off we get \(g\), and with it on we get \(g+h\).</p>
@@ -109,7 +147,10 @@
 <p>Either way, we get at least \(2^{m-r}\) ones. Multiplying \(r\) distinct variables gives exactly that many because the other \(m-r\) inputs can vary freely.</p></details>
 </div>
 </details>
-<p>That’s the encoding side. Now imagine you’re Bob, looking at 384 bits after removing the mask. How do you turn them back into a byte?</p>
+<h3 id="decode-block">How Bob gets one byte back</h3>
+<p>After removing the encryption mask, Bob has a noisy version of the encoded string. He knows where each block starts because the lengths are fixed. For HQC-1 he takes 48 bytes at a time and splits them into three 16-byte copies.</p>
+<p>One way to decode is to encode all 256 possible bytes, count the mismatches against each candidate and keep the closest. That gives us a clear target. The decoder below finds the same minimum distance by sharing the work across candidates.</p>
+<p>First, watch what happens at the edge of the guarantee. The experiment starts with hexadecimal <code>03</code> and flips only positions where its block differs from <code>02</code>. The decoder considers all 256 candidates. The display follows these two because each flip brings one closer and pushes the other away.</p>
 <div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -130,15 +171,21 @@
 <noscript>Enable JavaScript to try the decoder.</noscript>
 </figure>
 </div>
-<h3 id="hadamard">Recover a byte from noisy copies</h3>
-<p class="brief">The slider flips only the 192 bits where the patterns for <code>03</code> and <code>02</code> differ. Each flip increases the distance to the first by one and decreases the distance to the second by one.</p>
-<p class="step-note">In the <a href="#experiment">experiment above</a>, <code>0x03</code> and <code>0x02</code> are two byte values, written in hexadecimal. Their encoded patterns differ in 192 places. The slider deliberately flips only those places, so it stops at 192. Each flip moves the received pattern one step away from the first and one step closer to the second.</p>
+<h3 id="hadamard">How the decoder compares all 256 bytes</h3>
+<p>The two blocks disagree in 192 places. Each chosen flip transfers one mismatch from <code>02</code> to <code>03</code>. That’s why the two distances always add up to 192.</p>
 <table><caption>Number of bits that disagree with each pattern</caption>
 <thead><tr><th>Flips</th><th>0x03</th><th>0x02</th><th>Result</th></tr></thead>
 <tbody><tr><td>95</td><td>95</td><td>97</td><td>0x03</td></tr>
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · tie</td></tr>
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
-<p>The experiment compares two bytes. Bob has to choose among all 256. For each of the 128 slopes \(a\), the two choices of \(b\) give complementary patterns. A match for one is a mismatch for the other. That lets Bob score both candidates at once with the Walsh–Hadamard transform.</p>
+<h4>First, line up the copies</h4>
+<p>Call the noisy block \(R\). At a given position \(z\), read the bit in that same position from each copy. Call these bits \(r_1(z),\ldots,r_\mu(z)\). The decoder’s <code>ExpandAndSum</code> step counts how many are 1. It keeps one count per position, so a block of \(L_{\rm RM}=128\mu\) bits becomes 128 integers.</p>
+<div class="eq">\[U(z)=\sum_{j=1}^{\mu}r_j(z).\]</div>
+<p>To find the bits in memory, split \(z=8q+k\), where \(q=\lfloor z/8\rfloor\) is the byte number and \(k=z\bmod 8\) is the position from the left. In copy \(j\), take byte \(R[16(j-1)+q]\), shift it right by \(7-k\) and keep its lowest bit. This exactly reverses the packing order.</p>
+<p>Why can we forget which copy had each error? A candidate predicts the same bit in all copies. If it predicts 0, it disagrees with the \(U(z)\) ones. If it predicts 1, it disagrees with the \(\mu-U(z)\) zeros. The count alone tells us the exact cost of either choice.</p>
+<h4>How one calculation covers two bytes</h4>
+<p>Fix the low seven bits \(a\), sometimes called the slope. The only choice left is the starting bit \(b\). Setting it to 1 flips every prediction made with \(b=0\). So a match for one candidate is a mismatch for the other. With 128 choices for \(a\), we can compare all 256 bytes in pairs.</p>
+<p>Give each match one point and subtract one for each mismatch. At position \(z\), predicting zero earns the number of zeros minus the number of ones. Call that total \(F(z)\). Predicting one reverses its sign. For \(b=0\), the prediction is \(a\cdot z\), so the multiplier \((-1)^{a\cdot z}\) gives precisely the sign we need. Summing over the positions has a name.</p>
 <div class="formal-definition" id="walsh">
 <h5>Definition · Walsh–Hadamard transform</h5>
 <p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by the following sum.</p>
@@ -149,8 +196,6 @@
 </div>
 <h4>Keep the strength of each vote</h4>
 <p>At a single position, both \(\mathtt{000}\) and \(\mathtt{001}\) vote for zero. But choosing zero over one saves three mismatches in the first case and only one in the second. A majority bit loses that distinction. Giving each zero a vote of \(+1\) and each one a vote of \(-1\) preserves the exact difference.</p>
-<p class="brief">Let \(r_j(z)\) be the received bit at position \(z\) in copy \(j\). With \(\mu\) copies, the block length is \(L_{\rm RM}=128\mu\).</p>
-<p class="step-note">Let \(r_j(z)\) be the bit received at input \(z\) in copy \(j\). For scoring, map \(0\mapsto+1\) and \(1\mapsto-1\). Sum across the copies. Let \(\mu\) be the copy multiplicity and \(L_{\rm RM}=128\mu\) the received block length. The symbol \(\ell\) remains reserved for truncation.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Sum the signed votes at each position, <span class="eq">\(F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\)</span>. Comparing these totals with each slope gives <span class="eq">\(\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\)</span>.</p>
@@ -187,10 +232,26 @@
 </div>
 <p class="takeaway">Changing the constant bit complements the candidate. Every match becomes a mismatch, so the two distances add up to the block length.</p>
 </div>
-<h4 id="peak">From correlation to the v5.1 decoder</h4>
-<p>The experiment shows scores, but the decoder starts by counting ones. Call that count \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). If all copies were zero, the vote would be \(\mu\). Each one costs two votes, so \(F(z)=\mu-2U(z)\).</p>
-<p>Where does the \(64\mu\) adjustment in v5.1 come from? At index zero, all 128 signs are positive, so the constant \(\mu\) contributes \(128\mu\). At every other index the signs cancel in pairs. Dividing by \(-2\) leaves a subtraction of \(64\mu\) at index zero alone.</p>
-<div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2\]</div>
+<h3 id="peak">From counts to a decoded byte</h3>
+<p>We now know what the score means. To compute it, the decoder transforms the 128 counts, adjusts the first result and looks for the largest magnitude. Let’s follow those steps in order.</p>
+<h4 id="rounds">How seven rounds compute the transform</h4>
+<p>Start with the 128 counts \(U(0),\ldots,U(127)\). We want the signed sum \(\widehat U(a)\) for every \(a\). The key is to handle one binary digit at a time. Positions \(2j\) and \(2j+1\) differ only in their last digit. If \(a_0=0\), they have the same sign. If \(a_0=1\), they have opposite signs.</p>
+<p>So for each adjacent pair \(p,q\), keep both \(p+q\) and \(p-q\). The first serves every index with \(a_0=0\), and the second serves every index with \(a_0=1\). Both are ordinary integer calculations, and a difference can be negative.</p>
+<p>Here is the exact order used by <code>Hadamard</code>. Begin with \(T=U\) and a separate array \(S\) of 128 entries. In each round, for \(0\le j&lt;64\), read \(p=T[2j]\) and \(q=T[2j+1]\). Put the sums in the first half and the differences in the second.</p>
+<div class="eq">\[S[j]=p+q,\qquad S[j+64]=p-q.\]</div>
+<p>Finish all 64 pairs before using \(S\) as the input for the next round. This keeps unread entries intact. After one round each result covers two positions. The next round combines pairs of those results, covering four. The remaining rounds cover 8, 16, 32, 64 and finally 128 positions. After seven rounds the output at index \(a\) is \(\widehat U(a)\).</p>
+<details><summary>Why the output indices come out in the right order</summary>
+<p>The first round removes the lowest position bit \(z_0\). Choosing the sum or difference puts \(a_0\) at the front of the new index. The remaining position bits stay in order, so the next pair differs in \(z_1\).</p>
+<p>After two rounds the index reads \((a_1,a_0,z_6,\ldots,z_2)\). After seven it reads \((a_6,\ldots,a_0)\). Each original count has acquired one factor \((-1)^{a_i z_i}\) per round. Multiplying those seven signs gives \((-1)^{a\cdot z}\), exactly the sign in the transform definition. No extra reordering or division by 128 is needed.</p>
+<p>There are \(7\times64=448\) pairs in total. Each takes one addition and one subtraction. Two 128-entry arrays suffice because the old input can be reused after a round finishes.</p>
+</details>
+<h4>Why only the first score needs a correction</h4>
+<p>Recall that \(U(z)\) counts ones across the copies. If all copies were zero, the vote would be \(\mu\). Each one costs two votes, so \(F(z)=\mu-2U(z)\).</p>
+<p>The explanation above uses signed votes to make the distance easy to see. The actual decoder transforms the counts \(U\) directly. To connect the two, substitute \(F(z)=\mu-2U(z)\) into the transform and split the sum.</p>
+<div class="eq">\[\widehat F(a)=\mu\sum_z(-1)^{a\cdot z}-2\widehat U(a).\]</div>
+<p>At \(a=0\) all 128 signs are positive. For any other \(a\), choose a bit where \(a\) is 1. Pair each position with the one obtained by toggling that bit. Their signs are opposite, so the first sum vanishes. The only constant contribution is \(128\mu\) at index zero.</p>
+<p>Divide by \(-2\) to express the score in units of one mismatch. This explains the correction in the decoder. Subtract \(64\mu\) from the first transform entry and leave all others alone. The indicator below is 1 only at index zero.</p>
+<div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2.\]</div>
 <p>The experiment displays these adjusted coefficients \(A(a)\). The two distances are \(d(0,a)=64\mu+A(a)\) and \(d(1,a)=64\mu-A(a)\).</p>
 <h4>The sign gives \(b\). Which \(a\) wins?</h4>
 <ol>
@@ -205,10 +266,9 @@
 </div>
 
 </div>
-<p>The indicator \(\mathbf 1\) is one when its condition holds and zero otherwise. The byte reconstruction reads \(a_*\) as a seven-bit integer. </p><h5>How to compute all 128 scores</h5><p>The fast transform takes seven rounds. Each round pairs entries differing in one index bit and replaces \((p,q)\) by \((p+q,p-q)\) using integer sums and differences.</p>
-<p>For example, start with \((3,1,2,0)\). Pair adjacent entries to get \((4,2,2,2)\), keeping each sum next to its difference. Pair positions 0 and 2, then 1 and 3. The result is \((6,4,2,0)\). Two rounds cover four entries, just as seven cover 128.</p>
+<p>Read \(a_*\) as an integer from 0 through 127. In <code>FindPeaks</code>, scan the indices in increasing order and replace the winner only when the new magnitude is strictly larger. Equal magnitudes leave the earlier index in place. If all adjusted scores are zero (possible with an even number of copies), the rule returns byte zero.</p>
 <h4>Read the scores in the experiment</h4>
-<p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. After \(k\) flips,</p>
+<p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. Let \(k\) count the flips.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Each flip moves away from 03 and toward 02, so <span class="eq">\(d(0,3)=k\)</span> and <span class="eq">\(d(0,2)=192-k\)</span>. The corresponding adjusted scores are <span class="eq">\(A(3)=k-192\)</span> and <span class="eq">\(A(2)=-k\)</span>.</p>
@@ -222,12 +282,15 @@
 <tr><td>96</td><td>−96</td><td>−96</td><td>02 · tie</td></tr>
 <tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
 <aside><a href="#experiment" data-try-tie>Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
-<p>Bob repeats this decision for all 46 blocks. If the tie above costs him one byte, the <a href="rs.html#locator">outer decoder</a> can still recover the message, provided at most 14 other bytes are wrong. How often does the combined decoder fail, and what does reliable decoding tell us about secrecy?</p>
+<h4>What Reed–Solomon gets back</h4>
+<p>Place the winning byte from block \(i\) at position \(i\) in the RS word. The decoder always returns a byte, even in a tie. It passes no confidence score or erasure marker to the outer decoder. A wrong decision therefore counts as one wrong RS symbol, however many bits flipped inside that block.</p>
+<p>For HQC-1, the 46 block decisions give 46 bytes. The <a href="rs.html#locator">Reed–Solomon decoder</a> can correct up to 15 wrong bytes and recover the original 16 message bytes. If the tie above costs one byte, 14 more can still be wrong. HQC-3 corrects up to 16 wrong bytes among 56 to recover 24 bytes. HQC-5 corrects up to 29 among 90 to recover 32 bytes.</p>
+<p>This is why the total number of flipped bits alone doesn’t tell us whether decoding succeeds. Their distribution across blocks matters, and so does which valid pattern each noisy block ends up closest to.</p>
 </section>
 <div class="turn"><a href="rs.html">← Reed–Solomon</a><a href="index.html#sheets">Contents</a><a href="security.html">Next · Security analysis →</a></div>
 <footer id="sources">
 <h3>References</h3>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §3.5.3 and Table 7 for repeated RM encoding and the Hadamard decoder.</p>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §3.5, Tables 6–7 and the dRM procedures on pp. 33–37 for repeated RM encoding and the Hadamard decoder.</p>
 <p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
 
 <a href="#top">Back to top ↑</a>
