@@ -114,7 +114,32 @@
 <p class="step-note">Keep all the other inputs fixed and toggle the one we picked. Its coefficient is one, so the answer flips. We don’t need to know which answer came first. Each pair gives us a zero and a one.</p>
 </div>
 </div>
-<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains a zero and a one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
+<p>The \(2^6=64\) choices of the other six bits give 64 pairs. Each pair contributes exactly one 1 to \(h\), so the two codewords disagree in 64 positions.</p>
+<details id="rm-pairs">
+<summary>How are the 64 pairs constructed?</summary>
+<p>Suppose \(a'_6=1\). Keep the six bits \(z_5,\ldots,z_0\) fixed and change only the leftmost bit \(z_6\). The two inputs in each row are positions in the codeword. We’ll compare the values of \(h\) at those positions.</p>
+<table>
+<caption>Read across each row to see one pair.</caption>
+<thead><tr><th scope="col">Fixed bits</th><th scope="col">\(z_6=0\)</th><th scope="col">\(z_6=1\)</th></tr></thead>
+<tbody>
+<tr><td><code>000000</code></td><td><code><b>0</b>000000</code></td><td><code><b>1</b>000000</code></td></tr>
+<tr><td><code>000001</code></td><td><code><b>0</b>000001</code></td><td><code><b>1</b>000001</code></td></tr>
+<tr><td><code>000010</code></td><td><code><b>0</b>000010</code></td><td><code><b>1</b>000010</code></td></tr>
+<tr><td>⋮</td><td>⋮</td><td>⋮</td></tr>
+<tr><td><code>111111</code></td><td><code><b>0</b>111111</code></td><td><code><b>1</b>111111</code></td></tr>
+</tbody></table>
+<p>Pick any seven-bit input. Its last six bits tell you exactly which row to use, and its first bit tells you which column. That accounts for all \(64\times2=128\) inputs exactly once.</p>
+<p>Within a row, \(u\) stays fixed. If it’s 0, the outputs are \((0,1)\). If it’s 1, they’re \((1,0)\). Either way, the two codewords agree at one position and disagree at the other. If \(a'_6=0\), use any other bit with \(a'_j=1\) for the same pairing.</p>
+</details>
+<p>So two distinct \(\mathrm{RM}(1,7)\) codewords can be <b>exactly 64 or 128 bits apart</b> before repetition.</p>
+<table>
+<caption>Hamming distance in one 128-bit word</caption>
+<thead><tr><th scope="col">Which input bits differ?</th><th scope="col">Condition</th><th scope="col">Distance</th></tr></thead>
+<tbody>
+<tr><td>At least one of the low seven bits</td><td>\(a'\ne 0\)</td><td>64</td></tr>
+<tr><td>Only the high bit</td><td>\(a'=0,\ b'=1\)</td><td>128</td></tr>
+</tbody></table>
+<p>The smaller distance is 64. Comparing every word with the all-zero word also gives the weight distribution. One word has weight zero, its complement has weight 128, and the other \(2\times127=254\) have weight 64.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">In the notation \([n,k,d]\), \(n\) counts encoded bits, \(k\) counts independent input bits and \(d\) is the minimum distance. The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
