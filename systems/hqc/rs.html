@@ -266,10 +266,26 @@
 </details>
 <p><b>Saving the state.</b> If the length grows (including the first miss), save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(h=1\). Otherwise increment \(h\). Continue through \(S_{2t}\).</p>
 <p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
-<details><summary>Why the shortest recurrence gives the locator</summary>
-<p>For \(\nu>0\), the locator supplies a recurrence of length \(\nu\), so the shortest length is at most \(\nu\). Substitute the syndrome sums into the candidate recurrence at indices \(\nu+1,\ldots,2\nu\). All these checks exist because \(2\nu\le2t\).</p>
-<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu,\]</div>
-<p>Here \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). The coefficient matrix has columns of successive powers of distinct location numbers. Its Vandermonde determinant \(\prod_{a\lt b}(\beta_b-\beta_a)\) is nonzero, so every \(u_a=0\). Since the magnitudes and locations are nonzero, \(P\) has all \(\nu\) inverse roots. Its degree is at most \(\nu\) and its constant term is one, forcing \(P=\Lambda\).</p></details>
+<details id="recurrence-locator"><summary>Why the shortest recurrence gives the locator</summary>
+<p>The <a href="#shortest-recurrence">previous proof</a> tells us that Berlekamp–Massey finds a shortest recurrence. A finite sequence can sometimes fit several rules of the same length. Why do the \(2t\) syndromes here determine exactly one shortest rule?</p>
+<p><b>Bound the length.</b> With no errors the shortest rule has length zero and \(P=\Lambda=1\). Suppose now that \(1\le\nu\le t\). We already showed that the <a href="#recurrence">locator gives a recurrence</a> of length \(\nu\). A shortest rule \(P(z)=\sum_{j=0}^L p_jz^j\), with \(p_0=1\), must therefore have \(L\le\nu\). We still need to show that every error location contributes a factor to \(P\).</p>
+<p><b>Choose \(\nu\) checks.</b> The first index guaranteed to exceed \(L\) for every such candidate is \(\nu+1\). Take the consecutive indices \(i=\nu+1+k\) for \(0\le k\lt\nu\). The last is \(2\nu\le2t\), and even the earliest syndrome used is \(S_{\nu+1-L}\) with \(\nu+1-L\ge1\). The proof uses the true error count to select these checks. The decoder never needs that count in advance.</p>
+<p><b>Separate the errors.</b> At each chosen index the prediction fits. Substitute the contribution of every error into the recurrence.</p>
+<div class="eq">\[0=\sum_{j=0}^{L}p_j S_{i-j}
+=\sum_{j=0}^{L}p_j\sum_{a=1}^{\nu} E_a\beta_a^{i-j}.\]</div>
+<p>For a fixed error \(a\), factor out \(E_a\beta_a^i\). The remaining sum is \(\sum_{j=0}^L p_j(\beta_a^{-1})^j=P(\beta_a^{-1})\). Collecting all terms for each error gives</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^i P(\beta_a^{-1}).\]</div>
+<p>A single sum can vanish even when its terms are nonzero. The key is that advancing the index by one multiplies each contribution by its own location number \(\beta_a\). Write \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\) for its contribution at the first chosen index. The \(\nu\) checks now read</p>
+<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu.\]</div>
+<p><b>Why cancellation cannot persist.</b> For two errors the first equation says \(u_1+u_2=0\). The next says \(\beta_1u_1+\beta_2u_2=0\). Subtract \(\beta_1\) times the first from the second. This leaves \((\beta_2-\beta_1)u_2=0\). The labels differ, so \(u_2=0\), and then \(u_1=0\).</p>
+<p>For any \(\nu\), the coefficient matrix \(V\) has entry \(\beta_a^k\) in row \(k\), column \(a\), with rows numbered from zero. Its first row consists of ones, its second (when present) of the location numbers, and each following row raises the power by one. This is a Vandermonde matrix.</p>
+<div class="eq">\[\det V=\prod_{1\le a\lt b\le\nu}(\beta_b-\beta_a).\]</div>
+<p>Distinct error positions give distinct powers of \(\alpha\), so every factor is nonzero. For one error the empty product is one. Thus \(V\) is invertible and \(Vu=0\) forces every \(u_a=0\).</p>
+<p><b>Recover the polynomial.</b> Each error value \(E_a\) and location number \(\beta_a\) is nonzero. The only factor in \(u_a\) that can vanish is \(P(\beta_a^{-1})\). Hence \(P\) has \(\nu\) distinct roots. Since \(P(0)=1\), it is a nonzero polynomial, so</p>
+<div class="eq">\[\nu\le\deg P\le L\le\nu.\]</div>
+<p>All three quantities are equal. The roots determine this degree-\(\nu\) polynomial up to a constant multiplier. Each factor \(1+\beta_a z\) has the required root and constant term one. Their product already has constant term one, so \(P(0)=1\) fixes the multiplier at one.</p>
+<div class="eq">\[P(z)=\prod_{a=1}^{\nu}(1+\beta_a z)=\Lambda(z).\]</div>
+</details>
 <p>A zero of \(\Lambda(\alpha^{-j})\) flags position \(j\). The next step finds the byte to XOR into that position.</p>
 <h4 id="evaluator">Recovering error values</h4>
 <p>Now the positions are known. For two errors we could eliminate the second value by adding \(\beta_2 S_1\) to \(S_2\). This leaves \(E_1\beta_1(\beta_1+\beta_2)\), which we can divide by the known nonzero factors. The evaluator performs the same isolation for any number of errors by making every unwanted term vanish at a chosen root.</p>
