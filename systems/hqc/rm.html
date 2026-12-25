@@ -36,12 +36,76 @@
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
-<p>We’ve turned 16 message bytes into 46 with the <a href="rs.html#rs">Reed–Solomon encoder</a>. Now let’s zoom in on just one of those 46 bytes. We have 384 bits to send it. How can we use them so Bob can still recognize the byte after dozens of flips?</p>
-<h3 id="rm">Reed–Muller encoding</h3>
-<p>Try repeating each of the eight bits 48 times. Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ in just one bit, so their repeated words differ in only 48 places. Changing 24 of those places creates a tie. We can do better if each output bit depends on a combination of input bits.</p>
-<p>Set the high bit aside. From the other seven bits, pick any subset and XOR those bits with the high bit. Write down the answer. Now do that for every possible subset, including the empty one. That’s \(2^7=128\) answers. Three copies fill exactly 384 bits. We’ll see why the closest pair of these patterns differs in 192 places.</p>
-<p>Follow the byte \(\mathtt{03}\) from the <a href="rs.html#division">long division</a>. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
-<p>The seven bits of \(z\) specify the subset. A one selects that position. For \(\mathtt{03}\), the first four masks select neither low bit, the lowest, the next, then both. The outputs are \(0,1,1,0\). In copy \(j\), numbered from 1, output \(z\) occupies zero-based position \(128(j-1)+z\). Below, \(m\) counts input variables.</p>
+<p>Look at these two bytes. Can you spot the difference?</p>
+<p><code>03 = 0000000<b>1</b></code><br><code>02 = 0000000<b>0</b></code></p>
+<p>Only the last bit changed. If Alice sends <code>03</code> and that bit flips, Bob sees <code>02</code>. Both look like perfectly good bytes. How can he tell which one Alice meant?</p>
+<h3 id="rm">How one bit can change half the pattern</h3>
+<p>In HQC-1, the <a href="rs.html#rs">Reed–Solomon encoder</a> gives Alice 46 bytes. She has 384 bits to protect each one. Let’s try the simplest idea first. Repeat each of the eight bits 48 times.</p>
+<p>For <code>03</code> and <code>02</code>, the first seven groups would be identical. All the evidence Bob needs is in the last 48 bits. If 24 of them flip, he sees 24 zeros and 24 ones. It’s a tie.</p>
+<p>Reed–Muller spreads the difference out. With the same 384 bits, changing that last bit now changes <b>192 places</b>. Here’s how.</p>
+<h4>Build the first four bits by hand</h4>
+<p>Take <code>03</code> from our <a href="rs.html#division">encoding example</a>. Its last two bits are <code>11</code>. For <code>02</code> they’re <code>10</code>. Let’s work from right to left.</p>
+<p>Start each answer with the leftmost bit of the byte. It’s zero for both bytes. Then pick which other bits to include. Every time you include a one, flip the answer. A zero leaves it alone. That’s all XOR does here.</p>
+<table class="word-table" id="rm-first-four">
+<caption>Which extra bits do we include?</caption>
+<thead><tr><th scope="col">Include</th><th scope="col">For 03</th><th scope="col">For 02</th></tr></thead>
+<tbody>
+<tr><th scope="row">Neither</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">Last bit</th><td><b>1</b></td><td><b>0</b></td></tr>
+<tr><th scope="row">Next-to-last bit</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">Both</th><td><b>0</b></td><td><b>1</b></td></tr>
+</tbody></table>
+<p>Try the last row. For <code>03</code>, the two ones flip the answer twice, back to zero. For <code>02</code>, only one bit flips it. Read down the columns and you get <code>0110</code> and <code>0011</code>.</p>
+<p>Notice which two answers differ. They’re exactly the ones that include the last bit. That’s the whole idea behind the longer pattern.</p>
+<h4>From four answers to 384 bits</h4>
+<p>We always start with the leftmost bit. For each of the other seven bits, we can either include it or leave it out. That gives \(2^7=128\) answers, one for every possible choice.</p>
+<p>How many include the last bit? For every choice that leaves it out, there’s a matching choice that puts it back in. So half the answers change when that bit flips. That’s 64 differences in one copy and \(3\times64=192\) in three copies.</p>
+<p>For these two bytes the other five bits are all zero. Including any of them leaves the answer alone, so the same four answers repeat 32 times in each copy.</p>
+<h4>How to read the formula</h4>
+<p>We can keep track of each choice with seven switches. Write <code>1</code> for a bit we include and <code>0</code> for a bit we skip. Call that row of switches \(z\). Counting from 0 to 127 in binary runs through every choice. The first four end in <code>00</code>, <code>01</code>, <code>10</code> and <code>11</code>, just like the four rows above.</p>
+<p>Call the starting bit \(b\) and the other seven bits \(a\). For <code>03</code>, \(b=0\) and \(a=\mathtt{0000011}\). The dot product \(a\cdot z\) XORs the bits we picked. Adding \(b\) gives one answer, which we’ll call \(f(z)\).</p>
+<div class="eq">
+\[\begin{aligned}
+f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
+\end{aligned}\]
+</div>
+<p>For example, \(z=\mathtt{0000011}\) includes both of the last two bits. For <code>03</code>, we get \(f(z)=0\oplus1\oplus1=0\), just as we did in the last row.</p>
+<p>Each of the 256 possible bytes gives a different table of 128 answers. Mathematicians call this an <em>affine</em> function because it adds a constant bit to a linear rule. The name \(\mathrm{RM}(1,7)\) tells us the rule has degree at most one and uses seven switches.</p>
+<p>If we number the copies \(j=1,2,3\) and count bit positions from zero, the answer for \(z\) goes in position \(128(j-1)+z\). The first copy starts at 0, the second at 128 and the third at 256.</p>
+<h4>Putting all 128 choices in one matrix</h4>
+<p>The matrix just puts each choice in its own column. To match v5.1 §3.5.3, write the byte as \((b_7,b_6,\ldots,b_0)\). The leftmost bit is \(b=b_7\), and the remaining bits form \(a=(b_6,\ldots,b_0)\). The rightmost bit \(b_0\) pairs with the rightmost switch \(z_0\).</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">The high bit supplies the constant term in <span class="eq">\(f(z_6,\ldots,z_0)=b_7+b_6z_6+\cdots+b_0z_0\)</span>. Each input defines a generator column, <span class="eq">\(G_{\rm RM}[:,z]=(1,z_6,\ldots,z_0)^\top\)</span>. Multiplying by the message row gives <span class="eq">\(w=(b_7,\ldots,b_0)G_{\rm RM}\)</span>.</p>
+<p class="step-note">The high bit sets the constant. Each remaining bit switches one input variable on or off. One matrix column lists all basis functions evaluated at a single input. Multiplying the byte by the matrix evaluates the selected affine function at every input.</p>
+</div>
+</div>
+<p>The \(8\times128\) generator has an all-ones row and seven coordinate rows. Each column asks for one evaluation. Only the three lowest coordinates vary in the first eight columns. The other coordinate rows are zero here.</p>
+<div class="eq">
+\[\begin{aligned}
+&amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\\\hline \mathtt{03}&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1&amp;0\end{array}
+\end{aligned}\]
+</div>
+<p>For \(\mathtt{03}\), XOR the rows \(z_1,z_0\). At \(z=3\) both bits are one and cancel. At \(z=4\) both are zero. The resulting 128 bits occupy 16 bytes. HQC-1 uses three copies in total, or 48 bytes per RS symbol.</p>
+<h4>What if several bits change at once?</h4>
+<p>We’ve seen why <code>03</code> and <code>02</code> differ in 64 places per copy. Could some other pair be closer? To count the differences, XOR the two patterns. Each place where they disagree becomes a one.</p>
+<p>The result is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Collect the terms independent of \(z_j\) into <span class="eq">\(u=b'+\sum_{i\ne j}a'_iz_i\)</span>. The two choices of the remaining bit give <span class="eq">\(h(z_j=0)=u\)</span> and <span class="eq">\(h(z_j=1)=u+1\)</span>, so exactly one output is one.</p>
+<p class="step-note">Keep all the other inputs fixed and toggle the one we picked. Its coefficient is one, so the answer flips. We don’t need to know which answer came first. Each pair gives us a zero and a one.</p>
+</div>
+</div>
+<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains a zero and a one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
+<p class="step-note">Seven input bits give 128 evaluations. Eight coefficients choose the word, and a nonconstant affine function is balanced. Repeating the word triples the number of differing positions between any two candidates. With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
+</div>
+<p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
+</div>
+<details><summary>How this fits the general Reed–Muller definition</summary>
+<p>So far we’ve used seven switches and added individual bits. The general code lets us change the number of switches \(m\) and include products of up to \(r\) different switches. For example, \(z_1z_0\) is one only when both switches are on. HQC uses \(r=1\), so it never needs a product like that.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
 <p class="statement">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Multilinear means that each variable has exponent at most one in each monomial. Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
@@ -59,44 +123,7 @@
 <p>If \(h=0\), we’ve simply copied the same nonzero table twice. By induction the weight is at least \(2\cdot2^{m-1-r}\). Otherwise, look at each place where \(h=1\). The two halves disagree there, so exactly one of them contributes a one. Since \(\deg h\le r-1\), there are at least \(2^{(m-1)-(r-1)}\) such places.</p>
 <p>Either way, we get at least \(2^{m-r}\) ones. Multiplying \(r\) distinct variables gives exactly that many because the other \(m-r\) inputs can vary freely.</p></details>
 </div>
-<p>For HQC, only the constant and the seven single-variable terms are needed. Evaluating them at \(z\) gives exactly the subset XOR we used for \(\mathtt{03}\).</p>
-<div class="eq">
-\[\begin{aligned}
-f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
-\end{aligned}\]
-</div>
-<p>The dot product XORs the selected bits of \(z\). For \(\mathtt{03}\), these are the two lowest bits, giving \(\mathtt{0110}\) repeatedly. The 256 possible bytes give 256 affine truth tables, each 128 bits long.</p>
-<h4>From one byte to a generator matrix</h4>
-<p>Write the byte as \((b_7,b_6,\ldots,b_0)\), where \(b_0\) is least significant. Following v5.1 §3.5.3, set \(b=b_7\) and \(a=(b_6,\ldots,b_0)\). Pair each remaining bit with the matching bit of \(z\).</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">The high bit supplies the constant term in <span class="eq">\(f(z_6,\ldots,z_0)=b_7+b_6z_6+\cdots+b_0z_0\)</span>. Each input defines a generator column, <span class="eq">\(G_{\rm RM}[:,z]=(1,z_6,\ldots,z_0)^\top\)</span>. Multiplying by the message row gives <span class="eq">\(w=(b_7,\ldots,b_0)G_{\rm RM}\)</span>.</p>
-<p class="step-note">The high bit sets the constant. Each remaining bit switches one input variable on or off. One matrix column lists all basis functions evaluated at a single input. Multiplying the byte by the matrix evaluates the selected affine function at every input.</p>
-</div>
-</div>
-<p>The \(8\times128\) generator has an all-ones row and seven coordinate rows. Each column asks for one evaluation. Only the three lowest coordinates vary in the first eight columns. The other coordinate rows are zero here.</p>
-<div class="eq">
-\[\begin{aligned}
-&amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\\\hline \mathtt{03}&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1&amp;0\end{array}
-\end{aligned}\]
-</div>
-<p>For \(\mathtt{03}\), XOR the rows \(z_1,z_0\). At \(z=3\) both bits are one and cancel. At \(z=4\) both are zero. The resulting 128 bits occupy 16 bytes. HQC-1 uses three copies in total, or 48 bytes per RS symbol.</p>
-<h4>Why the minimum distance is 64</h4>
-<p>XOR two different tables. Their difference is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Collect the terms independent of \(z_j\) into <span class="eq">\(u=b'+\sum_{i\ne j}a'_iz_i\)</span>. The two choices of the remaining bit give <span class="eq">\(h(z_j=0)=u\)</span> and <span class="eq">\(h(z_j=1)=u+1\)</span>, so exactly one output is one.</p>
-<p class="step-note">Keep all the other inputs fixed and toggle the one we picked. Its coefficient is one, so the answer flips. We don’t need to know which answer came first. Each pair gives us a zero and a one.</p>
-</div>
-</div>
-<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains a zero and a one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
-<p class="step-note">Seven input bits give 128 evaluations. Eight coefficients choose the word, and a nonconstant affine function is balanced. Repeating the word triples the number of differing positions between any two candidates. With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
-</div>
-<p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
-</div>
+</details>
 <p>That’s the encoding side. Now imagine you’re Bob, looking at 384 bits after removing the mask. How do you turn them back into a byte?</p>
 <div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
 <figure id="experiment">
