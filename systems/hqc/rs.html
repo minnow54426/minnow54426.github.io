@@ -248,23 +248,23 @@
 <div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^hB(z).\]</div>
 <p>The new discrepancy is \(D_i+(D_i/d_B)d_B=D_i+D_i=0\).</p>
 <h5>When does the length grow?</h5>
-<p>The shifted correction has length at most \(h+\ell=i-L\), because the last increase set \(L=s-\ell\). Thus the updated length is \(L'=\max(L,i-L)\). It grows exactly when \(2L\lt i\).</p>
+<p>On a later miss, the shifted correction has length at most \(h+\ell=i-L\), because the last increase set \(L=s-\ell\). This gives a recurrence of length \(L'=\max(L,i-L)\). The proof below shows this is the shortest possible length. It grows exactly when \(2L\lt i\).</p>
 <p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-h\lt s\). The saved candidate already fit those indices, so \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\). This preserves every earlier prediction required at the new length.</p>
-<details><summary>Why no shorter recurrence can work after a miss</summary>
-<p>Suppose \(Q(z)=1+\cdots+q_rz^r\) fits through step \(i\) with \(L+r\lt i\). Compute \(\Delta_i(PQ)\) in two orders. Applying \(Q\) first gives zero because \(i-k>r\) for \(0\le k\le L\). Applying \(P\) first gives \(D_i\) because all the earlier indices \(i-1,\ldots,i-r\) exceed \(L\) and already fit. This contradicts \(D_i\ne0\). Hence \(r\ge i-L\), and the previous prefix already required length \(L\).</p></details>
+<details id="shortest-recurrence"><summary>Why no shorter recurrence can work after a miss</summary>
+<p>The update shows that length \(L'=\max(L,i-L)\) works. Could a different choice of coefficients fit the same syndromes with a shorter recurrence?</p>
+<p>Let \(P(z)=\sum_{k=0}^{L}p_kz^k\) be the shortest candidate just <em>before</em> step \(i\). It fits every required check \(L\lt j\lt i\), but it misses the new one, so \(\Delta_i(P)=D_i\ne0\). Now take any recurrence \(Q(z)=\sum_{a=0}^{r}q_az^a\) that fits through step \(i\). Both constant coefficients are one.</p>
+<p><b>The previous checks require \(r\ge L\).</b> Any rule that fits through \(i\) also fits through \(i-1\). A shorter rule would contradict the way we chose \(P\).</p>
+<p><b>The miss requires \(r\ge i-L\).</b> Suppose instead that \(r\lt i-L\), or \(i-L-r\ge1\). We will compute the discrepancy of the product \(PQ\) in two ways.</p>
+<p>Multiplying \(p_kz^k\) by \(q_az^a\) gives a term of degree \(k+a\). Its coefficient therefore multiplies \(S_{i-k-a}\) in the discrepancy. Even the earliest index, \(i-L-r\), is at least one, so every term uses an observed syndrome.</p>
+<div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}\sum_{a=0}^{r}p_kq_a S_{i-k-a}.\]</div>
+<p><b>Group by \(k\).</b> Fix \(k\) and sum over \(a\). The inner sum is the check that \(Q\) makes at index \(i-k\). These indices run from \(i-L\) through \(i\). All exceed \(r\), so \(Q\) must fit every one of them.</p>
+<div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}p_k\Delta_{i-k}(Q)=0.\]</div>
+<p><b>Group by \(a\).</b> Now fix \(a\) and sum over \(k\). For \(1\le a\le r\), the index \(i-a\) lies between \(i-r\) and \(i-1\). Since \(i-r\gt L\), these are earlier checks that \(P\) passed. The term \(a=0\) is different. It selects the current miss, and \(q_0=1\) leaves that miss unchanged.</p>
+<div class="eq">\[\Delta_i(PQ)=q_0D_i+\sum_{a=1}^{r}q_a\Delta_{i-a}(P)=D_i.\]</div>
+<p>The same finite sum cannot equal both zero and \(D_i\ne0\). Our assumption \(L+r\lt i\) must be false. Combining the two lower bounds gives \(r\ge\max(L,i-L)\), exactly the length the update achieves.</p>
+<p>So a miss always forces a change of coefficients. It forces a longer recurrence only when \(i-L\gt L\), or equivalently \(i\gt 2L\). At \(i=2L\), the current length still suffices.</p>
+</details>
 <p><b>Saving the state.</b> If the length grows (including the first miss), save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(h=1\). Otherwise increment \(h\). Continue through \(S_{2t}\).</p>
-<h5 id="bm-example">Five checks by hand</h5>
-<p>Take two errors of value \(\mathtt{01}\) at positions 0 and 1. Their location numbers are \(\mathtt{01}\) and \(\mathtt{03}\), so \(S_i=1+\alpha^i\). The <a href="#inverse-roots">two-error calculation</a> predicts \((1+z)(1+\mathtt{03}z)=1+\mathtt{02}z+\mathtt{03}z^2\). The decoder sees only the syndromes. Watch how it reaches that polynomial in the third row. The table uses hexadecimal field elements. Each row shows the state after processing that check.</p>
-<table><caption>Prediction and update · hexadecimal bytes</caption><thead><tr><th>\(i\)</th><th>\(S_i\)</th><th>\(D_i\)</th><th>\(L\)</th><th>\(P(z)\)</th></tr></thead><tbody>
-<tr><td>1</td><td>02</td><td>02</td><td>1</td><td>\(1+2z\)</td></tr>
-<tr><td>2</td><td>04</td><td>00</td><td>1</td><td>\(1+2z\)</td></tr>
-<tr><td>3</td><td>0E</td><td>06</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
-<tr><td>4</td><td>10</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
-<tr><td>5</td><td>32</td><td>00</td><td>2</td><td>\(1+2z+3z^2\)</td></tr>
-</tbody></table>
-<table><caption>Saved state for the next check</caption><thead><tr><th>After \(i\)</th><th>\(B(z)\)</th><th>\(d_B\)</th><th>\(h\)</th></tr></thead><tbody><tr><td>1</td><td>\(1\)</td><td>02</td><td>1</td></tr><tr><td>2</td><td>\(1\)</td><td>02</td><td>2</td></tr><tr><td>3</td><td>\(1+2z\)</td><td>06</td><td>1</td></tr><tr><td>4</td><td>\(1+2z\)</td><td>06</td><td>2</td></tr><tr><td>5</td><td>\(1+2z\)</td><td>06</td><td>3</td></tr></tbody></table>
-<p>Step 1 saves \(B=1\) and \(d_B=\mathtt{02}\). Step 2 succeeds, so the shift reaches 2. At step 3 the prediction is \(\mathtt{02}\cdot\mathtt{04}=\mathtt{08}\), giving \(D_3=\mathtt{0E}\oplus\mathtt{08}=\mathtt{06}\). The ratio \(\mathtt{06}/\mathtt{02}=\mathtt{03}\) supplies the correction \(3z^2\).</p>
-<p>At step 5 the prediction is \(\mathtt{02}\cdot\mathtt{10}\oplus\mathtt{03}\cdot\mathtt{0E}=\mathtt{20}\oplus\mathtt{12}=\mathtt{32}\). The candidate stays unchanged. Indeed \((1+z)(1+3z)=1+2z+3z^2\).</p>
 <p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
 <details><summary>Why the shortest recurrence gives the locator</summary>
 <p>For \(\nu>0\), the locator supplies a recurrence of length \(\nu\), so the shortest length is at most \(\nu\). Substitute the syndrome sums into the candidate recurrence at indices \(\nu+1,\ldots,2\nu\). All these checks exist because \(2\nu\le2t\).</p>
