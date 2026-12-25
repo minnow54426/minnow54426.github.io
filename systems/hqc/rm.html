@@ -37,7 +37,7 @@
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
 <p>Look at these two bytes. Can you spot the difference?</p>
-<p><code>03 = 0000000<b>1</b></code><br><code>02 = 0000000<b>0</b></code></p>
+<p><code>03 = 0000001<b>1</b></code><br><code>02 = 0000001<b>0</b></code></p>
 <p>Only the last bit changed. If Alice sends <code>03</code> and that bit flips, Bob sees <code>02</code>. Both look like perfectly good bytes. How can he tell which one Alice meant?</p>
 <h3 id="rm">How one bit can change half the pattern</h3>
 <p>In HQC-1, the <a href="rs.html#rs">Reed–Solomon encoder</a> gives Alice 46 bytes. She has 384 bits to protect each one. Let’s try the simplest idea first. Repeat each of the eight bits 48 times.</p>
