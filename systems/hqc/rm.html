@@ -36,99 +36,29 @@
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
-<p>Look at these two bytes. Can you spot the difference?</p>
-<p><code>03 = 0000001<b>1</b></code><br><code>02 = 0000001<b>0</b></code></p>
-<p>Only the last bit changed. If Alice sends <code>03</code> and that bit flips, Bob sees <code>02</code>. Both look like perfectly good bytes. How can he tell which one Alice meant?</p>
-<h3 id="rm">How one bit can change half the pattern</h3>
-<p>In HQC-1, the <a href="rs.html#rs">Reed–Solomon encoder</a> gives Alice 46 bytes, or 368 bits. Reed–Muller takes <b>one byte at a time</b>. It turns those 8 bits into a 128-bit pattern and sends three copies, giving 384 bits for that byte. All 46 blocks together take up \(46\times384=17{,}664\) bits.</p>
-<p>Let’s zoom in on just one byte. With room for 384 bits, why bother making a pattern? Why not simply repeat each of the eight bits 48 times?</p>
-<p>For <code>03</code> and <code>02</code>, the first seven groups would be identical. All the evidence Bob needs is in the last 48 bits. If 24 of them flip, he sees 24 zeros and 24 ones. It’s a tie.</p>
-<p>Reed–Muller spreads the difference out. With the same 384 bits, changing that last bit now changes <b>192 places</b>. Here’s how.</p>
-<h4>Build the first four bits by hand</h4>
-<p>Take <code>03</code> from our <a href="rs.html#division">encoding example</a>. Its last two bits are <code>11</code>. For <code>02</code> they’re <code>10</code>. Let’s work from right to left.</p>
-<p>Start each answer with the leftmost bit of the byte. It’s zero for both bytes. Then pick which other bits to include. Every time you include a one, flip the answer. A zero leaves it alone. That’s all XOR does here.</p>
+<h3 id="rm">How Reed–Muller encodes one byte</h3>
+<p>Reed–Muller takes one byte at a time. It turns the eight bits into a pattern of 128 bits. In HQC-1, we put three copies of that pattern side by side to make <b>one 384-bit block</b>.</p>
+<p>How do we get 128 bits from just eight? Each output bit starts with the leftmost bit of the byte. We then XOR in a different selection of the other seven bits. Each selected 1 flips the result, and each selected 0 leaves it alone.</p>
+<p>The position tells us which bits to select. Number the positions from 0 to 127 and write each number in seven binary digits. Line those digits up with the last seven bits of the byte. A 1 means “include this bit” and a 0 means “skip it.”</p>
 <table class="word-table" id="rm-first-four">
-<caption>Which extra bits do we include?</caption>
-<thead><tr><th scope="col">Include</th><th scope="col">For 03</th><th scope="col">For 02</th></tr></thead>
+<caption>How the first four output bits are built</caption>
+<thead><tr><th scope="col">Position</th><th scope="col">Selection</th><th scope="col">Output bit</th></tr></thead>
 <tbody>
-<tr><th scope="row">Neither</th><td>0</td><td>0</td></tr>
-<tr><th scope="row">Last bit</th><td><b>1</b></td><td><b>0</b></td></tr>
-<tr><th scope="row">Next-to-last bit</th><td>1</td><td>1</td></tr>
-<tr><th scope="row">Both</th><td><b>0</b></td><td><b>1</b></td></tr>
+<tr><th scope="row">0</th><td><code>0000000</code></td><td>Leftmost bit alone</td></tr>
+<tr><th scope="row">1</th><td><code>0000001</code></td><td>Leftmost XOR last</td></tr>
+<tr><th scope="row">2</th><td><code>0000010</code></td><td>Leftmost XOR next-to-last</td></tr>
+<tr><th scope="row">3</th><td><code>0000011</code></td><td>Leftmost XOR both last bits</td></tr>
 </tbody></table>
-<p>Try the last row. For <code>03</code>, the two ones flip the answer twice, back to zero. For <code>02</code>, only one bit flips it. Read down the columns and you get <code>0110</code> and <code>0011</code>.</p>
-<p>Notice which two answers differ. They’re exactly the ones that include the last bit. That’s the whole idea behind the longer pattern.</p>
-<h4>From four answers to 384 bits</h4>
-<p>We always start with the leftmost bit. For each of the other seven bits, we can either include it or leave it out. That gives \(2^7=128\) answers, one for every possible choice.</p>
-<p>How many include the last bit? For every choice that leaves it out, there’s a matching choice that puts it back in. So half the answers change when that bit flips. That’s 64 differences in one copy and \(3\times64=192\) in three copies.</p>
-<p>For these two bytes the other five bits are all zero. Including any of them leaves the answer alone, so the same four answers repeat 32 times in each copy.</p>
-<h4>How to read the formula</h4>
-<p>We can keep track of each choice with seven switches. Write <code>1</code> for a bit we include and <code>0</code> for a bit we skip. Call that row of switches \(z\). Counting from 0 to 127 in binary runs through every choice. The first four end in <code>00</code>, <code>01</code>, <code>10</code> and <code>11</code>, just like the four rows above.</p>
-<p>Call the starting bit \(b\) and the other seven bits \(a\). For <code>03</code>, \(b=0\) and \(a=\mathtt{0000011}\). The dot product \(a\cdot z\) XORs the bits we picked. Adding \(b\) gives one answer, which we’ll call \(f(z)\).</p>
-<div class="eq">
-\[\begin{aligned}
-f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
-\end{aligned}\]
-</div>
-<p>For example, \(z=\mathtt{0000011}\) includes both of the last two bits. For <code>03</code>, we get \(f(z)=0\oplus1\oplus1=0\), just as we did in the last row.</p>
-<p>Each of the 256 possible bytes gives a different table of 128 answers. Mathematicians call this an <em>affine</em> function because it adds a constant bit to a linear rule. The name \(\mathrm{RM}(1,7)\) tells us the rule has degree at most one and uses seven switches.</p>
-<p>If we number the copies \(j=1,2,3\) and count bit positions from zero, the answer for \(z\) goes in position \(128(j-1)+z\). The first copy starts at 0, the second at 128 and the third at 256.</p>
-<h4>What changes when you pick a different byte?</h4>
-<p>Try <code>05</code>. In binary it’s <code>00000101</code>, so the ones are in the fours and ones places. At \(z=5\), the switches <code>0000101</code> pick both ones. They cancel. At \(z=4\), we pick only the one in the fours place, so the answer is 1.</p>
-<div class="lab" id="rm-choice" hidden>
-<div class="presets" role="group" aria-label="Choose a hexadecimal byte">
-<button type="button">03</button><button type="button">02</button><button type="button">05</button><button type="button">83</button><button type="button">80</button>
-</div>
-<label for="rm-z">Position within one copy, from 0 to 127</label>
-<input id="rm-z" type="range" min="0" max="127" value="5">
-<div aria-live="polite" aria-atomic="true">
-<p id="rm-pick"></p>
-<p id="rm-xor"></p>
-<p id="rm-window"></p>
-</div>
-</div>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const box = document.querySelector('#rm-choice');
-  const slider = box.querySelector('input');
-  const buttons = box.querySelectorAll('button');
-  const binary = (x, width) => x.toString(2).padStart(width, '0');
-  let byte = 5;
-  function showChoice() {
-    const z = Number(slider.value);
-    const bits = binary(byte, 8);
-    const switches = binary(z, 7);
-    const terms = [bits[0]];
-    for (let i = 0; i < 7; i++) {
-      if (switches[i] === '1') terms.push(bits[i+1]);
-    }
-    for (const btn of buttons) btn.setAttribute('aria-pressed', String(parseInt(btn.textContent,16) === byte));
-    box.querySelector('#rm-pick').textContent = hex(byte) + ' = ' + bits + ' in binary. At z = ' + z + ', the switches are ' + switches + '.';
-    box.querySelector('#rm-xor').textContent = (z ? terms.join(' ⊕ ') + ' = ' : 'Only the starting bit counts, so the answer is ') + encode(byte,z) + '. This bit goes in positions ' + z + ', ' + (128+z) + ' and ' + (256+z) + '.';
-    const start = z - z%8;
-    const row = box.querySelector('#rm-window');
-    row.textContent = 'Positions ' + start + '–' + (start+7) + ' in order ';
-    const code = document.createElement('code');
-    for (let i = start; i < start+8; i++) {
-      const digit = document.createElement(i === z ? 'mark' : 'span');
-      digit.textContent = encode(byte,i);
-      code.append(digit);
-    }
-    row.append(code);
-  }
-  for (const btn of buttons) btn.addEventListener('click', () => {
-    byte = parseInt(btn.textContent,16);
-    showChoice();
-  });
-  slider.addEventListener('input', showChoice);
-  showChoice();
-  box.hidden = false;
-});
-</script>
-<p>Now compare <code>03</code> with <code>83</code>. Their last seven bits are identical, but <code>83</code> starts with 1. Every answer flips. The first eight answers go from <code>01100110</code> to <code>10011001</code>. That’s a difference in all 384 positions across the three copies.</p>
-<p>For an even simpler case, <code>80</code> is <code>10000000</code>. We start at 1 and every switch can only add zero. The whole block is ones.</p>
+<p>By position 127, we’ve used every possible selection once. That’s where the length comes from. Each of seven bits can be included or skipped, giving \(2^7=128\) choices.</p>
+<h4>Where the copies go</h4>
+<p>Within each block, the three copies start at positions 0, 128 and 256. So the bit at position \(z\) appears at \(z\), \(128+z\) and \(256+z\). In general, its position in copy \(j\) is \(128(j-1)+z\), counting copies from 1.</p>
+<p>Now zoom out to the full <a href="rs.html#rs">Reed–Solomon output</a>. Its 46 bytes contain 368 bits. Each byte gets its own 384-bit block, so the 46 blocks together contain \(46\times384=17{,}664\) bits.</p>
+<h4>Writing the encoding rule as a formula</h4>
+<p>Write the byte as \((b_7,b_6,\ldots,b_0)\). Call the leftmost bit \(b=b_7\) and the remaining bits \(a=(b_6,\ldots,b_0)\). Write the position as \(z=(z_6,\ldots,z_0)\), so the rightmost digit \(z_0\) selects \(b_0\). The dot product \(a\cdot z\) XORs the selected bits. Adding the starting bit gives the output at that position.</p>
+<div class="eq">\[f(z)=b+a\cdot z\quad\text{in }\mathbb F_2.\]</div>
+<p>This is an <em>affine</em> function, a linear rule plus a constant. The name \(\mathrm{RM}(1,7)\) tells us that the degree is at most one and there are seven input variables. Each of the 256 possible bytes gives a different pattern.</p>
 <h4>Putting all 128 choices in one matrix</h4>
-<p>The matrix just puts each choice in its own column. To match v5.1 §3.5.3, write the byte as \((b_7,b_6,\ldots,b_0)\). The leftmost bit is \(b=b_7\), and the remaining bits form \(a=(b_6,\ldots,b_0)\). The rightmost bit \(b_0\) pairs with the rightmost switch \(z_0\).</p>
+<p>The generator matrix in v5.1 §3.5.3 puts one selection in each column. A 1 at the top of every column ensures that the leftmost bit always participates.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The high bit supplies the constant term in <span class="eq">\(f(z_6,\ldots,z_0)=b_7+b_6z_6+\cdots+b_0z_0\)</span>. Each input defines a generator column, <span class="eq">\(G_{\rm RM}[:,z]=(1,z_6,\ldots,z_0)^\top\)</span>. Multiplying by the message row gives <span class="eq">\(w=(b_7,\ldots,b_0)G_{\rm RM}\)</span>.</p>
@@ -138,12 +68,12 @@ document.addEventListener('DOMContentLoaded', () => {
 <p>The \(8\times128\) generator has an all-ones row and seven coordinate rows. Each column asks for one evaluation. Only the three lowest coordinates vary in the first eight columns. The other coordinate rows are zero here.</p>
 <div class="eq">
 \[\begin{aligned}
-&amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\\\hline \mathtt{03}&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1&amp;0\end{array}
+&amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\end{array}
 \end{aligned}\]
 </div>
-<p>For \(\mathtt{03}\), XOR the rows \(z_1,z_0\). At \(z=3\) both bits are one and cancel. At \(z=4\) both are zero. The resulting 128 bits occupy 16 bytes. HQC-1 uses three copies in total, or 48 bytes per RS symbol.</p>
-<h4>What if several bits change at once?</h4>
-<p>We’ve seen why <code>03</code> and <code>02</code> differ in 64 places per copy. Could some other pair be closer? To count the differences, XOR the two patterns. Each place where they disagree becomes a one.</p>
+<p>To get the 128-bit word, XOR together the rows whose corresponding byte bits are 1. The resulting word occupies 16 bytes, so three copies take 48 bytes.</p>
+<h4>How far apart are two encoded bytes?</h4>
+<p>Changing the leftmost bit alone flips every output. Changing any one of the other seven bits flips exactly half the outputs because half the selections include it. What if several bits change together? To count the differences, XOR the two patterns. Each place where they disagree becomes a one.</p>
 <p>The result is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
 <div class="derivation">
 <div class="step">
@@ -180,18 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 </details>
 <p>That’s the encoding side. Now imagine you’re Bob, looking at 384 bits after removing the mask. How do you turn them back into a byte?</p>
-<h4>What if two copies get the same bit wrong?</h4>
-<p>Alice sends <code>03</code>. At \(z=1\), the answer is 1, so positions 1, 129 and 257 should read <code>111</code>. Suppose the first two flip and everything else arrives intact. Bob sees <code>001</code>. A majority vote at this position gives the wrong answer.</p>
-<p>Bob can still compare the whole block with each possible byte. Here’s what he sees for three of them.</p>
-<table>
-<caption>Counting mismatches after those two flips</caption>
-<thead><tr><th scope="col">Byte</th><th scope="col">Mismatches</th><th scope="col">Why?</th></tr></thead>
-<tbody>
-<tr><th scope="row">03</th><td>2</td><td>Only the two flipped bits disagree.</td></tr>
-<tr><th scope="row">02</th><td>190</td><td>Both flips now agree with 02, leaving 192 − 2.</td></tr>
-<tr><th scope="row">83</th><td>382</td><td>It started opposite to 03 everywhere. Two bits now match.</td></tr>
-</tbody></table>
-<p>Could another byte beat <code>03</code>? Every other pattern started at least 192 bits away. Two flips can close that gap by at most two, so Bob recovers <code>03</code> easily. How many flips would it take for <code>02</code> to catch up?</p>
 <div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -247,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <tr><td>001</td><td>\(+1\)</td><td>Two vote for 0</td></tr>
 <tr><td>011</td><td>\(-1\)</td><td>Two vote for 1</td></tr>
 <tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
-<p>Go back to the two flips at \(z=1\). The received bits <code>001</code> give \(F(1)=+1\). Since <code>03</code> predicts a one here, this position contributes \(-1\) to its score. At each of the other 127 positions all three copies agree with <code>03</code>, contributing \(+3\) each. That gives \(127\times3-1=380\). A perfect match would score 384. Why did two flips cost four points?</p>
 <h4>Why correlation gives distance</h4>
 <p>We have grouped the votes by position. To see why this preserves the nearest byte, follow one received bit through the calculation.</p>
 <p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
