@@ -151,26 +151,41 @@
 <p>Bob chooses the valid block closest to what he received. Suppose \(e\) bits flipped. The original block is now \(e\) bits away. Every other block started at least 192 bits away, and each flip can bring it closer by at most one. So every competitor is still at least \(192-e\) bits away.</p>
 <p>For a guaranteed win we need \(e&lt;192-e\), or \(2e&lt;192\). At 95 flips the closest competitor is at least 97 bits away. At 96 flips, a tie is possible if all the flips fall among the 192 differences of a closest pair. Other patterns of 96 flips can still decode correctly.</p>
 <p>With \(\mu\) copies, two distinct words differ in at least \(64\mu\) positions. Five copies give \([640,8,320]\) and guarantee correction of up to 159 bit flips per block. These bounds apply separately to each block.</p>
-<details><summary>How this fits the general Reed–Muller definition</summary>
-<p>So far we’ve used seven switches and added individual bits. The general code lets us change the number of switches \(m\) and include products of up to \(r\) different switches. For example, \(z_1z_0\) is one only when both switches are on. HQC uses \(r=1\), so it never needs a product like that.</p>
+<details id="rm-family"><summary>What do the 1 and 7 in \(\mathrm{RM}(1,7)\) mean?</summary>
+<p>Think back to how we filled the 128 positions. We kept the same byte throughout and changed the seven switches \(z_6,\ldots,z_0\) as we moved from one position to the next. The byte told us which terms to XOR together. The switches told us what those terms were worth at each position.</p>
+<p><b>The 7 tells us how many switches we have.</b> Each can be off or on. Seven switches give \(2^7=128\) settings, so we write down 128 output bits. With \(m\) switches, we’d write down \(2^m\) bits.</p>
+<p><b>The 1 tells us how many switches can appear together in a single term.</b> We can XOR as many individual switches as we like. For instance, \(z_1+z_0\) is allowed because each term uses just one switch. The product \(z_1z_0\) uses two switches in the same term. It gives 1 only when both are on, so we’d need order 2 or higher to include it.</p>
+<p>That’s the idea behind \(\mathrm{RM}(r,m)\). We still visit every switch setting once. The order \(r\) determines which terms we can use to fill the table.</p>
 <div class="formal-definition" id="def-3-5-3">
 <h5>Definition 3.5.3 · Reed–Muller codes</h5>
-<p class="statement">For integers \(m\ge1\) and \(0\le r\le m\), the binary Reed–Muller code \(\mathrm{RM}(r,m)\) consists of the evaluation vectors \((f(z))_{z\in\mathbb F_2^m}\) of all multilinear polynomials \(f\) of degree at most \(r\). Multilinear means that each variable has exponent at most one in each monomial. Its parameters are \([n_3,k_3,d_3]_2\) as follows.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">One output bit per input gives <span class="eq">\(\mathrm{RM}(r,m):\quad n_3=2^m\)</span>. Counting monomials gives the dimension <span class="eq">\(k_3=\sum_{i=0}^r\binom mi\)</span>. The minimum distance is <span class="eq">\(d_3=2^{m-r}\)</span>.</p>
-<p class="step-note">Each input gives one place in the table. To count the terms of degree \(i\), pick \(i\) different variables to multiply. To see what a word of minimum weight looks like, try multiplying \(r\) different variables. The result is one only when all \(r\) chosen bits are one.</p>
+<p class="statement">For integers \(m\ge 1\) and \(0\le r\le m\), the binary code \(\mathrm{RM}(r,m)\) is the set of all words \((f(z))_{z\in\mathbb F_2^m}\), where \(f\) ranges over multilinear polynomials over \(\mathbb F_2\) of degree at most \(r\).</p>
+<p>Read “multilinear” as “use each switch at most once in any product.” Each such product is a <em>monomial</em>. Its degree is the number of switches in it. The constant 1 uses no switches, so it has degree zero. Each term gets one message bit as its coefficient. A 1 includes the term and a 0 leaves it out.</p>
 </div>
-<p class="takeaway">Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
-</div>
-<p>Why does counting terms give the dimension? For a set of variables \(S\), evaluate the polynomial with exactly those variables set to 1. Only products using variables entirely inside \(S\) survive. First recover the constant by setting every variable to zero. Then work through sets in increasing order of size. XOR away the coefficients already recovered for proper subsets of \(S\). What remains is the coefficient of the product indexed by \(S\). So the table determines every coefficient, and the monomial tables are independent.</p>
-<p>Because XOR of two valid tables is another valid table and the zero table belongs to the code, the minimum distance equals the smallest nonzero weight. This is why the proof below only has to count ones in a single word.</p><p> HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
-<details><summary>Why every nonzero word weighs at least \(2^{m-r}\)</summary>
-<p>What happens if we set the last input bit to zero, then to one? We get two smaller tables. That lets us prove the bound by induction on the number of variables.</p>
-<p>A nonzero constant fills the table with ones. At the other extreme, when \(r=m\), we only need one nonzero entry. For the cases in between, write \(f=g+z_{m-1}h\). With the last bit off we get \(g\), and with it on we get \(g+h\).</p>
-<p>If \(h=0\), we’ve simply copied the same nonzero table twice. By induction the weight is at least \(2\cdot2^{m-1-r}\). Otherwise, look at each place where \(h=1\). The two halves disagree there, so exactly one of them contributes a one. Since \(\deg h\le r-1\), there are at least \(2^{(m-1)-(r-1)}\) such places.</p>
-<p>Either way, we get at least \(2^{m-r}\) ones. Multiplying \(r\) distinct variables gives exactly that many because the other \(m-r\) inputs can vary freely.</p></details>
-</div>
+<h5>How many message bits fit?</h5>
+<p>Start with HQC. We get one bit for the constant and seven more for the individual switches. That’s why a single byte supplies exactly the eight coefficients we need.</p>
+<p>In general, there are \(\binom{m}{i}\) ways to choose \(i\) different switches from \(m\). The order of the factors doesn’t matter. Counting all choices from zero switches up to \(r\) gives the number of message bits, also called the dimension.</p>
+<div class="eq">\[k_3=\sum_{i=0}^{r}\binom{m}{i}.\]</div>
+<details><summary>How do we know different messages give different words?</summary>
+<p>We can recover the coefficients from a clean word. Turn every switch off and read the constant. Then turn on one switch at a time. XOR away the constant to recover the coefficient of that switch.</p>
+<p>If products of two switches are allowed, turn on just two. The only terms that can contribute are the constant, the two individual switches and their product. We already know the first three coefficients. XOR them away and the product’s coefficient is all that’s left.</p>
+<p>Keep going in order of size. When exactly the switches in a set \(S\) are on, only products formed from subsets of \(S\) contribute. We’ve already recovered every smaller subset’s coefficient. That leaves one new coefficient for \(S\). By the time we reach size \(r\), we know every message bit. This is why the monomial tables are linearly independent.</p>
+</details>
+<h5>How close can two words be?</h5>
+<p>We can use the same XOR trick as before. XOR two different words and the result is another valid word, because adding their polynomials can’t introduce a higher-degree term. Its ones mark exactly where the original words differ. And since the all-zero word is valid, any nonzero word’s weight is also its distance from zero.</p>
+<p>So we’re looking for the fewest ones a nonzero word can contain. Try a single product of \(r\) different switches. All \(r\) must be on for the product to give 1. Each of the other \(m-r\) switches can be either off or on. That gives exactly \(2^{m-r}\) ones.</p>
+<details><summary>Could XORing several terms leave even fewer ones?</summary>
+<p>Some ones can cancel. To see why we can’t get below \(2^{m-r}\) without reaching the all-zero word, split the table into two halves and apply the same reasoning to smaller tables. This is induction on \(m\).</p>
+<p>Two cases are immediate. If \(r=0\), the only nonzero rule is the constant 1, so all \(2^m\) entries are ones. If \(r=m\), the bound is just one, which every nonzero word has. These cases cover both possibilities when \(m=1\).</p>
+<p>Now suppose \(0&lt;r&lt;m\) and the bound holds for \(m-1\) switches. Separate the terms that use \(z_{m-1}\) from those that don’t. Write \(f=g+z_{m-1}h\). The terms without that switch form \(g\). Removing the switch from the remaining terms gives \(h\), whose degree is at most \(r-1\).</p>
+<p>With the switch off, the first half reads \(g\). With it on, the second half reads \(g+h\). Compare the two halves position by position.</p>
+<p><b>If \(h=0\), the halves are identical.</b> Since the full word is nonzero, \(g\) is nonzero. Each half has at least \(2^{(m-1)-r}\) ones by the smaller-table bound. Doubling that gives \(2^{m-r}\).</p>
+<p><b>If \(h\ne0\), look wherever \(h=1\).</b> At each such position the two halves disagree, so exactly one of them contributes a one. Applying the bound to \(h\) gives at least \(2^{(m-1)-(r-1)}=2^{m-r}\) such positions. Any other positions can only increase the count.</p>
+</details>
+<p>The single product reaches the lower bound, so the minimum distance is \(d_3=2^{m-r}\).</p>
+<h5>Back to HQC</h5>
+<p>Read the three numbers in \([n_3,k_3,d_3]_2\) as encoded bits, message bits and minimum distance. The subscript 2 means we use a binary alphabet. Plugging in \(r=1\) and \(m=7\) gives</p>
+<div class="eq">\[\bigl[2^7,\;1+7,\;2^{7-1}\bigr]_2=[128,8,64]_2.\]</div>
+<p>HQC-1 puts three copies of that word together. Every differing position now appears three times, while the message stays the same eight bits. That’s how we get \([384,8,192]_2\).</p>
 </details>
 <h3 id="decode-block">How Bob gets one byte back</h3>
 <p>After removing the encryption mask, Bob has a noisy version of the encoded string. He knows where each block starts because the lengths are fixed. For HQC-1 he takes 48 bytes at a time and splits them into three 16-byte copies.</p>
