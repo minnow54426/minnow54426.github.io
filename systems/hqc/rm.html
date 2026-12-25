@@ -28,7 +28,7 @@
 <a class="topic" href="#decode-block">Decoding</a>
 <a class="topic" href="#experiment">Decoder experiment</a>
 <a class="topic" href="#hadamard">Hadamard decoding</a>
-<a class="topic" href="#peak">Transform and peak</a>
+<a class="topic" href="#peak">Reading the scores</a>
 <a class="part" href="security.html">04 · Security analysis</a>
 <a class="part" href="encryption.html">05 · Encryption</a>
 <a class="part" href="kem.html">06 · KEM</a>
@@ -211,39 +211,70 @@
 <noscript>Enable JavaScript to try the decoder.</noscript>
 </figure>
 </div>
-<h3 id="hadamard">How the decoder compares all 256 bytes</h3>
 <p>The two blocks disagree in 192 places. Each chosen flip transfers one mismatch from <code>02</code> to <code>03</code>. That’s why the two distances always add up to 192.</p>
 <table><caption>Number of bits that disagree with each pattern</caption>
 <thead><tr><th>Flips</th><th>0x03</th><th>0x02</th><th>Result</th></tr></thead>
 <tbody><tr><td>95</td><td>95</td><td>97</td><td>0x03</td></tr>
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · tie</td></tr>
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
-<h4>First, line up the copies</h4>
-<p>Call the noisy block \(R\). At a given position \(z\), read the bit in that same position from each copy. Call these bits \(r_1(z),\ldots,r_\mu(z)\). The decoder’s <code>ExpandAndSum</code> step counts how many are 1. It keeps one count per position, so a block of \(L_{\rm RM}=128\mu\) bits becomes 128 integers.</p>
+<h3 id="hadamard">How Hadamard decoding finds the closest byte</h3>
+<p>The slider shows two candidates. Bob has to consider all 256. His question is simple. <b>Which byte would have produced the fewest mismatches with the block he received?</b></p>
+<p>He could encode each byte and compare all 384 bits every time. Instead, he counts the ones in each position once. The Hadamard transform then reuses those counts to compare all the candidates. Here’s how.</p>
+<h4>1. Line up the copies and count the ones</h4>
+<p>Think of the HQC-1 block as three rows of 128 bits. Each row is a noisy copy of the same pattern. Read down one column at a time. The decoder calls this step <code>ExpandAndSum</code>.</p>
+<p>Call the column number \(z\), from 0 to 127. Let \(U(z)\) be the number of ones in that column. If Bob sees two ones and one zero, a candidate that predicts 0 gets two mismatches. A candidate that predicts 1 gets just one.</p>
+<table><caption>What each prediction costs in one column</caption>
+<thead><tr><th>Predicted bit</th><th>Which bits disagree?</th><th>Mismatches</th></tr></thead>
+<tbody><tr><td>0</td><td>The ones</td><td>\(U(z)\)</td></tr>
+<tr><td>1</td><td>The zeros</td><td>\(\mu-U(z)\)</td></tr></tbody></table>
+<p>Here \(\mu\) is the number of copies, three for HQC-1 and five for HQC-3 and HQC-5. Since every copy predicts the same bit, these 128 counts tell us everything we need to measure distances. A majority vote alone would lose how close each vote was.</p>
+<details><summary>How to read a column from the packed bytes</summary>
+<p>Let \(R\) be the received block and \(r_j(z)\) the bit at position \(z\) in copy \(j\), counting copies from 1. The block contains \(L_{\rm RM}=128\mu\) bits. Add the bits as ordinary integers, so two ones count as two.</p>
 <div class="eq">\[U(z)=\sum_{j=1}^{\mu}r_j(z).\]</div>
 <p>To find the bits in memory, split \(z=8q+k\), where \(q=\lfloor z/8\rfloor\) is the byte number and \(k=z\bmod 8\) is the position from the left. In copy \(j\), take byte \(R[16(j-1)+q]\), shift it right by \(7-k\) and keep its lowest bit. This exactly reverses the packing order.</p>
-<p>Why can we forget which copy had each error? A candidate predicts the same bit in all copies. If it predicts 0, it disagrees with the \(U(z)\) ones. If it predicts 1, it disagrees with the \(\mu-U(z)\) zeros. The count alone tells us the exact cost of either choice.</p>
-<h4>How one calculation covers two bytes</h4>
-<p>Fix the low seven bits \(a\), sometimes called the slope. The only choice left is the starting bit \(b\). Setting it to 1 flips every prediction made with \(b=0\). So a match for one candidate is a mismatch for the other. With 128 choices for \(a\), we can compare all 256 bytes in pairs.</p>
-<p>Give each match one point and subtract one for each mismatch. At position \(z\), predicting zero earns the number of zeros minus the number of ones. Call that total \(F(z)\). Predicting one reverses its sign. For \(b=0\), the prediction is \(a\cdot z\), so the multiplier \((-1)^{a\cdot z}\) gives precisely the sign we need. Summing over the positions has a name.</p>
+</details>
+<h4>2. Compare two bytes at a time</h4>
+<p>Remember the encoding rule \(f(z)=b+a\cdot z\). The seven low bits \(a\) choose the pattern. The high bit \(b\) either leaves it alone or flips every bit.</p>
+<p>Keep \(a\) fixed. Wherever the byte with \(b=0\) matches a received bit, the byte with \(b=1\) misses it, and vice versa. Their distances add up to the full block length. So if the first byte has 95 mismatches in a 384-bit block, the other has \(384-95=289\).</p>
+<p>That leaves just <b>128 distances to calculate</b>, one for each choice of \(a\) with \(b=0\). We’ll call that distance \(d(0,a)\).</p>
+<h4>3. Turn the mismatch count into a sum</h4>
+<p>Look again at the two rows of the table. When the pattern predicts 0, add \(U(z)\). When it predicts 1, add \(\mu-U(z)\). In the second case we can add \(\mu\) first and then <em>subtract</em> the count.</p>
+<p>For any nonzero \(a\), the pattern predicts 1 in exactly 64 columns, as the <a href="#rm-pairs">pairing argument</a> showed. Those 64 copies of \(\mu\) contribute \(64\mu\), half the block length. That’s 192 in HQC-1. What’s left is a sum of the same 128 counts with different signs.</p>
+<p>Call this signed sum \(\widehat U(a)\). Keep the count when \(a\cdot z=0\) and subtract it when \(a\cdot z=1\). The factor \((-1)^{a\cdot z}\) is a short way to write that choice.</p>
+<div class="eq">\[\widehat U(a)=\sum_{z=0}^{127}U(z)(-1)^{a\cdot z}.\]</div>
+<p>Compute the dot product using the seven binary digits of \(a\) and \(z\), with XOR for addition. Then add and subtract the counts as ordinary integers. The list of all 128 signed sums is the <b>Walsh–Hadamard transform</b> of \(U\).</p>
 <div class="formal-definition" id="walsh">
 <h5>Definition · Walsh–Hadamard transform</h5>
-<p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by the following sum.</p>
-<div class="step">
-<p class="lead">The transform compares \(F\) with each linear sign pattern. <span class="eq">\(\widehat F(a):=\sum_{z\in\mathbb F_2^m}F(z)(-1)^{a\cdot z}\)</span></p>
-<p class="step-note">Two kinds of arithmetic meet here. Work out the dot product in bits to decide whether the sign is plus or minus. Then add the signed values as ordinary real numbers. In HQC, \(m=7\).</p>
+<p class="statement">For \(m\ge1\) and a function \(F:\mathbb F_2^m\to\mathbb R\), its unnormalized transform gives one signed sum for each \(a\in\mathbb F_2^m\).</p>
+<div class="eq">\[\widehat F(a)=\sum_{z\in\mathbb F_2^m} F(z)(-1)^{a\cdot z}.\]</div>
+<p>Here we use \(m=7\) and \(F=U\). “Unnormalized” means we keep the sum as it is, without dividing by the number of entries.</p>
 </div>
-</div>
-<h4>Keep the strength of each vote</h4>
-<p>A majority vote tells us which bit wins. We also want to know by how much. Count each zero as \(+1\) and each one as \(-1\). The sign tells us which bit has more support, and the magnitude tells us how many mismatches we save by choosing it.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Sum the signed votes at each position, <span class="eq">\(F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\)</span>. Comparing these totals with each slope gives <span class="eq">\(\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\)</span>.</p>
-<p class="step-note">At each position, count a zero as a vote for \(+1\) and a one as a vote for \(-1\). Add the votes across copies. When a candidate slope predicts a one, reverse the sign of that total. Otherwise keep it. The sum tells you how well the slope fits.</p>
-</div>
-
-</div>
-<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers.</p>
+<h4 id="rounds">4. Reuse the work in seven rounds</h4>
+<p>How can Bob get all 128 sums without starting over each time? Look at two neighboring counts, \(p=U(0)\) and \(q=U(1)\). Position 0 always gets a plus sign. Position 1 gets a plus or minus depending on the last bit of \(a\). So every sum starts with either \(p+q\) or \(p-q\).</p>
+<p>The same shortcut works for every pair \(2j,2j+1\). Their binary positions differ only in the last bit. If \(a_0=0\), their signs agree, so keep the sum. If \(a_0=1\), their signs differ, so keep the difference. The other bits of \(a\) decide the overall sign in later rounds.</p>
+<p>Bob keeps <em>both</em> results because he’s testing every possible \(a\). Each round doubles the number of original counts in a result. After seven rounds, each result covers all \(2^7=128\) columns.</p>
+<details><summary>Where the sums and differences go in each round</summary>
+<p>Here is the exact order used by <code>Hadamard</code>. Begin with \(T=U\) and a separate array \(S\) of 128 entries. In each round, for \(0\le j&lt;64\), read \(p=T[2j]\) and \(q=T[2j+1]\). Put the sums in the first half and the differences in the second.</p>
+<div class="eq">\[S[j]=p+q,\qquad S[j+64]=p-q.\]</div>
+<p>Finish all 64 pairs before using \(S\) as the input for the next round. This keeps unread entries intact. After one round each result covers two positions. The next round combines pairs of those results, covering four. The remaining rounds cover 8, 16, 32, 64 and finally 128 positions. After seven rounds the output at index \(a\) is \(\widehat U(a)\).</p>
+<p>The first round removes the lowest position bit \(z_0\). Choosing the sum or difference puts \(a_0\) at the front of the new index. The remaining position bits stay in order, so the next pair differs in \(z_1\).</p>
+<p>After two rounds the index reads \((a_1,a_0,z_6,\ldots,z_2)\). After seven it reads \((a_6,\ldots,a_0)\). Each original count has acquired one factor \((-1)^{a_i z_i}\) per round. Multiplying those seven signs gives \((-1)^{a\cdot z}\), exactly the sign in the transform definition. No extra reordering or division by 128 is needed.</p>
+<p>There are \(7\times64=448\) pairs in total. Each takes one addition and one subtraction. Two 128-entry arrays suffice because the old input can be reused after a round finishes.</p>
+</details>
+<h3 id="peak">5. Read the distances from the scores</h3>
+<p>For \(a\ne0\), we found \(d(0,a)=64\mu+\widehat U(a)\). There’s one exception. When \(a=0\) and \(b=0\), the pattern is all zeros. Its distance is simply the total number of received ones, \(\widehat U(0)\). There were no predicted ones to contribute the extra \(64\mu\).</p>
+<p>To use the same distance formula everywhere, subtract \(64\mu\) from entry zero and leave the other entries alone. Call the adjusted scores \(A(a)\). In HQC-1 that means subtracting 192 from the first entry only.</p>
+<div class="eq">\[A(a)=\begin{cases}\widehat U(0)-64\mu & a=0,\\\widehat U(a)&a\ne0.\end{cases}\]</div>
+<p>Now each score tells us how far the first candidate’s distance is above or below half the block length. Its partner is just as far away on the other side.</p>
+<table><caption>Two distances from one adjusted score</caption>
+<thead><tr><th>High bit</th><th>Distance</th><th>Closer when</th></tr></thead>
+<tbody><tr><td>0</td><td>\(d(0,a)=64\mu+A(a)\)</td><td>\(A(a)&lt;0\)</td></tr>
+<tr><td>1</td><td>\(d(1,a)=64\mu-A(a)\)</td><td>\(A(a)&gt;0\)</td></tr></tbody></table>
+<p>Take the 95-flip setting above. The score for \(a=3\) is \(-97\). The two distances are \(192-97=95\) and \(192+97=289\). The negative sign favors high bit 0, so the closer byte in this pair is <code>0x03</code>.</p>
+<details><summary>Why the same calculation works with signed votes</summary>
+<p>We can also score a prediction by giving it one point for every match and subtracting one for every mismatch. Predicting 0 earns the number of zeros minus the number of ones. Call this vote \(F(z)\) for the rest of this derivation. Predicting 1 reverses its sign.</p>
+<div class="eq">\[F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}=\mu-2U(z).\]</div>
+<p>Here \(r_j(z)\) is the received bit in copy \(j\) at position \(z\). A positive vote favors 0. A negative vote favors 1. The magnitude tells us how many mismatches we save by following that vote.</p>
 <details id="toy-votes">
 <summary>Toy example · Three bits at one position (click to expand)</summary>
 <p>For this toy example, we’ll look at just one position \(z\). Take one bit from that position in each of the three copies. The three bits below form a single vote. A full HQC-1 block has 128 such votes, or \(3\times128=384\) bits.</p>
@@ -257,63 +288,25 @@
 <tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
 <p>Only the count matters. The bits <code>001</code>, <code>010</code> and <code>100</code> all give the same score. Bob repeats this calculation at every position before comparing whole patterns.</p>
 </details>
-<h4>Why correlation gives distance</h4>
-<p>We have grouped the votes by position. To see why this preserves the nearest byte, follow one received bit through the calculation.</p>
-<p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Comparing every received bit with the candidate gives <span class="eq">\(Q(b,a)=\sum_z\sum_{j=1}^{\mu}(-1)^{r_j(z)}(-1)^{b+a\cdot z}\)</span>. Factoring out the constant sign yields <span class="eq">\(Q(b,a)=(-1)^b\sum_z F(z)(-1)^{a\cdot z}\)</span>. The remaining sum is the transform, so <span class="eq">\(Q(b,a)=(-1)^b\widehat F(a)\)</span>.</p>
-<p class="step-note">Each agreement contributes one and each mismatch subtracts one. Pull the constant sign outside the sum and combine the copies into their vote totals. The remaining sum is exactly the transform coefficient for the candidate slope.</p>
-</div>
-
-</div>
-<p>Now count the contributions to \(Q(b,a)\). If \(d=d(b,a)\) positions disagree, the other \(L_{\rm RM}-d\) agree.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Subtracting mismatches from matches gives <span class="eq">\(Q(b,a)=(L_{\rm RM}-d)-d=L_{\rm RM}-2d\)</span>. Solving for the distance yields <span class="eq">\(d(b,a)=\frac{L_{\rm RM}-(-1)^b\widehat F(a)}{2}\)</span>.</p>
-<p class="step-note">A perfect match scores \(L_{\rm RM}\). Changing a match into a mismatch replaces \(+1\) with \(-1\), so every two points below that maximum account for one mismatch.</p>
-</div>
-<div class="step">
-<p class="lead">For the two possible constant bits, <span class="eq">\(d(0,a)=\frac{L_{\rm RM}-\widehat F(a)}{2}\)</span> and <span class="eq">\(d(1,a)=\frac{L_{\rm RM}+\widehat F(a)}{2}\)</span>. The candidate words are complements, so <span class="eq">\(d(0,a)+d(1,a)=L_{\rm RM}\)</span>.</p>
-<p class="step-note">A zero constant preserves the transform sign. A one constant complements the candidate and reverses that sign. Complementary candidates disagree at every position, so their distances sum to the block length.</p>
-</div>
-<p class="takeaway">Changing the constant bit complements the candidate. Every match becomes a mismatch, so the two distances add up to the block length.</p>
-</div>
-<h3 id="peak">From counts to a decoded byte</h3>
-<p>We now know what the score means. To compute it, the decoder transforms the 128 counts, adjusts the first result and looks for the largest magnitude. Let’s follow those steps in order.</p>
-<h4 id="rounds">How seven rounds compute the transform</h4>
-<p>Start with the 128 counts \(U(0),\ldots,U(127)\). We want the signed sum \(\widehat U(a)\) for every \(a\). The key is to handle one binary digit at a time. Positions \(2j\) and \(2j+1\) differ only in their last digit. If \(a_0=0\), they have the same sign. If \(a_0=1\), they have opposite signs.</p>
-<p>So for each adjacent pair \(p,q\), keep both \(p+q\) and \(p-q\). The first serves every index with \(a_0=0\), and the second serves every index with \(a_0=1\). Both are ordinary integer calculations, and a difference can be negative.</p>
-<p>Here is the exact order used by <code>Hadamard</code>. Begin with \(T=U\) and a separate array \(S\) of 128 entries. In each round, for \(0\le j&lt;64\), read \(p=T[2j]\) and \(q=T[2j+1]\). Put the sums in the first half and the differences in the second.</p>
-<div class="eq">\[S[j]=p+q,\qquad S[j+64]=p-q.\]</div>
-<p>Finish all 64 pairs before using \(S\) as the input for the next round. This keeps unread entries intact. After one round each result covers two positions. The next round combines pairs of those results, covering four. The remaining rounds cover 8, 16, 32, 64 and finally 128 positions. After seven rounds the output at index \(a\) is \(\widehat U(a)\).</p>
-<details><summary>Why the output indices come out in the right order</summary>
-<p>The first round removes the lowest position bit \(z_0\). Choosing the sum or difference puts \(a_0\) at the front of the new index. The remaining position bits stay in order, so the next pair differs in \(z_1\).</p>
-<p>After two rounds the index reads \((a_1,a_0,z_6,\ldots,z_2)\). After seven it reads \((a_6,\ldots,a_0)\). Each original count has acquired one factor \((-1)^{a_i z_i}\) per round. Multiplying those seven signs gives \((-1)^{a\cdot z}\), exactly the sign in the transform definition. No extra reordering or division by 128 is needed.</p>
-<p>There are \(7\times64=448\) pairs in total. Each takes one addition and one subtraction. Two 128-entry arrays suffice because the old input can be reused after a round finishes.</p>
-</details>
-<h4>Why only the first score needs a correction</h4>
-<p>Recall that \(U(z)\) counts ones across the copies. If all copies were zero, the vote would be \(\mu\). Each one costs two votes, so \(F(z)=\mu-2U(z)\).</p>
-<p>The explanation above uses signed votes to make the distance easy to see. The actual decoder transforms the counts \(U\) directly. To connect the two, substitute \(F(z)=\mu-2U(z)\) into the transform and split the sum.</p>
+<p>To score the whole byte, reverse the vote wherever the candidate predicts 1. The high bit \(b\) acts on every column, so its sign can move outside the sum. This total is called the correlation \(Q\).</p>
+<div class="eq">\[Q(b,a)=\sum_z F(z)(-1)^{b+a\cdot z}=(-1)^b\widehat F(a).\]</div>
+<p>With \(d\) mismatches in \(L_{\rm RM}=128\mu\) bits, there are \(L_{\rm RM}-d\) matches. Subtract the misses to get \(Q=L_{\rm RM}-2d\). Solving for the distance gives</p>
+<div class="eq">\[d(b,a)=\frac{L_{\rm RM}-(-1)^b\widehat F(a)}{2}.\]</div>
+<p>To connect this to the decoder, substitute \(F(z)=\mu-2U(z)\) into the transform.</p>
 <div class="eq">\[\widehat F(a)=\mu\sum_z(-1)^{a\cdot z}-2\widehat U(a).\]</div>
 <p>At \(a=0\) all 128 signs are positive. For any other \(a\), choose a bit where \(a\) is 1. Pair each position with the one obtained by toggling that bit. Their signs are opposite, so the first sum vanishes. The only constant contribution is \(128\mu\) at index zero.</p>
 <p>Divide by \(-2\) to express the score in units of one mismatch. This explains the correction in the decoder. Subtract \(64\mu\) from the first transform entry and leave all others alone. The indicator below is 1 only at index zero.</p>
 <div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2.\]</div>
-<p>The experiment displays these adjusted coefficients \(A(a)\). The two distances are \(d(0,a)=64\mu+A(a)\) and \(d(1,a)=64\mu-A(a)\).</p>
-<h4>The sign gives \(b\). Which \(a\) wins?</h4>
+<p>So a positive correlation for the high-bit-zero candidate corresponds to a negative adjusted score. Both calculations choose the same byte.</p>
+</details>
+<h4>6. Pick the closest byte</h4>
+<p>For each pair, the smaller distance is \(64\mu-|A(a)|\). The larger the magnitude, the fewer the mismatches. This is why <code>FindPeaks</code> looks for the score farthest from zero, including negative scores.</p>
 <ol>
-<li><b>Fix a slope.</b> A positive \(A(a)\) favors \(b=1\), a negative one favors \(b=0\), and zero ties both constants.</li>
-<li><b>Compare the best distances.</b> Pick the largest absolute score. If several peaks tie, choose the smallest index.</li>
-<li><b>Pack the answer.</b> Use the seven-bit index as the low bits. Set the high bit if the adjusted coefficient is positive.</li>
+<li><b>Find the low seven bits.</b> Scan indices 0 through 127. Keep the index \(a_*\) with the largest absolute score. Replace it only for a strictly larger magnitude, so the smallest index wins a tie.</li>
+<li><b>Choose the high bit.</b> Set \(b_*=1\) if the winning score is positive. Otherwise set \(b_*=0\). A zero score gives equal distances. If every score is zero, the decoder returns byte zero.</li>
+<li><b>Put the bits together.</b> The seven-bit index is already the low part of the answer. Add 128 if the high bit is set. The decoded byte is \(128b_*+a_*\).</li>
 </ol>
-<div class="derivation">
-<div class="step">
-<p class="lead">The better of the two distances is <span class="eq">\(\min_b d(b,a)=64\mu-|A(a)|\)</span>. Select the largest absolute score, breaking ties by the smallest index, <span class="eq">\(a_*=\min\operatorname*{arg\,max}_{a}|A(a)|\)</span>. The sign gives <span class="eq">\(b_*=\mathbf 1\{A(a_*)>0\}\)</span>. Combine the high bit and the index to obtain <span class="eq">\(\text{byte}=128b_*+a_*\)</span>.</p>
-<p class="step-note">Look for the score furthest from zero. Its magnitude tells you how many mismatches you save compared with half the block length. If two scores tie in magnitude, take the smaller index. That index fills the low seven bits. Set the high bit only if the winning score is positive.</p>
-</div>
-
-</div>
-<p>Read \(a_*\) as an integer from 0 through 127. In <code>FindPeaks</code>, scan the indices in increasing order and replace the winner only when the new magnitude is strictly larger. Equal magnitudes leave the earlier index in place. If all adjusted scores are zero (possible with an even number of copies), the rule returns byte zero.</p>
+<p class="step-note">In symbols, \(a_*=\min\operatorname*{arg\,max}_a|A(a)|\) and \(b_*=\mathbf 1\{A(a_*)>0\}\). The indicator is 1 when its condition holds and 0 otherwise.</p>
 <h4>Read the scores in the experiment</h4>
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. Let \(k\) count the flips.</p>
 <div class="derivation">
