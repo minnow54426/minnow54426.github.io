@@ -22,7 +22,7 @@
 <small>Post-quantum cryptography · Study notes</small>
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
-<p>Alice and Bob want to agree on a secret key over a public channel. In HQC, Alice encrypts a random message and deliberately adds noise. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce Alice’s ciphertext before accepting the shared key.</p>
+<p>Alice and Bob want to agree on a secret key. Anyone can see what Alice sends, so she encrypts a random message. Here’s the surprising part of HQC. Alice deliberately adds noise, even on a perfect connection. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce what Alice sent.</p>
 <p><b>Try decoding one byte.</b> The byte <code>03</code> is encoded as three copies of a 128-bit pattern. Move the slider to flip bits where the patterns for <code>03</code> and <code>02</code> differ. How many flips does it take before the decoder chooses <code>02</code>?</p>
 <a class="start" href="#sheets">Explore all six pages ↓</a> <a class="jump" href="encryption.html#scheme">Jump to encryption ↓</a>
 </div>
@@ -62,7 +62,7 @@
 </nav>
 <article>
 <small>How HQC works</small>
-<p>That experiment shows one small part of Bob’s job. To see where the noisy bits come from, follow one exchange. Bob keeps two binary vectors \(x,y\) secret. Both are sparse, meaning that few of their bits are ones. A public seed generates the multiplier \(h\).</p>
+<p>The slider shows what Bob does with one noisy block. Where did the noise come from? Let’s follow the message from the beginning. Bob starts with two secret strings of bits, \(x\) and \(y\). Both are sparse, which means very few bits are ones. A public seed gives everyone the same multiplier \(h\).</p>
 <p>Alice chooses a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She sends \(u,v\) and the salt. In the equations below, addition means XOR, products are cyclic and \(T\) keeps a prefix the length of the encoded message.</p>
 <div class="trace" aria-label="Follow the HQC computation">
 <a href="encryption.html#pke"><b>01</b><span>Bob publishes the public seed and syndrome</span><em>\(s=x+hy\)</em></a>
@@ -85,8 +85,8 @@
 <p>Why can Bob recover the message if anyone can run the decoder? His private key lets him cancel a term in the mask. Only then does the decoder see a word close enough to the original for error correction to work reliably.</p>
 <p>We’ll start with the smallest example of error correction, then build the cyclic arithmetic behind that cancellation. The <a href="rs.html#rs">next two chapters</a> show how HQC protects an entire message. The <a href="security.html#search">security chapter</a> asks what an observer can learn from the public information.</p>
 <h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3>
-<p>Imagine sending a single bit. If you send it once and it changes on the way, the receiver has no way to tell. Send it three times and the receiver can take a vote. That extra information is what makes error correction possible.</p>
-<p>Agree that zero becomes \(\mathtt{000}\) and one becomes \(\mathtt{111}\). These two valid patterns are called <b>codewords</b>. Now suppose you receive \(\mathtt{101}\).</p>
+<p>Suppose you send a single bit and I receive a one. Did you send a one, or did a zero flip on the way? From that one bit alone, I can’t tell. If you send the bit three times, I can take a vote.</p>
+<p>Let’s agree that zero travels as \(\mathtt{000}\) and one as \(\mathtt{111}\). We call those two patterns <b>codewords</b>. Now imagine opening the message and seeing \(\mathtt{101}\). Which one would you pick?</p>
 <p id="spec-notation">Let \(N\ge 1\) be an integer and \(q\) a prime power. A word of length \(N\) over the finite field \(\mathbb F_q\) is a tuple \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\). Write \(I_N=\{0,\ldots,N-1\}\) for its coordinate indices and \(|S|\) for the number of elements of a finite set \(S\). We use \(q=2\) for bits and \(q=256\) for Reed–Solomon symbols.</p>
 <div class="formal-definition" id="hamming-weight">
 <h5>Definition · Hamming weight</h5>
@@ -112,7 +112,7 @@
 <thead><tr><th>Codeword</th><th>Where it differs</th><th>Distance</th></tr></thead>
 <tbody><tr><td>\(\mathtt{111}\)</td><td>Middle bit</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>First and last bits</td><td>2</td></tr></tbody></table>
-<p>The nearest codeword is \(\mathtt{111}\), so you decode the message as one.</p>
+<p>Only the middle bit needs to change to get back to \(\mathtt{111}\). That makes it the nearest codeword, so we decode the message as one.</p>
 <aside><b>Notation.</b> A linear code \(\mathcal C\) has length \(N\), dimension \(K\), minimum distance \(d\) and correction radius \(t\). Vectors are rows. The syndrome is \(s\), so the check equation is \(s^\top=Hr^\top\). Write \(\operatorname{wt}\) for Hamming weight and \(\omega\) for a prescribed weight. A quasi-cyclic word has \(B\) blocks of \(n\) bits. A prefix keeps \(L\) bits and drops \(\ell=n-L\).</aside>
 <h4>Add with XOR</h4>
 <p>How can we record the change from \(\mathtt{111}\) to \(\mathtt{101}\) without carrying both words around? Write a one where they differ and a zero where they agree. This gives \(\mathtt{010}\). Applying the same change twice restores the original, so the same operation can describe the error and undo it.</p>
@@ -132,7 +132,7 @@
 </div>
 <p>Adding the same mask twice removes it. In particular, \(1+1=0\), so addition and subtraction are identical.</p>
 <h4>Encode a message, then check a word</h4>
-<p>Listing the two valid words works for one bit. A 128-bit message would require a list of \(2^{128}\) words. Instead we want two short rules. The sender needs a recipe for building a word from a message. The receiver needs a test that every valid word passes without knowing the message. These become the generator and parity-check matrices.</p>
+<p>We could write both valid words on a scrap of paper. Try that with a 128-bit message and we’d need \(2^{128}\) entries. We need a shorter way to describe the same information. How does the sender build a codeword? How can the receiver check it without knowing the original message? We’ll give each job its own matrix.</p>
 <div class="formal-definition" id="code">
 <h5>Definition · Code and codeword</h5>
 <p class="statement">A code of length \(N\) over \(\mathbb F_q\) is a nonempty subset \(\mathcal C\subseteq\mathbb F_q^N\). A word \(c\) is a codeword of \(\mathcal C\) if and only if \(c\in\mathcal C\). The code is linear if it is a vector subspace over \(\mathbb F_q\).</p>
@@ -146,7 +146,7 @@
 <p class="statement">Let \(K\) be an integer with \(0\le K\le N\). An \([N,K]\) binary linear code is a subspace \(\mathcal C\) of \(\mathbb F_2^N\) of dimension \(K\). Its elements are called <em>codewords</em>.</p>
 <div class="step">
 <p class="lead">A binary linear code is a \(K\)-dimensional subspace of the space of \(N\)-bit words, <span class="eq">\(\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\)</span>. Membership determines whether a word is a codeword, <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>.</p>
-<p class="step-note">The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words. Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>
+<p class="step-note">Start with all binary words of length \(N\). A linear code picks out a collection that includes zero and stays closed under XOR. A basis gives us \(K\) building blocks. For each one, we decide whether to include it in the XOR. Every choice gives a different codeword, and every codeword appears exactly once. That’s where \(2^K\) comes from.</p>
 </div>
 <p class="takeaway">The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words. Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>
 </div>
@@ -156,7 +156,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">A generator matrix has one row per message bit, <span class="eq">\(G\in\mathbb F_2^{K\times N}\)</span>. These rows must be independent, so <span class="eq">\(\operatorname{rank}(G)=K\)</span>. Varying the message generates the full code, <span class="eq">\(\mathcal C=\{mG:m\in\mathbb F_2^K\}\)</span>.</p>
-<p class="step-note">Each of the \(K\) message bits selects a row of length \(N\). Full row rank means no row is an XOR of the others. This prevents distinct messages from colliding. Let the message range over every binary row of length \(K\). Its products with \(G\) are exactly the codewords.</p>
+<p class="step-note">Read the message one bit at a time. A one tells you to include that row of \(G\) in the XOR. A zero tells you to skip it. If one row were the XOR of some others, two different choices could give the same word. Full row rank rules that out. Going through all \(K\)-bit messages gives every codeword of length \(N\) exactly once.</p>
 </div>
 
 </div>
@@ -191,7 +191,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">For threefold repetition, use <span class="eq">\(G=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix}\)</span>. The two possible inputs give <span class="eq">\(0G=\mathtt{000}\)</span> and <span class="eq">\(1G=\mathtt{111}\)</span>.</p>
-<p class="step-note">The only nonzero basis word supplies the single generator row. A zero message selects no row, so every output bit is zero. A one message selects the entire basis word.</p>
+<p class="step-note">There’s only one row to choose from. A zero skips it and leaves \(\mathtt{000}\). A one takes the whole row, giving \(\mathtt{111}\).</p>
 </div>
 </div>
 <p>Construct \(H\) by asking which words should pass the checks. Requiring the first and second bits to match gives \(c_0+c_1=0\); requiring the second and third to match gives \(c_1+c_2=0\). Put the coefficients of these equations into rows:</p>
@@ -220,7 +220,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Substituting the received word gives <span class="eq">\(s^\top=H(c+e)^\top\)</span>. The codeword contributes zero, leaving <span class="eq">\(s^\top=Hc^\top+He^\top=He^\top\)</span>.</p>
-<p class="step-note">Replace the received word by the transmitted codeword plus the error. Linearity separates the two terms. The codeword contributes zero, leaving only the error syndrome.</p>
+<p class="step-note">Imagine running the checks twice, once on what we sent and once on what flipped. We can XOR the two results because the checks are linear. The sent word passes every check, so all we’re left with is the result for the flips.</p>
 </div>
 
 </div>
@@ -240,7 +240,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">The minimum distance is the smallest distance between distinct codewords, <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>. For a linear code this is the smallest nonzero codeword weight, <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>. The guaranteed correction radius is <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>.</p>
-<p class="step-note">Minimize the number of differing bits over distinct codewords. For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\). The largest integer radius strictly below half the distance guarantees a unique answer.</p>
+<p class="step-note">Which two words are we comparing? The received word is one flip from \(\mathtt{111}\), but the two valid words are three flips apart. That second distance gives \(d=3\). In a linear code, the difference of two distinct codewords is itself a nonzero codeword. Every nonzero codeword also occurs as its difference from zero. So looking for the closest pair is the same as looking for the lightest nonzero codeword.</p>
 </div>
 <p>A change in fewer than \(d\) positions cannot turn a codeword into another codeword, so up to \(d-1\) changes are detectable. Correction requires identifying the original word, which explains the smaller radius \(t\).</p>
 <p class="takeaway">For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\).</p>
@@ -262,7 +262,7 @@
 <p class="step-note">To see why the bound is tight, take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
 <aside>For the repetition code, the radius is one. Receiving \(\mathtt{101}\) therefore tells us the sender chose \(\mathtt{111}\) only if we can rule out two or more flips. Even a word that passes every check could have changed from one valid word to another.</aside>
 <h3 id="ring">Cyclic multiplication</h3>
-<p>We now know what a decoder needs from Bob. He must bring the received word close to the encoded message. The mask he removes is built from cyclic products, which we can understand one rotation at a time.</p>
+<p>The little repetition code worked because Bob only had one wrong bit to fix. In HQC, he first has to remove most of Alice’s mask. Let’s see how he does the multiplication that makes this possible, starting with a single rotation.</p>
 <h4>Multiply with rotations and XOR</h4>
 <p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
 <p>HQC works with long binary vectors. To multiply them, read the entries as polynomial coefficients starting at degree zero. The polynomial variable \(X\) records the position of a bit.</p>
@@ -272,7 +272,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">To make shifts wrap around, use the ring <span class="eq">\(R=\mathbb F_2[X]/(X^n-1)\)</span>. The coefficients are the bits of the word, <span class="eq">\(u(X)=\sum_{i=0}^{n-1}u_i X^i\)</span>. After \(n\) shifts the original word returns because <span class="eq">\(X^n=1\)</span>.</p>
-<p class="step-note">In this quotient ring two polynomials are equal when their difference is divisible by \(X^n-1\). Read bit \(i\) as the coefficient of \(X^i\). This relation wraps every exponent back into the range from zero to n minus one.</p>
+<p class="step-note">Think of bit \(i\) as the coefficient of \(X^i\). When a bit moves past \(X^{n-1}\), it lands at \(X^n\), which counts as one here. That’s why it comes back at position zero. More generally, two polynomials represent the same word whenever their difference is divisible by \(X^n-1\).</p>
 </div>
 <p class="takeaway">In this quotient ring two polynomials are equal when their difference is divisible by \(X^n-1\).</p>
 </div>
@@ -282,7 +282,7 @@
 <p class="statement">The one-step right shift \(\rho:\mathbb F_2^n\to\mathbb F_2^n\) is the permutation specified for every \(u\in\mathbb F_2^n\) and \(i\in I_n\) by the following coordinate rule.</p>
 <div class="step">
 <p class="lead">Each coordinate receives the previous bit, wrapping at index zero. <span class="eq">\(\rho(u)_i:=u_{(i-1)\bmod n}\)</span></p>
-<p class="step-note">In the coefficient representation, \(\rho(u)\) corresponds to \(Xu(X)\) in \(R\).</p>
+<p class="step-note">Look at the last bit. Multiplying by \(X\) moves it back to the front. The other bits all move one place to the right. That’s the same rotation we wrote as \(\rho(u)\), now written as \(Xu(X)\) in \(R\).</p>
 </div>
 </div>
 <p>For instance, \(\mathtt{101}\) represents \(1+X^2\). Multiplication by \(X\) shifts every coefficient one place to the right and wraps the last one to the front. For \(n=3\), call this rotation \(\rho\).</p>
@@ -324,7 +324,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="derivation">
 <div class="step">
 <p class="lead">Rotating each column gives <span class="eq">\(\operatorname{rot}(v)=\begin{bmatrix}v_0&amp;v_2&amp;v_1\\v_1&amp;v_0&amp;v_2\\v_2&amp;v_1&amp;v_0\end{bmatrix}\)</span>. Applying the matrix yields <span class="eq">\((uv)^\top=\operatorname{rot}(v)u^\top\)</span>. The two factors are interchangeable, so <span class="eq">\(w=u\operatorname{rot}(v)^\top=v\operatorname{rot}(u)^\top\)</span>. Transposing the column result gives the same row, <span class="eq">\(w=\big[\operatorname{rot}(u)v^\top\big]^\top\)</span>.</p>
-<p class="step-note">Define the circulant by putting the coefficient vector in column zero and rotating it down one position per column. The entries of \(u\) select columns to XOR, giving the product as a column. Transpose the product for row vectors. Commutativity allows either factor to supply the matrix. Starting with the other circulant and transposing its output gives the same row.</p>
+<p class="step-note">Put \(v\) in the first column and rotate it down one place for each new column. Now read \(u\) as instructions for which columns to XOR. You’ll get a column, so transpose it if you want a row. You can swap the roles of \(u\) and \(v\) and get exactly the same product.</p>
 </div>
 
 </div>
@@ -371,7 +371,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 </div>
 </div>
 <p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
-<p class="step-note">Here \(n=5,L=3,\ell=2\): discard the last two coordinates. Since selection is coordinatewise, \(T_L(a+b)=T_L(a)+T_L(b)\). Do the full cyclic product before applying \(T_L\), because high-degree terms can wrap into low-degree positions. In HQC-1, \(n=17669,L=17664,\ell=5\); the shorter part fits the concatenated code exactly.</p>
+<p class="step-note">In our five-bit example, \(n=5,L=3,\ell=2\), so we drop the last two bits. Keeping a prefix commutes with XOR, which gives \(T_L(a+b)=T_L(a)+T_L(b)\). Multiplication is different. A high term can wrap into a position we keep, so multiply first. HQC-1 drops five bits from \(17\,669\), leaving exactly \(17\,664\) for the concatenated code.</p>
 <h3 id="qc">Quasi-cyclic matrices</h3>
 <p>A single row determines a circulant matrix because every other row is a rotation of it. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
 <div class="formal-definition" id="def-2-2-6">
@@ -408,7 +408,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <div class="derivation">
 <div class="step">
 <p class="lead">For \(G=[I_3\mid P]\), multiplying the two blocks gives <span class="eq">\(GG^\top=[I_3\mid P]\begin{bmatrix}I_3\\P^\top\end{bmatrix}=I_3+PP^\top\)</span>. Over \(\mathbb F_2\), the two identity matrices cancel, so <span class="eq">\(GG^\top=I_3+I_3=0_{3\times3}\)</span>.</p>
-<p class="step-note">Each row of \(G\) has two set bits, one in each block. Its dot product with itself is \(1+1=0\). Distinct rows have no set bits in common, so their dot product is also zero.</p>
+<p class="step-note">Pick a row of \(G\). It has one set bit in each block. Pair it with itself and the two matches give \(1+1=0\). Pair it with any other row and the ones never line up. Either way the dot product is zero.</p>
 </div>
 </div>
 <p>Transposition undoes the rotation because \(P^\top=P^{-1}=P^2\). For \(c=(a,b)\), the check \(Gc^\top=0\) tests whether \(b=aP\). Take \(a=\mathtt{001}\) and \(b=\mathtt{100}\).</p>
@@ -457,7 +457,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 \vdots&amp; &amp;\ddots&amp;\vdots&amp;\vdots\\
 0&amp;0&amp;\cdots&amp;I_n&amp;A_{B-2}
 \end{array}\right]\)</span>. Their transposes appear in the generator, <span class="eq">\(G=[A_0^\top\mid\cdots\mid A_{B-2}^\top\mid I_n]\)</span>.</p>
-<p class="step-note">A systematic QC check matrix has an identity on the left and one circulant per block row on the right. The final identity leaves the message unchanged. The transposes generate precisely the blocks required by the checks.</p>
+<p class="step-note">Read across one row of blocks in \(H\). The identity on the left picks out the block we want to check. The circulant on the right tells us what that block should look like given the message. In \(G\), the transposes build those same blocks and the final identity copies the message unchanged.</p>
 </div>
 </div>
 </div>
@@ -469,7 +469,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">Split the inputs into three blocks each, <span class="eq">\(A(T)=A_0+A_1T+A_2T^2\)</span> and <span class="eq">\(B(T)=B_0+B_1T+B_2T^2\)</span>. Their product <span class="eq">\(C(T)=A(T)B(T)\)</span> has five coefficient blocks, <span class="eq">\(C(T)=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4\)</span>.</p>
-<p class="step-note">Group the first operand into low, middle and high blocks. The auxiliary variable tracks block positions. Use the same block width for the second operand so equal powers line up. Multiply the block polynomials before reducing modulo the HQC ring polynomial. The degrees add to four, leaving five block coefficients to recover.</p>
+<p class="step-note">Split both inputs at the same places so the low, middle and high blocks line up. For now, \(T\) just tells us which block we’re looking at. The highest power in either input is \(T^2\), so their product goes up to \(T^4\). That leaves five coefficients to recover before we reduce the product in the HQC ring.</p>
 </div>
 
 </div>
@@ -506,7 +506,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">Remove the known ends and divide by \(t\) to get <span class="eq">\(D(t)=\frac{C(t)+C_0+C_4t^4}{t}\)</span>. Only the middle coefficients remain, so <span class="eq">\(D(t)=C_1+C_2t+C_3t^2\)</span>.</p>
-<p class="step-note">XOR out the known endpoints. Every remaining term contains a factor of the evaluation point. Exact division lowers each surviving degree by one, leaving a quadratic.</p>
+<p class="step-note">We already know the two ends, so XOR them away. Each remaining term still contains the evaluation point as a factor. Dividing it out drops every power by one and leaves a quadratic.</p>
 </div>
 
 </div>
@@ -514,7 +514,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">Adding the shifted evaluations eliminates \(C_1\), giving <span class="eq">\(S=D(U)+D(U+1)=C_2+C_3\)</span>. The value at one then yields <span class="eq">\(C_1=D(1)+S\)</span>. Exact division gives <span class="eq">\(C_3=\frac{D(U)+C_1+US}{U^2+U}\)</span>, and the sum gives <span class="eq">\(C_2=S+C_3\)</span>.</p>
-<p class="step-note">Adding the two evaluations cancels the constant and leaves one copy each of the linear and quadratic coefficients. At one all three coefficients occur, so removing their known pair leaves the first. Substitute the pair sum to cancel the linear term. The remaining factor divides exactly. Remove the recovered cubic coefficient from the pair sum to finish interpolation.</p>
+<p class="step-note">We know \(C_2+C_3\) before we know either block separately. That’s already enough to find \(C_1\), since \(D(1)\) is the sum of all three. Next add \(C_1\) and \(US\) to \(D(U)\). The only term left is \((U^2+U)C_3\). Divide to get \(C_3\), then XOR it with \(S\) to recover \(C_2\).</p>
 </div>
 <p class="step-note">The sum \(S\) eliminates \(C_1\). Subtracting the known terms from \(D(U)\) leaves just the cubic coefficient times a known factor.</p>
 </div>

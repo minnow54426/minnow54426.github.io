@@ -36,10 +36,10 @@
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
-<p>The <a href="rs.html#rs">Reed–Solomon encoder</a> turns 16 message bytes into 46 bytes. Each of those 46 needs protection of its own. If we can spend 384 bits on each byte, how should we arrange them so that the decoder can still recognize the byte after many flips?</p>
+<p>We’ve turned 16 message bytes into 46 with the <a href="rs.html#rs">Reed–Solomon encoder</a>. Now let’s zoom in on just one of those 46 bytes. We have 384 bits to send it. How can we use them so Bob can still recognize the byte after dozens of flips?</p>
 <h3 id="rm">Reed–Muller encoding</h3>
 <p>Try repeating each of the eight bits 48 times. Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ in just one bit, so their repeated words differ in only 48 places. Changing 24 of those places creates a tie. We can do better if each output bit depends on a combination of input bits.</p>
-<p>Set aside the high bit as a constant. Use the other seven bits to build a table. There are \(2^7=128\) subsets of seven positions. For each subset, XOR the selected bits with the constant. This gives 128 answers. Repeat the table three times to fill the same 384 positions. We will see why even the closest pair now differs in 192 places.</p>
+<p>Set the high bit aside. From the other seven bits, pick any subset and XOR those bits with the high bit. Write down the answer. Now do that for every possible subset, including the empty one. That’s \(2^7=128\) answers. Three copies fill exactly 384 bits. We’ll see why the closest pair of these patterns differs in 192 places.</p>
 <p>Follow the byte \(\mathtt{03}\) from the <a href="rs.html#division">long division</a>. Its high bit is \(b=0\), and the low seven bits give \(a=\mathtt{0000011}\). For every seven-bit input \(z\), in order from 0 to 127, write one output bit.</p>
 <p>The seven bits of \(z\) specify the subset. A one selects that position. For \(\mathtt{03}\), the first four masks select neither low bit, the lowest, the next, then both. The outputs are \(0,1,1,0\). In copy \(j\), numbered from 1, output \(z\) occupies zero-based position \(128(j-1)+z\). Below, \(m\) counts input variables.</p>
 <div class="formal-definition" id="def-3-5-3">
@@ -48,13 +48,16 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">One output bit per input gives <span class="eq">\(\mathrm{RM}(r,m):\quad n_3=2^m\)</span>. Counting monomials gives the dimension <span class="eq">\(k_3=\sum_{i=0}^r\binom mi\)</span>. The minimum distance is <span class="eq">\(d_3=2^{m-r}\)</span>.</p>
-<p class="step-note">Each binary input gives one coordinate. Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
+<p class="step-note">Each input gives one place in the table. To count the terms of degree \(i\), pick \(i\) different variables to multiply. To see what a word of minimum weight looks like, try multiplying \(r\) different variables. The result is one only when all \(r\) chosen bits are one.</p>
 </div>
 <p class="takeaway">Count square-free monomials by choosing the variables present in each degree. The smallest nonzero weight is attained by a product of \(r\) distinct variables, which fixes \(r\) bits to one.</p>
 </div>
 <p>The evaluation of each monomial supplies a basis vector. HQC-1 repeats each <a href="#rm">RM(1,7) word</a> three times, so \([128,8,64]\) becomes \([384,8,192]\). Repetition triples the distance while encoding the same eight bits.</p>
 <details><summary>Why every nonzero word weighs at least \(2^{m-r}\)</summary>
-<p>Induct on the number of variables. A nonzero constant gives all ones, and for \(r=m\) the bound is one. Otherwise write \(f=g+z_{m-1}h\). The two halves evaluate \(g\) and \(g+h\). If \(h=0\), the weight doubles, giving at least \(2\cdot2^{m-1-r}\). If \(h\ne0\), wherever \(h=1\) exactly one half contributes a one. Since \(\deg h\le r-1\), induction gives at least \(2^{(m-1)-(r-1)}\) such positions. A product of \(r\) distinct variables attains the bound.</p></details>
+<p>What happens if we set the last input bit to zero, then to one? We get two smaller tables. That lets us prove the bound by induction on the number of variables.</p>
+<p>A nonzero constant fills the table with ones. At the other extreme, when \(r=m\), we only need one nonzero entry. For the cases in between, write \(f=g+z_{m-1}h\). With the last bit off we get \(g\), and with it on we get \(g+h\).</p>
+<p>If \(h=0\), we’ve simply copied the same nonzero table twice. By induction the weight is at least \(2\cdot2^{m-1-r}\). Otherwise, look at each place where \(h=1\). The two halves disagree there, so exactly one of them contributes a one. Since \(\deg h\le r-1\), there are at least \(2^{(m-1)-(r-1)}\) such places.</p>
+<p>Either way, we get at least \(2^{m-r}\) ones. Multiplying \(r\) distinct variables gives exactly that many because the other \(m-r\) inputs can vary freely.</p></details>
 </div>
 <p>For HQC, only the constant and the seven single-variable terms are needed. Evaluating them at \(z\) gives exactly the subset XOR we used for \(\mathtt{03}\).</p>
 <div class="eq">
@@ -83,10 +86,10 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="derivation">
 <div class="step">
 <p class="lead">Collect the terms independent of \(z_j\) into <span class="eq">\(u=b'+\sum_{i\ne j}a'_iz_i\)</span>. The two choices of the remaining bit give <span class="eq">\(h(z_j=0)=u\)</span> and <span class="eq">\(h(z_j=1)=u+1\)</span>, so exactly one output is one.</p>
-<p class="step-note">Collect all terms that remain constant when one active variable changes. When the chosen input is zero, only the fixed terms remain. Turning that input on flips the value, so the pair always contributes one set bit.</p>
+<p class="step-note">Keep all the other inputs fixed and toggle the one we picked. Its coefficient is one, so the answer flips. We don’t need to know which answer came first. Each pair gives us a zero and a one.</p>
 </div>
 </div>
-<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains one zero and one one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
+<p>The \(2^6=64\) choices of the other inputs give 64 pairs. Each pair contains a zero and a one. Thus every nonconstant table has weight 64. Of the 256 words, one has weight zero, one has weight 128, and \(2\times127=254\) have weight 64.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The first-order code has parameters <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>. Three copies triple its distance, <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>, giving a correction radius of <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>.</p>
@@ -94,7 +97,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 </div>
 <p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
 </div>
-<p>We can now run the process in reverse. After Bob removes the mask, the inner decoder must choose one byte for each noisy 384-bit block.</p>
+<p>That’s the encoding side. Now imagine you’re Bob, looking at 384 bits after removing the mask. How do you turn them back into a byte?</p>
 <div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -129,7 +132,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="statement">For \(m\ge1\) and \(F:\mathbb F_2^m\to\mathbb R\), the unnormalized Walsh–Hadamard transform is the function \(\widehat F:\mathbb F_2^m\to\mathbb R\) given for every \(a\in\mathbb F_2^m\) by the following sum.</p>
 <div class="step">
 <p class="lead">The transform compares \(F\) with each linear sign pattern. <span class="eq">\(\widehat F(a):=\sum_{z\in\mathbb F_2^m}F(z)(-1)^{a\cdot z}\)</span></p>
-<p class="step-note">The exponent is the binary dot product. The outer sum is over real numbers. HQC uses \(m=7\).</p>
+<p class="step-note">Two kinds of arithmetic meet here. Work out the dot product in bits to decide whether the sign is plus or minus. Then add the signed values as ordinary real numbers. In HQC, \(m=7\).</p>
 </div>
 </div>
 <h4>Keep the strength of each vote</h4>
@@ -139,7 +142,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="derivation">
 <div class="step">
 <p class="lead">Sum the signed votes at each position, <span class="eq">\(F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\)</span>. Comparing these totals with each slope gives <span class="eq">\(\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\)</span>.</p>
-<p class="step-note">At each input turn zeros into positive votes and ones into negative votes. Sum across copies. Weight the votes by a candidate linear function’s signs and add over all inputs.</p>
+<p class="step-note">At each position, count a zero as a vote for \(+1\) and a one as a vote for \(-1\). Add the votes across copies. When a candidate slope predicts a one, reverse the sign of that total. Otherwise keep it. The sum tells you how well the slope fits.</p>
 </div>
 
 </div>
@@ -173,7 +176,8 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <p class="takeaway">Changing the constant bit complements the candidate. Every match becomes a mismatch, so the two distances add up to the block length.</p>
 </div>
 <h4 id="peak">From correlation to the v5.1 decoder</h4>
-<p>The signed votes above explain the distance formula. The decoder itself counts received ones. At each position, let \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). Since \(F(z)=\mu-2U(z)\), the constant term affects only the transform at zero. At zero all 128 signs are positive, so the constant contributes \(128\mu\). At every other index the signs balance. Dividing by \(-2\) explains why v5.1 subtracts \(64\mu\) from that coefficient.</p>
+<p>The experiment shows scores, but the decoder starts by counting ones. Call that count \(U(z)=\sum_{j=1}^{\mu}r_j(z)\). If all copies were zero, the vote would be \(\mu\). Each one costs two votes, so \(F(z)=\mu-2U(z)\).</p>
+<p>Where does the \(64\mu\) adjustment in v5.1 come from? At index zero, all 128 signs are positive, so the constant \(\mu\) contributes \(128\mu\). At every other index the signs cancel in pairs. Dividing by \(-2\) leaves a subtraction of \(64\mu\) at index zero alone.</p>
 <div class="eq">\[A(a)=\widehat U(a)-64\mu\,\mathbf 1\{a=0\}=-\widehat F(a)/2\]</div>
 <p>The experiment displays these adjusted coefficients \(A(a)\). The two distances are \(d(0,a)=64\mu+A(a)\) and \(d(1,a)=64\mu-A(a)\).</p>
 <h4>The sign gives \(b\). Which \(a\) wins?</h4>
@@ -185,7 +189,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="derivation">
 <div class="step">
 <p class="lead">The better of the two distances is <span class="eq">\(\min_b d(b,a)=64\mu-|A(a)|\)</span>. Select the largest absolute score, breaking ties by the smallest index, <span class="eq">\(a_*=\min\operatorname*{arg\,max}_{a}|A(a)|\)</span>. The sign gives <span class="eq">\(b_*=\mathbf 1\{A(a_*)>0\}\)</span>. Combine the high bit and the index to obtain <span class="eq">\(\text{byte}=128b_*+a_*\)</span>.</p>
-<p class="step-note">Choose the smaller of the two distances. The magnitude of the adjusted coefficient gives the improvement over half the block length. Pick the largest magnitude, breaking ties by the smallest index. Only a positive adjusted coefficient sets the high bit. Place the chosen constant in the high bit and the slope in the low seven bits.</p>
+<p class="step-note">Look for the score furthest from zero. Its magnitude tells you how many mismatches you save compared with half the block length. If two scores tie in magnitude, take the smaller index. That index fills the low seven bits. Set the high bit only if the winning score is positive.</p>
 </div>
 
 </div>
@@ -196,7 +200,7 @@ f(z)&amp;=b+a\cdot z\quad\text{in }\mathbb F_2.
 <div class="derivation">
 <div class="step">
 <p class="lead">Each flip moves away from 03 and toward 02, so <span class="eq">\(d(0,3)=k\)</span> and <span class="eq">\(d(0,2)=192-k\)</span>. The corresponding adjusted scores are <span class="eq">\(A(3)=k-192\)</span> and <span class="eq">\(A(2)=-k\)</span>.</p>
-<p class="step-note">Each chosen flip adds a disagreement with the original word. The same flip removes one of the 192 disagreements with the rival. Each flip moves the coefficient at index 3 one unit closer to zero. The coefficient at index 2 decreases by one per flip.</p>
+<p class="step-note">Each flip in this experiment moves the received word one bit away from <code>03</code> and one bit closer to <code>02</code>. The two distances always add up to 192. With each flip, the score at index 3 moves one step closer to zero and the score at index 2 drops by one.</p>
 </div>
 </div>
 <table><caption>\(k\) targeted flips · v5.1 adjusted coefficients</caption>

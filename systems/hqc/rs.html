@@ -57,7 +57,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Encoding each outer symbol gives <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>.</p>
-<p class="step-note">Each outer information symbol carries \(k_2\) bits because \(q=2^{k_2}\). The bijection preserves all \(k_1k_2\) independent bits even though the transmitted word is longer.</p>
+<p class="step-note">How many message bits did we start with? Each of the \(k_1\) symbols holds \(k_2\) bits because \(q=2^{k_2}\). We can undo the mapping one symbol at a time, so we still have all \(k_1k_2\) bits, even though we now send a longer word.</p>
 </div>
 </div>
 <p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(d\ge31\cdot192=5\,952\).</p>
@@ -67,7 +67,7 @@
 <p>Now hide any 30 positions of every valid word. At least one difference between each pair survives, so the visible bytes must still distinguish all \(256^{16}\) messages. That takes at least 16 visible bytes. The total length must therefore be at least \(30+16=46\) bytes.</p>
 <p>We now know that 46 bytes are necessary. To show they suffice, we need 30 checks that separate every pair of codewords by at least 31 positions. What should those checks measure?</p>
 <h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
-<p>Start with a simple check. Require the XOR of all bytes to be zero. A single change by \(\mathtt{02}\) makes the XOR equal \(\mathtt{02}\) wherever it occurs. Two such changes cancel. To tell positions apart, we need checks that give the same change different weights at different positions.</p>
+<p>What if we just XOR all the bytes and require the result to be zero? Change any one byte by \(\mathtt{02}\) and the check reads \(\mathtt{02}\). That tells us what changed, but where? We’d get the same answer at every position. Two identical changes would even cancel. Let’s give each position its own weight.</p>
 <p>A useful weight should let us undo its effect by division. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
 <p>\(X\) rotates binary vectors in the HQC ring. \(Z\) indexes bits inside a field element. \(Y\) indexes the bytes in a codeword. In \(\mathbb F_{256}\), addition is XOR and multiplication reduces a binary polynomial modulo an irreducible polynomial of degree eight.</p>
 <div class="eq">
@@ -82,7 +82,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">The byte product represents a power of \(Z\), <span class="eq">\(\mathtt{80}\times\mathtt{02}\longleftrightarrow Z^8\)</span>. Reduction by the field polynomial gives <span class="eq">\(\mathtt{80}\times\mathtt{02}\equiv Z^4+Z^3+Z+1=\mathtt{1B}\)</span>.</p>
-<p class="step-note">Multiplication by the byte representing \(Z\) shifts the top bit into degree eight. Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
+<p class="step-note">Write \(\mathtt{80}\) as a single one in bit 7. Multiplying by \(Z\) shifts it one place beyond the byte. Replace \(Z^8\) with the four lower powers from the field equation. Bits 4, 3, 1 and 0 are now set, giving \(\mathtt{1B}\).</p>
 </div>
 <p class="takeaway">Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
 </div>
@@ -103,7 +103,7 @@
 </div>
 <h4 id="division">Systematic encoding and long division</h4>
 <p>From here on, \((N,K,d,t)\) refer to the outer code in symbols. Set \(p=N-K=2t\). A systematic encoder keeps the \(K\) message bytes intact and puts \(p\) check bytes before them.</p>
-<p>We can choose the high coefficients freely. The low coefficients must cancel the remainder on division by \(g\). There is exactly one choice because two different remainders would differ by a nonzero multiple of \(g\) of degree below \(\deg g=p\).</p>
+<p>Once we put the message in the high coefficients, all we can change is the low end. What should go there? The remainder is exactly what’s left over when we divide by \(g\). Adding it back cancels it. No other choice works, because the difference between two choices would have to be a nonzero multiple of \(g\) with degree below \(\deg g=p\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">In increasing coefficient order, the message is <span class="eq">\(M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\)</span> and the encoded word is <span class="eq">\(C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\)</span>.</p>
@@ -152,7 +152,7 @@
 <p class="lead">Form the evaluation polynomial <span class="eq">\(f(Y)=\sum_{l=0}^{K-1}a_lY^l\)</span> and evaluate it at the selected points to obtain <span class="eq">\(c=\big(f(\beta_0),\ldots,f(\beta_{N-1})\big)\)</span>.</p>
 </div>
 </div>
-<p>Where the words from distinct polynomials \(f,f'\) agree, the difference \(f-f'\) has a root. A nonzero polynomial of degree at most \(K-1\) has at most \(K-1\) roots. Taking the difference to be the product of \(K-1\) selected linear factors attains this bound.</p>
+<p>If two words agree at a point, their polynomials \(f\) and \(f^\prime\) take the same value there. That point is a root of \(f-f^\prime\). For distinct words this difference is nonzero and has degree at most \(K-1\), so there can be at most \(K-1\) such points. We can reach that limit by picking \(K-1\) evaluation points and multiplying their linear factors.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Two distinct words agree at most \(K-1\) times, so <span class="eq">\(d=N-(K-1)=N-K+1\)</span>. The correction radius is <span class="eq">\(t=\left\lfloor\frac{N-K}{2}\right\rfloor\)</span>.</p>
@@ -186,7 +186,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Each wrong byte contributes one term to <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>. Evaluating the received word at a generator root gives <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>. The codeword vanishes, leaving <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>.</p>
-<p class="step-note">The exponent identifies the byte position. The coefficient is the field element to XOR into that byte to repair it.</p>
+<p class="step-note">Read a term like \(E_aY^{j_a}\) in two parts. The exponent tells Bob which byte to visit. The coefficient tells him what to XOR into it.</p>
 </div>
 </div>
 <p>Evaluating at a <a href="#generator">generator root</a> plays the same role as multiplying by \(H\) in the <a href="index.html#syndrome">binary example</a>. Both operations cancel the codeword. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
@@ -198,7 +198,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">For one error the first two syndromes are <span class="eq">\(S_1=E\alpha^j\)</span> and <span class="eq">\(S_2=E\alpha^{2j}\)</span>. Their ratio isolates the location, <span class="eq">\(\alpha^j=\frac{S_2}{S_1}\)</span>. A second division recovers the error value, <span class="eq">\(E=\frac{S_1}{\alpha^j}\)</span>.</p>
-<p class="step-note">With one error, \(S_1\ne0\) because both factors are nonzero. With multiple errors their contributions may cancel, so this ratio alone is unreliable.</p>
+<p class="step-note">With one error, neither factor of \(S_1\) is zero, so it’s safe to divide. With several errors, even \(S_1=0\) is possible if their contributions cancel.</p>
 </div>
 </div><p>For the damaged word above, the checks give \(S_1=\mathtt{CC}\) and \(S_2=\mathtt{BD}\). Their ratio is \(\mathtt{66}=\alpha^{30}\), locating the first message byte. Dividing \(\mathtt{CC}\) by \(\mathtt{66}\) gives the change \(\mathtt{02}\), so the original byte was \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). This quick repair assumes exactly one error.</p>
 <h4 id="inverse-roots">Error locations and inverse roots</h4>
@@ -228,18 +228,18 @@
 <p><b>Why must \(i\) exceed \(\nu\)?</b> The last term needs \(S_{i-\nu}\). The available checks start at \(S_1\), so \(i-\nu\ge1\). At \(i=\nu\) we would need \(S_0\). Evaluating \(R\) at \(1=\alpha^0\) need not remove the codeword because 1 is outside the prescribed roots.</p>
 <p>For two errors the first usable index is 3. Moving \(S_i\) to the other side leaves its sign unchanged in characteristic two. The first two equations are \(\lambda_1S_2+\lambda_2S_1=S_3\) and \(\lambda_1S_3+\lambda_2S_2=S_4\).</p>
 <h4 id="berlekamp-massey">Finding the recurrence with Berlekamp–Massey</h4>
-<p>With exactly two errors, we could solve the two equations above. Bob, however, does not know the error count. How can he choose the length of the recurrence before he knows how many coefficients it needs?</p>
-<p>Berlekamp–Massey starts by predicting zero and reads \(S_1,\ldots,S_{2t}\) in order. After each check it keeps a shortest recurrence fitting the observed prefix. Its candidate is \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
+<p>If someone told Bob there were two errors, he’d know to solve for two coefficients. Nobody tells him that. Can he work out how far back to look just by reading the syndromes?</p>
+<p>That’s the idea behind Berlekamp–Massey. Start by predicting zero. Read \(S_1,\ldots,S_{2t}\) one at a time. After each step, keep a rule that looks back as few places as possible while still fitting everything seen so far. We’ll write that rule as \(P(z)=1+p_1z+\cdots+p_Lz^L\).</p>
 <p>For example, if \(L=2\), the prediction for the fifth syndrome is \(p_1S_4+p_2S_3\). XOR this prediction with the observed \(S_5\). Zero means the prediction was correct. A nonzero result is the field element we must add to the prediction to make it match.</p>
 <div class="formal-definition" id="discrepancy"><h5>Definition · Discrepancy</h5>
 <p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>
 <div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
 <p>The padded values are bookkeeping. A length-\(L\) recurrence is required to fit only indices greater than \(L\).</p></div>
 <p><b>Initialization.</b> Set \(P=B=1\), length \(L=0\), saved discrepancy \(d_B=1\) and shift \(h=1\). The saved polynomial \(B(z)\) plays a different role from the encoding remainder \(B(Y)\). On a correct prediction, keep the same candidate.</p>
-<p>The first miss at index \(i\) has no previous miss to draw on. At that point \(h=i\). Add \(D_i z^i\) to \(P\) and raise the length to \(i\). Predictions now start at \(i+1\). Save the old candidate and its discrepancy as described below.</p>
+<p>What happens the first time we guess wrong? Say it’s at step \(i\). Until now every syndrome was zero, so no combination of earlier values could have predicted this one. We need a rule of length \(i\). Here \(h=i\), and we add \(D_i z^i\) to \(P\). The new rule starts making predictions at \(i+1\). Keep the old rule and its miss handy. We’ll use both the next time a prediction fails.</p>
 <h5>How a previous discrepancy repairs this one</h5>
-<p>On a later miss, seek a correction \(A\) such that \(\Delta_i(P+A)=0\). Linearity gives \(\Delta_i(P+A)=D_i+\Delta_i(A)\), so we need \(\Delta_i(A)=D_i\).</p>
-<p>Let \(s\) be the last step that increased the length. The candidate saved just before that update was \(B(z)=\sum_{k=0}^{\ell}b_kz^k\), with length \(\ell\) and discrepancy \(d_B=\Delta_s(B)\ne0\). The shift \(h=i-s\) aligns that miss with the current check.</p>
+<p>Now suppose we miss again. We want to add a correction \(A\) to \(P\) so that \(\Delta_i(P+A)=0\). Since \(\Delta_i(P+A)=D_i+\Delta_i(A)\), we need a correction that produces exactly the same miss, \(\Delta_i(A)=D_i\). XOR the two together and they cancel.</p>
+<p>We already have a rule that missed once. Call it \(B(z)=\sum_{k=0}^{\ell}b_kz^k\). We saved it at step \(s\), the last time the length grew, along with \(d_B=\Delta_s(B)\ne0\). To replay that check at step \(i\), shift \(B\) by the number of steps since then, \(h=i-s\).</p>
 <div class="eq">\[z^hB(z)=b_0z^h+\cdots+b_\ell z^{h+\ell}.\]</div>
 <p>At step \(i\), those coefficients now select syndromes starting at \(S_{i-h}=S_s\). This reproduces the saved discrepancy exactly.</p>
 <div class="eq fit">\[\Delta_i(z^hB)=\sum_{k=0}^{\ell}b_kS_{i-h-k}
@@ -251,39 +251,45 @@
 <p>On a later miss, the shifted correction has length at most \(h+\ell=i-L\), because the last increase set \(L=s-\ell\). This gives a recurrence of length \(L'=\max(L,i-L)\). The proof below shows this is the shortest possible length. It grows exactly when \(2L\lt i\).</p>
 <p><b>Why earlier checks stay valid.</b> For any \(L'\lt j\lt i\), we have \(\ell\lt j-h\lt s\). The saved candidate already fit those indices, so \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\). This preserves every earlier prediction required at the new length.</p>
 <details id="shortest-recurrence"><summary>Why no shorter recurrence can work after a miss</summary>
-<p>The update shows that length \(L'=\max(L,i-L)\) works. Could a different choice of coefficients fit the same syndromes with a shorter recurrence?</p>
-<p>Let \(P(z)=\sum_{k=0}^{L}p_kz^k\) be the shortest candidate just <em>before</em> step \(i\). It fits every required check \(L\lt j\lt i\), but it misses the new one, so \(\Delta_i(P)=D_i\ne0\). Now take any recurrence \(Q(z)=\sum_{a=0}^{r}q_az^a\) that fits through step \(i\). Both constant coefficients are one.</p>
-<p><b>The previous checks require \(r\ge L\).</b> Any rule that fits through \(i\) also fits through \(i-1\). A shorter rule would contradict the way we chose \(P\).</p>
-<p><b>The miss requires \(r\ge i-L\).</b> Suppose instead that \(r\lt i-L\), or \(i-L-r\ge1\). We will compute the discrepancy of the product \(PQ\) in two ways.</p>
-<p>Multiplying \(p_kz^k\) by \(q_az^a\) gives a term of degree \(k+a\). Its coefficient therefore multiplies \(S_{i-k-a}\) in the discrepancy. Even the earliest index, \(i-L-r\), is at least one, so every term uses an observed syndrome.</p>
+<p>We’ve found a rule of length \(L^\prime=\max(L,i-L)\) that works. But what if we started over and picked completely different coefficients? Could we get away with looking back fewer steps?</p>
+<p>Keep the old rule \(P(z)=\sum_{k=0}^{L}p_kz^k\) in view. Right before step \(i\), it was as short as possible. It got every prediction right for \(L\lt j\lt i\). Then it missed, giving \(\Delta_i(P)=D_i\ne0\).</p>
+<p>Now imagine someone offers us a replacement \(Q(z)=\sum_{a=0}^{r}q_az^a\) that gets everything right through step \(i\). As usual, \(p_0=q_0=1\).</p>
+<p><b>How short could \(Q\) be?</b> We already needed \(L\) steps of history before we saw \(S_i\). Any rule that works now would have worked then too. So \(r\ge L\).</p>
+<p>The interesting case is \(r\lt i-L\). To see what goes wrong, multiply the two rules together. Why multiply? It lets us write one sum that we can read in two ways, once using the predictions of \(Q\) and once using those of \(P\).</p>
+<p>Pick one term from each rule. The product of \(p_kz^k\) and \(q_az^a\) shifts us back \(k+a\) places, so it picks out \(S_{i-k-a}\). Even at the longest shift we have \(i-L-r\ge1\). Every syndrome we need has already arrived.</p>
 <div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}\sum_{a=0}^{r}p_kq_a S_{i-k-a}.\]</div>
-<p><b>Group by \(k\).</b> Fix \(k\) and sum over \(a\). The inner sum is the check that \(Q\) makes at index \(i-k\). These indices run from \(i-L\) through \(i\). All exceed \(r\), so \(Q\) must fit every one of them.</p>
+<p><b>Read the sum using \(Q\).</b> Hold \(k\) fixed. As \(a\) runs from zero to \(r\), we’re checking \(Q\) at step \(i-k\). The earliest of these steps is \(i-L\), which is greater than \(r\). The latest is \(i\). Our replacement gets all of them right, so every inner sum is zero.</p>
 <div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}p_k\Delta_{i-k}(Q)=0.\]</div>
-<p><b>Group by \(a\).</b> Now fix \(a\) and sum over \(k\). For \(1\le a\le r\), the index \(i-a\) lies between \(i-r\) and \(i-1\). Since \(i-r\gt L\), these are earlier checks that \(P\) passed. The term \(a=0\) is different. It selects the current miss, and \(q_0=1\) leaves that miss unchanged.</p>
+<p><b>Now read it using \(P\).</b> Hold \(a\) fixed instead. We’re checking \(P\) at step \(i-a\). For \(1\le a\le r\), that takes us back to steps \(i-r\) through \(i-1\). They’re all past \(L\) because \(i-r\gt L\), and we know \(P\) got them right.</p>
+<p>What’s left? The term with \(a=0\). That’s the very prediction \(P\) missed. Its weight is \(q_0=1\), so the whole miss survives.</p>
 <div class="eq">\[\Delta_i(PQ)=q_0D_i+\sum_{a=1}^{r}q_a\Delta_{i-a}(P)=D_i.\]</div>
-<p>The same finite sum cannot equal both zero and \(D_i\ne0\). Our assumption \(L+r\lt i\) must be false. Combining the two lower bounds gives \(r\ge\max(L,i-L)\), exactly the length the update achieves.</p>
-<p>So a miss always forces a change of coefficients. It forces a longer recurrence only when \(i-L\gt L\), or equivalently \(i\gt 2L\). At \(i=2L\), the current length still suffices.</p>
+<p>We only changed the order of addition. How could the answer change from zero to \(D_i\ne0\)? It can’t. That rules out \(r\lt i-L\). Together with \(r\ge L\), this gives \(r\ge\max(L,i-L)\), exactly the length we found.</p>
+<p>So when we miss, we have to change the rule. We only need to look further back if \(i-L\gt L\), or \(i\gt2L\). Right at \(i=2L\), changing the coefficients is enough.</p>
 </details>
 <p><b>Saving the state.</b> If the length grows (including the first miss), save the old \(P\) as \(B\), store \(d_B=D_i\), set \(L=i-L\) and reset \(h=1\). Otherwise increment \(h\). Continue through \(S_{2t}\).</p>
 <p>Under the assumption \(\nu\le t\), the final shortest recurrence gives \(P=\Lambda\). With no errors every syndrome vanishes and \(P=1\).</p>
 <details id="recurrence-locator"><summary>Why the shortest recurrence gives the locator</summary>
-<p>The <a href="#shortest-recurrence">previous proof</a> tells us that Berlekamp–Massey finds a shortest recurrence. A finite sequence can sometimes fit several rules of the same length. Why do the \(2t\) syndromes here determine exactly one shortest rule?</p>
-<p><b>Bound the length.</b> With no errors the shortest rule has length zero and \(P=\Lambda=1\). Suppose now that \(1\le\nu\le t\). We already showed that the <a href="#recurrence">locator gives a recurrence</a> of length \(\nu\). A shortest rule \(P(z)=\sum_{j=0}^L p_jz^j\), with \(p_0=1\), must therefore have \(L\le\nu\). We still need to show that every error location contributes a factor to \(P\).</p>
-<p><b>Choose \(\nu\) checks.</b> The first index guaranteed to exceed \(L\) for every such candidate is \(\nu+1\). Take the consecutive indices \(i=\nu+1+k\) for \(0\le k\lt\nu\). The last is \(2\nu\le2t\), and even the earliest syndrome used is \(S_{\nu+1-L}\) with \(\nu+1-L\ge1\). The proof uses the true error count to select these checks. The decoder never needs that count in advance.</p>
-<p><b>Separate the errors.</b> At each chosen index the prediction fits. Substitute the contribution of every error into the recurrence.</p>
+<p>The <a href="#shortest-recurrence">previous proof</a> tells us we’ve found a shortest rule. But we only saw \(2t\) syndromes. Could another rule of the same length fit those numbers just as well and point us to the wrong bytes?</p>
+<p>If there are no errors, every syndrome is zero and \(P=\Lambda=1\). Now suppose there are \(1\le\nu\le t\) errors. We already know <a href="#recurrence">one rule that works</a>, the locator \(\Lambda\). It looks back \(\nu\) steps. Our shortest rule \(P(z)=\sum_{j=0}^L p_jz^j\), with \(p_0=1\), can’t need more than that. So \(L\le\nu\).</p>
+<p><b>Which checks should we look at?</b> Start at \(\nu+1\). By then even a rule of length \(\nu\) has enough history. Take \(\nu\) checks in a row, starting with \(i=\nu+1\) and ending with \(i=2\nu\). They all fit inside the \(2t\) syndromes we have. The earliest value we’ll use is \(S_{\nu+1-L}\), whose index is at least one.</p>
+<p>We’re using the actual error count here to understand why the decoder works. Bob doesn’t need to know it when he runs the decoder.</p>
+<p><b>Follow one error.</b> At each of those steps the prediction is right, so the discrepancy is zero. Let’s write out what each syndrome contributes.</p>
 <div class="eq">\[0=\sum_{j=0}^{L}p_j S_{i-j}
 =\sum_{j=0}^{L}p_j\sum_{a=1}^{\nu} E_a\beta_a^{i-j}.\]</div>
-<p>For a fixed error \(a\), factor out \(E_a\beta_a^i\). The remaining sum is \(\sum_{j=0}^L p_j(\beta_a^{-1})^j=P(\beta_a^{-1})\). Collecting all terms for each error gives</p>
+<p>Now collect everything coming from error \(a\). Pull out \(E_a\beta_a^i\). What’s left is \(\sum_{j=0}^L p_j(\beta_a^{-1})^j\). Those are exactly the terms of \(P(\beta_a^{-1})\). Doing this for each error gives</p>
 <div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^i P(\beta_a^{-1}).\]</div>
-<p>A single sum can vanish even when its terms are nonzero. The key is that advancing the index by one multiplies each contribution by its own location number \(\beta_a\). Write \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\) for its contribution at the first chosen index. The \(\nu\) checks now read</p>
+<p>Here’s the catch. A sum can be zero even if none of its terms are zero. So what do we learn by watching several checks in a row?</p>
+<p>Call the first contribution from error \(a\) \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). Each time we move forward one step, it picks up another factor of \(\beta_a\). After \(k\) steps, at \(i=\nu+1+k\), the check reads</p>
 <div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu.\]</div>
-<p><b>Why cancellation cannot persist.</b> For two errors the first equation says \(u_1+u_2=0\). The next says \(\beta_1u_1+\beta_2u_2=0\). Subtract \(\beta_1\) times the first from the second. This leaves \((\beta_2-\beta_1)u_2=0\). The labels differ, so \(u_2=0\), and then \(u_1=0\).</p>
-<p>For any \(\nu\), the coefficient matrix \(V\) has entry \(\beta_a^k\) in row \(k\), column \(a\), with rows numbered from zero. Its first row consists of ones, its second (when present) of the location numbers, and each following row raises the power by one. This is a Vandermonde matrix.</p>
+<p><b>Try two errors first.</b> The first check gives \(u_1+u_2=0\). Maybe the two contributions just cancel. For that to happen again, we’d also need \(\beta_1u_1+\beta_2u_2=0\).</p>
+<p>Multiply the first equation by \(\beta_1\) and subtract it from the second. The \(u_1\) terms drop out, leaving \((\beta_2-\beta_1)u_2=0\). The two positions have different labels, so \(u_2=0\). The first equation now tells us \(u_1=0\) too.</p>
+<p><b>What changes with more errors?</b> Put the checks in rows, starting at row zero, and give each error its own column. Read down column \(a\). You’ll see \(1,\beta_a,\beta_a^2,\ldots,\beta_a^{\nu-1}\). This pattern of powers gives us a Vandermonde matrix \(V\), with entry \(\beta_a^k\) in row \(k\), column \(a\).</p>
 <div class="eq">\[\det V=\prod_{1\le a\lt b\le\nu}(\beta_b-\beta_a).\]</div>
-<p>Distinct error positions give distinct powers of \(\alpha\), so every factor is nonzero. For one error the empty product is one. Thus \(V\) is invertible and \(Vu=0\) forces every \(u_a=0\).</p>
-<p><b>Recover the polynomial.</b> Each error value \(E_a\) and location number \(\beta_a\) is nonzero. The only factor in \(u_a\) that can vanish is \(P(\beta_a^{-1})\). Hence \(P\) has \(\nu\) distinct roots. Since \(P(0)=1\), it is a nonzero polynomial, so</p>
+<p>There’s the same difference we saw for two errors, now once for every pair. Different positions give different powers of \(\alpha\), so none of those differences is zero. With just one error the product is empty and equals one. Either way, \(V\) is invertible. The only way to satisfy \(Vu=0\) is for every \(u_a\) to be zero.</p>
+<p><b>What does that tell us about \(P\)?</b> Look back at \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). The error value and the location number are both nonzero. That leaves just one way to get zero. We must have \(P(\beta_a^{-1})=0\) for each error.</p>
+<p>That’s \(\nu\) different roots. Since \(P(0)=1\), the polynomial can’t be identically zero. Its degree must be at least \(\nu\), and we already know it’s at most \(\nu\).</p>
 <div class="eq">\[\nu\le\deg P\le L\le\nu.\]</div>
-<p>All three quantities are equal. The roots determine this degree-\(\nu\) polynomial up to a constant multiplier. Each factor \(1+\beta_a z\) has the required root and constant term one. Their product already has constant term one, so \(P(0)=1\) fixes the multiplier at one.</p>
+<p>Every inequality has to be an equality. So \(P\) has exactly the same degree and roots as the locator. Could it still be a different multiple of it? Try plugging in zero. Each factor \(1+\beta_a z\) gives one, and so does \(P\). The multiplier must be one.</p>
 <div class="eq">\[P(z)=\prod_{a=1}^{\nu}(1+\beta_a z)=\Lambda(z).\]</div>
 </details>
 <p>A zero of \(\Lambda(\alpha^{-j})\) flags position \(j\). The next step finds the byte to XOR into that position.</p>
@@ -324,7 +330,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <div class="step">
 <p class="lead">The linear term is <span class="eq">\(Z_1=\lambda_1+S_1\)</span>. The quadratic term includes a cross product, <span class="eq">\(Z_2=\lambda_2+\lambda_1S_1+S_2\)</span>. In general, collect products of total degree \(i\) to get <span class="eq">\(Z_i=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k\)</span>.</p>
-<p class="step-note">The linear term comes from choosing degree one from either factor. For degree two the possible pairs of degrees are two and zero, one and one, or zero and two. For any desired coefficient sum the products of coefficients whose degrees add to its index.</p>
+<p class="step-note">To get the coefficient of \(z^2\), you can take both powers of \(z\) from the first factor, one from each, or both from the second. The same idea works at any degree. Pair up terms whose degrees add to the one you want, multiply each pair and add the results.</p>
 </div>
 </div>
 <p>Here \(\lambda_0=1\) and \(\lambda_i=0\) for \(i\gt\nu\). Evaluate the recovered polynomial at \(\beta_a^{-1}\). The locator vanishes. Every term except \(a\) still contains \(1+\beta_a\beta_a^{-1}\), while the surviving term has \(\beta_a\beta_a^{-1}=1\).</p>

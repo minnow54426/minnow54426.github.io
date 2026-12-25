@@ -36,8 +36,8 @@
 <section id="assumptions">
 <small>HQC · 04 / 06</small>
 <h1>Security assumptions and analysis</h1>
-<p>Suppose Alice sends a fresh key in plain sight. Bob always gets the right key, but so does anyone listening. Now suppose Alice and Bob each choose a key independently and keep it private. They almost never agree. A key encapsulation mechanism needs both secrecy and agreement.</p>
-<p>These requirements lead to different experiments. The <a href="#games">security games</a> ask what an observer can learn. The <a href="#agreement">correctness experiment</a> asks how often two honest parties end up with different keys. We’ll start with the public information and return to decoding errors in the second half.</p>
+<p>Imagine Alice sends Bob a key in plain sight. Bob gets the right key every time. So does anyone listening. What if they each pick a key in private instead? Now nobody else sees their choices, but Alice and Bob almost never pick the same key. We need both secrecy and agreement.</p>
+<p>We’ll ask two questions about the same exchange. What can someone listening in learn? That’s what the <a href="#games">security games</a> measure. How often do Alice and Bob end up with different keys even when both follow the instructions? That’s the <a href="#agreement">correctness experiment</a>.</p>
 <h3 id="search">What a syndrome reveals</h3>
 <p>In the <a href="index.html#syndrome">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
 <h4>Search and decision</h4>
@@ -51,7 +51,7 @@
 <p class="statement">For \(0&lt;K&lt;N\) and \(0\le\omega\le N\), \(\mathsf{SD}(N,K,\omega)\) is the distribution of \((H,s)\) obtained by sampling \(H\) and \(e\) independently and uniformly as follows.</p><div class="derivation">
 <div class="step">
 <p class="lead">Draw a uniform check matrix, <span class="eq">\(H\xleftarrow{\$}\mathbb F_2^{(N-K)\times N}\)</span>, and a uniform fixed-weight error, <span class="eq">\(e\xleftarrow{\$}\{e\in\mathbb F_2^N:\operatorname{wt}(e)=\omega\}\)</span>. Compute <span class="eq">\(s^\top=He^\top\)</span> and reveal the pair, <span class="eq">\(\operatorname{output}\ (H,s)\)</span>.</p>
-<p class="step-note">The dollar arrow means uniform sampling. Choose each matrix entry as an independent fair bit. Independently choose a word uniformly among all words of the target weight. Compute one parity bit per row by multiplying the matrix by the error column. Publish the matrix and syndrome. Keep the sampled error hidden.</p>
+<p class="step-note">Whenever you see a dollar sign over an arrow, every choice in the indicated set is equally likely. Here, imagine flipping a fair coin for each matrix entry. Separately, pick a word uniformly from all words of the required weight. Each row gives one check bit. Everyone sees the matrix and those bits, but the original error stays hidden.</p>
 </div>
 
 </div><p>The draws of matrix and error are independent. The syndrome belongs to \(\mathbb F_2^{N-K}\).</p>
@@ -61,12 +61,12 @@
 <p class="statement">Given \((H,s)\sim\mathsf{SD}(N,K,\omega)\), find any \(e\in\mathbb F_2^N\) such that \(He^\top=s^\top\) and \(\operatorname{wt}(e)=\omega\).</p><div class="derivation">
 <div class="step">
 <p class="lead">Find a binary word <span class="eq">\(e\in\mathbb F_2^N\)</span> that reproduces the syndrome, <span class="eq">\(He^\top=s^\top\)</span>, and meets the weight constraint, <span class="eq">\(\operatorname{wt}(e)=\omega\)</span>.</p>
-<p class="step-note">A candidate witness must be a binary word of the original length. Recomputing its checks must reproduce every published syndrome bit. Count its ones. A solution of any other weight fails the search condition.</p>
+<p class="step-note">What counts as a correct answer? The word must have the right length, reproduce every published check bit and contain exactly the requested number of ones.</p>
 </div>
 </div><p>A successful algorithm produces a witness, not necessarily the original sampled witness.</p>
 </div>
 <p class="brief">Any solution of the specified weight works. Solving the linear system alone may give too many ones.</p>
-<p class="step-note">The output need not be the original sample if there are multiple weight-\(\omega\) solutions. Linear algebra alone may return a dense solution: the prescribed weight is what makes finding a valid witness difficult. This is an exact-weight search problem, not a request to find an arbitrary closest word.</p>
+<p class="step-note">There may be several words with the same syndrome and weight \(\omega\). Any of them counts. A word with too many ones fails even if it passes all the checks, which is why simply solving the linear equations doesn’t settle the question.</p>
 <div class="formal-definition" id="def-2-3-3">
 <h5>Definition 2.3.3 · DSD problem</h5>
 <p class="statement">The decisional syndrome decoding problem \(\mathsf{DSD}(N,K,\omega)\) asks an algorithm given \((H,s)\) to distinguish the following distributions with non-negligible advantage.</p><div class="derivation">
@@ -96,7 +96,7 @@
 </div>
 <div class="step">
 <p class="lead">Compute the syndrome of the complete word, <span class="eq">\(s^\top=Hx^\top\)</span>, then reveal the matrix and syndrome, <span class="eq">\(\operatorname{output}\ (H,s)\)</span>.</p>
-<p class="step-note">Multiply once to obtain all syndrome blocks. Each includes a contribution from the same last error block. Only the matrix and resulting syndrome are revealed.</p>
+<p class="step-note">Look at the last error block. It contributes to every block of the syndrome, even though we only multiply the matrix by the error column once. The observer sees the matrix and the whole syndrome.</p>
 </div>
 <p class="takeaway">Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly. Multiply once to obtain all syndrome blocks. Each includes a contribution from the same last error block.</p>
 </div><p>All error blocks are sampled independently; the total weight is \(B\omega\), and \(s\in\mathbb F_2^{Bn-n}\).</p>
@@ -132,7 +132,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Parity is the number of ones modulo two, <span class="eq">\(\operatorname{par}(e)=\bigoplus_{i=0}^{n-1}e_i=\operatorname{wt}(e)\bmod 2\)</span>. Evaluating the public syndrome at one gives <span class="eq">\(s(1)=x(1)+h(1)y(1)\)</span>. Substituting the common weight yields <span class="eq">\(s(1)=(1+b)(\omega\bmod 2)\quad\text{in }\mathbb F_2\)</span>.</p>
-<p class="step-note">XOR all coefficients to get the remainder of the Hamming weight modulo two. Evaluate the public equation at one. Evaluation preserves both addition and multiplication. Both secrets have the same weight, so the public parity depends only on that weight and the parity of \(h\).</p>
+<p class="step-note">Plugging in one turns every power of \(X\) into one. What’s left is the XOR of all the coefficients, which tells us whether the weight is odd or even. We can do this on both sides of the public equation because evaluation respects sums and products. The two secrets have the same weight, so only that weight and the parity of \(h\) matter here.</p>
 </div>
 
 </div>
@@ -141,7 +141,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">The rotation matrix <span class="eq">\(A=\begin{bmatrix}0&amp;0&amp;1\\1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}\)</span> moves the last bit to the front, giving <span class="eq">\(Ae^\top=\begin{bmatrix}e_2\\e_0\\e_1\end{bmatrix}\)</span>.</p>
-<p class="step-note">Each column contains one set bit, so every column has odd parity. The resulting permutation moves the last bit to the front and preserves weight.</p>
+<p class="step-note">Follow the last bit as it moves to the front. The number of ones stays the same because we’ve only rearranged the bits. Each column of the rotation matrix contains exactly one set bit, so all columns have odd parity.</p>
 </div>
 </div>
 <p>More generally, all columns of \(A=\operatorname{rot}(h)\) have the same parity \(b\). Multiplication by \(e^\top\) selects precisely the columns where \(e\) has ones.</p>
@@ -173,7 +173,7 @@ h_2\in\mathbb F_{2,b_2}^n
 </div>
 </div><p>Here \(h(1)\) is the parity of the coefficients of the polynomial representing \(h\).</p>
 </div>
-<p>The parity condition fixes one bit once the other \(n-1\) bits are known.</p>
+<p>Once you know the first \(n-1\) bits and the required parity, there’s only one choice left for the last bit.</p>
 <h4>Two blocks · 2-DQCSD-P</h4>
 <p>Fix the parity \(b_1\) of \(h\). The equation \(s=x+hy\) then fixes the parity \(b_2\) of the syndrome.</p>
 <div class="formal-definition" id="def-2-3-6">
@@ -244,11 +244,11 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The challenger generates <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>. The adversary chooses two messages, <span class="eq">\((m_0,m_1)\leftarrow\mathcal A_{\rm choose}(\mathrm{ek})\)</span>. The challenger selects one with a fair bit <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span> and draws fresh randomness <span class="eq">\(\theta\xleftarrow{\$}\mathbb B^{|\mathrm{seed}|}\)</span>.</p>
-<p class="step-note">Generate the keys for a fresh challenge. The adversary picks two messages after seeing the public key. Choose which message to encrypt with a fair coin. Sample an independent random seed for this encryption.</p>
+<p class="step-note">Bob’s public key is already on the table when the adversary picks two messages. A fair coin decides which one gets encrypted. The encryption also uses its own fresh random seed, independent of that coin toss.</p>
 </div>
 <div class="step">
 <p class="lead">The challenger encrypts the selected message, <span class="eq">\(c\leftarrow\operatorname{Encrypt}(\mathrm{ek},m_b,\theta)\)</span>. The adversary guesses the hidden bit, <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}(\mathrm{ek},c)\)</span>. Its advantage over random guessing is <span class="eq">\(\mathrm{Adv}_{\rm PKE}^{\rm IND\text{-}CPA}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>.</p>
-<p class="step-note">Encrypt only the selected message. The adversary sees the public key and ciphertext and guesses the index. Measure the absolute gap between the probability of a correct guess and one half.</p>
+<p class="step-note">The observer sees just one ciphertext along with the public key. Which of the two messages did it come from? A blind guess is right half the time. We measure how far the actual success rate is from that baseline.</p>
 </div>
 <p class="takeaway">The adversary chooses the messages before the challenger draws the hidden bit. A correct guess has probability one half by chance alone.</p>
 </div>
@@ -261,11 +261,11 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Generate the challenge keys, <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>, and flip a fair bit, <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span>. Encapsulation supplies the real shared key and challenge ciphertext, <span class="eq">\((K_{\rm ss,0},c^\star)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>.</p>
-<p class="step-note">Generate the public and private keys for this trial. Choose the real or random branch with equal probability. Produce a genuine encapsulation. Its ciphertext is used in either branch.</p>
+<p class="step-note">Both versions of this game start with a fresh key pair and a genuine encapsulation. The ciphertext is real either way. A fair coin decides which key the observer gets alongside it.</p>
 </div>
 <div class="step">
 <p class="lead">Draw an independent key of the same length, <span class="eq">\(K_{\rm ss,1}\xleftarrow{\$}\mathbb B^{|K_{\rm ss}|}\)</span>. The adversary guesses which key it received, <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}^{\mathcal O}(K_{\rm ss,b},c^\star)\)</span>. Its advantage over random guessing is <span class="eq">\(\mathrm{Adv}_{\rm KEM}^{\rm IND\text{-}CCA2}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>.</p>
-<p class="step-note">Sample a second key independently from all byte strings of the same length. The adversary gets the selected key and the genuine ciphertext. It may query decapsulation on other ciphertexts. A random guess wins half the time. The absolute difference from that baseline measures distinguishing advantage.</p>
+<p class="step-note">One choice is the key that came with the ciphertext. The other is an independent, uniformly random string of the same length. The observer can ask Bob to decapsulate other ciphertexts and then guesses which key was shown. Again, the advantage is the absolute gap between the success rate and one half.</p>
 </div>
 </div>
 <p class="step-note">An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
@@ -283,7 +283,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Summing over odd overlap sizes gives <span class="eq">\(p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\)</span>. Combining the two product bits with the added error gives <span class="eq">\(p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\)</span>. Model the residual bits as independent trials, <span class="eq">\(e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\)</span>.</p>
-<p class="step-note">Count overlaps of two fixed-size supports. Only odd overlaps produce a one after binary reduction. Exactly one product bit must be set before the additive bit either preserves or reverses the result. The first model samples each coordinate independently with this one-bit probability.</p>
+<p class="step-note">Follow a single bit. Each product contributes a one if the number of overlaps is odd. The XOR of the two products is one when exactly one of them contributes a one. The extra error bit then either keeps that result or flips it. This model uses the resulting probability independently at every position.</p>
 </div>
 
 </div>
@@ -302,7 +302,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>Every pair of occupied input positions contributes once to the integer cyclic product. Fixing the total preserves this constraint and couples coordinates. The independent mask \(e\) also has fixed weight. Both definitions describe models for estimating decoding failure.</p>
 </div>
 <h4>From residual bits to message failure</h4>
-<p>Where the errors land matters. Split 96 flips evenly between two 384-bit blocks and both stay within the 95-flip guarantee. Put all 96 in one block and a tie becomes possible, as in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even if the tie goes against Bob, the outer decoder sees just one wrong byte.</p>
+<p>Where do the 96 flips land? Split them evenly between two 384-bit blocks and each block has just 48 errors, comfortably within the 95-flip guarantee. Put all 96 in one block and Bob might see a tie, just like the one in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even if he picks the wrong byte, the outer decoder has only one byte to fix.</p>
 <p>Let \(W\) count the wrong bytes after the inner decoder processes every block of the truncated word. Reed–Solomon guarantees recovery for \(W\le t_1\). A message failure therefore requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. This threshold tells us where the guarantee ends.</p>
 <table><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
 <tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>
@@ -315,7 +315,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">For fixed keys and a fixed message, average over encryption randomness to obtain <span class="eq">\(f_{ek,dk}(m)=\Pr_{\theta}[\operatorname{Decrypt}(\mathrm{dk},c_\theta)\ne m]\)</span>. Average the worst message failure rate over key pairs sampled by \(\operatorname{KeyGen}()\) to get the bound <span class="eq">\(\mathbb E_{\mathrm{ek},\mathrm{dk}}\left[\max_{m\in\mathcal M} f_{ek,dk}(m)\right]\le\delta\)</span>.</p>
-<p class="step-note">Hold the key pair and message fixed. Measure how often fresh encryption randomness leads to a wrong decryption. Take the worst message for each key pair and then average over keys. The resulting probability must stay below the stated bound.</p>
+<p class="step-note">Imagine encrypting the same message again and again under the same public key, changing only the encryption seed. How often does Bob get the message wrong? For each key pair, take the message with the highest failure rate. Then average those rates over key pairs and compare the result with the bound.</p>
 </div>
 
 </div>
@@ -329,7 +329,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Generate a fresh key pair, <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>, and encapsulate under its public key, <span class="eq">\((K_{\rm ss},c)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>. Correctness bounds the probability that the two keys disagree, <span class="eq">\(\Pr[\operatorname{Decaps}(\mathrm{dk},c)\ne K_{\rm ss}]\le\delta\)</span>.</p>
-<p class="step-note">Sample an honest key pair. Encapsulation supplies a shared secret and the ciphertext sent to the receiver. Count trials where decapsulation disagrees with the sender. Correctness bounds that probability.</p>
+<p class="step-note">Give Bob a fresh key pair and let Alice encapsulate a key for him. She keeps the key and sends the ciphertext. We count a disagreement whenever Bob returns a different key. The correctness bound limits how often that happens.</p>
 </div>
 </div>
 <p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>

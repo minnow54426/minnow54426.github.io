@@ -35,18 +35,18 @@
 <section id="scheme">
 <small>HQC · 05 / 06</small>
 <h1>Encryption and decryption</h1>
-<p>The <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders are public. Anyone could read an unmasked codeword. How can Alice use Bob’s public key to hide the message while still letting him correct the errors?</p>
-<p>Bob can tolerate a few mistakes in his copy of Alice’s mask. When he XORs the two masks together, every matching bit cancels. Only the differences reach the decoder. We’ll trace the term that makes the masks agree in most positions.</p>
+<p>Anyone can run the <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders. If Alice sends the codeword as it is, anyone can read her message. So what can Bob do with his private key that someone listening in can’t?</p>
+<p>Bob can make a close copy of Alice’s mask. Think about what happens when he XORs his copy into the masked message. Wherever the two masks agree, he gets the original bit back. Wherever they differ, he gets a flipped bit. If few enough bits flip, the decoder takes care of the rest.</p>
 <p>First we’ll follow a random message \(m\) through public-key encryption (PKE). The <a href="kem.html#kem">next chapter</a> shows how the key encapsulation mechanism (KEM) turns that message into a shared key.</p>
 <p>The worked example uses HQC-1. You can <a href="#parameters">compare all three parameter sets</a> at the end.</p>
 <h3 id="pke">Bob generates the keys</h3>
-<p>Bob’s public key lets Alice reconstruct \(h\) and read \(s=x+hy\). Bob keeps \(x\) and \(y\) private. The key idea is that Alice can multiply \(s\) by a fresh random vector \(r_2\), while Bob can multiply a masked copy of \(hr_2\) by \(y\). Both products contain \(hyr_2\).</p>
+<p>Bob keeps \(x\) and \(y\) to himself. His public key gives Alice \(h\) and \(s=x+hy\). Watch what happens to the \(hy\) part when Alice multiplies \(s\) by a fresh random vector \(r_2\). She gets a term \(hyr_2\). Bob can get that same term by multiplying a masked copy of \(hr_2\) by \(y\). That’s the part we’ll see cancel.</p>
 <div class="formal-definition" id="pke-definition">
 <h5>Definition · Public-key encryption</h5>
 <p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Write \(\mathcal P(S)\) for the probability laws on \(S\). Here \(\bot\) denotes failure.</p>
 <div class="step">
 <p class="lead">Key generation defines a distribution on pairs, <span class="eq">\(\operatorname{KeyGen}()\in\mathcal P(\mathcal E\times\mathcal D)\)</span>. Encryption maps a public key, message and randomness to a ciphertext, <span class="eq">\(\operatorname{Encrypt}:\mathcal E\times\mathcal M\times\Theta\to\mathcal X\)</span>. Decryption uses the private key, <span class="eq">\(\operatorname{Decrypt}:\mathcal D\times\mathcal X\to\mathcal M\cup\{\bot\}\)</span>.</p>
-<p class="step-note">Randomized key generation samples a pair \((\mathrm{ek},\mathrm{dk})\). For a given public key and message, sample fresh coins \(\theta\in\Theta\) to produce \(c\). On honestly generated ciphertexts the output must satisfy the <a href="security.html#def-6-2-1">correctness bound</a>.</p>
+<p class="step-note">Bob first generates a key pair \((\mathrm{ek},\mathrm{dk})\). Even with the same public key and message, Alice can get different ciphertexts \(c\) by drawing a fresh encryption seed \(\theta\in\Theta\) each time. The <a href="security.html#def-6-2-1">correctness bound</a> limits how often Bob fails to recover an honestly encrypted message.</p>
 </div>
 <p class="takeaway">On honestly generated ciphertexts the output must satisfy the <a href="security.html#def-6-2-1">correctness bound</a>.</p>
 </div>
@@ -56,24 +56,24 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Splitting the hash output gives <span class="eq">\((\mathrm{seed}_{\rm dk},\mathrm{seed}_{\rm ek})=\mathsf{I}(\mathrm{seed}_{\rm PKE})\)</span>. For HQC-1, the ring length is <span class="eq">\(n=17\,669\)</span> and each secret has weight <span class="eq">\(\omega=67\)</span>.</p>
-<p class="step-note">Split the hash output into separate seeds for regenerating private and public material. This is the bit length of each HQC-1 ring element. Each secret has exactly 67 set bits.</p>
+<p class="step-note">Both secret vectors are \(17\,669\) bits long, yet each has just 67 ones. Bob can recreate them from the private seed. The other half of the hash gives him the public seed.</p>
 </div>
 <div class="step">
 <p class="lead">The two sparse secrets give the public syndrome <span class="eq">\(s=x+hy\)</span>. The public key is <span class="eq">\(\mathrm{ek}=(\mathrm{seed}_{\rm ek},s)\)</span>. The private seed reproduces the secret vectors, so <span class="eq">\(\mathrm{dk}_{\rm PKE}=\mathrm{seed}_{\rm dk}\)</span>.</p>
-<p class="step-note">Combine the two sparse secrets with the public multiplier to form the syndrome. The public seed reconstructs the multiplier, so only that seed and the syndrome need to travel. The private seed lets Bob reproduce the secret needed for decryption.</p>
+<p class="step-note">Why send a seed when Alice needs \(h\)? She can generate the same long string from that short seed. Bob only has to publish the seed and the syndrome he built from \(h\) and his two secrets. He keeps the private seed so he can recreate \(y\) later.</p>
 </div>
 </div>
 <p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="index.html#ring">cyclic ring</a>.</p>
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 <h3 id="encrypt">Alice encrypts a message</h3>
-<p>Alice sends two components. The first gives Bob the masked product he will multiply by \(y\). The second carries the encoded message under Alice’s mask.</p>
+<p>It helps to read the two parts of the ciphertext together. The first gives Bob something to multiply by \(y\). The second carries the message under Alice’s mask.</p>
 <p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
 <p>For encoding, read the 128 bits of \(m\) as 16 bytes. Reed–Solomon expands them to 46 symbols. Reed–Muller then encodes each symbol in 384 bits.</p>
 <p>That gives a <a href="rs.html#rs">concatenated codeword</a> \(\operatorname{Encode}(m)\) of 17,664 bits. The ring has 17,669 coefficients, so \(T=T_{17\,664}\) drops the last five coefficients of the mask to match the codeword.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The random vectors give <span class="eq">\(u=r_1+hr_2\)</span>. Masking the encoded message gives <span class="eq">\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</span>. Together these form the ciphertext <span class="eq">\(c_{\rm PKE}=(u,v)\)</span>.</p>
-<p class="step-note">The first component uses fresh sparse randomness and has the full ring length. The second masks the encoded message. Truncation makes the mask exactly as long as the codeword. Keep the two components in order. Bob needs both to cancel the shared term.</p>
+<p class="step-note">Notice the different lengths. Bob still needs to multiply \(u\), so Alice keeps all its bits. In \(v\), the mask needs to line up with the codeword bit for bit, so she trims it first. Bob needs both parts, in that order.</p>
 </div>
 </div>
 <p><b>Output</b> · The first component has \(n\) bits. The second has the same length as \(\operatorname{Encode}(m)\). Multiply at full length before truncating because even high coefficients can wrap back to the start.</p>
@@ -84,20 +84,20 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Bob adds the truncated secret product, giving <span class="eq">\(w=v+T(uy)\)</span>. Combining the masks before truncation yields <span class="eq">\(w=\operatorname{Encode}(m)+T(sr_2+e+uy)\)</span>.</p>
-<p class="step-note">Bob multiplies the first component by his secret and XORs the retained part into the second. Substitute the expression for the second component. Linearity combines the masks inside one projection.</p>
+<p class="step-note">Bob multiplies the first part by his secret \(y\) and keeps the prefix that fits the second part. We can take the prefix before or after the XOR. Either way we keep exactly the same bits.</p>
 </div>
 </div>
 <p>To see the cancellation, substitute \(s=x+hy\) into Alice’s mask and \(u=r_1+hr_2\) into Bob’s product.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Alice’s mask contains <span class="eq">\(sr_2=xr_2+\underbrace{hyr_2}_{\text{in Alice's mask}}\)</span>. Bob’s product expands to <span class="eq">\(uy=r_1y+\underbrace{hr_2y}_{\text{from Bob}}\)</span>. The marked terms are equal.</p>
-<p class="step-note">Expand the public syndrome inside Alice’s mask. Expand Bob’s product. Its three-factor term contains exactly the same factors in another order.</p>
+<p class="step-note">Look for the three factors \(h\), \(y\) and \(r_2\) in each expansion. They appear in a different order, but multiplying them gives the same word.</p>
 </div>
 </div>
 <div class="derivation">
 <div class="step">
 <p class="lead">Substitution gives <span class="eq fit">\(sr_2+e+uy=(x+hy)r_2+e+(r_1+hr_2)y\)</span>. In the expansion <span class="eq">\(xr_2+\cancel{hyr_2}+e+r_1y+\cancel{hr_2y}\,\)</span>, the marked terms cancel by commutativity and XOR, leaving <span class="eq">\(sr_2+e+uy=xr_2+r_1y+e\)</span>.</p>
-<p class="step-note">Substitute both public expressions before truncation. Commutativity makes the marked terms equal. Their XOR vanishes. Two products of sparse words and one additive error survive.</p>
+<p class="step-note">Both copies of \(hyr_2\) are still present when we combine the masks at full length. Their XOR is zero. That leaves two products of sparse words and the error Alice added.</p>
 </div>
 
 </div>
@@ -111,16 +111,16 @@
 <p class="brief">Decode each of the 46 blocks to one byte. Reed–Solomon can correct up to 15 wrong bytes.</p>
 <p class="step-note">Bob splits \(w\) into 46 blocks of 384 bits. Each <a href="rm.html#hadamard">RM decision</a> yields one byte. The <a href="rs.html#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
 <h4>Check the cancellation by hand</h4>
-<p>In this three-bit example, check two results separately. First compare the word after cancellation with the encoded word to find the residual error. Then check whether a majority vote still recovers the bit.</p>
-<p>Write the coefficients of \(1,X,X^2\) from left to right. For example, \(1+X\) is \(\mathtt{110}\). Three rotations bring the bits back to the start, so \(X^3=1\). Return to \(n=3\). Let \(T\) be the identity and encode one as \(\mathtt{111}\). The tiny numbers illustrate the algebra.</p>
+<p>Let’s shrink everything down to three bits so we can see the cancellation happen. Keep an eye on the middle bit. Can Bob still read the message if that bit comes out wrong?</p>
+<p>We’re back to \(n=3\). Write the coefficients of \(1,X,X^2\) from left to right, so \(1+X\) reads \(\mathtt{110}\). Three rotations bring us back to the start, giving \(X^3=1\). We’ll keep every bit, so \(T\) does nothing here. The message is one, encoded as \(\mathtt{111}\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Choose the public multiplier <span class="eq">\(h=1+X\)</span> and the two secrets <span class="eq">\(x=1\)</span> and <span class="eq">\(y=X\)</span>.</p>
-<p class="step-note">The public multiplier adds a word to its once-rotated copy. The first secret occupies the constant position. The second secret rotates by one position.</p>
+<p class="step-note">Multiplying by \(1+X\) means XORing a word with a copy rotated one place. The secret \(x=1\) puts a one in the first position, while multiplying by \(y=X\) rotates a word once.</p>
 </div>
 <div class="step">
 <p class="lead">Set the random vectors to <span class="eq">\(r_1=X^2\)</span> and <span class="eq">\(r_2=1\)</span>. Place the error in the middle bit with <span class="eq">\(e=X\)</span>.</p>
-<p class="step-note">Place the first temporary mask in position two. The second temporary mask is the multiplicative identity. The additive error flips the middle position.</p>
+<p class="step-note">In our left-to-right order, \(r_1=X^2\) puts a one in the last position. Multiplication by \(r_2=1\) leaves a word alone. The error \(e=X\) flips the middle bit.</p>
 </div>
 <div class="step">
 <p class="lead">The public syndrome and first ciphertext component coincide, <span class="eq">\(s=u=\mathtt{111}\)</span>. Masking the message gives <span class="eq">\(v=\mathtt{010}\)</span>. Bob computes <span class="eq">\(uy=\mathtt{111}\)</span> and recovers the noisy word <span class="eq">\(w=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}\)</span>.</p>
