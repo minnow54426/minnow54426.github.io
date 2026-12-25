@@ -303,11 +303,34 @@
 <p>Now collect everything coming from error \(a\). Pull out \(E_a\beta_a^i\). What’s left is \(\sum_{j=0}^L p_j(\beta_a^{-1})^j\). Those are exactly the terms of \(P(\beta_a^{-1})\). Doing this for each error gives</p>
 <div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^i P(\beta_a^{-1}).\]</div>
 <p>Here’s the catch. A sum can be zero even if none of its terms are zero. So what do we learn by watching several checks in a row?</p>
-<p>Call the first contribution from error \(a\) \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). Each time we move forward one step, it picks up another factor of \(\beta_a\). After \(k\) steps, at \(i=\nu+1+k\), the check reads</p>
+<p>Let’s start at the first check we picked, \(i=\nu+1\), and move forward \(k\) steps. Putting \(i=\nu+1+k\) into the sum gives</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^{\nu+1+k}P(\beta_a^{-1}).\]</div>
+<p>What changes as we move from one check to the next? For each error, only the factor \(\beta_a^k\) changes. Let’s call the part that stays the same \(u_a\).</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu}
+\underbrace{E_a\beta_a^{\nu+1}P(\beta_a^{-1})}_{u_a}\,\beta_a^k.\]</div>
+<p>At \(k=0\), error \(a\) contributes \(u_a\). With each new check, we multiply that contribution by \(\beta_a\) once more. So all \(\nu\) checks follow the same rule.</p>
 <div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu.\]</div>
 <p><b>Try two errors first.</b> The first check gives \(u_1+u_2=0\). Maybe the two contributions just cancel. For that to happen again, we’d also need \(\beta_1u_1+\beta_2u_2=0\).</p>
 <p>Multiply the first equation by \(\beta_1\) and subtract it from the second. The \(u_1\) terms drop out, leaving \((\beta_2-\beta_1)u_2=0\). The two positions have different labels, so \(u_2=0\). The first equation now tells us \(u_1=0\) too.</p>
-<p><b>What changes with more errors?</b> Put the checks in rows, starting at row zero, and give each error its own column. Read down column \(a\). You’ll see \(1,\beta_a,\beta_a^2,\ldots,\beta_a^{\nu-1}\). This pattern of powers gives us a Vandermonde matrix \(V\), with entry \(\beta_a^k\) in row \(k\), column \(a\).</p>
+<p><b>What changes with more errors?</b> Let’s write out the checks for \(k=0,1,\ldots,\nu-1\). Follow just the first term down the rows and you’ll see it pick up another factor of \(\beta_1\) each time.</p>
+<div class="eq fit">\[\begin{aligned}
+u_1+u_2+\cdots+u_\nu &amp;=0\\
+\beta_1u_1+\beta_2u_2+\cdots+\beta_\nu u_\nu &amp;=0\\
+&amp;\ \vdots\\
+\beta_1^{\nu-1}u_1+\beta_2^{\nu-1}u_2+\cdots+\beta_\nu^{\nu-1}u_\nu &amp;=0.
+\end{aligned}\]</div>
+<p>Now put the coefficients of each \(u_a\) in their own column. The first row is all ones because we start at power zero. That’s also why the last of the \(\nu\) rows stops at power \(\nu-1\).</p>
+<div class="eq fit">\[
+\underbrace{\begin{bmatrix}
+1 &amp; 1 &amp; \cdots &amp; 1\\
+\beta_1 &amp; \beta_2 &amp; \cdots &amp; \beta_\nu\\
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+\beta_1^{\nu-1} &amp; \beta_2^{\nu-1} &amp; \cdots &amp; \beta_\nu^{\nu-1}
+\end{bmatrix}}_{V}
+\begin{bmatrix}u_1\\u_2\\\vdots\\u_\nu\end{bmatrix}
+=\mathbf 0.
+\]</div>
+<p>This is a Vandermonde matrix. In row \(k\) and column \(a\), the entry is \(\beta_a^k\). Remember how the difference \(\beta_2-\beta_1\) settled the two-error case? Look at the determinant of \(V\).</p>
 <div class="eq">\[\det V=\prod_{1\le a\lt b\le\nu}(\beta_b-\beta_a).\]</div>
 <p>There’s the same difference we saw for two errors, now once for every pair. Different positions give different powers of \(\alpha\), so none of those differences is zero. With just one error the product is empty and equals one. Either way, \(V\) is invertible. The only way to satisfy \(Vu=0\) is for every \(u_a\) to be zero.</p>
 <p><b>What does that tell us about \(P\)?</b> Look back at \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\). The error value and the location number are both nonzero. That leaves just one way to get zero. We must have \(P(\beta_a^{-1})=0\) for each error.</p>
