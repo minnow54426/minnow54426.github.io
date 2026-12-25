@@ -195,7 +195,7 @@
 </div>
 </div>
 <h4>Keep the strength of each vote</h4>
-<p>At a single position, both \(\mathtt{000}\) and \(\mathtt{001}\) vote for zero. But choosing zero over one saves three mismatches in the first case and only one in the second. A majority bit loses that distinction. Giving each zero a vote of \(+1\) and each one a vote of \(-1\) preserves the exact difference.</p>
+<p>A majority vote tells us which bit wins. We also want to know by how much. Count each zero as \(+1\) and each one as \(-1\). The sign tells us which bit has more support, and the magnitude tells us how many mismatches we save by choosing it.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Sum the signed votes at each position, <span class="eq">\(F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}\)</span>. Comparing these totals with each slope gives <span class="eq">\(\widehat F(a)=\sum_{z\in\mathbb F_2^7}F(z)(-1)^{a\cdot z}\)</span>.</p>
@@ -203,13 +203,20 @@
 </div>
 
 </div>
-<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers. These are all four vote strengths when \(\mu=3\).</p>
+<p>The exponent \(a\cdot z\) is a binary dot product. The outer sums use ordinary integers.</p>
+<details id="toy-votes">
+<summary>Toy example · Three bits at one position (click to expand)</summary>
+<p>For this toy example, we’ll look at just one position \(z\). Take one bit from that position in each of the three copies. The three bits below form a single vote. A full HQC-1 block has 128 such votes, or \(3\times128=384\) bits.</p>
+<p>Suppose we read <code>001</code>. Predicting 0 gives one mismatch. Predicting 1 gives two. Choosing 0 saves one mismatch, just as the sum \(+1+1-1=+1\) tells us.</p>
+<p>Now compare <code>000</code>. Predicting 0 gives no mismatches and predicting 1 gives three. The majority still picks 0, but the score rises to \(+3\). That extra information would disappear if we kept only the winning bit.</p>
 <table><caption>Votes at one input \(z\) across three copies</caption>
 <thead><tr><th>Bits</th><th>\(F(z)\)</th><th>Interpretation</th></tr></thead>
 <tbody><tr><td>000</td><td>\(+3\)</td><td>All vote for 0</td></tr>
 <tr><td>001</td><td>\(+1\)</td><td>Two vote for 0</td></tr>
 <tr><td>011</td><td>\(-1\)</td><td>Two vote for 1</td></tr>
 <tr><td>111</td><td>\(-3\)</td><td>All vote for 1</td></tr></tbody></table>
+<p>Only the count matters. The bits <code>001</code>, <code>010</code> and <code>100</code> all give the same score. Bob repeats this calculation at every position before comparing whole patterns.</p>
+</details>
 <h4>Why correlation gives distance</h4>
 <p>We have grouped the votes by position. To see why this preserves the nearest byte, follow one received bit through the calculation.</p>
 <p>Compare each received bit with \(f(z)=b+a\cdot z\). Equal bits contribute \(+1\) to the sign product and unequal bits contribute \(-1\). Pull the constant sign outside the sum.</p>
