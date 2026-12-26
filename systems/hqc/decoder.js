@@ -57,10 +57,10 @@ function render() {
   const originalDistance = bits.length / 2 + scores[3];
   const otherDistance = bits.length / 2 + scores[2];
   document.querySelector("#verdict").textContent = nearest.length > 1
-    ? `Tie at distance ${distance}. Both patterns are equally close. HQC’s tie rule picks ${winner}.`
+    ? (document.documentElement.lang === "zh-Hans" ? `平局。两种编码都相差 ${distance} 位，按 HQC 的规则选择 ${winner}。` : `Tie at distance ${distance}. Both patterns are equally close. HQC’s tie rule picks ${winner}.`)
     : nearest[0] === 3
-      ? `Recovered ${winner}. Its pattern differs in ${originalDistance} bits, compared with ${otherDistance} for 0x02.`
-      : `The decoder picks ${winner}. Its pattern differs in ${distance} bits, compared with ${originalDistance} for 0x03.`;
+      ? (document.documentElement.lang === "zh-Hans" ? `成功恢复 ${winner}。它的编码只相差 ${originalDistance} 位，而 0x02 的编码相差 ${otherDistance} 位。` : `Recovered ${winner}. Its pattern differs in ${originalDistance} bits, compared with ${otherDistance} for 0x02.`)
+      : (document.documentElement.lang === "zh-Hans" ? `译码器选择 ${winner}。它的编码相差 ${distance} 位，而 0x03 的编码相差 ${originalDistance} 位。` : `The decoder picks ${winner}. Its pattern differs in ${distance} bits, compared with ${originalDistance} for 0x03.`);
   for (const button of presets) {
     button.setAttribute("aria-pressed", String(Number(button.dataset.flips) === count));
   }

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>HQC · 里德–所罗门码</title>
+<meta content="跟着一条 16 字节的消息，了解里德–所罗门码怎样添加校验字节、定位并修复错误。" name="description"/>
+<link href="../../assets/css/theme.css" rel="stylesheet"/>
+<link href="katex/katex.min.css" rel="stylesheet"/>
+<link href="notes.css?v=10" rel="stylesheet"/>
+<script defer="" src="katex/katex.min.js"></script>
+<script defer="" src="katex/auto-render.min.js"></script>
+<script defer="" src="notes.js?v=8"></script>
+<link rel="alternate" hreflang="en" href="rs.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-rs.html">
+</head>
+<body id="top">
+<a class="skip-link" href="#correction">跳到正文</a>
+<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← 研究</a><a class="language" lang="en" hreflang="en" href="rs.html">English</a></header>
+<main class="layout">
+<nav aria-label="HQC 章节">
+<a href="zh-index.html">HQC · 目录</a>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
+<a class="part" href="zh-foundations.html">01 · 基础</a>
+<a aria-current="page" class="part" href="#top">02 · 里德–所罗门码</a>
+<a class="topic" href="#rs">级联码</a>
+<a class="topic" href="#budget">为什么需要 30 个校验字节？</a>
+<a class="topic" href="#field">字节运算</a>
+<a class="topic" href="#generator">生成多项式</a>
+<a class="topic" href="#division">系统编码</a>
+<a class="topic" href="#roots">最小距离与缩短码</a>
+<a class="topic" href="#locator">唯一译码</a>
+<a class="topic" href="#syndromes">伴随式</a>
+<a class="topic" href="#inverse-roots">错误定位</a>
+<a class="topic" href="#berlekamp-massey">伯利坎普–梅西算法</a>
+<a class="topic" href="#evaluator">错误求值</a>
+<a class="topic" href="#repair">修复实例</a>
+<a class="part" href="zh-rm.html">03 · 里德–穆勒码</a>
+<a class="part" href="zh-encryption.html">04 · 加密与解密</a>
+<a class="part" href="zh-security.html">05 · 安全性分析</a>
+<a class="part" href="zh-kem.html">06 · 密钥封装</a>
+<a class="topic" href="#sources">参考资料</a>
+</nav>
+<article>
+<section id="correction">
+<small>HQC · 02 / 06</small>
+<h1>里德–所罗门码</h1>
+<p>重复码的例子里，一眼就能看出 \(\mathtt{101}\) 不是合法码字。现在 Alice 写下的字节变成了 Bob 读到的 \(\mathtt{01}\)，而原值是 \(\mathtt{03}\)。两者都是合法字节。怎么知道哪里错了，又该改成什么？</p>
+<h3 id="rs">HQC-1 中的级联码</h3>
+<p>任意 16 个字节都能作为 HQC-1 的消息。为了发现变化，里德–所罗门码（RS）增加校验字节。只有满足全部校验的序列才是合法码字。</p>
+<div class="flow"><div><b>16</b>消息字节</div><div><b>46</b>RS 符号</div><div><b>17,664</b>编码后的比特</div></div>
+<div class="eq">
+\[(16+30)\times(128\times3)=17\,664\text{ bits}.\]
+</div>
+<p>HQC-1 在 16 字节消息之外加上 30 个 RS 校验字节。<a href="zh-rm.html#rm">里德–穆勒码（RM）</a>把这 46 个字节分别变成 128 位的图案，每个图案放三份。这样就得到 46 个块，每块 384 位。</p>
+<h4 id="byte-errors">怎样才算一个错误？</h4>
+<p>Bob 按相反的顺序译码。RM 先从每个带噪的 384 位块中恢复一个字节，RS 接手这 46 个字节。只要某个位置的字节与原 RS 码字不同，这个位置就算一个错误。</p>
+<p>假设 RM 译码后仍有七个位出错。RS 要修几个错误？得看它们落在哪里。</p>
+<ul>
+<li>七位集中在一个字节。假设 RM 输出 <code>11111110</code>，原值是 <code>00000000</code>，其余 45 个字节全对。只有一个位置需要修复，RS 只算一个错误。</li>
+<li>七个字节各错一位。假设七个字节都从 <code>00000000</code> 变成 <code>00000001</code>。现在要修七个不同的位置，RS 就算七个错误。</li>
+</ul>
+<p>HQC-1 保证能纠正这 46 个字节中最多 15 个错误字节，校验字节也算在内。RM 已经纠正的比特错误不占这 15 个名额。</p>
+<div class="formal-definition" id="def-3-5-1">
+<h5>定义 3.5.1 · 级联码</h5>
+<p class="statement">设外码 \(\mathcal C_{\rm out}\) 的参数为 \([n_1,k_1,d_1]_q\)，内码 \(\mathcal C_{\rm in}\) 的参数为 \([n'_2,k_2,d_2]_2\)，满足 \(q=2^{k_2}\)。用双射 \(\phi:\mathbb F_q\to\mathcal C_{\rm in}\) 将每个外码符号编码为内码字，级联码参数为 \([n_1n'_2,k_1k_2,d\ge d_1d_2]_2\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">逐个编码外码符号，得到 <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>。</p>
+<p class="step-note">最初有多少消息位？每个消息共 \(k_1\) 个符号，每个符号占 \(k_2\) 位，因为 \(q=2^{k_2}\)。逐符号映射可以逆转，所以虽然发送的串更长，消息仍有 \(k_1k_2\) 位。</p>
+</div>
+</div>
+<p>两个不同的外码字至少有 \(d_1\) 个符号不同，每个不同符号又贡献至少 \(d_2\) 个比特差异。HQC-1 因此满足 \(d\ge31\cdot192=5\,952\)。</p>
+</div>
+<h4 id="budget">为什么纠正 15 个错误字节需要 30 个校验字节？</h4>
+<p>Bob 知道最多有 15 个字节出错，却不知道错在哪儿。为什么这就需要两倍的校验字节？</p>
+<p>先从一个错误说起。假设 Alice 把同一个字节发两遍，Bob 收到 <code>03 07</code>。Alice 原本要发哪一个？</p>
+<table>
+<caption>收到 <code>03 07</code> 的两种可能</caption>
+<thead><tr><th>Alice 发送</th><th>发生了什么？</th></tr></thead>
+<tbody>
+<tr><td><code>03 03</code></td><td>第二个字节从 <code>03</code> 变为 <code>07</code>。</td></tr>
+<tr><td><code>07 07</code></td><td>第一个字节从 <code>07</code> 变为 <code>03</code>。</td></tr>
+</tbody></table>
+<p>两种解释都说得通。再加一份呢？如果收到 <code>03 07 03</code>，只有 <code>03 03 03</code> 符合最多一错的条件。从 <code>07 07 07</code> 出发得改两个字节。</p>
+<p>为什么两个 HQC-1 外码字至少要相差 31 个位置？假设合法码字 A 和 B 只在 30 个位置上不同。只看这 30 个位置。Bob 收到的前 15 个来自 A，后 15 个来自 B。</p>
+<ul>
+<li>如果发的是 A，后 15 个字节错了。</li>
+<li>如果发的是 B，前 15 个字节错了。</li>
+</ul>
+<p>Bob 又没法判断。差异少于 30 个时也能尽量平分。可若相差 31 个位置，即使有 15 个改成了 B 的值，仍有 \(31-15=16\) 个位置和 B 不同。这样就排除了 B。</p>
+<p>为什么 29 个校验字节不够？HQC-1 原样保留 16 个消息字节。取两条只差一个字节的消息，一条以 <code>03</code> 开头，另一条以 <code>07</code> 开头，其余 15 个字节都一样。</p>
+<ul>
+<li>29 个校验字节。即使校验字节全都变了，两个码字也至多相差 \(1+29=30\) 个位置。Bob 仍不能保证答案唯一。</li>
+<li>30 个校验字节。现在才有可能相差 \(1+30=31\) 个位置。后面的<a href="#roots">最小距离证明</a>会说明 RS 确实能让任意两个不同码字至少相差 31 个位置。</li>
+</ul>
+<p>所以 HQC-1 用 16 个消息字节加上 30 个校验字节，共 46 字节。无论错误落在哪里，包括校验字节本身，最多错 15 个都能纠正。</p>
+<details><summary>换一种编码方法，能不能用 45 字节做到同样的事？</summary>
+<p>即使把消息和校验混在一起，看不出哪些位置是原消息，任意两个不同码字仍须至少相差 31 个位置。</p>
+<p>在所有码字上遮住相同的 30 个位置。每对码字都至少还有一处差异露在外面。因此仅凭可见部分，就必须能区分全部 \(256^{16}\) 条消息。</p>
+<p>总共 45 字节时，只剩 \(45-30=15\) 字节可见，只有 \(256^{15}\) 种图案，不够用。至少要露出 16 字节，所以任何这样的编码都需要 \(30+16=46\) 字节。</p>
+</details>
+<p>那 RS 怎样选择这 30 个校验字节？先看看它怎样把字节相加、相乘。</p>
+<h4 id="field">在 \(\mathbb F_{256}\) 里做字节运算</h4>
+<p>我们能做 30 次校验。第一次该检查什么？试试最简单的办法，把所有字节异或起来，要求结果为零。</p>
+<p>取三个字节 <code>01 02 03</code>，异或结果为零。现在任选一个字节，让它与 <code>02</code> 异或。下面的字节都用十六进制表示。</p>
+<table><caption>只看异或结果，能找到出错位置吗？</caption>
+<thead><tr><th>变化的位置</th><th>字节</th><th>异或结果</th></tr></thead>
+<tbody>
+<tr><td>无</td><td><code>01 02 03</code></td><td><code>00</code></td></tr>
+<tr><td>0</td><td><code>03 02 03</code></td><td><code>02</code></td></tr>
+<tr><td>1</td><td><code>01 00 03</code></td><td><code>02</code></td></tr>
+<tr><td>2</td><td><code>01 02 01</code></td><td><code>02</code></td></tr>
+</tbody></table>
+<p>最后三行的结果都是 <code>02</code>。如果只错了一个字节，我们知道要异或什么才能改回来，却不知道该改哪一个。更糟的是，如果有两个字节都异或了 <code>02</code>，两次变化还会抵消。</p>
+<h4>给每个位置一个不同的权重呢？</h4>
+<p>设计一个只有两项校验的小例子。第一项仍用普通异或，第二项给各位置分配不同的乘数 \(w_i\)。把 Bob 收到的三个字节记为 \(r_0,r_1,r_2\)，两项校验结果为</p>
+<div class="eq fit">\[\begin{aligned}
+S_0&amp;=r_0+r_1+r_2,\\
+S_1&amp;=w_0r_0+w_1r_1+w_2r_2.
+\end{aligned}\]</div>
+<p>现在 Alice 必须让两项校验都为零。假设只有中间字节发生非零变化 \(E\)。原来的贡献仍然相消，还剩什么？</p>
+<div class="eq fit">\[S_0=E,\qquad S_1=w_1E.\]</div>
+<p>用第二项除以第一项，就得到 \(S_1/S_0=w_1\)。这个标签指向中间位置。还差一步：字节之间怎么做除法？</p>
+<h4>为什么不能直接模 256？</h4>
+<p>一个字节有 256 种取值。能不能照常相乘再模 256？试着从乘积 0 倒推。用十进制写就是</p>
+<div class="eq">\[\begin{aligned}
+2\times 0&amp;\equiv 0\pmod{256},\\
+2\times 128&amp;\equiv 0\pmod{256}.
+\end{aligned}\]</div>
+<p>原数到底是哪个？没法确定。我们希望乘以任何非零字节都能逆转。有限域恰好满足这个要求。</p>
+<h4>一个字节怎么变成多项式？</h4>
+<p>从右往左数，最低位编号为 0。第 0 位的 1 贡献 \(1\)，第 1 位的 1 贡献 \(Z\)，第 7 位的 1 则贡献 \(Z^7\)。</p>
+<table><caption>同一个字节的三种写法</caption>
+<thead><tr><th>十六进制</th><th>二进制</th><th>多项式</th></tr></thead>
+<tbody>
+<tr><td><code>01</code></td><td><code>00000001</code></td><td>\(1\)</td></tr>
+<tr><td><code>02</code></td><td><code>00000010</code></td><td>\(Z\)</td></tr>
+<tr><td><code>03</code></td><td><code>00000011</code></td><td>\(Z+1\)</td></tr>
+<tr><td><code>80</code></td><td><code>10000000</code></td><td>\(Z^7\)</td></tr>
+</tbody></table>
+<p>一般地，\((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\)。用 \(Z\) 表示字节内部的位，用 \(Y\) 表示 RS 码字中的字节位置，\(X\) 则负责 HQC 环里的二元向量旋转。</p>
+<h4>乘积需要第九位怎么办？</h4>
+<p>系数相加后模二就是异或。例如 \(\mathtt{02}+\mathtt{03}=Z+(Z+1)=1=\mathtt{01}\)。每个字节加上自身都为零，所以减法也是异或。</p>
+<p>把 <code>80</code> 乘以 <code>02</code>，得到 \(Z^7 Z=Z^8\)。一个字节最多只能放到 \(Z^7\)，怎么把结果放回八位里？</p>
+<p>HQC v5.1 的 §2.1 和表 2 指定了不可约多项式 \(P(Z)=Z^8+Z^4+Z^3+Z+1\)。相应的有限域为</p>
+<div class="eq">\[\mathbb F_{256}=\mathbb F_2[Z]/(P(Z)).\]</div>
+<p>这里的斜杠表示用 \(P(Z)\) 做除式，只保留余数。本例中只需一步就能消去最高次项。</p>
+<div class="eq fit">\[\begin{aligned}
+Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
+&amp;\longleftrightarrow\mathtt{00011011}.
+\end{aligned}\]</div>
+<p>第 4、3、1、0 位为 1。每四位一组，读成 <code>0001</code> 和 <code>1011</code>，因此 \(\mathtt{80}\times\mathtt{02}=\mathtt{1B}\)。</p>
+<p class="step-note">在循环环中我们把 \(X^n\) 换成 1。字节内部的除式不同，要把 \(Z^8\) 换成 \(Z^4+Z^3+Z+1\)。若还有更高次项就继续约减，直到次数小于八。</p>
+<h4>位置标签从哪里来？</h4>
+<p>我们需要互不相同的非零权重。从 <code>01</code> 出发，每次乘以 HQC 指定的本原元 \(\alpha=Z+1=\mathtt{03}\)。前三个标签为 \(\alpha^0=\mathtt{01}\)、\(\alpha^1=\mathtt{03}\) 和 \(\alpha^2=(Z+1)^2=Z^2+1=\mathtt{05}\)。</p>
+<p>回到中间字节出错的例子。取 \(E=\mathtt{02}\)、\(w_1=\mathtt{03}\)，加权校验得到 \((Z+1)Z=Z^2+Z=\mathtt{06}\)。在域里用 <code>06</code> 除以 <code>02</code> 得到 <code>03</code>，正是下标 1 的标签。</p>
+<p>为什么一直乘 <code>03</code>？因为 \(\alpha^0,\ldots,\alpha^{254}\) 恰好把所有非零字节遍历一次，然后 \(\alpha^{255}=1\)。我们只需要其中 46 个标签。</p>
+<h4 id="generator">用根定义 RS 码</h4>
+<p>小例子中的 \(S_0\) 不加权，\(S_1\) 加权。HQC 直接从加权校验开始，第二次用权重的平方。比值还管用吗？单错时 \(S_1=w_iE\)、\(S_2=w_i^2E\)，因此 \(S_2/S_1=w_i\)，仍得到同一个位置标签。</p>
+<p>给第 \(j\) 个位置分配标签 \(\alpha^j\)。幂每 255 步才重复，所以 46 个标签互不相同。第一次把每个字节乘以自己的标签后求和，第二次用标签的平方，一直做到 30 次方。</p>
+<div class="eq">\[\sum_{j=0}^{45}c_j(\alpha^j)^i=0,\qquad 1\le i\le30.\]</div>
+<p>把这些字节写成 \(C(Y)=\sum_{j=0}^{45}c_jY^j\)。因为 \((\alpha^j)^i=(\alpha^i)^j\)，第 \(i\) 项校验等价于 \(C(\alpha^i)=0\)。每个根对应一个一次因子。根各不相同，这些因子的乘积就必须整除 \(C\)。</p>
+<div class="formal-definition" id="def-3-5-2">
+<h5>定义 3.5.2 · 里德–所罗门码</h5>
+<p class="statement">一般地，取 \(q=2^m\)，令 \(\alpha\) 为 \(\mathbb F_q^\times\) 的生成元。设 \(1\le k_1\lt n_1=q-1\) 且 \(n_1-k_1=2t_1\)。在 \(\mathbb F_q\) 上，由下述生成多项式 \(g(Y)\) 生成的长度为 \(n_1\) 的循环码是参数为 \([n_1,k_1,2t_1+1]_q\) 的 RS 码。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">选连续的根 \(\alpha,\ldots,\alpha^{2t_1}\)。次数为 \(2t_1\) 的首一生成多项式为 <span class="eq">\(g(Y)=\prod_{i=1}^{2t_1}(Y+\alpha^i)\)</span>。由于特征为二，\(Y-\alpha^i=Y+\alpha^i\)。</p>
+<p class="step-note">连续指数让各次校验构成<a href="#recurrence">有规律的幂序列</a>，后面会用到这个结构。</p>
+</div>
+</div>
+<p>HQC-1 把码缩短到 46 个符号，仍使用原来 30 次的生成多项式。编码之后再证明<a href="#shortening">为什么缩短</a>不会降低这里的最小距离。</p>
+</div>
+<h4 id="division">系统编码与多项式长除法</h4>
+<p>Alice 想原样保留消息字节。能否填好另外 30 个字节，使全部校验为零？现在只需让整个多项式能被 \(g(Y)\) 整除。</p>
+<p>以下 \((N,K,d,t)\) 都按外码符号计。令 \(p=N-K=2t\)。系统编码保留 \(K\) 个消息字节，在前面放 \(p\) 个校验字节。</p>
+<p>消息占据高次项，能改的只有低次项。除以 \(g\) 后剩下的余数，再加一次就会抵消。答案唯一，因为两种填法之差若非零，就得是 \(g\) 的倍数，次数却小于 \(\deg g=p\)，不可能。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">按次数从低到高排列，消息为 <span class="eq">\(M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\)</span>，码字为 <span class="eq">\(C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\)</span>。</p>
+</div>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">乘以 \(Y^p\) 为最低的 \(p\) 项留出空间。求余得到 <span class="eq">\(B(Y)=Y^pM(Y)\bmod g(Y)\)</span>，再把它加回去得到 <span class="eq">\(C(Y)=Y^pM(Y)+B(Y)\)</span>。</p>
+</div>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">长除法给出 <span class="eq">\(Y^pM(Y)=Q(Y)g(Y)+B(Y)\)</span>。加回余数得到 <span class="eq">\(C(Y)=Q(Y)g(Y)+B(Y)+B(Y)\)</span>，两份余数相消后 <span class="eq">\(C(Y)=Q(Y)g(Y)\)</span>。因此 <span class="eq">\(C(\alpha)=C(\alpha^2)=\cdots=C(\alpha^p)=0\)</span>。</p>
+</div>
+</div>
+<h5>HQC-1 · 从头两个非零字节开始编码</h5>
+<p>取一条 16 字节的消息，以 \(\mathtt{03\ 01}\) 开头，后面全为零。于是 \(M(Y)=\mathtt{03}+Y\)。见 <a href="#sources">v5.1 §3.5.2</a>。</p>
+<div class="eq fit">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
+<details><summary>展开全部 31 个生成多项式系数（常数项在前）</summary><p><code>4A 51 E0 72 DD 73 6E 58 5B 97 8B 97 54 B8 15 F2 61 C7 57 71 68 B8 C5 6F 59 51 9C 47 80 D9 01</code></p></details>
+<p>被除式 \(D(Y)=Y^{30}M(Y)=Y^{31}+\mathtt{03}Y^{30}\) 的次数为 31，除式为 30 次，最多两步就能消去高次项。</p>
+<ol>
+<li>加上 \(Yg_1(Y)\)，消去 \(Y^{31}\)。下一项的系数为 \(\mathtt{03}\oplus\mathtt{D9}=\mathtt{DA}\)。
+<div class="eq fit">\[D(Y)+Yg_1(Y)=\mathtt{DA}Y^{30}+\mathtt{80}Y^{29}+\cdots+\mathtt{4A}Y\]</div></li>
+<li>加上 \(\mathtt{DA}g_1(Y)\) 消去 30 次项。剩下的次数低于 30，所以就是余数 \(B(Y)\)。</li>
+</ol>
+<div class="derivation"><div class="step">
+<p class="lead">商为 \(Q(Y)=Y+\mathtt{DA}\)，因此发送的多项式为 \(C(Y)=(Y+\mathtt{DA})g_1(Y)\)。</p>
+<p class="step-note">常数项对应的校验字节为 \(\mathtt{DA}\cdot\mathtt{4A}=\mathtt{19}\)。只有乘积的常数项会影响它。</p>
+</div></div>
+<p>从低次读到高次。第 0–29 位放校验字节，第 30–45 位放原消息。</p>
+<table class="byte-list" id="outer-codeword"><caption>HQC-1 外码字 · 十六进制字节</caption><thead><tr><th>下标</th><th>系数</th></tr></thead><tbody>
+<tr><td>0–5</td><td><code>19 A3 0B 62 2C 85</code></td></tr>
+<tr><td>6–11</td><td><code>31 D7 94 1C 10 CC</code></td></tr>
+<tr><td>12–17</td><td><code>E1 B7 28 EF 0A 15</code></td></tr>
+<tr><td>18–23</td><td><code>C4 A0 D9 8B 63 5D</code></td></tr>
+<tr><td>24–29</td><td><code>0C B0 E9 90 3F 9B</code></td></tr>
+<tr><td>30–35</td><td><code>03 01 00 00 00 00</code></td></tr>
+<tr><td>36–41</td><td><code>00 00 00 00 00 00</code></td></tr>
+<tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
+</tbody></table>
+<h4 id="roots">最小距离与缩短码</h4>
+<p>只改一个消息字节，有可能让某个校验字节保持不变吗？如果可以，两个码字最多差 30 个位置，又会遇到<a href="#budget">开头的两难</a>。</p>
+<p>我们已经会生成码字，还要证明任意两个码字至少差 31 个位置。换个说法，它们在 46 个位置中至多有 15 个相同。先把完整码写成求值形式，更容易数出相同的位置。</p>
+<p>要区分两种多项式。\(C(Y)\) 把码字放在系数里，而 \(f\) 把码字放在求值结果里。选 \(N\) 个不同的点 \(\beta_0,\ldots,\beta_{N-1}\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">构造求值多项式 <span class="eq">\(f(Y)=\sum_{l=0}^{K-1}a_lY^l\)</span>，逐点代入得到 <span class="eq">\(c=\big(f(\beta_0),\ldots,f(\beta_{N-1})\big)\)</span>。</p>
+</div>
+</div>
+<p>若两个字在某处相同，多项式 \(f\) 与 \(f^\prime\) 在该点取值相同，因此该点是 \(f-f^\prime\) 的根。非零差多项式次数至多 \(K-1\)，最多有 \(K-1\) 个根。可以指定 \(K-1\) 个不同的根使这个界取到。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">最多有 \(K-1\) 个位置相同，因此最小距离 <span class="eq">\(d=N-(K-1)=N-K+1\)</span>，纠错半径 <span class="eq">\(t=\left\lfloor\frac{N-K}{2}\right\rfloor\)</span>。</p>
+</div>
+</div>
+<h5>为什么求值和生成多项式描述的是同一个码？</h5>
+<p>完整码取 \(N=255\)、\(\beta_j=\alpha^j\)。令 \(c_j=f(\alpha^j)\)。代入码字多项式 \(C\)，把求值多项式的系数记为 \(a_l\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">在生成多项式的根处求值得 <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}f(\alpha^j)\alpha^{ij}\)</span>，代入后为 <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}\left(\sum_{l=0}^{K-1}a_l\alpha^{jl}\right)\alpha^{ij}\)</span>。交换求和顺序得到 <span class="eq">\(C(\alpha^i)=\sum_{l=0}^{K-1}a_l\sum_{j=0}^{254}(\alpha^{l+i})^j\)</span>。</p>
+</div>
+</div>
+<p>当 \(1\le i\le255-K\) 且 \(0\le l\le K-1\) 时，\(1\le l+i\le254\)。于是 \(w=\alpha^{l+i}\ne1\)，但 \(w^{255}=1\)。</p>
+<div class="eq">
+\[\begin{aligned}
+1+w+\cdots+w^{254}&amp;=\frac{w^{255}-1}{w-1}=0.
+\end{aligned}\]
+</div>
+<p>因此每个生成多项式的根也是 \(C\) 的根。满足这些约束的 \(C\) 都是 \(g\) 的倍数。两种构造的维数同为 \(K\)，所以得到同一个码。</p>
+<aside id="shortening">为什么求和要用 255 项？一般来说 \(w^{46}\ne1\)。HQC-1 从 \([255,225,31]\) 码出发，把最高的 209 个消息系数固定为零，再删去这些位置。所有码字在这些位置上都相同，所以距离不会减小。<a href="#budget">前面的计数方法</a>（Singleton 界）又给出 \(d\le46-16+1=31\)，因此缩短后的最小距离仍为 31。</aside>
+<h3 id="locator">接收字与唯一译码</h3>
+<p>回到以 \(\mathtt{03\ 01}\) 开头的消息。假设 <a href="zh-rm.html#hadamard">RM 译码器</a>把首个消息字节判成 \(\mathtt{01}\)，原值其实是 \(\mathtt{03}\)。</p>
+<p>把收到的多项式写成 \(R(Y)=C(Y)+E(Y)\)。在 \(N\) 个位置中，设有 \(\nu\le t\) 个错误，位置为 \(j_1,\ldots,j_\nu\)，相应的非零错误值为 \(E_1,\ldots,E_\nu\)。</p>
+<h5 id="unique-repair">为什么只有一种修法？</h5>
+<p>假设同一个接收字有两种解释 \(R=C+E=C'+E'\)，两种错误的重量都不超过 \(t\)。移项得 \(C-C'=E'-E\)。</p>
+<p>若 \(C\ne C'\)，差就是非零码字。由<a href="#roots">最小距离</a>可知重量至少为 \(d=2t+1\)。</p>
+<div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
+<p>同一个差不能同时满足这两个界。因此 \(C=C'\)。又因接收字 \(R\) 相同，必有 \(E=E'\)。</p>
+<h4 id="syndromes">伴随式与单错修复</h4>
+<p>知道答案唯一，还得找到它。Bob 可以直接拿接收字做<a href="#generator">编码时的校验</a>。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">每个错误字节贡献一项 <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>。在根处求值得 <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>，原码字的贡献为零，只剩 <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>。</p>
+<p class="step-note">读 \(E_aY^{j_a}\) 时分两部分看。指数指出位置，系数告诉我们要异或多少才能修回来。</p>
+</div>
+</div>
+<p>在<a href="#generator">生成多项式的根</a>处求值，相当于在<a href="zh-foundations.html#checks">基础篇</a>中用 \(H\) 做校验。记 \(\beta_a=\alpha^{j_a}\)，我们有 \(2t\) 个校验结果，要找 \(\nu\) 个位置和 \(\nu\) 个错误值。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">前两项校验给出 <span class="eq">\(S_1=E_1\beta_1+\cdots+E_\nu\beta_\nu\)</span> 和 <span class="eq">\(S_2=E_1\beta_1^2+\cdots+E_\nu\beta_\nu^2\)</span>，一直取到第 \(2t\) 项 <span class="eq">\(S_{2t}=E_1\beta_1^{2t}+\cdots+E_\nu\beta_\nu^{2t}\)</span>。</p>
+</div>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">只有一处错误时 <span class="eq">\(S_1=E\alpha^j\)</span>、<span class="eq">\(S_2=E\alpha^{2j}\)</span>。相除得到位置标签 <span class="eq">\(\alpha^j=\frac{S_2}{S_1}\)</span>，再求出错误值 <span class="eq">\(E=\frac{S_1}{\alpha^j}\)</span>。</p>
+<p class="step-note">单错时 \(S_1\) 的两个因子都非零，所以能做除法。若 \(S_1=0\)，就不能直接套用单错公式。</p>
+</div>
+</div><p>回到损坏的码字，\(S_1=\mathtt{CC}\)、\(S_2=\mathtt{BD}\)。比值 \(\mathtt{66}=\alpha^{30}\) 指向第 30 位，也就是第一个消息字节。用 \(\mathtt{CC}\) 除以 \(\mathtt{66}\) 得到差值 \(\mathtt{02}\)，原字节就是 \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\)。这个捷径假定只有一处错误。</p>
+<h4 id="inverse-roots">多个字节同时出错怎么办？</h4>
+<p>单错时，两个伴随式相除就给出位置。多错时，每一项都混合了几个错误的贡献，比值通常不再对应其中任何一个位置。</p>
+<p>把修复分成三件事。</p>
+<ol>
+<li>找规律。用前面的伴随式预测下一项。先看两个错误，再让<a href="#berlekamp-massey">伯利坎普–梅西算法</a>在错误数未知时找出规律。</li>
+<li>找位置。把规律写成多项式。它的根是各位置标签的逆元。</li>
+<li>修字节。求出<a href="#evaluator">每个字节变化了多少</a>，把结果异或回接收字。</li>
+</ol>
+<h4>错误位置与逆根</h4>
+<p>只有一处错误时，前一个伴随式乘以固定标签 \(\beta\) 就得到下一项。在特征二的域里，即 \(S_i+\beta S_{i-1}=0\)。若有两个错误，两项各自乘不同的标签，它们的和通常就没有固定比值了。</p>
+<p>先假设知道两个标签 \(\beta_1,\beta_2\)。能否一次消去一个错误？先用 \(\beta_1\) 套用单错规则，把剩下的量记作 \(T_i\)。</p>
+<div class="eq fit">\[\begin{aligned}
+T_i&amp;=S_i+\beta_1 S_{i-1}\\
+   &amp;=E_2(\beta_2+\beta_1)\beta_2^{i-1}.
+\end{aligned}\]</div>
+<p>第一项已经消失。第二项每步仍乘以 \(\beta_2\)，所以 \(T_i+\beta_2T_{i-1}=0\)。把 \(T_i\) 和 \(T_{i-1}\) 分别代入，得到</p>
+<div class="eq">\[S_i+(\beta_1+\beta_2)S_{i-1}+\beta_1\beta_2S_{i-2}=0.\]</div>
+<p>用 \(z\) 表示往前看一项。刚才的两步合起来就是 \((1+\beta_1z)(1+\beta_2z)\)。每个因子在什么地方为零？解 \(1+\beta z=0\) 可得 \(z=\beta^{-1}\)。这就是为什么要找标签的逆元。</p>
+<div class="formal-definition" id="error-locator">
+<h5>定义 · 错误定位多项式</h5>
+<p class="statement">设有 \(\nu\) 个不同的错误位置 \(j_a\)，记 \(\beta_a=\alpha^{j_a}\)，其中 \(1\le a\le\nu\)。定位多项式 \(\Lambda\in\mathbb F_q[z]\) 的次数为 \(\nu\)，常数项是 1，根为 \(\beta_a^{-1}\)。若 \(\nu=0\)，空乘积为 1。</p>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">每个错误位置贡献一个因子 <span class="eq">\(\Lambda(z)=\prod_{a=1}^{\nu}(1+\beta_a z)\)</span>。展开为 <span class="eq">\(\Lambda(z)=1+\lambda_1z+\cdots+\lambda_\nu z^\nu\)</span>，每个逆标签都满足 <span class="eq">\(\Lambda(\beta_a^{-1})=0\)</span>。</p>
+</div>
+</div><p>位置 30 对应的因子是 \(1+\mathtt{66}z\)。它的根为 \(\mathtt{36}\)，因为 \(\mathtt{66}\cdot\mathtt{36}=\mathtt{01}\)。</p>
+<h5 id="recurrence">为什么伴随式满足递推关系？</h5>
+<p>固定第 \(a\) 个错误。把逆标签代入定位多项式，再乘以 \(E_a\beta_a^i\)。由于 \(\beta_a^{-1}\) 是根，结果为零。</p>
+<div class="eq">\[1+\lambda_1\beta_a^{-1}+\cdots+\lambda_\nu\beta_a^{-\nu}=0.\]</div>
+<div class="eq">\[E_a\beta_a^i+\lambda_1 E_a\beta_a^{i-1}+\cdots+\lambda_\nu E_a\beta_a^{i-\nu}=0.\]</div>
+<p>对全部 \(\nu\) 个错误求和，记 \(\lambda_0=1\)。按每个系数 \(\lambda_k\) 分组，就能认出各个伴随式。</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu}E_a\beta_a^i\Lambda(\beta_a^{-1})
+=\sum_{a=1}^{\nu}\sum_{k=0}^{\nu}\lambda_k E_a\beta_a^{i-k}.\]</div>
+<div class="eq">\[0=\sum_{k=0}^{\nu}\lambda_k\underbrace{\sum_{a=1}^{\nu}E_a\beta_a^{i-k}}_{S_{i-k}}.\]</div>
+<p>每个内层和都是一个伴随式。因此对 \(\nu\lt i\le 2t\)，有</p>
+<div class="eq">\[S_i+\lambda_1S_{i-1}+\cdots+\lambda_\nu S_{i-\nu}=0.\]</div>
+<p>为什么 \(i\) 要大于 \(\nu\)？最后一项用到 \(S_{i-\nu}\)，而检查从 \(S_1\) 开始，所以 \(i-\nu\ge1\)。若 \(i=\nu\) 就会用到 \(S_0\)，但接收多项式 \(R\) 在 \(1=\alpha^0\) 处没有相应的校验约束。</p>
+<p>有两个错误时，从下标 3 开始。把 \(S_i\) 移到另一侧，特征二下符号不变。前两个方程为 \(\lambda_1S_2+\lambda_2S_1=S_3\) 和 \(\lambda_1S_3+\lambda_2S_2=S_4\)。</p>
+<h4 id="berlekamp-massey">用伯利坎普–梅西算法寻找递推式</h4>
+<p>如果知道有两个错误，Bob 就知道该求两个系数。可没人告诉他错了几处。只看伴随式，能判断要往前看几项吗？</p>
+<p>这就是伯利坎普–梅西算法的思路。从预测零开始，逐项读取 \(S_1,\ldots,S_{2t}\)。每读一项，就保留一个能解释已有数据、回看长度尽可能短的规则，记为 \(P(z)=1+p_1z+\cdots+p_Lz^L\)。</p>
+<p>例如 \(L=2\) 时，用 \(p_1S_4+p_2S_3\) 预测第五项。再与实际的 \(S_5\) 异或。零表示猜对了，非零值就是要补上的差。</p>
+<div class="formal-definition" id="discrepancy"><h5>定义 · 差异量</h5>
+<p class="statement">对任意多项式 \(F(z)=\sum_{k=0}^r f_kz^k\)，定义 \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\)。仅在计算这个量时，把下标小于 1 的项补零。候选式满足 \(p_0=1\)，因此第 \(i\) 步的差异量为</p>
+<div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
+<p>补零只是为了统一计算。长度为 \(L\) 的递推式只需在下标大于 \(L\) 时成立。</p></div>
+<p>这次预测错了，怎样修正它，又不把前面预测对的项弄错？为此要保存两条规则。\(P\) 是当前规则，\(B\) 是之前保存的规则，它当时的偏差能帮我们修正这一次。</p>
+<p>初始化。令 \(P=B=1\)、\(L=0\)，保存的差异量 \(d_B=1\)，移位量 \(h=1\)。这里的 \(B(z)\) 与编码时的余数 \(B(Y)\) 用途不同。预测正确时不改候选式。</p>
+<p>假设第一次预测失败在第 \(i\) 步。前面全是零，怎么组合都预测不出当前的非零值，所以需要长度 \(i\)。此时 \(h=i\)，把 \(D_i z^i\) 加到 \(P\) 上。新规则从第 \(i+1\) 步开始预测。保留旧规则和这次偏差，下一次还要用。</p>
+<h5>上一次的偏差怎样修正这一次？</h5>
+<p>再一次预测失败时，想找修正项 \(A\) 加到 \(P\) 上，使 \(\Delta_i(P+A)=0\)。由于 \(\Delta_i(P+A)=D_i+\Delta_i(A)\)，只需让 \(\Delta_i(A)=D_i\)。</p>
+<p>该用哪条旧规则？回到最近一次递推长度增加的那一步，取增加之前使用的规则。</p>
+<table id="bm-state"><caption>第一次预测失败后，第 \(i\) 步保存的状态</caption>
+<thead><tr><th scope="col">符号</th><th scope="col">含义</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(s\)</th><td>上次增加递推长度的步数</td></tr>
+<tr><th scope="row">\(\ell\)</th><td>增加之前的长度</td></tr>
+<tr><th scope="row">\(B(z)\)</th><td>修正前用来预测 \(S_s\) 的规则</td></tr>
+<tr><th scope="row">\(d_B\)</th><td>当时的非零偏差 \(d_B=\Delta_s(B)\ne0\)</td></tr>
+<tr><th scope="row">\(L\)</th><td>第 \(s\) 步增加后沿用至今的长度</td></tr>
+<tr><th scope="row">\(h=i-s\)</th><td>距上次增加长度已经过去几步</td></tr>
+</tbody></table>
+<p>写出旧规则 \(B(z)=\sum_{k=0}^{\ell}b_kz^k\)。把它右移 \(h\) 步，就能在当前这一步重新用到第 \(s\) 步的那组数据。</p>
+<div class="eq">\[z^hB(z)=b_0z^h+\cdots+b_\ell z^{h+\ell}.\]</div>
+<p>在第 \(i\) 步，移位后的系数从 \(S_{i-h}=S_s\) 开始取值。</p>
+<div class="eq fit">\[\Delta_i(z^hB)=\sum_{k=0}^{\ell}b_kS_{i-h-k}
+=\sum_{k=0}^{\ell}b_kS_{s-k}=d_B.\]</div>
+<p>乘以 \(D_i/d_B\)，把旧偏差 \(d_B\) 变成 \(D_i\)。因为 \(h\ge1\)，修正项不会改变常数项。</p>
+<div class="eq">\[P_{\rm new}(z)=P(z)+\frac{D_i}{d_B}z^hB(z).\]</div>
+<p>新偏差为 \(D_i+(D_i/d_B)d_B=D_i+D_i=0\)。</p>
+<h5>什么时候要增加长度？</h5>
+<p>改系数能消去当前偏差。但原来的长度 \(L\) 还能装下修正项吗？</p>
+<p>保存 \(B\) 时，最多需要往前看 \(\ell\) 项，即 \(\deg B\le\ell\)。现在移位 \(h\) 步，最多还要多看 \(h\) 项。</p>
+<div class="eq">\[\deg(z^h B)\le h+\ell.\]</div>
+<p>只用当前步数 \(i\) 和长度 \(L\) 就能算出这个界。上一次在第 \(s\) 步，旧长度为 \(\ell\)，有 \(L=s-\ell\)，所以 \(\ell=s-L\)。又因为 \(h=i-s\)，代入后 \(s\) 抵消。</p>
+<div class="eq">\[h+\ell=(i-s)+(s-L)=i-L.\]</div>
+<p>原规则需要 \(L\) 项，修正项最多要 \(i-L\) 项，所以新长度为 \(L'=\max(L,i-L)\)。</p>
+<table id="bm-update"><caption>检查完 \(S_i\) 要改什么？</caption>
+<thead><tr><th scope="col">检验结果</th><th scope="col">系数</th><th scope="col">新长度</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(D_i=0\)</th><td>保留</td><td>\(L\)</td></tr>
+<tr><th scope="row">\(D_i\ne0,\ i\le2L\)</th><td>更新</td><td>\(L\)</td></tr>
+<tr><th scope="row">\(D_i\ne0,\ i\gt2L\)</th><td>更新</td><td>\(i-L\)</td></tr>
+</tbody></table>
+<p>例如 \(L=2\)，在第 4 步出错只改系数，仍回看两项。若保持相同的 \(L\) 到第 5 步才出错，就要看三项，因为 \(5-2=3\)。</p>
+<p>为什么以前的校验仍然成立？对所有 \(L'\lt j\lt i\)，都有 \(\ell\lt j-h\lt s\)，于是 \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\)。移位后的规则在这些位置本来就能预测正确。</p>
+<details id="shortest-recurrence"><summary>为什么预测失败后不能用更短的递推式？</summary>
+<p>我们已经找到了长度 \(L^\prime=\max(L,i-L)\) 的可行规则。下面说明任何更短的规则都会产生矛盾。</p>
+<p>记原规则为 \(P(z)=\sum_{k=0}^{L}p_kz^k\)。在第 \(i\) 步之前，所有 \(L\lt j\lt i\) 上的校验都通过了，但现在 \(\Delta_i(P)=D_i\ne0\)。</p>
+<p>假设有人拿出另一条规则 \(Q(z)=\sum_{a=0}^{r}q_az^a\)，声称它一直到第 \(i\) 步都成立。两条规则都归一化为 \(p_0=q_0=1\)。</p>
+<p>\(Q\) 能有多短？之前就至少需要 \(L\) 项。加入 \(S_i\) 不会让之前的约束消失，所以 \(r\ge L\)。</p>
+<p>真正需要排除的是 \(r\lt i-L\)。把 \(Q\) 和 \(P\) 相乘，看看同一个和式按两种顺序计算会怎样。</p>
+<p>各取一项 \(p_kz^k\) 和 \(q_az^a\)，乘积次数为 \(k+a\)，对应 \(S_{i-k-a}\)。假设给出 \(i-L-r\ge1\)，所以这里不会用到补零项。</p>
+<div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}\sum_{a=0}^{r}p_kq_a S_{i-k-a}.\]</div>
+<p>先按 \(Q\) 来读。固定 \(k\)，让 \(a\) 从零到 \(r\)。内层和就是 \(Q\) 在第 \(i-k\) 步的偏差。该步最小是 \(i-L\)，仍大于 \(r\)，最大为 \(i\)。候选规则在整个区间成立，所以结果是零。</p>
+<div class="eq">\[\Delta_i(PQ)=\sum_{k=0}^{L}p_k\Delta_{i-k}(Q)=0.\]</div>
+<p>再按 \(P\) 来读。改为固定 \(a\)，看 \(P\) 在第 \(i-a\) 步的偏差。对 \(1\le a\le r\)，步数从 \(i-r\) 到 \(i-1\)，都大于 \(L\)，因为 \(i-r\gt L\)。这几步 \(P\) 都预测正确。</p>
+<p>还剩 \(a=0\) 这一项。它恰好是 \(P\) 在本次的非零偏差，前面的系数 \(q_0=1\)。</p>
+<div class="eq">\[\Delta_i(PQ)=q_0D_i+\sum_{a=1}^{r}q_a\Delta_{i-a}(P)=D_i.\]</div>
+<p>只换了求和顺序，一次算出零，另一次却得到 \(D_i\ne0\)，矛盾。因此不能有 \(r\lt i-L\)。再结合 \(r\ge L\)，就得到 \(r\ge\max(L,i-L)\)。</p>
+<p>所以预测失败时必须改规则，但只有 \(i-L\gt L\)，也就是 \(i\gt2L\)，才需要增加长度。恰好 \(i=2L\) 时只改系数。</p>
+</details>
+<p>下次要保存什么？只有长度增加时，才把原 \(P\) 存入 \(B\)，原长度 \(L\) 存入 \(\ell\)，记 \(s=i\) 和 \(d_B=D_i\)，再令 \(L=i-\ell\)、\(h=1\)。否则只更新当前 \(P\) 并推进 \(h\)。一直处理到 \(S_{2t}\)。</p>
+<p>在 \(\nu\le t\) 的前提下，最终得到的最短规则满足 \(P=\Lambda\)。没有错误时 \(P=1\)。</p>
+<details id="recurrence-locator"><summary>为什么最短递推式就是错误定位多项式？</summary>
+<p><a href="#shortest-recurrence">上一个证明</a>告诉我们规则已经最短。但只看了 \(2t\) 个伴随式，为什么能确定它就是定位多项式？</p>
+<p>无错时全部伴随式为零，\(P=\Lambda=1\)。现设 \(1\le\nu\le t\)。<a href="#recurrence">真正的定位多项式</a> \(\Lambda\) 给出长度为 \(\nu\) 的可行规则。设最短规则为 \(P(z)=\sum_{j=0}^L p_jz^j\)，其中 \(p_0=1\)，因此 \(L\le\nu\)。</p>
+<p>从第 \(\nu+1\) 步开始，连续取 \(\nu\) 个校验。因为最长只回看 \(\nu\) 项，所以从 \(i=\nu+1\) 到 \(i=2\nu\) 都有效，且不超过 \(2t\)。最早用到 \(S_{\nu+1-L}\)。</p>
+<p>这里用真实错误数做证明。运行算法时，Bob 不必事先知道它。</p>
+<p>先看一个错误。把每个伴随式都展开成各个错误贡献的和。</p>
+<div class="eq">\[0=\sum_{j=0}^{L}p_j S_{i-j}
+=\sum_{j=0}^{L}p_j\sum_{a=1}^{\nu} E_a\beta_a^{i-j}.\]</div>
+<p>把第 \(a\) 个错误的贡献放在一起，提出 \(E_a\beta_a^i\)，余下 \(\sum_{j=0}^L p_j(\beta_a^{-1})^j\)，正是 \(P(\beta_a^{-1})\)。</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^i P(\beta_a^{-1}).\]</div>
+<p>问题在于，几个数相加为零，各自未必为零。怎样排除它们恰好相互抵消的可能？</p>
+<p>从第一个校验 \(i=\nu+1\) 开始，把往后走的步数记为 \(k\)，即 \(i=\nu+1+k\)。</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu} E_a\beta_a^{\nu+1+k}P(\beta_a^{-1}).\]</div>
+<p>每往后走一步，每项多乘一次标签。经过若干步就多了因子 \(\beta_a^k\)。初始贡献记为 \(u_a\)。</p>
+<div class="eq">\[0=\sum_{a=1}^{\nu}
+\underbrace{E_a\beta_a^{\nu+1}P(\beta_a^{-1})}_{u_a}\,\beta_a^k.\]</div>
+<p>当 \(k=0\) 时，错误 \(a\) 的贡献是 \(u_a\)。每走一步再乘 \(\beta_a\)，一共观察 \(\nu\) 次。</p>
+<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu.\]</div>
+<p>先看两个错误。第一条方程是 \(u_1+u_2=0\)，下一条为 \(\beta_1u_1+\beta_2u_2=0\)。</p>
+<p>把第一式乘 \(\beta_1\) 再从第二式减去，消去 \(u_1\)，得到 \((\beta_2-\beta_1)u_2=0\)。标签不同，所以 \(u_2=0\)，再代回得到 \(u_1=0\)。</p>
+<p>更多错误怎么办？把 \(k=0,1,\ldots,\nu-1\) 的方程逐行写下来。第一列是 \(\beta_1\) 的连续幂。</p>
+<div class="eq fit">\[\begin{aligned}
+u_1+u_2+\cdots+u_\nu &amp;=0\\
+\beta_1u_1+\beta_2u_2+\cdots+\beta_\nu u_\nu &amp;=0\\
+&amp;\ \vdots\\
+\beta_1^{\nu-1}u_1+\beta_2^{\nu-1}u_2+\cdots+\beta_\nu^{\nu-1}u_\nu &amp;=0.
+\end{aligned}\]</div>
+<p>把每个 \(u_a\) 的系数排成一列，一共 \(\nu\) 行，最高次为 \(\nu-1\)。</p>
+<div class="eq fit">\[
+\underbrace{\begin{bmatrix}
+1 &amp; 1 &amp; \cdots &amp; 1\\
+\beta_1 &amp; \beta_2 &amp; \cdots &amp; \beta_\nu\\
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+\beta_1^{\nu-1} &amp; \beta_2^{\nu-1} &amp; \cdots &amp; \beta_\nu^{\nu-1}
+\end{bmatrix}}_{V}
+\begin{bmatrix}u_1\\u_2\\\vdots\\u_\nu\end{bmatrix}
+=\mathbf 0.
+\]</div>
+<p>这是范德蒙德矩阵。第 \(k\) 行、第 \(a\) 列是 \(\beta_a^k\)。两个错误时出现的 \(\beta_2-\beta_1\)，现在推广为矩阵 \(V\) 的行列式中的各个差因子。</p>
+<div class="eq">\[\det V=\prod_{1\le a\lt b\le\nu}(\beta_b-\beta_a).\]</div>
+<p>位置不同，\(\alpha\) 的对应幂就不同，每个差都非零。因此 \(V\) 可逆，\(Vu=0\) 只能有零解，每个 \(u_a\) 都为零。</p>
+<p>这对 \(P\) 意味着什么？回看 \(u_a=E_a\beta_a^{\nu+1}P(\beta_a^{-1})\)，前面的错误值与标签都非零，因此 \(P(\beta_a^{-1})=0\)。</p>
+<p>这样就有 \(\nu\) 个不同的根。由于 \(P(0)=1\)，它不是零多项式。有 \(\nu\) 个根就至少需要 \(\nu\) 次。</p>
+<div class="eq">\[\nu\le\deg P\le L\le\nu.\]</div>
+<p>所以前面的不等式全部取等。\(P\) 的每个因子都有形式 \(1+\beta_a z\)。两者常数项同为 1，故 \(P\) 就是定位多项式。</p>
+<div class="eq">\[P(z)=\prod_{a=1}^{\nu}(1+\beta_a z)=\Lambda(z).\]</div>
+</details>
+<p>若 \(\Lambda(\alpha^{-j})\) 为零，就标记位置 \(j\)。下一步是求出这个位置该异或哪个字节。</p>
+<h4 id="evaluator">怎样求出错误值？</h4>
+<p>定位多项式指向第 30 位。Bob 读到的是 <code>01</code>，到底该换成 <code>03</code>、<code>07</code> 还是其他值？只知道位置还不够，得算出要异或的差值。</p>
+<p>现在已经知道错误的位置了。若只有两个错误，把 \(\beta_2 S_1\) 加到 \(S_2\) 上，就只剩 \(E_1\beta_1(\beta_1+\beta_2)\)。除以已知的非零因子，就能得到第一个错误值。错误求值多项式把这个办法推广到多个错误，在选定的根处让其余项全部归零。</p>
+<p>把 \(S_i\) 按错误的幂和形式延拓到所有 \(i\ge1\)。只有前 \(2t\) 项来自接收多项式 \(R\)，其余只是推导工具。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">把伴随式排成形式幂级数 <span class="eq">\(S(z)=\sum_{i\ge1}S_i z^i\)</span>。代入得到 <span class="eq">\(S(z)=\sum_{i\ge1}\sum_a E_a\beta_a^iz^i\)</span>，交换求和顺序得到 <span class="eq">\(S(z)=\sum_a E_a\sum_{i\ge1}(\beta_a z)^i\)</span>。</p>
+</div>
+</div>
+<p>令 \(r=\beta_a z\)。下面的恒等式按形式幂级数理解，无需讨论数值收敛。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">从 <span class="eq">\(D=r+r^2+r^3+\cdots\)</span> 开始，乘以 \(r\) 得到 <span class="eq">\(rD=r^2+r^3+\cdots\)</span>。两式相减只剩 <span class="eq">\((1-r)D=r\)</span>，于是 <span class="eq">\(D=\frac r{1-r}\)</span>。</p>
+<p class="step-note">级数从一次项起，因为第一项是 \(S_1\)。</p>
+</div>
+</div>
+<p>特征二下 \(1-r=1+r\)，分母正好对应每个位置的定位因子。</p>
+<div class="eq">
+\[\begin{aligned}
+S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
+\end{aligned}\]
+</div>
+<div class="formal-definition" id="error-evaluator">
+<h5>定义 · 错误求值多项式</h5>
+<p class="statement">按 \(S(z)=\sum_{i\ge1}S_i z^i\) 的约定，定义 \(Z(z):=\Lambda(z)(1+S(z))\)。先在 \(\mathbb F_q[[z]]\) 中做形式运算，结果 \(Z\) 实际是次数不超过 \(\nu\) 的多项式。</p>
+</div>
+<div class="derivation">
+<div class="step">
+<p class="lead">各项分母约掉对应因子后得到 <span class="eq">\(Z(z)=\Lambda(z)+\sum_a E_a\beta_a z\prod_{b\ne a}(1+\beta_b z)\)</span>。</p>
+</div>
+</div>
+<p>每项次数至多 \(1+(\nu-1)=\nu\)，所以 \(\deg Z\le t\)。只需前 \(t\) 项伴随式和 \(\Lambda\) 就能恢复全部系数。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">保留到 \(t\) 次项，得到 <span class="eq">\(Z(z)=\Lambda(z)(1+S(z))\bmod z^{t+1}\)</span>，其中 <span class="eq">\(Z_0=1\)</span>。</p>
+</div>
+<div class="step">
+<p class="lead">一次项为 <span class="eq">\(Z_1=\lambda_1+S_1\)</span>，二次项为 <span class="eq">\(Z_2=\lambda_2+\lambda_1S_1+S_2\)</span>。推广到第 \(i\) 项，得到 <span class="eq">\(Z_i=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k\)</span>。</p>
+<p class="step-note">要得到 \(z^2\) 的系数，除了两边的二次项，还要把两边 \(z\) 的系数相乘。</p>
+</div>
+</div>
+<p>取 \(\lambda_0=1\)，当 \(\lambda_i=0\) 的下标超出定位次数时按零处理，条件为 \(i\gt\nu\)。代入 \(\beta_a^{-1}\) 后，除了第 \(a\) 项，其他项都含有零因子 \(1+\beta_a\beta_a^{-1}\)，且 \(\beta_a\beta_a^{-1}=1\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">剩余一项给出 <span class="eq">\(Z(\beta_a^{-1})=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1})\)</span>，相除得到 <span class="eq">\(E_a=\frac{Z(\beta_a^{-1})}{\displaystyle\prod_{b\ne a}(1+\beta_b\beta_a^{-1})}\)</span>。</p>
+</div>
+</div>
+<p class="brief">不同位置保证分母非零。</p>
+<p class="step-note">位置不同，必有 \(\beta_b\ne\beta_a\)（对 \(b\ne a\)），所以除数非零。v5.1 中 <code>RS.Decode.ComputeErrorPositions</code> 只检查消息位置 \(j=n_1-k_1+i\)，其中 \(0\le i&lt;k_1\)。伴随式仍由整个接收字计算。HQC-1 的第 0–29 位是校验字节，第 30–45 位是消息。</p>
+<p class="brief">译码器将恢复的错误值与对应的接收字节异或。</p>
+<p class="step-note">取 \(u=\alpha^{-j}\)。若它是定位多项式的根，则奇次部分 \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) 在 \(u\) 处的值恰好等于分母中的乘积。<code>RS.Decode.CorrectErrors</code> 先复制接收消息，仅在位置被标记且分母非零时异或 \(Z(u)/\Lambda_{\rm odd}(u)\)。算法直接返回消息，超出纠错半径时结果可能出错。</p>
+<h4 id="repair">动手修复第一个消息字节</h4>
+<p>用前面<a href="#syndromes">只错一个字节</a>的例子，核对通用算法和直接相除是否一致。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">直接相除得到 \(E=S_1/\beta=\mathtt{CC}/\mathtt{66}=\mathtt{02}\)。</p>
+<p class="step-note">乘回去验证：\(\mathtt{02}\cdot\mathtt{66}=\mathtt{CC}\)，\(\mathtt{CC}\cdot\mathtt{66}=\mathtt{BD}\)。</p>
+</div>
+<div class="step">
+<p class="lead">求值法。定位多项式为 <span class="eq">\(\Lambda(z)=1+\mathtt{66}z\)</span>，结合伴随式得到 <span class="eq">\(Z(z)=1+(\mathtt{66}\oplus\mathtt{CC})z=1+\mathtt{AA}z\)</span>。代入逆元 <span class="eq">\(\mathtt{66}^{-1}=\mathtt{36}\)</span>，算得 <span class="eq">\(Z(\mathtt{36})=\mathtt{01}\oplus\mathtt{03}=\mathtt{02}\)</span>。</p>
+</div>
+</div>
+<p>分母为空乘积，值为 1。最后做异或 \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\)。</p>
+<p>最后再检查一次。修正第 30 位会让第 \(i\) 个伴随式变化 \(\mathtt{02}(\alpha^{30})^i\)，恰好抵消原来的贡献。这也符合前面给出的<a href="#unique-repair">距离保证</a>。</p>
+<p>到这里，我们一直把 46 个接收字节当成已知。它们是怎样从带噪比特里恢复出来的？这就是下一章的内容。</p>
+</section>
+<div class="turn"><a href="zh-foundations.html">← 基础</a><a href="zh-index.html">目录</a><a href="zh-rm.html">下一章 · 里德–穆勒码 →</a></div>
+<footer id="sources">
+<h3>参考资料</h3>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC 规范 v5.1 ↗</a> · 2026 年 11 月 9 日。级联码、RS 生成多项式与译码见 §3.5.1–3.5.2 和表 6。</p>
+<p><a href="zh-foundations.html#sources">符号说明、NIST 选定公告与项目资料</a></p>
+<a href="#top">回到顶部 ↑</a>
+</footer>
+</article>
+</main>
+</body></html>

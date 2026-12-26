@@ -47,68 +47,78 @@ const destinations = {
     "decaps", "sizes"
   ]
 };
+const chinese = document.documentElement.lang === "zh-Hans";
+const localized = file => chinese ? "zh-" + file : file;
+const language = document.querySelector(".language");
+if (language) {
+  const other = language.getAttribute("href");
+  const syncLanguage = () => language.href = other + location.hash;
+  syncLanguage();
+  window.addEventListener("hashchange", syncLanguage);
+}
+
 const definitions = {
   "foundations.html": {
-    "hamming-weight": "Hamming weight",
-    "hamming-distance": "Hamming distance",
-    "binary-xor": "Binary addition (XOR)",
-    "code": "Code and codeword",
-    "def-2-2-1": "Linear code and codeword",
-    "def-2-2-2": "Generator matrix",
-    "dual-code": "Dual code",
-    "def-2-2-3": "Parity-check matrix",
-    "def-2-2-4": "Syndrome",
-    "def-2-2-5": "Minimum distance",
-    "unique-radius": "Unique decoding radius",
-    "cyclic-ring": "Binary cyclic ring",
-    "cyclic-shift": "Cyclic shift",
-    "convolution": "Cyclic convolution",
-    "circulant": "Circulant matrix",
-    "sparse": "Sparse word",
-    "pack": "Bit packing",
-    "fixed-weight": "Fixed-weight words",
-    "prefix": "Prefix projection",
-    "spec-truncate": "Truncation",
-    "def-2-2-6": "Quasi-cyclic codes",
-    "def-2-2-7": "Systematic quasi-cyclic codes"
+    "hamming-weight": chinese ? "汉明重量" : "Hamming weight",
+    "hamming-distance": chinese ? "汉明距离" : "Hamming distance",
+    "binary-xor": chinese ? "二元加法（异或）" : "Binary addition (XOR)",
+    "code": chinese ? "码与码字" : "Code and codeword",
+    "def-2-2-1": chinese ? "线性码与码字" : "Linear code and codeword",
+    "def-2-2-2": chinese ? "生成矩阵" : "Generator matrix",
+    "dual-code": chinese ? "对偶码" : "Dual code",
+    "def-2-2-3": chinese ? "校验矩阵" : "Parity-check matrix",
+    "def-2-2-4": chinese ? "伴随式" : "Syndrome",
+    "def-2-2-5": chinese ? "最小距离" : "Minimum distance",
+    "unique-radius": chinese ? "唯一译码半径" : "Unique decoding radius",
+    "cyclic-ring": chinese ? "二元循环环" : "Binary cyclic ring",
+    "cyclic-shift": chinese ? "循环移位" : "Cyclic shift",
+    "convolution": chinese ? "循环卷积" : "Cyclic convolution",
+    "circulant": chinese ? "循环矩阵" : "Circulant matrix",
+    "sparse": chinese ? "稀疏字" : "Sparse word",
+    "pack": chinese ? "比特打包" : "Bit packing",
+    "fixed-weight": chinese ? "定重字" : "Fixed-weight words",
+    "prefix": chinese ? "前缀投影" : "Prefix projection",
+    "spec-truncate": chinese ? "截断" : "Truncation",
+    "def-2-2-6": chinese ? "准循环码" : "Quasi-cyclic codes",
+    "def-2-2-7": chinese ? "系统准循环码" : "Systematic quasi-cyclic codes"
   },
   "rs.html": {
-    "def-3-5-1": "Concatenated codes",
-    "def-3-5-2": "Reed–Solomon codes",
-    "error-locator": "Error locator polynomial",
-    "error-evaluator": "Error evaluator polynomial"
+    "def-3-5-1": chinese ? "级联码" : "Concatenated codes",
+    "def-3-5-2": chinese ? "里德–所罗门码" : "Reed–Solomon codes",
+    "error-locator": chinese ? "错误定位多项式" : "Error locator polynomial",
+    "error-evaluator": chinese ? "错误求值多项式" : "Error evaluator polynomial"
   },
   "rm.html": {
-    "def-3-5-3": "Reed–Muller codes",
-    "walsh": "Walsh–Hadamard transform"
+    "def-3-5-3": chinese ? "里德–穆勒码" : "Reed–Muller codes",
+    "walsh": chinese ? "沃尔什–阿达马变换" : "Walsh–Hadamard transform"
   },
   "security.html": {
-    "uniform-law": "Uniform distribution",
-    "def-2-3-1": "SD distribution",
-    "def-2-3-2": "Computational SD problem",
-    "def-2-3-3": "DSD problem",
-    "def-2-3-4": "B-QCSD distribution",
-    "qc-search": "Computational QCSD",
-    "def-2-3-5": "B-DQCSD problem",
-    "bit-parity": "Parity",
-    "spec-parity-spaces": "Parity-restricted spaces",
-    "def-2-3-6": "2-QCSD-P distribution",
-    "def-2-3-7": "2-DQCSD-P problem",
-    "def-2-3-8": "3-QCSD-PT distribution",
-    "def-2-3-9": "3-DQCSD-PT problem",
-    "def-2-4-1": "PKE under chosen-plaintext attack",
-    "def-2-4-2": "KEM under adaptive chosen-ciphertext attack",
-    "hypergeom": "Hypergeometric distribution",
-    "def-6-1-1": "Independent coordinates",
-    "def-6-1-2": "Correlated hypergeometric model",
-    "def-6-2-1": "δ-correct public-key encryption",
-    "def-6-2-2": "δ-correct key encapsulation"
+    "uniform-law": chinese ? "均匀分布" : "Uniform distribution",
+    "def-2-3-1": chinese ? "SD分布" : "SD distribution",
+    "def-2-3-2": chinese ? "计算型SD问题" : "Computational SD problem",
+    "def-2-3-3": chinese ? "DSD问题" : "DSD problem",
+    "def-2-3-4": chinese ? "B-QCSD分布" : "B-QCSD distribution",
+    "qc-search": chinese ? "计算型QCSD问题" : "Computational QCSD",
+    "def-2-3-5": chinese ? "B-DQCSD问题" : "B-DQCSD problem",
+    "bit-parity": chinese ? "奇偶性" : "Parity",
+    "spec-parity-spaces": chinese ? "奇偶受限空间" : "Parity-restricted spaces",
+    "def-2-3-6": chinese ? "2-QCSD-P分布" : "2-QCSD-P distribution",
+    "def-2-3-7": chinese ? "2-DQCSD-P问题" : "2-DQCSD-P problem",
+    "def-2-3-8": chinese ? "3-QCSD-PT分布" : "3-QCSD-PT distribution",
+    "def-2-3-9": chinese ? "3-DQCSD-PT问题" : "3-DQCSD-PT problem",
+    "def-2-4-1": chinese ? "选择明文攻击下的公钥加密" : "PKE under chosen-plaintext attack",
+    "def-2-4-2": chinese ? "自适应选择密文攻击下的密钥封装" : "KEM under adaptive chosen-ciphertext attack",
+    "hypergeom": chinese ? "超几何分布" : "Hypergeometric distribution",
+    "def-6-1-1": chinese ? "独立坐标" : "Independent coordinates",
+    "def-6-1-2": chinese ? "相关超几何模型" : "Correlated hypergeometric model",
+    "def-6-2-1": chinese ? "δ正确的公钥加密" : "δ-correct public-key encryption",
+    "def-6-2-2": chinese ? "δ正确的密钥封装" : "δ-correct key encapsulation"
   },
   "encryption.html": {
-    "pke-definition": "Public-key encryption"
+    "pke-definition": chinese ? "公钥加密" : "Public-key encryption"
   },
   "kem.html": {
-    "kem-definition": "Key encapsulation mechanism"
+    "kem-definition": chinese ? "密钥封装机制" : "Key encapsulation mechanism"
   }
 };
 
@@ -118,8 +128,8 @@ function followFragment() {
   const target = document.getElementById(id);
   if (!target) {
     const page = Object.keys(destinations).find(file => destinations[file].includes(id) || Object.hasOwn(definitions[file], id));
-    if (page) location.replace(page + location.hash);
-    else if (!sidebar) location.replace("foundations.html" + location.hash);
+    if (page) location.replace(localized(page) + location.hash);
+    else if (!sidebar) location.replace(localized("foundations.html") + location.hash);
     return;
   }
   const note = target.closest("details");
@@ -138,7 +148,7 @@ renderMathInElement(document.querySelector("main"), {
 });
 if (sidebar) {
 const pages = [...sidebar.querySelectorAll(".part")];
-const currentFile = location.pathname.split("/").pop() || "index.html";
+const currentFile = location.pathname.split("/").pop().replace(/^zh-/, "") || "index.html";
 const lessons = document.getElementById("lesson-picker");
 const terms = document.getElementById("term-picker");
 const mode = document.getElementById("note-mode");
@@ -149,11 +159,11 @@ for (const link of sidebar.querySelectorAll("a")) {
   lessons.add(new Option(label, link.getAttribute("href")));
 }
 for (const link of pages) {
-  const file = link.hasAttribute("aria-current") ? currentFile : link.getAttribute("href");
+  const file = link.hasAttribute("aria-current") ? currentFile : link.getAttribute("href").replace(/^zh-/, "");
   const group = document.createElement("optgroup");
   group.label = link.textContent;
   for (const [id,name] of Object.entries(definitions[file])) {
-    group.append(new Option(name, (file === currentFile ? "" : file) + "#" + id));
+    group.append(new Option(name, (file === currentFile ? "" : localized(file)) + "#" + id));
   }
   terms.append(group);
 }
@@ -172,7 +182,7 @@ for (const panel of document.querySelectorAll("article details")) {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "fold-close";
-  close.textContent = "Collapse section ↑";
+  close.textContent = chinese ? "收起本节 ↑" : "Collapse section ↑";
   close.addEventListener("click", () => {
     panel.open = false;
     heading.focus({preventScroll:true});
@@ -183,14 +193,14 @@ for (const panel of document.querySelectorAll("article details")) {
 for (const note of document.querySelectorAll("article .step-note")) {
   const label = document.createElement("span");
   label.className = "note-label";
-  label.textContent = "Step note";
+  label.textContent = chinese ? "步骤说明" : "Step note";
   note.prepend(label);
 }
 
 function labelMode() {
   const on = document.body.classList.contains("expanded");
-  const label = on ? "Hide step notes" : "Show step notes";
-  mode.textContent = narrow.matches ? (on ? "Notes on" : "Notes off") : label;
+  const label = chinese ? (on ? "隐藏步骤说明" : "显示步骤说明") : on ? "Hide step notes" : "Show step notes";
+  mode.textContent = narrow.matches ? (chinese ? (on ? "隐藏说明" : "显示说明") : on ? "Notes on" : "Notes off") : label;
   mode.setAttribute("aria-label", label);
   mode.setAttribute("aria-pressed", String(on));
 }

@@ -329,3 +329,10 @@ article p code {white-space:normal;overflow-wrap:anywhere}
 span.eq.fit .katex {font-size:min(1.09em, 4.4vw)}
 span.eq.product .katex {font-size:min(1.09em, 3.95vw)}
 .eq.wrap-math .katex-html {white-space:normal}
+
+header {flex-wrap:wrap;gap:.65rem 1.25rem}
+header .language {color:var(--accent);white-space:nowrap}
+header a:first-child {margin-right:auto}
+html:lang(zh) body {font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+html:lang(zh) article p {line-height:1.9}
+@media(max-width:500px){header a:first-child {flex-basis:100%}}

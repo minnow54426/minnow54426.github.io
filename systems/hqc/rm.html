@@ -7,15 +7,17 @@
 <meta name="description" content="Turn each byte into a repeated bit pattern and recover it from noisy copies.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=9">
+<link rel="stylesheet" href="notes.css?v=10">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=7"></script>
-<script defer src="decoder.js"></script>
+<script defer src="notes.js?v=8"></script>
+<script defer src="decoder.js?v=2"></script>
+<link rel="alternate" hreflang="en" href="rm.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-rm.html">
 </head>
 <body id="top">
 <a class="skip-link" href="#inner-code">Skip to notes</a>
-<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
+<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a><a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh-rm.html">简体中文</a></header>
 <main class="layout">
 <nav aria-label="HQC chapters">
 <a href="index.html">HQC · Contents</a>
@@ -83,7 +85,7 @@
 </div>
 <p>To get the 128-bit word, XOR together the rows whose corresponding byte bits are 1. The resulting word occupies 16 bytes, so three copies take 48 bytes.</p>
 <h4 id="packing">How the bits fit into bytes</h4>
-<p>We wrote <code>0110</code> in the order the encoder produces the bits. Which end of the first stored byte gets the first bit? Position 0 goes into the least significant bit.</p>
+<p>We wrote <code>0110</code> in the order the encoder produces the bits. Which end of the first stored byte gets the first bit? Position 0 goes into the most significant bit.</p>
 <p>The 128 answers form a <em>codeword</em>, the bit string produced by the encoder. Pack them eight at a time, starting at the most significant bit of each output byte. Positions 0 through 7 fill the first byte from left to right. Position 8 starts the next byte.</p>
 <p>More precisely, let \(q\) run from 0 to 15. The output byte \(W[q]\) gets the eight bits \(f(8q+k)\) for \(0\le k&lt;8\). The first bit has weight 128 and the last has weight 1. We’re back to ordinary integer addition here.</p>
 <div class="eq">\[W[q]=\sum_{k=0}^{7}2^{7-k}f(8q+k).\]</div>

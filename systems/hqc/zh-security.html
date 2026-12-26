@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>HQC · 安全性假设与分析</title>
+<meta content="了解 HQC 的安全性假设、保密性与译码失败概率。" name="description"/>
+<link href="../../assets/css/theme.css" rel="stylesheet"/>
+<link href="katex/katex.min.css" rel="stylesheet"/>
+<link href="notes.css?v=10" rel="stylesheet"/>
+<script defer="" src="katex/katex.min.js"></script>
+<script defer="" src="katex/auto-render.min.js"></script>
+<script defer="" src="notes.js?v=8"></script>
+<link rel="alternate" hreflang="en" href="security.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh-security.html">
+</head>
+<body id="top">
+<a class="skip-link" href="#assumptions">跳到正文</a>
+<header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← 研究</a><a class="language" lang="en" hreflang="en" href="security.html">English</a></header>
+<main class="layout">
+<nav aria-label="HQC 章节">
+<a href="zh-index.html">HQC · 目录</a>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
+<a class="part" href="zh-foundations.html">01 · 基础</a>
+<a class="part" href="zh-rs.html">02 · 里德–所罗门码</a>
+<a class="part" href="zh-rm.html">03 · 里德–穆勒码</a>
+<a class="part" href="zh-encryption.html">04 · 加密与解密</a>
+<a aria-current="page" class="part" href="#top">05 · 安全性分析</a>
+<a class="topic" href="#search">伴随式译码</a>
+<a class="topic" href="#parity">奇偶性约束</a>
+<a class="topic" href="#games">安全游戏</a>
+<a class="topic" href="#failure">译码失败</a>
+<a class="topic" href="#agreement">密钥一致性</a>
+<a class="part" href="zh-kem.html">06 · 密钥封装</a>
+<a class="topic" href="#sources">参考资料</a>
+</nav>
+<article>
+<section id="assumptions">
+<small>HQC · 05 / 06</small>
+<h1>安全性假设与分析</h1>
+<p>假如 Alice 直接把密钥发给 Bob，两人能得到同一把密钥吗？当然可以。可旁听的人也拿到了。</p>
+<p>换个办法，两人各自在本地秘密选取一把 32 字节的密钥。旁人看不见，但他们碰巧选中同一把的概率又有多大？</p>
+<p>这两个极端例子提醒我们，评价 HQC 要分开问两个问题。</p>
+<ul><li>保密性。旁观者从公开交换中能知道什么？用<a href="#games">安全游戏</a>把问题说清楚。</li>
+<li>一致性。双方都按协议操作时，有多大概率得到不同的密钥？这由<a href="#agreement">正确性实验</a>衡量。</li></ul>
+<h3 id="search">伴随式告诉了我们什么？</h3>
+<p>回想<a href="zh-foundations.html#checks">重复码的例子</a>，收到 <code>101</code> 时两项校验都失败了，于是我们找到了中间那一位。当时我们知道校验矩阵、伴随式，还知道最多只有一位翻转。</p>
+<p>先记住手里的矩阵和伴随式。接下来每换一个问题，都留意回答者究竟要交出什么。</p>
+<h4>搜索与判定</h4>
+<p>拿到矩阵和伴随式，怎样才算答对？</p>
+<ul>
+<li>搜索。给出一个重量符合要求、能产生这个伴随式的错误向量。找到任意一个就行。</li>
+<li>判定。猜样本由哪种过程生成。一种使用定重错误，另一种独立随机选取伴随式。</li>
+</ul>
+<p>下面的定义分别说明样本怎样生成，以及随问题规模增长怎样衡量成功率。</p>
+<p>用 \(\lambda\) 标记一族问题规模。高效对手指运行时间关于 \(\lambda\) 为多项式的随机算法。若非负函数 \(\epsilon\) 对每个正整数 \(c\) 都在参数足够大时满足 \(\epsilon(\lambda)\lt\lambda^{-c}\)，就称其可忽略。困难性假设要求高效对手的搜索成功率或区分优势可忽略。</p>
+<div class="formal-definition" id="uniform-law">
+<h5>定义 · 均匀分布</h5>
+<p class="statement">对非空有限集 \(S\)，均匀分布 \(\mathsf U(S)\) 给 \(S\) 中每个元素分配概率 \(1/|S|\)。记号 \(x\xleftarrow{\$}S\) 等价于 \(x\sim\mathsf U(S)\)。</p>
+</div>
+<div class="formal-definition" id="def-2-3-1">
+<h5>定义 2.3.1 · SD 分布</h5>
+<p class="statement">对 \(0&lt;K&lt;N\) 和 \(0\le\omega\le N\)，\(\mathsf{SD}(N,K,\omega)\) 是按下述方式生成的 \((H,s)\) 的分布。分别独立均匀抽取 \(H\) 和 \(e\)。</p><div class="derivation">
+<div class="step">
+<p class="lead">均匀抽取校验矩阵 <span class="eq">\(H\xleftarrow{\$}\mathbb F_2^{(N-K)\times N}\)</span> 和定重错误 <span class="eq">\(e\xleftarrow{\$}\{e\in\mathbb F_2^N:\operatorname{wt}(e)=\omega\}\)</span>，计算 <span class="eq">\(s^\top=He^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,s)\)</span>。</p>
+<p class="step-note">箭头上方的美元符号表示从指定集合中均匀抽取。先抽矩阵和错误，再由两者计算伴随式。</p>
+</div>
+</div><p>矩阵和错误彼此独立。伴随式属于 \(\mathbb F_2^{N-K}\)。</p>
+</div>
+<div class="formal-definition" id="def-2-3-2">
+<h5>定义 2.3.2 · 计算型 SD 问题</h5>
+<p class="statement">给定 \((H,s)\sim\mathsf{SD}(N,K,\omega)\)，求任意 \(e\in\mathbb F_2^N\)，使 \(He^\top=s^\top\) 且 \(\operatorname{wt}(e)=\omega\)。</p><div class="derivation">
+<div class="step">
+<p class="lead">寻找二元字 <span class="eq">\(e\in\mathbb F_2^N\)</span>，使其重现伴随式 <span class="eq">\(He^\top=s^\top\)</span>，同时满足重量限制 <span class="eq">\(\operatorname{wt}(e)=\omega\)</span>。</p>
+<p class="step-note">什么算正确答案？把结果代回去，检查伴随式和重量是否同时符合要求。</p>
+</div>
+</div><p>算法成功时需给出同时满足这两个条件的向量。</p>
+</div>
+<p class="brief">只要重量符合规定，任意解都可以。</p>
+<p class="step-note">相同的伴随式可能对应多个重量为 \(\omega\) 的向量，不要求找回采样时的那一个。</p>
+<div class="formal-definition" id="def-2-3-3">
+<h5>定义 2.3.3 · DSD 问题</h5>
+<p class="statement">判定型伴随式译码问题 \(\mathsf{DSD}(N,K,\omega)\) 要求算法拿到 \((H,s)\) 后，以不可忽略的优势区分下面两种分布。</p><div class="derivation">
+<div class="step">
+<p class="lead">结构化情形为 <span class="eq">\(\mathcal D_0=\mathsf{SD}(N,K,\omega)\)</span>，对照分布为 <span class="eq">\(\mathcal D_1=\mathsf U\!\left(
+\mathbb F_2^{(N-K)\times N}\times\mathbb F_2^{N-K}
+\right)\)</span>。</p>
+<p class="step-note">结构化实验用规定重量的隐藏错误。对照实验独立均匀抽取矩阵和伴随式，样本空间里的每一对都等可能。</p>
+</div>
+</div><p>高效对手要区分的是两种样本来源。</p><div class="eq">\[p_i=\Pr_{z\sim\mathcal D_i}[\mathcal A(z)=1]\]</div><p>对每个分支 \(i\in\{0,1\}\)，记录观察者输出 1 的概率。两者之差的绝对值衡量样本来源对回答的影响。</p><div class="eq">\[\operatorname{Adv}(\mathcal A)=|p_0-p_1|\]</div>
+<p>若两个分支等概率，猜中概率与 \(1/2\) 的偏差绝对值为 \(|p_0-p_1|/2\)。下文的加密与 KEM 游戏用这种约定。</p>
+</div>
+<p class="brief">判定算法只需区分分布。</p>
+<p class="step-note">高效指运行时间为安全参数 \(\lambda\) 的多项式。若对每个正整数 \(c\)，优势最终都小于 \(\lambda^{-c}\)，便称为可忽略。判定只涉及分布，不必恢复错误向量，也不同于判断无约束线性方程组是否可解。</p>
+<table><caption>判定型伴随式译码（DSD）</caption>
+<thead><tr><th>实验</th><th>如何选 \(H\)</th><th>如何选 \(s\)</th></tr></thead>
+<tbody><tr><td>结构化</td><td>均匀</td><td>\(s^\top=He^\top\)</td></tr>
+<tr><td>随机</td><td>均匀</td><td>均匀的 \(N-K\) 位，与 \(H\) 独立</td></tr></tbody></table>
+<p>多样本情形可以固定 \(H\)，为 \(E\) 的每一列独立抽取新的错误，再把 \(S=HE\) 与同样多的独立均匀伴随式列作比较。这和单样本假设是不同的问题。</p>
+<h4>换成准循环矩阵后有什么变化？</h4>
+<p>问法相同，样本变了。矩阵有分块结构，每个错误块都要分别满足重量要求。</p>
+<p>下文的准循环实验取整数 \(B\ge2\)、\(n\ge1\)、\(0\le\omega\le n\)。集合 \(R_\omega^B\) 是 \(B\) 个 \(R_\omega\) 的笛卡尔积。</p>
+<div class="formal-definition" id="def-2-3-4">
+<h5>定义 2.3.4 · B-QCSD 分布</h5>
+<p class="statement">记 \(\mathcal H_B\) 为前面定义的校验矩阵族。\(B\text{-}\mathsf{QCSD}(n,\omega)\) 是如下生成的 \((H,s)\) 的分布：从 \(H\) 所在的 \(\mathcal H_B\) 中均匀抽取矩阵，独立抽取 \(x\)，其分布在 \(R_\omega^B\) 上均匀，并令 \(s^\top=Hx^\top\)。</p><div class="derivation">
+<div class="step">
+<p class="lead">抽取准循环校验矩阵 <span class="eq">\(H\xleftarrow{\$}\mathcal H_B\)</span>。把错误写成 <span class="eq">\(x=(x_0,\ldots,x_{B-1})\)</span>，每一块独立采样 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\quad(0\le i&lt;B)\)</span>。</p>
+<p class="step-note">系统准循环矩阵由最后一列循环块确定。分别采样这些块的生成向量即可。</p>
+</div>
+<div class="step">
+<p class="lead">计算整个字的伴随式 <span class="eq">\(s^\top=Hx^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,s)\)</span>。</p>
+<p class="step-note">最后的错误块同时出现在多个校验块中。前面的单位阵块各自传递一个错误块。</p>
+</div>
+<p class="takeaway">通过采样各循环块的生成向量来选择系统准循环矩阵。</p>
+</div><p>所有错误块独立抽取，总重量为 \(B\omega\)，伴随式满足 \(s\in\mathbb F_2^{Bn-n}\)。</p>
+</div>
+<div class="formal-definition" id="qc-search"><h5>定义 · 计算型 QCSD</h5>
+<p>给定以上分布中的 \((H,s)\)，输出 \(x=(x_0,\ldots,x_{B-1})\in R_\omega^B\)。成功要求 \(Hx^\top=s^\top\) 且每块重量恰为 \(\omega\)。任意合格解都可以。判定问题则只问样本来自哪种分布。</p></div>
+<div class="formal-definition" id="def-2-3-5">
+<h5>定义 2.3.5 · B-DQCSD 问题</h5>
+<p class="statement">给定 \((H,s)\)，\(B\text{-}\mathsf{DQCSD}(n,\omega)\) 问题要求区分下列两种分布。</p><div class="derivation">
+<div class="step">
+<p class="lead">结构化分布为 <span class="eq">\(\mathcal D_0=B\text{-}\mathsf{QCSD}(n,\omega)\)</span>，规范印出的对照分布为 <span class="eq">\(\mathcal D_1^{\rm printed}=\mathsf U\!\left(
+\mathbb F_2^{(Bn-n)\times Bn}\times
+\mathbb F_2^{Bn-n}\right)\)</span>。</p>
+<p class="step-note">结构化样本来自分块矩阵和逐块定重的错误。阅读时要注意对照实验中的矩阵取值空间。</p>
+</div>
+</div>
+<p>阅读提示。若按原文从全部矩阵中均匀抽取，对照分布中 \(H\) 的结构就与准循环情形不同。比较时应保持准循环矩阵分布相同，只把伴随式换成均匀值，即 \(\mathsf U(\mathcal H_B\times\mathbb F_2^{Bn-n})\)。下面带奇偶约束的版本也采用这一写法。</p>
+</div>
+<p>对 \(B\) 块、码率 \(1/B\) 的系统准循环码，矩阵有 \((B-1)n\) 行、\(Bn\) 列，由单位阵和最后一列循环块组成。每块重量为 \(\omega\)，总重量为 \(B\omega\)。两块时就是公钥中的关系式。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">取双分块矩阵 <span class="eq">\(H=[I_n\mid\operatorname{rot}(h)]\)</span>。将它作用于错误向量得到 <span class="eq">\(s^\top=H\begin{bmatrix}x^\top\\y^\top\end{bmatrix}\)</span>，写成环运算就是 <span class="eq">\(s=x+hy\)</span>。</p>
+<p class="step-note">单位阵直接传递第一块，循环块将第二块乘以 \(h\)，最后逐位异或。</p>
+</div>
+</div>
+<h3 id="parity">为什么对照样本也要满足相同的奇偶性？</h3>
+<p>看看 <code>101</code> 和 <code>111</code>。前者有偶数个 1，后者有奇数个 1。把各位异或起来，只用一位就能区分这两种情况。这一位称为奇偶性。</p>
+<p>为什么要单独看这一位？下面两组样本需要满足相同的奇偶约束。先把数 1 这件事写成基础篇里的多项式运算。</p>
+<div class="formal-definition" id="bit-parity">
+<h5>定义 · 奇偶性</h5>
+<p class="statement">奇偶映射 \(\operatorname{par}:R\to\mathbb F_2\) 把 \(u\) 映到 \(u(1)\)。因为 \(1^n-1=0\)，选哪个多项式代表元都不影响结果。</p>
+</div>
+<p>把二元多项式在 1 处求值，就是把所有系数异或。\(x,y\) 的重量均为 \(\omega\)。记 \(b=h(1)\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">奇偶性是 1 的个数模二，即 <span class="eq">\(\operatorname{par}(e)=\bigoplus_{i=0}^{n-1}e_i=\operatorname{wt}(e)\bmod 2\)</span>。代入公钥关系得 <span class="eq">\(s(1)=x(1)+h(1)y(1)\)</span>，所以 <span class="eq">\(s(1)=(1+b)(\omega\bmod 2)\quad\text{in }\mathbb F_2\)</span>。</p>
+<p class="step-note">令 \(X\) 等于 1，所有幂都变成 1。此时只须看 \(h\) 中有奇数个还是偶数个 1。</p>
+</div>
+</div>
+<p>若 \(h\) 为奇校验，伴随式的重量一定为偶数。</p>
+<p>逐列观察也能得到同样结论。先取 \(A=P^\top\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">旋转矩阵 <span class="eq">\(A=\begin{bmatrix}0&amp;0&amp;1\\1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}\)</span> 把末位移到开头，<span class="eq">\(Ae^\top=\begin{bmatrix}e_2\\e_0\\e_1\end{bmatrix}\)</span>。</p>
+<p class="step-note">盯住末位即可看出它移到了最前面，1 的总数没变。</p>
+</div>
+</div>
+<p>一般地，\(A=\operatorname{rot}(h)\) 的各列奇偶性同为 \(b\)。乘以 \(e^\top\) 等于按 \(e\) 中的 1 选出相应列再异或。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">把选中各列的奇偶性异或得到 <span class="eq">\(\operatorname{par}(Ae^\top)=\bigoplus_{j:e_j=1} b=b\operatorname{par}(e)\)</span>。又因为 <span class="eq">\(\operatorname{par}(u+v)=\operatorname{par}(u)+\operatorname{par}(v)\)</span>，可得 <span class="eq">\(\operatorname{par}(x+hy)=(\omega+b\omega)\bmod 2\)</span>。</p>
+<p class="step-note">每个选中的列都贡献相同的奇偶位，最终只需看选了奇数列还是偶数列。</p>
+</div>
+</div>
+<p>当 \(b=0\) 时结果为 \(\omega\bmod 2\)。当 \(b=1\) 时，两个重量同为 \(\omega\) 的贡献相消。</p>
+<h4>哪些矩阵满足指定的奇偶性？</h4>
+<p>之前每次只看一个字。描述随机采样时，还要说明哪些字和矩阵可以选。下面每个下标都是采样必须满足的条件。</p>
+<div class="formal-definition" id="spec-parity-spaces">
+<h5>定义 · 带奇偶约束的空间</h5>
+<p class="statement">对 \(b,b_1,b_2\in\{0,1\}\)，以下三个集合依次为满足指定奇偶约束的长度 \(n\) 的字、双分块校验矩阵和三分块校验矩阵。</p><div class="derivation">
+<div class="step">
+<p class="lead">奇偶性为 \(b\) 的字构成 <span class="eq">\(\mathbb F_{2,b}^{n}
+=\{h\in\mathbb F_2^n:h(1)=b\}\)</span>。双分块和三分块对应的集合分别为 <span class="eq">\(\mathbb F_{2,b_1}^{n\times2n}
+=\{[I_n\mid\operatorname{rot}(h)]:
+h\in\mathbb F_{2,b_1}^n\}\)</span> 和 <span class="eq wrap-math">\(\mathbb F_{2,b_1,b_2}^{2n\times3n}=\left\{\begin{bmatrix}
+I_n&amp;0&amp;\operatorname{rot}(h_1)\\
+0&amp;I_n&amp;\operatorname{rot}(h_2)
+\end{bmatrix}:
+\begin{array}{l}
+h_1\in\mathbb F_{2,b_1}^n\\
+h_2\in\mathbb F_{2,b_2}^n
+\end{array}\right\}\)</span>。</p>
+<p class="step-note">先限制二元向量中 1 的个数的奇偶性，再用这些向量生成循环块。</p>
+</div>
+</div><p>这里 \(h(1)\) 就是 \(h\) 各系数的奇偶性。</p>
+</div>
+<p>一旦前 \(n-1\) 位和奇偶性已知，最后一位就确定了。</p>
+<h4>两个分块 · 2-DQCSD-P</h4>
+<p>固定奇偶位 \(b_1\)，对应向量为 \(h\)。公钥关系 \(s=x+hy\) 随之确定伴随式的奇偶位 \(b_2\)。</p>
+<div class="formal-definition" id="def-2-3-6">
+<h5>定义 2.3.6 · 2-QCSD-P 分布</h5>
+<p class="statement">固定 \(b_1\in\{0,1\}\) 和 \(b_2=(1+b_1)\omega\bmod 2\)。分布 \(2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\) 输出 \((H,s)\)，其中 \(s^\top=H(x_1,x_2)^\top\)。</p><div class="derivation">
+<div class="step">
+<p class="lead">选矩阵 <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1}^{n\times2n}\)</span>，独立抽取两个稀疏块 <span class="eq">\(x_1,x_2\xleftarrow{\$}R_\omega
+\quad\text{independently}\)</span>。计算 <span class="eq">\(s^\top=H(x_1,x_2)^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,s)
+\in\mathbb F_{2,b_1}^{n\times2n}\times\mathbb F_{2,b_2}^n\)</span>。</p>
+<p class="step-note">按指定奇偶性抽取公开循环块的生成向量。公钥例子中 \(x_1=x\)、\(x_2=y\)。</p>
+</div>
+<p class="takeaway">公钥例子里 \(x_1=x\) 且 \(x_2=y\)。第一块直接传递，第二块乘以公开向量。</p>
+</div>
+</div>
+<div class="formal-definition" id="def-2-3-7">
+<h5>定义 2.3.7 · 2-DQCSD-P 问题</h5>
+<p class="statement">对 \(b_2=(1+b_1)\omega\bmod 2\)，\(2\text{-}\mathsf{DQCSD\text{-}P}\) 问题要求根据样本 \((H,s)\) 区分这两种分布。</p><div class="derivation">
+<div class="step">
+<p class="lead">结构化分布为 <span class="eq">\(\mathcal D_0=2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\)</span>，均匀对照分布为 <span class="eq">\(\mathcal D_1=\mathsf U\!\left(
+\mathbb F_{2,b_1}^{n\times2n}\times
+\mathbb F_{2,b_2}^{n}\right)\)</span>。</p>
+<p class="step-note">结构化样本的伴随式由两个独立的定重错误块产生。对照样本从同一奇偶性空间均匀抽取。</p>
+</div>
+</div><p>两个实验对矩阵和伴随式施加相同的奇偶约束。</p>
+</div>
+<h4>三个分块 · 3-DQCSD-PT</h4>
+<p>同一个错误块出现在两个和式里，得一起描述两个输出。先看表格。这一次 \(b_2\) 指第二个循环块的奇偶性。</p>
+<table class="numeric"><caption>两类实验中的奇偶性标签</caption><thead><tr><th>块数</th><th>\(b_1\)</th><th>\(b_2\)</th><th>\(b_3\)</th></tr></thead><tbody><tr><th>两块</th><td>\(h\)</td><td>\(s\)</td><td>不使用</td></tr><tr><th>三块</th><td>\(h_1\)</td><td>\(h_2\)</td><td>\(s_1\)</td></tr></tbody></table>
+<div class="formal-definition" id="def-2-3-8">
+<h5>定义 2.3.8 · 3-QCSD-PT 分布</h5>
+<p class="statement">固定 \(b_1,b_2\in\{0,1\}\)、\(b_3=(1+b_1)\omega\bmod 2\) 和 \(1\le\ell&lt;n\)。分布 \(3\text{-}\mathsf{QCSD\text{-}PT}(n,\omega,b_1,b_2,b_3,\ell)\) 输出 \((H,(s_1,T_{n-\ell}(s_2)))\)。</p><div class="derivation">
+<div class="step">
+<p class="lead">抽取三分块矩阵 <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n}\)</span> 和独立错误块 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\quad (i=1,2,3)\)</span>，计算 <span class="eq">\((s_1,s_2)^\top=H(x_1,x_2,x_3)^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,(s_1,
+T_{n-\ell}(s_2)))\)</span>。</p>
+<p class="step-note">分别从指定奇偶性空间独立抽取两个循环块。前三个输入块的重量分别固定。</p>
+</div>
+</div><p>错误块彼此独立。只有第二个输出被截断。</p><div class="eq">\[\begin{aligned}
+\mathcal S&amp;=\mathbb F_{2,b_1,b_2}^{2n\times3n}\times
+(\mathbb F_{2,b_3}^n\times\mathbb F_2^{n-\ell}).
+\end{aligned}\]</div>
+</div>
+<p>将 \(H\) 作用于 \((x_1,x_2,x_3)^\top\)，每块独立均匀取自 \(R_\omega\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">输出 <span class="eq">\(s_1=x_1+h_1x_3\)</span> 和 <span class="eq">\(s_2=x_2+h_2x_3\)</span> 共用第三块。完整输出分别满足 <span class="eq">\(\operatorname{par}(s_1)=(\omega+b_1\omega)\bmod 2=b_3\)</span> 和 <span class="eq">\(\operatorname{par}(s_2)=(\omega+b_2\omega)\bmod 2\)</span>。</p>
+<p class="step-note">两个循环块分别乘以同一输入块，再与各自的输入异或。只有第二个结果取前缀。</p>
+</div>
+</div>
+<div class="formal-definition" id="def-2-3-9">
+<h5>定义 2.3.9 · 3-DQCSD-PT 问题</h5>
+<p class="statement">\(3\text{-}\mathsf{DQCSD\text{-}PT}\) 问题要求在样本空间 \(\mathcal S\) 上区分下列分布。</p><div class="derivation">
+<div class="step">
+<p class="lead">结构化实验输出截断后的样本 <span class="eq">\(\mathcal D_0=3\text{-}\mathsf{QCSD\text{-}PT}
+(n,\omega,b_1,b_2,b_3,\ell)\)</span>，对照分布为 <span class="eq">\(\mathcal D_1=\mathsf U(\mathcal S)\)</span>。</p>
+<p class="step-note">前者保留共用错误块引入的依赖关系，后者在规定空间内均匀采样。</p>
+</div>
+</div><p>对手输出一位表示猜测的实验分支，无需恢复 \(x_1,x_2,x_3\)。</p>
+</div>
+<p>对照实验从 \(\mathbb F_{2,b_3}^n\) 均匀选第一块，第二块为均匀的 \((n-\ell)\) 位前缀。因为 \(\ell\ge1\)，每个前缀都恰好有 \(2^{\ell-1}\) 种满足指定奇偶性的补全。</p>
+<p>例如 \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\)。保留下来的位置相同，完整串的奇偶性却可以不同。</p>
+<h4>这些假设怎样对应到加密？</h4><p>双分块实验对应公钥关系 \(s=x+hy\)。三分块实验描述共用 \(r_2\) 的两个掩码。这里用的重量为 \(\omega_r=\omega_e\)，与秘密向量的重量 \(\omega\) 要区分开。</p><p>在 <a href="zh-encryption.html#encrypt">Alice 加密</a>时，把 \((r_1,e,r_2)\) 代入三个输入，用 \((h,s)\) 生成两个循环块。第一个输出 \(s_1\) 就是 \(u\)，前缀 \(T_{n-\ell}(s_2)\) 用来遮住编码后的消息。</p>
+<h3 id="games">加密与密钥封装的安全游戏</h3>
+<p>现在把目光从公开信息的各个部分移到整个协议。想象有人暗中抛了一枚硬币，你的任务是猜出结果。</p>
+<ul><li>在<a href="zh-encryption.html#pke">加密游戏</a>中，硬币决定加密两条消息中的哪一条。</li>
+<li>在<a href="zh-kem.html#kem">密钥封装游戏</a>中，硬币决定交给你的是实际共享密钥还是独立随机密钥。</li></ul>
+<p>读定义时抓住三点：挑战者给了什么，观察者可以问什么，最后怎样给猜测打分。</p>
+<div class="formal-definition" id="def-2-4-1">
+<h5>定义 2.4.1 · 选择明文攻击下的公钥加密</h5>
+<p class="statement">给定公钥加密方案和两阶段对手 \(\mathcal A\)，IND-CPA 实验当且仅当猜测位 \(b'\) 等于均匀挑战位 \(b\) 时返回 1。对手选取两条等长消息，两阶段之间保留状态。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">挑战者生成 <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>。对手选择 <span class="eq">\((m_0,m_1)\leftarrow\mathcal A_{\rm choose}(\mathrm{ek})\)</span>。挑战者抽取 <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span> 和加密随机数 <span class="eq">\(\theta\xleftarrow{\$}\mathbb B^{|\mathrm{seed}|}\)</span>。</p>
+<p class="step-note">对手已经知道 Bob 的公钥，可以根据公钥选择两条等长消息。挑战者用公平硬币选一条，再取新的加密随机数。</p>
+</div>
+<div class="step">
+<p class="lead">挑战者加密选中的消息 <span class="eq">\(c\leftarrow\operatorname{Encrypt}(\mathrm{ek},m_b,\theta)\)</span>。对手猜测 <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}(\mathrm{ek},c)\)</span>，相对于随机猜测的优势为 <span class="eq">\(\mathrm{Adv}_{\rm PKE}^{\rm IND\text{-}CPA}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>。</p>
+<p class="step-note">观察者只看到一份挑战密文，猜它对应哪一条消息。胜率与二分之一的绝对差就是优势。</p>
+</div>
+<p class="takeaway">先选消息，再得到密文。两条消息等长，长度本身不会透露选择。</p>
+</div>
+<p>\(\mathbb B\) 表示字节字母表。对手在两个阶段之间保留自己的状态。</p>
+</div>
+<div class="formal-definition" id="def-2-4-2">
+<h5>定义 2.4.2 · 自适应选择密文攻击下的密钥封装</h5>
+<p class="statement">给定 KEM 和对手 \(\mathcal A\)，当且仅当 \(\mathcal A\) 正确判断挑战密钥是真实还是均匀随机时，IND-CCA2 实验返回 1。查询可以依赖之前的回答，但不能查询挑战密文 \(c^\star\)。</p>
+<p>记解封装接口为 \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\)，只允许 \(c\ne c^\star\)。对手同时知道公开的封装密钥。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">生成密钥对 <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>，抛硬币 <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span>，再执行一次真实封装 <span class="eq">\((K_{\rm ss,0},c^\star)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>。</p>
+<p class="step-note">两种情形都有新的密钥对和真实密文。硬币只决定把哪把密钥和密文一起交给观察者。</p>
+</div>
+<div class="step">
+<p class="lead">独立抽取同长度的随机密钥 <span class="eq">\(K_{\rm ss,1}\xleftarrow{\$}\mathbb B^{|K_{\rm ss}|}\)</span>。对手作出猜测 <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}^{\mathcal O}(K_{\rm ss,b},c^\star)\)</span>。相对于随机猜测的优势为 <span class="eq">\(\mathrm{Adv}_{\rm KEM}^{\rm IND\text{-}CCA2}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>。</p>
+<p class="step-note">一把密钥来自真实封装，另一把是独立均匀随机串。观察者可以查询其他密文的解封装结果，再判断拿到了哪把密钥。</p>
+</div>
+</div>
+<p class="step-note">预言机是一个能调用但看不到私钥的接口。这里 \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) 仅对 \(c\ne c^\star\) 开放。直接查询挑战密文会在解封装成功时给出真实密钥。参见 <a href="zh-kem.html#kem">HQC 怎样处理被修改的密文</a>。</p>
+</div>
+<h3 id="failure">译码失败的概率有多大？</h3>
+<p>换个问题。双方按协议操作，密文一位也没变，最后仍可能得到不同密钥吗？跟着消去掩码后剩下的噪声走完两层译码。</p>
+<p><a href="zh-encryption.html#decrypt">解密</a>时，截断前的残余错误为 \(e'=xr_2+r_1y+e\)。其中 \(x,y\) 是秘密向量，\(r_1,r_2\) 是本次生成的随机向量，\(e\) 是额外加入的错误。下面用两种模型描述翻转位数。</p>
+<p>为什么要不放回抽样？定重向量的每个 1 都占一个不同位置。先标记一组位置，就可以问随机选出的 1 有几个落在标记内。</p>
+<div class="formal-definition" id="hypergeom"><h5>定义 · 超几何分布</h5>
+<p>均匀且不放回地抽取 \(r\) 个位置，总共 \(n\) 个位置中有 \(w\) 个已标记。对整数 \(0\le w,r\le n\)，抽中的标记数 \(J\) 服从 \(\operatorname{Hypergeom}(n,w,r)\)。</p>
+<div class="eq">\[\Pr[J=j]=\frac{\binom wj\binom{n-w}{r-j}}{\binom nr}\]</div>
+<p>选出 \(j\) 个已标记和 \(r-j\) 个未标记位置，除以所有等可能的选法。</p></div>
+<div class="formal-definition" id="def-6-1-1">
+<h5>定义 6.1.1 · 独立坐标</h5>
+<p class="statement">模型一假设全部 \(n\) 个坐标，即残余错误 \(e'=xr_2+r_1y+e\) 的各位，都是参数为 \(p^\star\) 的独立伯努利变量。秘密向量、临时向量、额外错误的重量依次为 \(\omega,\omega_r,\omega_e\)。记 \(p\) 为一个乘积的重叠数为奇数的概率。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">对所有奇数重叠量求和得到 <span class="eq">\(p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\)</span>。再把两项乘积和额外错误异或，得到 <span class="eq">\(p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\)</span>，因此 <span class="eq">\(e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\)</span>。</p>
+<p class="step-note">只看一个比特。每个乘积按重叠次数的奇偶性贡献一位，两个乘积再与额外错误异或。</p>
+</div>
+</div>
+<p>两个乘积中恰有一项为 1 的概率是 \(2p(1-p)\)。记 \(a=2p(1-p)\) 和 \(b=\omega_e/n\)，再考虑额外翻转，得到 \(p^\star=a(1-b)+(1-a)b\)。</p>
+</div>
+<div class="formal-definition" id="def-6-1-2">
+<h5>定义 6.1.2 · 相关超几何模型</h5>
+<p class="statement">模型二独立抽取整数向量 \(Z_1,Z_2\)，它们服从下述条件分布。对 \(j=1,2\) 逐坐标令 \(t_j=Z_j\bmod 2\)。另独立均匀抽取 \(e\)，取值于 \(R_{\omega_e}\)。最终令 \(e'=t_1+t_2+e\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">按 <span class="eq wrap-math">\(Z_j\sim\operatorname{Hypergeom}(n,\omega,\omega_r)^{\otimes n}\)</span> 采样重叠数，并附加总和约束 <span class="eq">\(\sum_i Z_{j,i}=\omega\omega_r\)</span>。逐位取奇偶性 <span class="eq">\(t_j=Z_j\bmod 2\)</span>。独立抽取定重错误 <span class="eq">\(e\xleftarrow{\$}R_{\omega_e}\)</span>，三者异或得到 <span class="eq">\(e'=t_1+t_2+e\)</span>。</p>
+<p class="step-note">对每个 \(j\in\{1,2\}\)，先取 \(n\) 个独立计数。每个计数表示不放回抽取的 \(\omega_r\) 个位置，落在大小为 \(\omega\) 的标记集里的个数，总位置数是 \(n\)。再限制总和，坐标之间就有了相关性。逐位取奇偶性，最后把两个乘积向量与独立均匀抽取的定重错误异或。</p>
+</div>
+<p class="takeaway">对每个 \(j\in\{1,2\}\)，先取 \(n\) 个独立计数。各自抽取 \(\omega_r\) 个位置，看有几个命中大小为 \(\omega\) 的标记集，总位置数为 \(n\)。对总和加条件后，各坐标不再独立。</p>
+</div>
+<p>两个输入中每对非零位置恰好贡献一次重叠，所以总和固定。最后独立加入 \(e\)。</p>
+</div>
+<h4>从残余比特错误到消息恢复失败</h4>
+<p>96 个翻转落在哪里？平均分到两个 384 位块，每块只错 48 位，远低于 95 位的保证界。集中到一个块，就可能像 <a href="zh-rm.html#experiment">RM 实验</a>那样出现平局。即使判错，外码也只需修一个字节。</p>
+<p>记内码译错的字节数为 \(W\)。若 \(W\le t_1\)，外码保证能纠正。只有 \(W\gt t_1\) 时才可能超出保证范围。</p>
+<table class="numeric"><caption>译码失败率估计 · v5.1 §6.1 表 16</caption><thead><tr><th>参数集</th><th>RS 纠错半径</th><th>模型二估计值</th></tr></thead><tbody>
+<tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>
+<tr><th>HQC-3</th><td>16</td><td>\(2^{-196.4}\)</td></tr>
+<tr><th>HQC-5</th><td>29</td><td>\(2^{-257.0}\)</td></tr></tbody></table>
+<p>表中给的是相关模型下的估计值。接下来的正确定义说明概率界 \(\delta\) 究竟要涵盖哪些随机性。</p>
+<div class="formal-definition" id="def-6-2-1">
+<h5>定义 6.2.1 · δ 正确的公钥加密</h5>
+<p class="statement">公钥加密方案称为 \(\delta\) 正确，如果先对消息取最大解密失败概率，再对密钥取期望，结果不超过 \(\delta\)。记 \(c_\theta=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)，其中 \(\theta\) 按加密算法抽样。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">固定密钥和消息，对加密随机数取概率 <span class="eq">\(f_{ek,dk}(m)=\Pr_{\theta}[\operatorname{Decrypt}(\mathrm{dk},c_\theta)\ne m]\)</span>。再对 \(\operatorname{KeyGen}()\) 生成的密钥求期望，得到 <span class="eq">\(\mathbb E_{\mathrm{ek},\mathrm{dk}}\left[\max_{m\in\mathcal M} f_{ek,dk}(m)\right]\le\delta\)</span>。</p>
+<p class="step-note">想象用同一对密钥反复加密同一条消息，每次换新的随机种子。先算这条消息有多大概率译错，再找这对密钥下最难恢复的消息。</p>
+</div>
+</div>
+<p>最大值在期望里面。每对密钥都可以有不同的最坏消息。</p>
+</div>
+<h3 id="agreement">双方什么时候能得到同一把密钥？</h3>
+<p>译码器返回一条消息，就意味着交换成功了吗？Bob 还要派生密钥并验证密文。真正要比较的是他最终返回的密钥和 Alice 在同一次封装中留下的密钥。</p>
+<div class="formal-definition" id="def-6-2-2">
+<h5>定义 6.2.2 · δ 正确的密钥封装</h5>
+<p class="statement">若正常封装和解封装得到不同密钥的概率不超过规定的界，就称 KEM 是 \(\delta\) 正确的，概率上界为 \(\delta\)。</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">生成新密钥对 <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>，执行封装 <span class="eq">\((K_{\rm ss},c)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>，要求 <span class="eq">\(\Pr[\operatorname{Decaps}(\mathrm{dk},c)\ne K_{\rm ss}]\le\delta\)</span>。</p>
+<p class="step-note">让 Bob 生成新的密钥对，Alice 正常封装，再将同一密文交给 Bob。比较双方最终得到的密钥。</p>
+</div>
+</div>
+<p>这里的概率涵盖密钥生成和封装的随机性。<a href="#def-2-4-2">IND-CCA2 游戏</a>关心的是另一个问题：对手能否辨认真实密钥。</p>
+</div>
+<p>到这里，我们分清了保密性与一致性。最后一章会跟着两人走完整个过程，看看密文验证失败时 Bob 会怎么做。</p>
+</section>
+<div class="turn"><a href="zh-encryption.html">← 加密与解密</a><a href="zh-index.html">目录</a><a href="zh-kem.html">下一章 · 密钥封装 →</a></div>
+<footer id="sources">
+<h3>参考资料</h3>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC 规范 v5.1 ↗</a> · 2026 年 11 月 9 日。安全假设与游戏见 §2.3–2.4，失败率估计和正确性见 §6.1–6.2、表 16。</p>
+<p><a href="zh-foundations.html#sources">符号说明、NIST 选定公告与项目资料</a></p>
+<a href="#top">回到顶部 ↑</a>
+</footer>
+</article>
+</main>
+</body></html>
