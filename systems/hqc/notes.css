@@ -8,7 +8,7 @@ header span,small {color:var(--accent)}
 a:hover,article a {color:var(--accent2);text-decoration:underline;text-underline-offset:4px}
 .intro,.layout {display:grid;align-items:start;column-gap:clamp(28px,3.6vw,72px)}
 .intro {grid-column:1/-1;grid-template-columns:1fr 1.1fr;align-items:center;padding:clamp(40px,4vw,72px) 0}
-small,h4,nav a[href="#coding"],nav a[href="#scheme"] {font:600 .81rem/1.5 var(--font-body);text-transform:uppercase;letter-spacing:.09em}
+small,nav a[href="#coding"],nav a[href="#scheme"] {font:600 .81rem/1.5 var(--font-body);text-transform:uppercase;letter-spacing:.09em}
 h1,h2 {font:400 clamp(3rem,6vw,5.2rem)/1.1 var(--font-display);margin:.25em 0 .4em}
 h1 {font-size:clamp(7rem,13vw,11rem);line-height:1;margin:.12em 0}
 .intro strong {font-size:clamp(1.35rem,2.2vw,2rem)}
@@ -67,8 +67,7 @@ article {min-width:0;line-height:1.78;overflow-wrap:anywhere}
 [id] {scroll-margin-top:24px}
 section,footer {padding-bottom:64px}
 section+section,footer {border-top:1px solid var(--cream);padding-top:44px}
-h3 {font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;letter-spacing:-.035em;margin:1.7em 0 .5em}
-h4 {font-size:1rem;color:var(--accent2);margin:2em 0 .5em}
+h3 {font-size:clamp(1.75rem,3vw,2.35rem);line-height:1.2;letter-spacing:-.035em;margin:1.7em 0 .5em}
 footer h3 {margin:0}
 summary {cursor:pointer;color:var(--accent2);font-weight:600}
 aside {border-left:3px solid var(--accent);padding:18px 22px;margin:1.5em 0}
@@ -102,7 +101,14 @@ table,.flow {font-size:.78rem}
 article ol {padding-left:1.5em}
 article li {margin:.45em 0}
 article li::marker {font-weight:600;color:var(--accent)}
-article h4 {text-transform:none;font-size:1.22rem;letter-spacing:-.01em;color:var(--accent2)}
+article h4 {
+  font:700 clamp(1.4rem,2.2vw,1.85rem)/1.25 var(--font-body);
+  letter-spacing:-.02em;
+  text-transform:none;
+  text-wrap:balance;
+  color:var(--accent2);
+  margin:1.55em 0 .55em;
+}
 article h3[id] {border-top:1px solid var(--rule);padding-top:1.15em}
 table {margin:1.5em 0}
 caption {text-align:left;color:var(--accent2);font-weight:600;padding-bottom:.5em}
