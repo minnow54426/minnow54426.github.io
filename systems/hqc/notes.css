@@ -117,11 +117,6 @@ caption {text-align:left;color:var(--accent2);font-weight:600;padding-bottom:.5e
 .eq .katex-display {margin:0}
 .eq .katex-display>.katex {text-align:left;width:max-content;min-width:100%;font-size:1.12em}
 .eq .katex-html {white-space:nowrap}
-article {counter-reset:lesson}
-article h3[id]::before {
-  counter-increment:lesson;content:counter(lesson,decimal-leading-zero) " / ";
-  color:var(--accent);font-size:.62em;font-weight:500;letter-spacing:0
-}
 nav a:hover {color:var(--accent)}
 @media(max-width:800px){
   .eq {font-size:clamp(.84rem,3.8vw,1rem)}
@@ -302,11 +297,6 @@ nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 .layout > nav:first-child {margin-top:32px}
 .layout > nav:first-child + article {border-top:0}
 article h1 {font-size:clamp(2.5rem,5vw,4.8rem);line-height:1.12;margin:.22em 0 .5em}
-section#correction {counter-reset:lesson 4}
-section#inner-code {counter-reset:lesson 6}
-section#assumptions {counter-reset:lesson 8}
-section#scheme {counter-reset:lesson 9}
-section#encapsulation {counter-reset:lesson 12}
 nav a.part {letter-spacing:.045em;margin:5px 0}
 nav a.part[href="#top"] {margin-bottom:4px}
 nav > a:first-child {display:block;font-weight:600}
