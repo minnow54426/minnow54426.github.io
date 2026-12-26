@@ -248,6 +248,24 @@
 <p class="takeaway">In this quotient ring two polynomials are equal when their difference is divisible by \(X^n-1\).</p>
 </div>
 </div>
+<h4 id="wrap-around">Toy example · Why does the last bit come back to the front?</h4>
+<p>Take a three-bit word with just one bit set, \(\mathtt{001}\). We’ll follow that one bit. From left to right, the three positions hold the coefficients of \(1\), \(X\) and \(X^2\).</p>
+<ol>
+<li><b>Start in the last position.</b> The word \(\mathtt{001}\) stands for \(0+0X+1X^2=X^2\).</li>
+<li><b>Multiply by \(X\).</b> We get \(X\cdot X^2=X^3\). That would put the bit in a fourth position. Our word only has three. Where can it go?</li>
+<li><b>Take the remainder.</b> For three bits, the divisor is \(X^3-1\). Since \(X^3=(X^3-1)+1\), the remainder is \(1\). That’s the coefficient in the <b>first</b> position, so the new word is \(\mathtt{100}\).</li>
+</ol>
+<p>Now keep multiplying by \(X\). Watch the same bit move through all three positions.</p>
+<table>
+<thead><tr><th>Shifts</th><th>In the ring</th><th>Bits</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>\(X^2\)</td><td><code>001</code></td></tr>
+<tr><td>1</td><td>\(X^3=1\)</td><td><code>100</code></td></tr>
+<tr><td>2</td><td>\(X\)</td><td><code>010</code></td></tr>
+<tr><td>3</td><td>\(X^2\)</td><td><code>001</code></td></tr>
+</tbody>
+</table>
+<p>The same thing happens with \(n\) bits. Multiplying by \(X\) moves each coefficient one position to the right. The last one moves from \(X^{n-1}\) to \(X^n=1\), so it lands at position zero. We call this rotation \(\rho\).</p>
 <div class="formal-definition" id="cyclic-shift">
 <h5>Definition · Cyclic shift</h5>
 <p class="statement">The one-step right shift \(\rho:\mathbb F_2^n\to\mathbb F_2^n\) is the permutation specified for every \(u\in\mathbb F_2^n\) and \(i\in I_n\) by the following coordinate rule.</p>
@@ -256,10 +274,10 @@
 <p class="step-note">Look at the last bit. Multiplying by \(X\) moves it back to the front. The other bits all move one place to the right. That’s the same rotation we wrote as \(\rho(u)\), now written as \(Xu(X)\) in \(R\).</p>
 </div>
 </div>
-<p>For instance, \(\mathtt{101}\) represents \(1+X^2\). Multiplication by \(X\) shifts every coefficient one place to the right and wraps the last one to the front. For \(n=3\), call this rotation \(\rho\).</p>
+<p>What if we want both the original bit and its rotated copy? Start again with \(\mathtt{001}\).</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">Three rotations bring us back to the start, <span class="eq">\(\mathtt{001}\xrightarrow{\rho}\mathtt{100}\xrightarrow{\rho}\mathtt{010}\xrightarrow{\rho}\mathtt{001}\)</span>. Multiplying by \(1+X\) adds one rotated copy, so <span class="eq">\((1+X)X^2=X^2+1\)</span>. In bits, <span class="eq">\(\mathtt{001}\oplus\mathtt{100}=\mathtt{101}\)</span>.</p>
+<p class="lead">Multiplying by \(1+X\) adds one rotated copy, so <span class="eq">\((1+X)X^2=X^2+1\)</span>. In bits, <span class="eq">\(\mathtt{001}\oplus\mathtt{100}=\mathtt{101}\)</span>.</p>
 <p class="step-note">Multiplying by \(X\) three times restores a three-bit word. Distribute the product and replace \(X^3\) by one. The coefficient vectors for \(X^2\) and one occupy different positions, so their XOR has two ones.</p>
 </div>
 </div>
