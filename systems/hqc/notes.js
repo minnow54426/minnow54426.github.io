@@ -2,6 +2,7 @@
 
 // Preserve links from the original single-page guide.
 const destinations = {
+  "foundations.html": [],
   "rs.html": [
     "correction",
     "rs",
@@ -47,7 +48,7 @@ const destinations = {
   ]
 };
 const definitions = {
-  "index.html": {
+  "foundations.html": {
     "hamming-weight": "Hamming weight",
     "hamming-distance": "Hamming distance",
     "binary-xor": "Binary addition (XOR)",
@@ -118,6 +119,7 @@ function followFragment() {
   if (!target) {
     const page = Object.keys(destinations).find(file => destinations[file].includes(id) || Object.hasOwn(definitions[file], id));
     if (page) location.replace(page + location.hash);
+    else if (!sidebar) location.replace("foundations.html" + location.hash);
     return;
   }
   const note = target.closest("details");
@@ -127,6 +129,14 @@ function followFragment() {
 window.addEventListener("hashchange", followFragment);
 
 const sidebar = document.querySelector("nav");
+renderMathInElement(document.querySelector("main"), {
+  delimiters: [
+    {left:"\\(", right:"\\)", display:false},
+    {left:"\\[", right:"\\]", display:true},
+  ],
+  throwOnError:true,
+});
+if (sidebar) {
 const pages = [...sidebar.querySelectorAll(".part")];
 const currentFile = location.pathname.split("/").pop() || "index.html";
 const lessons = document.getElementById("lesson-picker");
@@ -200,13 +210,6 @@ mode.addEventListener("click", () => {
   if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:"instant"});
 });
 
-renderMathInElement(document.querySelector("main"), {
-  delimiters: [
-    {left:"\\(", right:"\\)", display:false},
-    {left:"\\[", right:"\\]", display:true},
-  ],
-  throwOnError:true,
-});
 const topics = [...sidebar.querySelectorAll('a[href^="#"]:not(.part)')].map(link => ({
   link, target:document.getElementById(link.hash.slice(1))
 }));
@@ -230,3 +233,7 @@ followFragment();
 updateChapter();
 window.addEventListener("scroll", updateChapter, {passive:true});
 window.addEventListener("resize", updateChapter);
+
+} else {
+  followFragment();
+}

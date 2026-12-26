@@ -10,16 +10,16 @@
 <link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=6"></script>
+<script defer src="notes.js?v=7"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#encapsulation">Skip to notes</a>
 <header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
 <main class="layout">
 <nav aria-label="HQC chapters">
-<a href="index.html#sheets">HQC · Contents</a>
+<a href="index.html">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Foundations</a>
+<a class="part" href="foundations.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" href="encryption.html">04 · Encryption</a>
@@ -120,11 +120,11 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <h4>What each party keeps</h4>
 <p>At the end of a successful exchange, Alice and Bob each have the same 32-byte key. What crossed the channel? Bob published his encapsulation key, and Alice sent \((u,v,\mathrm{salt})\). Bob kept \(D\) private and Alice kept \(K_{\rm ss}\). If the check fails, Bob’s fallback key also stays on his side.</p>
 </section>
-<div class="turn"><a href="security.html">← Security assumptions</a><a href="index.html#sheets">Contents</a><a href="index.html">Back to foundations ↑</a></div>
+<div class="turn"><a href="security.html">← Security assumptions</a><a href="index.html">Contents</a><a href="foundations.html">Back to foundations ↑</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.1 and 3.7 for hashes and encapsulation, §4.2 and Table 9 for byte counts.</p>
-<p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
+<p><a href="foundations.html#sources">Notation guide, NIST selection and project resources</a></p>
 
 <a href="#top">Back to top ↑</a>
 </footer>

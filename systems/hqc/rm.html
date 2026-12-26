@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=6"></script>
+<script defer src="notes.js?v=7"></script>
 <script defer src="decoder.js"></script>
 </head>
 <body id="top">
@@ -18,9 +18,9 @@
 <header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
 <main class="layout">
 <nav aria-label="HQC chapters">
-<a href="index.html#sheets">HQC · Contents</a>
+<a href="index.html">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Foundations</a>
+<a class="part" href="foundations.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" aria-current="page" href="#top">03 · Reed–Muller</a>
 <a class="topic" href="#rm">RM encoding</a>
@@ -327,11 +327,11 @@
 <p>For HQC-1, the 46 block decisions give 46 bytes. The <a href="rs.html#locator">Reed–Solomon decoder</a> can correct up to 15 wrong bytes and recover the original 16 message bytes. If the tie above costs one byte, 14 more can still be wrong. HQC-3 corrects up to 16 wrong bytes among 56 to recover 24 bytes. HQC-5 corrects up to 29 among 90 to recover 32 bytes.</p>
 <p>This is why the total number of flipped bits alone doesn’t tell us whether decoding succeeds. Their distribution across blocks matters, and so does which valid pattern each noisy block ends up closest to.</p>
 </section>
-<div class="turn"><a href="rs.html">← Reed–Solomon</a><a href="index.html#sheets">Contents</a><a href="encryption.html">Next · Encryption and decryption →</a></div>
+<div class="turn"><a href="rs.html">← Reed–Solomon</a><a href="index.html">Contents</a><a href="encryption.html">Next · Encryption and decryption →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §3.5, Tables 6–7 and the dRM procedures on pp. 33–37 for repeated RM encoding and the Hadamard decoder.</p>
-<p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
+<p><a href="foundations.html#sources">Notation guide, NIST selection and project resources</a></p>
 
 <a href="#top">Back to top ↑</a>
 </footer>

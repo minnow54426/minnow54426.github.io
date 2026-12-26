@@ -10,16 +10,16 @@
 <link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=6"></script>
+<script defer src="notes.js?v=7"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#scheme">Skip to notes</a>
 <header><a href="../../">wonderon<span>·</span>pathlesspath</a><a href="../../research/">← Research</a></header>
 <main class="layout">
 <nav aria-label="HQC chapters">
-<a href="index.html#sheets">HQC · Contents</a>
+<a href="index.html">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Foundations</a>
+<a class="part" href="foundations.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" aria-current="page" href="#top">04 · Encryption</a>
@@ -63,7 +63,7 @@
 <p class="step-note">Why send a seed when Alice needs \(h\)? She can generate the same long string from that short seed. Bob only has to publish the seed and the syndrome he built from \(h\) and his two secrets. He keeps the private seed so he can recreate \(y\) later.</p>
 </div>
 </div>
-<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="index.html#ring">cyclic ring</a>.</p>
+<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="foundations.html#ring">cyclic ring</a>.</p>
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 <h3 id="encrypt">Alice encrypts a message</h3>
 <p>It helps to read the two parts of the ciphertext together. The first gives Bob something to multiply by \(y\). The second carries the message under Alice’s mask.</p>
@@ -127,7 +127,7 @@
 <p class="step-note">The public syndrome and first ciphertext component happen to coincide for these choices. The second ciphertext component masks the repeated message. Rotating an all-ones word leaves it unchanged. After XOR the received word differs from the repeated one in its middle bit.</p>
 </div>
 </div>
-<p>First \(s=1+(1+X)X=1+X+X^2\) and \(u=X^2+(1+X)\) are both \(\mathtt{111}\). Then \(v=\mathtt{111}+\mathtt{111}+\mathtt{010}=\mathtt{010}\). Multiplying \(u\) by \(X\) rotates its three ones, leaving it unchanged. Bob XORs this product into \(v\) to obtain \(\mathtt{101}\). The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="index.html#syndrome">opening example</a>.</p>
+<p>First \(s=1+(1+X)X=1+X+X^2\) and \(u=X^2+(1+X)\) are both \(\mathtt{111}\). Then \(v=\mathtt{111}+\mathtt{111}+\mathtt{010}=\mathtt{010}\). Multiplying \(u\) by \(X\) rotates its three ones, leaving it unchanged. Bob XORs this product into \(v\) to obtain \(\mathtt{101}\). The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="foundations.html#syndrome">opening example</a>.</p>
 <p>Two of the three bits are one. Majority decoding therefore gives \(\operatorname{Decode}(\mathtt{101})=1\), the original message bit.</p>
 <p>The <a href="security.html#failure">error models and correctness bounds</a> describe how often this last step can fail.</p>
 <details id="parameters"><summary>Compare all three parameter sets</summary>
@@ -150,11 +150,11 @@
 </tbody></table></details>
 <p>In the example, majority voting restored the original bit. In HQC, Bob gets a candidate message and still needs to check it against the ciphertext. The <a href="kem.html#decaps">final chapter</a> explains that check and gives the <a href="kem.html#sizes">key and ciphertext sizes</a> in bytes.</p>
 </section>
-<div class="turn"><a href="rm.html">← Reed–Muller</a><a href="index.html#sheets">Contents</a><a href="security.html">Next · Security assumptions →</a></div>
+<div class="turn"><a href="rm.html">← Reed–Muller</a><a href="index.html">Contents</a><a href="security.html">Next · Security assumptions →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.1–3.2 for seed expansion and sampling, §3.6 for encryption and §4 for parameters.</p>
-<p><a href="index.html#sources">Notation guide, NIST selection and project resources</a></p>
+<p><a href="foundations.html#sources">Notation guide, NIST selection and project resources</a></p>
 
 <a href="#top">Back to top ↑</a>
 </footer>
