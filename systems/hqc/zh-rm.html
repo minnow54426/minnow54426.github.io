@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>HQC · 里德–穆勒码</title>
-<meta content="看看一个字节如何变成 384 位，再用交互实验了解阿达马译码。" name="description"/>
+<title>HQC · Reed–Muller</title>
+<meta content="看看一个字节如何变成 384 位，再用交互实验了解 Hadamard 译码。" name="description"/>
 <link href="../../assets/css/theme.css" rel="stylesheet"/>
 <link href="katex/katex.min.css" rel="stylesheet"/>
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=8"></script>
+<script defer="" src="notes.js?v=9"></script>
 <script defer="" src="decoder.js?v=2"></script>
 <link rel="alternate" hreflang="en" href="rm.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rm.html">
@@ -24,14 +24,14 @@
 <a href="zh-index.html">HQC · 目录</a>
 <div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
 <a class="part" href="zh-foundations.html">01 · 基础</a>
-<a class="part" href="zh-rs.html">02 · 里德–所罗门码</a>
-<a aria-current="page" class="part" href="#top">03 · 里德–穆勒码</a>
+<a class="part" href="zh-rs.html">02 · Reed–Solomon</a>
+<a aria-current="page" class="part" href="#top">03 · Reed–Muller</a>
 <a class="topic" href="#rm">RM 编码</a>
 <a class="topic" href="#packing">字节布局</a>
 <a class="topic" href="#decode-block">译码</a>
 <a class="topic" href="#experiment">译码实验</a>
-<a class="topic" href="#hadamard">哈达玛译码</a>
-<a class="topic" href="#peak">怎样读分数</a>
+<a class="topic" href="#hadamard">Hadamard 译码</a>
+<a class="topic" href="#peak">得分与判决</a>
 <a class="part" href="zh-encryption.html">04 · 加密与解密</a>
 <a class="part" href="zh-security.html">05 · 安全性分析</a>
 <a class="part" href="zh-kem.html">06 · 密钥封装</a>
@@ -40,15 +40,15 @@
 <article>
 <section id="inner-code">
 <small>HQC · 03 / 06</small>
-<h1>里德–穆勒码</h1>
-<h3 id="rm">RM 怎样编码一个字节？</h3>
-<p>从 RS 输出中取一个字节，比如 <code>03</code>。它的二进制写法是 <code>00000011</code>。怎样把这八位变成一个图案，让 Bob 在许多位翻转后仍能认出它？</p>
-<p>一起算出前四位。掌握这条规则就能算出全部 128 位。HQC-1 将同一图案并排放三份，构成一个 384 位的块。</p>
-<p><a href="zh-rs.html#rs">RS</a> 输出的 46 个字节都这样处理，包括那 30 个校验字节。Alice 最后做 RM 编码，Bob 最先做 RM 译码，所以 RM 叫作内码。</p>
-<p>八位怎样变成 128 位？每个输出位都从输入的最高位开始，再从其余七位中挑几位异或进去。选到 1 就翻转，选到 0 就保持不变。</p>
+<h1>Reed–Muller</h1>
+<h3 id="rm">从一个字节到一个编码块</h3>
+<p>Reed–Muller（RM）是 HQC 使用的内码，负责将外码输出的每个字节编码为一个二元码字。以字节 <code>03</code> 为例，它的二进制表示为 <code>00000011</code>。编码器根据这八个输入位计算 128 个输出位。</p>
+<p>前四个输出位的计算可以说明整条编码规则。HQC-1 将完整的 128 位序列重复三次，组成一个 384 位的编码块。</p>
+<p><a href="zh-rs.html#rs">RS</a> 输出的 46 个字节均采用这一规则，包括 30 个校验字节。RM 是编码过程的最后一层，也是译码过程的第一层，因此称为内码。</p>
+<p>每个输出位都以输入字节的最高位为初值，再与其余七位中的若干位异或。参与异或的比特为 1 时，当前结果翻转；为 0 时，当前结果保持不变。</p>
 <p>选哪几位由位置决定。把 0 到 127 的位置编号写成七位二进制，与输入的低七位对齐。编号里是 1 就选，是 0 就跳过。</p>
 <table class="word-table" id="rm-first-four">
-<caption>前四个输出位是怎么算出来的？</caption>
+<caption>前四个输出位的计算</caption>
 <thead><tr><th scope="col">位置</th><th scope="col">选择开关</th><th scope="col">输出位</th></tr></thead>
 <tbody>
 <tr><th scope="row">0</th><td><code>0000000</code></td><td>只有最高位</td></tr>
@@ -58,20 +58,20 @@
 </tbody></table>
 <p>用 <code>03</code> 试一下。起始位是 0，最后两位都是 1。四个结果依次是 \(0\)、\(0\oplus1\)、\(0\oplus1\)、\(0\oplus1\oplus1\)，开头就是 <code>0110</code>。第四位为零，因为两个 1 抵消了。</p>
 <p>位置 0 一个都不选，位置 127 全选。七个开关各有两种状态，所以恰有 \(2^7=128\) 种选择。</p>
-<h4>三份副本放在哪儿？</h4>
-<p>刚算的第四位在哪里？它的下标为 3，三份副本里的位置分别是 3、131、259。发出时这三位完全相同。</p>
+<h4>三份副本的位置</h4>
+<p>第四个输出位的下标为 3，在三份副本中分别位于 3、131 和 259。编码完成时，这三个位置的值相同。</p>
 <p>三份副本分别从 0、128、256 开始。第 \(z\) 位出现在 \(z\)、\(128+z\)、\(256+z\)。副本从 1 开始编号，第 \(j\) 份中的位置为 \(128(j-1)+z\)。</p>
 <p>再看完整的 <a href="zh-rs.html#rs">RS 输出</a>。46 字节共 368 位。每个字节编码成 384 位，所以 46 个块共有 \(46\times384=17{,}664\) 位。</p>
 <h4>把编码规则写成公式</h4>
-<p>每编码一个新字节都要列 128 行表吗？每行已经告诉我们选哪些位，只要把“选出来再异或”写成一个式子就够了。</p>
+<p>表中每一行都指定了参与异或的输入位。将这种对应关系写成公式，就可以直接计算任意位置的输出。</p>
 <p>将字节写作 \((b_7,b_6,\ldots,b_0)\)。最高位记为 \(b=b_7\)，低七位记为 \(a=(b_6,\ldots,b_0)\)。位置写成 \(z=(z_6,\ldots,z_0)\)，最右边的 \(z_0\) 控制 \(b_0\)。这里 \(z\) 既可指位置编号，也可指对应的七位向量，两种写法由 \(z=\sum_{i=0}^6 2^i z_i\) 联系起来。</p>
 <p>在 \(\mathbb F_2=\{0,1\}\) 中，乘法就是与。\(b_i z_i\) 在开关打开时保留 \(b_i\)，否则为零。加法是异或，奇数个 1 相加才得 1。内积 \(a\cdot z\) 正好把选中的位异或起来，再加上起始位就得到输出。</p>
 <div class="eq">\[f(z)=b+a\cdot z\quad\text{in }\mathbb F_2.\]</div>
-<p>线性函数加一个常数，叫作仿射函数。\(\mathrm{RM}(1,7)\) 中的 1 是最高次数，7 是输入变量数。256 个不同的字节会生成 256 个不同的图案。</p>
-<p>为什么不会撞上同一个图案？读位置 0 得 \(b=f(0)\)。再读位置 1、2、4、8、16、32、64，每次只打开一个开关，故 \(f(2^i)=b+b_i\)。与 \(f(0)\) 异或就能恢复 \(b_i\)。没有噪声时，这八个位置已经足够。其他位置在出错时帮我们纠错。</p>
+<p>线性函数加一个常数，叫作仿射函数。\(\mathrm{RM}(1,7)\) 中的 1 是最高次数，7 是输入变量数。256 个不同的字节会生成 256 个不同的比特序列。</p>
+<p>不同字节的编码互不相同。位置 0 的值为 \(b=f(0)\)。位置 1、2、4、8、16、32、64 每次只选取一个低位，因此 \(f(2^i)=b+b_i\)。与 \(f(0)\) 异或即可恢复 \(b_i\)。无噪声时，以上八个位置足以确定原字节，其余位置提供纠错所需的冗余。</p>
 <h4>把 128 种选择放进一个矩阵</h4>
 <p>把选择表横过来看，每一列对应一个输出位置。需要哪个输入位，就在那一行写 1。这就是生成矩阵。</p>
-<p>为什么 v5.1 §3.5.3 的矩阵第一行全是 1？因为哪怕一个开关都不开，每个输出也都从最高位开始。</p>
+<p>HQC v5.1 §3.5.3 中的生成矩阵第一行全为 1，表示输入字节的最高位参与每一个输出位的计算。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">最高位提供常数项 <span class="eq">\(f(z_6,\ldots,z_0)=b_7+b_6z_6+\cdots+b_0z_0\)</span>。每个位置对应一列 <span class="eq">\(G_{\rm RM}[:,z]=(1,z_6,\ldots,z_0)^\top\)</span>。用消息行向量左乘得到 <span class="eq">\(w=(b_7,\ldots,b_0)G_{\rm RM}\)</span>。</p>
@@ -85,12 +85,12 @@
 \end{aligned}\]
 </div>
 <p>把输入中为 1 的各位所对应的矩阵行异或起来，就得到 128 位码字。</p>
-<h4 id="packing">比特怎样装进字节？</h4>
-<p>刚才按输出顺序写出了 <code>0110</code>。第一个输出位放在第一个字节的哪一端？位置 0 放在最高有效位。</p>
+<h4 id="packing">比特在输出字节中的排列</h4>
+<p>序列 <code>0110</code> 按编码器的输出顺序排列。打包时，位置 0 对应第一个输出字节的最高有效位。</p>
 <p>128 个结果组成码字。每八位打包成一个字节，从最高位开始。位置 0–7 从左到右填满首字节，位置 8 开始填第二个字节。</p>
 <p>让 \(q\) 从 0 取到 15。输出字节 \(W[q]\) 包含 \(f(8q+k)\) 这八位，其中 \(0\le k&lt;8\)。第一位的位权为 128，最后一位为 1。这里用的是普通整数加法。</p>
 <div class="eq">\[W[q]=\sum_{k=0}^{7}2^{7-k}f(8q+k).\]</div>
-<details><summary>RM.Encode 怎样通过异或生成同样的 16 字节？</summary>
+<details><summary>RM.Encode 的 16 字节输出</summary>
 <p>先准备 16 个全零字节。依次读输入位，为 1 时就把对应行异或进去。</p>
 <table><caption>每行占 16 字节。下表用十六进制表示。</caption>
 <thead><tr><th>输入位</th><th>矩阵行</th><th>字节顺序</th></tr></thead><tbody>
@@ -105,7 +105,7 @@
 </tbody></table>
 <p>不用背这些值。位置逐个递增时，\(z_i\) 每隔 \(2^i\) 个零就接 \(2^i\) 个一。因此最下面一行每个字节都是 <code>01010101</code>，即十六进制 <code>55</code>。</p>
 </details>
-<h4>各个块怎样拼起来？</h4>
+<h4>编码块的拼接顺序</h4>
 <p>HQC 把重复后的码称为 dRM。设 RS 字节数为 \(n_1\)，每个字节的总副本数为 \(\mu\)，包括第一份。一个块占 \(n_2=16\mu\) 字节，即 \(n'_2=128\mu\) 位。先放完同一字节的全部副本，再放下一个。</p>
 <p>RS 字节从 \(i=0\) 开始编号。第 \(i\) 块从字节 \(i n_2\) 开始，第 \(j\) 份副本再偏移 \(16(j-1)\) 字节，其中第 \(q\) 个字节的总下标为 \(i n_2+16(j-1)+q\)。</p>
 <table class="numeric"><caption>相同的 128 位编码器，不同的副本数</caption>
@@ -113,11 +113,11 @@
 <tbody><tr><th>HQC-1</th><td>46</td><td>3</td><td>384</td><td>17,664</td></tr>
 <tr><th>HQC-3</th><td>56</td><td>5</td><td>640</td><td>35,840</td></tr>
 <tr><th>HQC-5</th><td>90</td><td>5</td><td>640</td><td>57,600</td></tr></tbody></table>
-<h4>两个字节编码后能差多少位？</h4>
+<h4>不同码字之间的距离</h4>
 <p>把 <code>03</code> 改成 <code>02</code>。只有末位变了，选到末位的输出才会变化。前四个位置中是 1 和 3，在全部 128 个位置中就是所有奇数下标，共 64 位。</p>
-<p>多改几个输入位，会不会反而让图案更接近？先数数两个图案有多少处不同。</p>
-<p>二元字 \(x\) 的汉明重量就是 1 的个数 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。两个等长字的汉明距离是不同位置的个数 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。不同码字间最小的距离叫作最小距离。</p>
-<p>只改最高位会翻转全部 128 位。其他情况，把两个图案异或，看看哪些位置留下了 1。</p>
+<p>输入字节之间的差异与编码后序列之间的差异并不成正比。以下通过统计不同位置的数量，确定两个码字之间可能的距离。</p>
+<p>二元字 \(x\) 的 Hamming weight 就是 1 的个数 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。两个等长字的 Hamming distance 是不同位置的个数 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。不同码字间最小的距离叫作最小距离。</p>
+<p>只改最高位会翻转全部 128 位。其他情况，把两个比特序列异或，看看哪些位置留下了 1。</p>
 <p>设两个字节的系数分别为 \((b,a)\) 和 \((\tilde b,\tilde a)\)。将输出逐位异或，常数变成 \(b'=b+\tilde b\)，其余系数为 \(a'=a+\tilde a\)。两字节不同，八个差值不能全为零。得到新的仿射函数 \(h(z)=b'+a'\cdot z\)。如果 \(a'=0\)，则 \(b'=1\)，重量为 128。否则选一个 \(j\) 使 \(a'_j=1\)，固定另外六个输入。</p>
 <div class="derivation">
 <div class="step">
@@ -127,7 +127,7 @@
 </div>
 <p>其余六位有 \(2^6=64\) 种取法，给出 64 对输入。每对恰有一个位置使 \(h\) 等于 1。</p>
 <details id="rm-pairs">
-<summary>这 64 对是怎么配出来的？</summary>
+<summary>64 对位置的构造</summary>
 <p>假设 \(a'_6=1\)，固定低六位 \(z_5,\ldots,z_0\)，只改变 \(z_6\)，观察 \(h\) 的值。</p>
 <table>
 <caption>每一行就是一对。</caption>
@@ -144,8 +144,8 @@
 </details>
 <p>因此两个不同的 \(\mathrm{RM}(1,7)\) 码字只可能相差 64 或 128 位。</p>
 <table class="distance">
-<caption>一个 128 位码字中的汉明距离</caption>
-<thead><tr><th scope="col">哪些输入位不同？</th><th scope="col">条件</th><th scope="col">距离</th></tr></thead>
+<caption>一个 128 位码字中的 Hamming distance</caption>
+<thead><tr><th scope="col">存在差异的输入位</th><th scope="col">条件</th><th scope="col">距离</th></tr></thead>
 <tbody>
 <tr><td>低七位至少有一位不同</td><td>\(a'\ne 0\)</td><td>64</td></tr>
 <tr><td>只有最高位不同</td><td>\(a'=0,\ b'=1\)</td><td>128</td></tr>
@@ -158,34 +158,34 @@
 </div>
 <p class="takeaway">翻转 95 位时，原码字仍然比其他所有码字都近。</p>
 </div>
-<h4>为什么只保证到 95 位？</h4>
-<p><code>03</code> 和 <code>02</code> 各重复三份后，相差 \(3\times64=192\) 个位置。假设只在这些位置翻转，每翻一位就离 <code>03</code> 远一步，离 <code>02</code> 近一步。什么时候两边一样近？</p>
+<h4>95 位纠错保证的来源</h4>
+<p><code>03</code> 和 <code>02</code> 的编码各重复三次后，相差 \(3\times64=192\) 个位置。若仅在这些位置翻转比特，每翻转一位，接收块与 <code>03</code> 的距离增加一位，与 <code>02</code> 的距离减少一位。翻转其中一半时，两个距离相等。</p>
 <p>Bob 选择最近的合法块。若翻了 \(e\) 位，到原块的距离就是 \(e\)。其他块最初至少相距 192 位，每次翻转至多靠近一步，所以距离至少为 \(192-e\)。</p>
 <p>要保证胜出，必须有 \(e&lt;192-e\)，即 \(2e&lt;192\)。翻 95 位，其他候选至少还差 97 位。翻 96 位且全部落在最近两个码字的差异处时，可能平局。其他 96 位错误仍有可能译对。</p>
 <p>有 \(\mu\) 份时，各码字至少相差 \(64\mu\) 位。五份给出 \([640,8,320]\)，每块保证能纠正 159 位。这个界按块分别计算。</p>
-<details id="rm-family"><summary>\(\mathrm{RM}(1,7)\) 中的 1 和 7 各是什么意思？</summary>
+<details id="rm-family"><summary>\(\mathrm{RM}(1,7)\) 中参数 1 和 7 的含义</summary>
 <p>回想我们如何填满 128 个位置。每个位置由七个开关 \(z_6,\ldots,z_0\) 决定。</p>
 <p>7 表示开关数。七个开关给出 \(2^7=128\) 种组合。一般地，\(m\) 个开关给出 \(2^m\) 个位置。</p>
 <p>1 表示一个乘积项里最多有一个变量。可以有 \(z_1+z_0\)，不能有 \(z_1z_0\)。</p>
 <p>这就是 \(\mathrm{RM}(r,m)\) 的思路。仍遍历全部输入，但允许每一项最多包含 \(r\) 个不同变量。</p>
 <div class="formal-definition" id="def-3-5-3">
-<h5>定义 3.5.3 · 里德–穆勒码</h5>
+<h5>定义 3.5.3 · Reed–Muller</h5>
 <p class="statement">给定整数 \(m\ge 1\) 和 \(0\le r\le m\)，二元码 \(\mathrm{RM}(r,m)\) 由所有求值向量 \((f(z))_{z\in\mathbb F_2^m}\) 组成。其中 \(f\) 是定义在 \(\mathbb F_2\) 上、总次数不超过 \(r\) 的多重线性多项式。</p>
 <p>多重线性意味着每个变量在同一个乘积中至多出现一次。在二进制输入上，变量的正整数次幂仍等于它本身。</p>
 </div>
-<h5>能放多少消息位？</h5>
+<h5>消息长度与码的维数</h5>
 <p>从 HQC 开始。常数项占一位，七个一次项各占一位，总共八位。</p>
 <p>一般地，有 \(\binom{m}{i}\) 种办法从全部变量中选出 \(i\) 个。变量总数为 \(m\)，把次数从零累加到 \(r\) 即得维数。</p>
 <div class="eq">\[k_3=\sum_{i=0}^{r}\binom{m}{i}.\]</div>
-<details><summary>为什么不同消息一定生成不同码字？</summary>
+<details><summary>编码映射的单射性</summary>
 <p>可以从完整的求值表逐个恢复系数。先把所有开关关掉得到常数，再逐个打开开关，异或掉常数就得到各一次项系数。</p>
 <p>若允许两变量相乘，同时打开这两个开关，再减去已经知道的常数和一次项，剩下的就是该乘积项的系数。</p>
 <p>继续按集合大小递增。只打开集合 \(S\) 中的开关时，只有包含在 \(S\) 中的单项式有贡献。扣掉所有真子集的贡献，就恢复了 \(S\) 的系数。一直做到次数 \(r\)。</p>
 </details>
-<h5>两个码字最近能有多近？</h5>
+<h5>最小距离</h5>
 <p>仍然可以异或两个码字。差是同类多项式的求值向量，因此只需找最轻的非零码字。</p>
 <p>考虑次数至多 \(r\) 的非零多项式。取 \(r\) 个变量相乘，只有它们全为 1 时才输出 1。剩下 \(m-r\) 个变量任取，共 \(2^{m-r}\) 个 1。</p>
-<details><summary>异或几个项，能让 1 更少吗？</summary>
+<details><summary>多个单项式相加对重量的影响</summary>
 <p>有些 1 确实会抵消。要证明不可能少于 \(2^{m-r}\)，对变量数 \(m\) 做归纳。</p>
 <p>两个边界很直接。\(r=0\) 时非零常数给出 \(2^m\) 个 1。\(r=m\) 时非零函数至少有一个 1。这也覆盖了 \(m=1\)。</p>
 <p>现在设 \(0&lt;r&lt;m\)，且结论对 \(m-1\) 个变量成立。按最后一个变量 \(z_{m-1}\) 拆成 \(f=g+z_{m-1}h\)。其中 \(g\) 不含最后一个变量，\(h\) 的次数至多为 \(r-1\)。</p>
@@ -199,12 +199,12 @@
 <div class="eq">\[\bigl[2^7,\;1+7,\;2^{7-1}\bigr]_2=[128,8,64]_2.\]</div>
 <p>HQC-1 把同一码字放三份，得到 \([384,8,192]_2\)。</p>
 </details>
-<h3 id="decode-block">Bob 怎样找回一个字节？</h3>
-<p>Alice 从一个字节出发，发出一个 384 位的块。Bob 消去掩码后拿到 384 位，三份副本可能已经不同。哪个字节最能解释他看到的结果？</p>
-<p>固定块长告诉 Bob 从哪里切开。HQC-1 每次取 48 字节，分成三份，每份 16 字节。</p>
-<p>最直接的办法是把 256 个可能的字节都编码一遍，逐个统计不同的位置，取距离最小的那个。下面的译码器会复用中间结果，找出同样的最小距离。</p>
+<h3 id="decode-block">从接收块恢复字节</h3>
+<p>Bob 消去掩码后，每个 384 位的接收块对应一个原始字节。噪声可能使三份副本互不相同。译码的目标是找出编码结果与接收块距离最小的字节。</p>
+<p>HQC-1 按固定长度划分接收数据。每个块占 48 字节，包含三份长度均为 16 字节的序列。</p>
+<p>直接比较需要将全部 256 个候选字节分别编码，再逐个计算距离。Hadamard 译码通过复用中间结果完成相同的比较。</p>
 <p>先在保证纠错的边界试一试。实验从十六进制 <code>03</code> 开始，只翻转它与 <code>02</code> 不同的位置。</p>
-<div class="lab"><p>试试临界点。从 95 位开始，再改成 96 和 97，观察结果。</p>
+<div class="lab"><p>依次选择 95、96 和 97 位翻转，可以比较纠错范围内、平局和判决改变时的译码结果。</p>
 <figure id="experiment">
 <small>一个字节编码成 384 位</small>
 <div class="readout">原字节 <b>0x03</b> <span>→</span> 译码结果 <b id="byte">…</b></div>
@@ -220,35 +220,35 @@
 </div>
 <div class="scores"><span>\(A(3)\) <b id="score3"></b></span><span>\(A(2)\) <b id="score2"></b></span><a href="#peak">如何看懂得分 ↓</a></div>
 <figcaption aria-live="polite" id="verdict"></figcaption>
-<a href="#hadamard">为什么结果会变？↓</a>
+<a href="#hadamard">译码结果的判定依据 ↓</a>
 <noscript>请启用 JavaScript 体验译码器。</noscript>
 </figure>
 </div>
 <p>两个块有 192 位不同。每翻一位，就把一个不匹配位置从 <code>02</code> 转移给 <code>03</code>。所以两个距离之和始终为 192。</p>
-<table class="numeric"><caption>接收块与各图案不同的位数</caption>
+<table class="numeric"><caption>接收块与各比特序列不同的位数</caption>
 <thead><tr><th>翻转位数</th><th>0x03</th><th>0x02</th><th>结果</th></tr></thead>
 <tbody><tr><td>95</td><td>95</td><td>97</td><td>0x03</td></tr>
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · 平局</td></tr>
 <tr><td>97</td><td>97</td><td>95</td><td>0x02</td></tr></tbody></table>
-<h3 id="hadamard">哈达玛译码怎样找出最近的字节？</h3>
-<p>滑块只显示两个候选，但 Bob 要考虑全部 256 个。哪个字节编码出来，与接收块不同的位置最少？</p>
-<p>可以每次都比较 384 位。更省事的方法是先按位置数出 1 的个数，再让哈达玛变换复用这些计数，同时比较所有候选。</p>
+<h3 id="hadamard">Hadamard 译码的计算过程</h3>
+<p>交互实验只显示两个候选字节的得分。完整的译码器需要比较全部 256 个候选字节，选出与接收块差异最少的编码。</p>
+<p>可以每次都比较 384 位。更省事的方法是先按位置数出 1 的个数，再让 Hadamard 变换复用这些计数，同时比较所有候选。</p>
 <h4>1. 对齐副本，按列数 1</h4>
-<p>把 HQC-1 的块排成三行，每行 128 位。每行都是同一图案的带噪副本。逐列往下读，译码器把这一步叫作 <code>ExpandAndSum</code>。</p>
+<p>把 HQC-1 的块排成三行，每行 128 位。每行都是同一比特序列的带噪副本。逐列往下读，译码器把这一步叫作 <code>ExpandAndSum</code>。</p>
 <p>列号记为 \(z\)，从 0 到 127。每列中 1 的数量记为 \(U(z)\)。</p>
-<table><caption>一列中每种预测会错几位？</caption>
-<thead><tr><th>预测位</th><th>哪些位不符？</th><th>不符位数</th></tr></thead>
+<table><caption>每列的预测与错误数</caption>
+<thead><tr><th>预测位</th><th>不匹配的位置</th><th>不符位数</th></tr></thead>
 <tbody><tr><td>0</td><td>值为 1 的位</td><td>\(U(z)\)</td></tr>
 <tr><td>1</td><td>值为 0 的位</td><td>\(\mu-U(z)\)</td></tr></tbody></table>
 <p>\(\mu\) 是副本数。HQC-1 为三份，HQC-3 和 HQC-5 为五份。各副本的预测位相同，所以 128 个计数就足以算距离。只看多数票会丢掉票数差。</p>
-<details><summary>怎样从打包后的字节读出一列？</summary>
+<details><summary>从打包的字节中读取一列</summary>
 <p>记接收块为 \(R\)，用 \(r_j(z)\) 表示位置 \(z\) 在第 \(j\) 份副本中的比特。块长为 \(L_{\rm RM}=128\mu\)。</p>
 <div class="eq">\[U(z)=\sum_{j=1}^{\mu}r_j(z).\]</div>
 <p>把下标拆成 \(z=8q+k\)。其中 \(q=\lfloor z/8\rfloor\) 是字节编号，\(k=z\bmod 8\) 是从左数的位置。在第 \(j\) 份副本里取字节 \(R[16(j-1)+q]\)，右移 \(7-k\) 位后取最低位。这正好逆转了打包过程。</p>
 </details>
 <h4>2. 一次比较两个字节</h4>
-<p>把 <code>03</code> 改为 <code>83</code> 会怎样？只改了最高位，整个图案就会逐位取反。知道一个候选错了几位，就能直接得到另一个的结果。</p>
-<p>回到编码规则 \(f(z)=b+a\cdot z\)。低七位 \(a\) 决定图案，最高位 \(b\) 决定原样保留还是全部取反。</p>
+<p>将 <code>03</code> 改为 <code>83</code> 只改变了最高位，因此整个编码序列逐位取反。已知一个候选字节的距离，就能直接算出另一个候选字节的距离。</p>
+<p>回到编码规则 \(f(z)=b+a\cdot z\)。低七位 \(a\) 决定比特序列，最高位 \(b\) 决定原样保留还是全部取反。</p>
 <p>固定 \(a\)。当 \(b=0\) 的候选匹配时，\(b=1\) 的候选就不匹配，反之亦然。两个距离之和等于块长。若前者错 95 位，后者就错 \(384-95=289\) 位。</p>
 <p>所以只需计算 128 个距离。每个 \(a\) 只算 \(b=0\) 时的距离，记为 \(d(0,a)\)。</p>
 <h4>3. 把不匹配的位数写成求和</h4>
@@ -258,16 +258,16 @@
 <div class="eq">\[\widehat U(a)=\sum_{z=0}^{127}U(z)(-1)^{a\cdot z}.\]</div>
 <p>用 \(a\) 和 \(z\) 的七位计算二元内积。但对 \(U\) 的各项求和时用普通整数运算，允许负数。</p>
 <div class="formal-definition" id="walsh">
-<h5>定义 · 沃尔什–哈达玛变换</h5>
-<p class="statement">给定 \(m\ge1\) 和函数 \(F:\mathbb F_2^m\to\mathbb R\)，其未归一化的沃尔什–哈达玛变换在 \(a\in\mathbb F_2^m\) 处定义如下。</p>
+<h5>定义 · Walsh–Hadamard 变换</h5>
+<p class="statement">给定 \(m\ge1\) 和函数 \(F:\mathbb F_2^m\to\mathbb R\)，其未归一化的 Walsh–Hadamard 变换在 \(a\in\mathbb F_2^m\) 处定义如下。</p>
 <div class="eq">\[\widehat F(a)=\sum_{z\in\mathbb F_2^m} F(z)(-1)^{a\cdot z}.\]</div>
 <p>这里取 \(m=7\)、\(F=U\)。未归一化表示求和后不再除以长度。</p>
 </div>
 <h4 id="rounds">4. 分七轮复用计算结果</h4>
-<p>怎样一次求出全部 128 个和？先看相邻的 \(p=U(0)\) 和 \(q=U(1)\)。根据 \(a\) 的最低位，只可能需要 \(p+q\) 或 \(p-q\)。</p>
+<p>为同时计算全部 128 个和，先将相邻的 \(p=U(0)\) 和 \(q=U(1)\) 配对。根据 \(a\) 的最低位，每对只需计算 \(p+q\) 或 \(p-q\)。</p>
 <p>每对 \(2j,2j+1\) 都一样。若 \(a_0=0\) 就取和，若 \(a_0=1\) 就取差。更高位决定这对结果在最终候选 \(a\) 中的符号。</p>
 <p>Bob 要尝试所有 \(a\)，所以和与差都保留。每轮处理一个选择位，七轮覆盖 \(2^7=128\) 种可能。</p>
-<details><summary>每轮的和与差放在哪里？</summary>
+<details><summary>每轮计算中和与差的存储位置</summary>
 <p>按 <code>Hadamard</code> 的实际顺序，从 \(T=U\) 开始，把结果放入 \(S\)。对 \(0\le j&lt;64\)，取 \(p=T[2j]\) 和 \(q=T[2j+1]\)。</p>
 <div class="eq">\[S[j]=p+q,\qquad S[j+64]=p-q.\]</div>
 <p>64 对全部算完，才把 \(S\) 作为下一轮输入。七轮后，下标 \(a\) 存放 \(\widehat U(a)\)。</p>
@@ -277,7 +277,7 @@
 </details>
 <h4 id="peak">5. 从得分读出距离</h4>
 <p>七轮之后还剩 128 个数，每个对应两个候选字节。要选出胜者，还得知道这些数和错误位数的关系。</p>
-<p>当 \(a\ne0\) 时，我们得到 \(d(0,a)=64\mu+\widehat U(a)\)。例外是 \(a=0\) 且 \(b=0\)，对应全零图案。它的距离就是收到的 1 的总数 \(\widehat U(0)\)。没有预测为 1 的位置，也就没有额外的 \(64\mu\)。</p>
+<p>当 \(a\ne0\) 时，我们得到 \(d(0,a)=64\mu+\widehat U(a)\)。例外是 \(a=0\) 且 \(b=0\)，对应全零比特序列。它的距离就是收到的 1 的总数 \(\widehat U(0)\)。没有预测为 1 的位置，也就没有额外的 \(64\mu\)。</p>
 <p>为了统一距离公式，只在下标零处减去 \(64\mu\)，其他项不变。把调整后的分数记为 \(A(a)\)。HQC-1 只需把第一项减去 192。</p>
 <div class="eq">\[A(a)=\begin{cases}\widehat U(0)-64\mu &amp; a=0,\\\widehat U(a)&amp;a\ne0.\end{cases}\]</div>
 <p>现在每个分数都能告诉我们同一对候选各自的距离。</p>
@@ -286,7 +286,7 @@
 <tbody><tr><td>0</td><td>\(d(0,a)=64\mu+A(a)\)</td><td>\(A(a)&lt;0\)</td></tr>
 <tr><td>1</td><td>\(d(1,a)=64\mu-A(a)\)</td><td>\(A(a)&gt;0\)</td></tr></tbody></table>
 <p>以翻转 95 位为例。下标 \(a=3\) 的得分为 \(-97\)，两个距离分别是 \(192-97=95\) 和 \(192+97=289\)，选中 <code>0x03</code>。</p>
-<details><summary>为什么带符号的投票也能得到同样的结果？</summary>
+<details><summary>带符号投票与距离比较的等价性</summary>
 <p>匹配加一分，不匹配减一分。预测 0 时得分为零的个数减去一的个数，记作 \(F(z)\)。预测 1 时符号反转。</p>
 <div class="eq">\[F(z)=\sum_{j=1}^{\mu}(-1)^{r_j(z)}=\mu-2U(z).\]</div>
 <p>\(r_j(z)\) 是第 \(j\) 份副本在位置 \(z\) 收到的位。正值支持 0，负值支持 1，绝对值表示按这个选择能少错几位。</p>
@@ -295,7 +295,7 @@
 <p>这里只看一个位置 \(z\) 的三份副本。实际 HQC-1 的完整块有 \(3\times128=384\) 位。</p>
 <p>假设读到 <code>001</code>，预测 0 只错一位，得分 \(+1+1-1=+1\)。</p>
 <p>再看 <code>000</code>，预测 0 一位都不错，得分 \(+3\)。</p>
-<table><caption>同一位置 \(z\) 的三份副本怎样投票？</caption>
+<table><caption>位置 \(z\) 的三份副本与投票结果</caption>
 <thead><tr><th>比特</th><th>\(F(z)\)</th><th>含义</th></tr></thead>
 <tbody><tr><td>000</td><td>\(+3\)</td><td>全投 0</td></tr>
 <tr><td>001</td><td>\(+1\)</td><td>两票投 0</td></tr>
@@ -315,7 +315,7 @@
 <p>因此最高位为零的候选与接收块正相关时，调整后的得分为负。两种算法选出的字节相同。</p>
 </details>
 <h4>6. 选出最近的字节</h4>
-<p>得分 \(+40\) 和 \(-90\)，你选哪一个？在 HQC-1 里，第一对中较好的候选错了 \(192-40=152\) 位，第二对只错 \(192-90=102\) 位。所以这里负分胜出。</p>
+<p>以得分 \(+40\) 和 \(-90\) 为例。在 HQC-1 中，第一对候选字节的最小距离为 \(192-40=152\) 位，第二对为 \(192-90=102\) 位。因此，此例中负分对应的候选字节更接近接收块。</p>
 <p>每对候选中较小的距离是 \(64\mu-|A(a)|\)。绝对值越大，错位越少。所以 <code>FindPeaks</code> 找的是离零最远的分数，负数也要算。</p>
 <ol>
 <li>确定低七位。按 0 到 127 扫描，取绝对值最大的得分所在的最小下标 \(a_*\)。</li>
@@ -324,7 +324,7 @@
 </ol>
 <p class="step-note">用公式写就是 \(a_*=\min\operatorname*{arg\,max}_a|A(a)|\) 和 \(b_*=\mathbf 1\{A(a_*)&gt;0\}\)。指示函数在条件成立时为 1，否则为 0。</p>
 <h4>回到实验 · 如何读分数</h4>
-<p>取 \(\mu=3\)，有 \(L_{\rm RM}=384\)。\(\mathtt{03}\) 和 \(\mathtt{02}\) 的图案只在 \(z_0\) 为 1 的位置不同。记定向翻转次数为 \(k\)。</p>
+<p>取 \(\mu=3\)，有 \(L_{\rm RM}=384\)。\(\mathtt{03}\) 和 \(\mathtt{02}\) 的比特序列只在 \(z_0\) 为 1 的位置不同。记定向翻转次数为 \(k\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">每翻一位就远离 03、靠近 02。两个距离为 <span class="eq">\(d(0,3)=k\)</span> 和 <span class="eq">\(d(0,2)=192-k\)</span>，得分分别为 <span class="eq">\(A(3)=k-192\)</span> 和 <span class="eq">\(A(2)=-k\)</span>。</p>
@@ -337,17 +337,17 @@
 <tr><td>95</td><td>−97</td><td>−95</td><td>03</td></tr>
 <tr><td>96</td><td>−96</td><td>−96</td><td>02 · 平局</td></tr>
 <tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
-<aside><a data-try-tie="" href="#experiment">试试翻转 96 位 ↑</a> 两者一样近，较小的峰值下标给出 \(\mathtt{02}\)。翻转 97 位时，\(\mathtt{02}\) 严格更近。这个实验用来说明距离界，不能据此估计 HQC 的实际失败概率。</aside>
-<h4>RS 最终收到了什么？</h4>
-<p>假设 Bob 选了 <code>02</code>，Alice 编码的却是 <code>03</code>，整条消息就丢了吗？还有 30 个 RS 校验字节在保护外码字。</p>
+<aside><a data-try-tie="" href="#experiment">查看 96 位翻转的结果 ↑</a> 两者一样近，较小的峰值下标给出 \(\mathtt{02}\)。翻转 97 位时，\(\mathtt{02}\) 严格更近。这个实验用来说明距离界，不能据此估计 HQC 的实际失败概率。</aside>
+<h4>RM 译码与 RS 译码的衔接</h4>
+<p>如果 RM 译码器选择了 <code>02</code>，而原字节为 <code>03</code>，这次误判在 RS 译码中计为一个字节错误。外码的 30 个校验字节仍可用于纠正此类错误。</p>
 <p>第 \(i\) 块的胜出字节放回 RS 字的第 \(i\) 个位置。即使平局，译码器也会输出一个字节，不会把置信度或擦除标志交给外码。只要判错，无论块内翻了几位，都算一个 RS 符号错误。</p>
 <p>HQC-1 的 46 个块给出 46 个字节。判错不超过 15 个时，<a href="zh-rs.html#locator">RS</a> 保证能恢复原消息。</p>
-<p>所以只数总共翻了几位还不够。错误怎样分布在各块里，以及每个带噪块最接近哪个合法图案，都会影响结果。</p>
+<p>所以只数总共翻了几位还不够。错误怎样分布在各块里，以及每个带噪块最接近哪个合法比特序列，都会影响结果。</p>
 </section>
-<div class="turn"><a href="zh-rs.html">← 里德–所罗门码</a><a href="zh-index.html">目录</a><a href="zh-encryption.html">下一章 · 加密与解密 →</a></div>
+<div class="turn"><a href="zh-rs.html">← Reed–Solomon</a><a href="zh-index.html">目录</a><a href="zh-encryption.html">下一章 · 加密与解密 →</a></div>
 <footer id="sources">
 <h3>参考资料</h3>
-<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC 规范 v5.1 ↗</a> · 2026 年 11 月 9 日。重复 RM 编码与哈达玛译码见 §3.5、表 6–7 和第 33–37 页的 dRM 算法。</p>
+<p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC 规范 v5.1 ↗</a> · 2026 年 11 月 9 日。重复 RM 编码与 Hadamard 译码见 §3.5、表 6–7 和第 33–37 页的 dRM 算法。</p>
 <p><a href="zh-foundations.html#sources">符号说明、NIST 选定公告与项目资料</a></p>
 <a href="#top">回到顶部 ↑</a>
 </footer>

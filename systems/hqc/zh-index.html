@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=8"></script>
+<script defer="" src="notes.js?v=9"></script>
 <script defer="" src="decoder.js?v=2"></script>
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-index.html">
@@ -24,35 +24,35 @@
 <div style="margin-bottom:2rem">
 <small>后量子密码学 · 学习笔记</small>
 <h1>HQC</h1>
-<strong>汉明准循环码（Hamming Quasi-Cyclic）</strong>
-<p>Alice 和 Bob 想商量出一把共同的密钥。可 Alice 发出的每一位，旁人都能原样抄下来。Bob 凭什么能比旁人多知道一点？</p>
-<p>Bob 手里有私钥。Alice 用他的公钥给一条随机消息加上掩码。Bob 用私钥能消去其中的大部分。只消去大部分，怎么就够了？</p>
-<a class="start" href="zh-foundations.html">从基础开始 →</a> <a class="jump" href="#sheets">目录 ↓</a> <a class="jump" href="#experiment">试试译码器 ↓</a></div>
-<h2 id="workflow">HQC 如何工作？</h2>
-<p>假设 Alice 把一个比特连发三遍。Bob 收到 <code>101</code>，只要知道最多有一位出错，就能还原出 <code>1</code>。HQC 用两种更强的纠错码，把这个思路用到整条消息上。</p>
-<p>这里的噪声是 Alice 主动加进去的。即使传输途中一位都没变，Bob 消去掩码后仍会看到一些错位。这些错误是怎么来的？</p>
-<p>Bob 选取两个秘密比特串 \(x\) 和 \(y\)。它们都很稀疏，也就是只有很少的位为 1。大家可以用同一个公开种子生成乘数 \(h\)。Bob 公开这个种子，以及由两个秘密量算出的 \(s\)。</p>
-<p>Alice 选取随机消息 \(m\) 和公开的盐值，连同 Bob 的公钥哈希一起派生出共享密钥和生成三个稀疏向量 \(r_1,r_2,e\) 所需的随机数。她留下密钥，把盐值和两个经过掩码处理的量 \(u\)、\(v\) 发给 Bob。</p>
-<p>留意同一项是怎样出现两次的。Alice 算出的 \(hyr_2\) 来自 \(sr_2\)，Bob 则从 \(uy\) 得到它。两份相加恰好抵消。这里加法是异或，乘法是循环卷积，\(T\) 只保留与编码后消息等长的前缀。</p>
+<strong>Hamming Quasi-Cyclic</strong>
+<p>HQC 是一种基于纠错码的密钥封装机制（KEM），用于帮助通信双方在公开信道上建立共享密钥。</p>
+<p>HQC 将公钥加密与纠错编码结合起来。Alice 对随机消息进行编码，利用 Bob 的公钥加入噪声。Bob 使用私钥消去大部分噪声，再通过纠错译码恢复消息。密文验证通过后，双方即可由相同的消息、公钥哈希和盐值派生出相同的共享密钥。</p>
+<a class="start" href="zh-foundations.html">从基础开始 →</a> <a class="jump" href="#sheets">目录 ↓</a> <a class="jump" href="#experiment">交互式译码示例 ↓</a></div>
+<h2 id="workflow">HQC 的工作原理</h2>
+<p>纠错编码通过增加冗余来保护消息。例如，将同一个比特重复三次，如果最多有一位出错，接收方就能从 <code>101</code> 恢复出原始比特 <code>1</code>。HQC 采用两层纠错码，将这一原理应用到整条消息上。</p>
+<p>在 HQC 中，噪声来自加密过程。即使密文在传输中保持完整，解密后的比特串也可能包含错误。下面的计算说明了残余噪声的来源。</p>
+<p>Bob 生成两个稀疏的秘密向量 \(x\) 和 \(y\)。稀疏表示向量中只有少数位为 1。公钥包含用于生成乘数 \(h\) 的公开种子，以及由两个秘密向量计算得到的伴随式 \(s\)。</p>
+<p>Alice 随机选取消息 \(m\) 和盐值，将二者与公钥哈希一起用于派生共享密钥和加密种子。她使用该种子生成三个稀疏向量 \(r_1,r_2,e\)，保留共享密钥，并将密文分量 \(u\)、\(v\) 和盐值发送给 Bob。</p>
+<p>加密与解密过程中都出现了 \(hyr_2\) 这一项，分别来自 \(sr_2\) 和 \(uy\)。由于二元加法等价于异或，这两项相加后恰好抵消。下式中的乘法表示循环卷积，\(T\) 表示截取与编码结果等长的前缀。</p>
 <div aria-label="查看 HQC 的计算过程" class="trace">
 <a href="zh-encryption.html#pke"><b>01</b><span>Bob 公布种子和伴随式</span><em>\(s=x+hy\)</em></a>
 <a href="zh-encryption.html#encrypt"><b>02</b><span>Alice 给码字加上掩码</span><em>\(u=r_1+hr_2\)　\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
 <a href="zh-encryption.html#decrypt"><b>03</b><span>Bob 消去双方共有的项</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
 <a href="zh-kem.html#kem"><b>04</b><span>Bob 译码并验证</span><em>Bob 用恢复出的消息、公钥哈希和盐值重新派生密钥和随机数。只有译码成功且重新加密的结果一致，他才返回这把密钥。否则，他会返回一把秘密的备用密钥。</em></a>
 </div>
-<p>接下来，Bob 得先纠正错误、恢复消息，再检查用这条消息能否重现 Alice 发来的密文。下面六章会一步步解释他是怎么做到的。</p>
+<p>解密得到的候选消息还需要通过密文验证。前三章介绍纠错所需的数学工具和两层编码，后三章介绍加密、安全性与完整的密钥封装流程。</p>
 <div id="sheets"><small>目录 · 共六章</small>
-<h2>选择章节</h2>
-<p>初次接触纠错码，建议从基础开始。想先弄清楚掩码是怎么消掉的，可以<a href="zh-encryption.html#decrypt">直接看 Bob 的解密过程</a>。下文的字节数均以 HQC-1 为例。</p>
+<h2>章节导览</h2>
+<p>初次接触纠错码的读者可以从第一章开始。熟悉编码理论的读者可以<a href="zh-encryption.html#decrypt">直接阅读解密过程</a>。以下示例均采用 HQC-1 参数。</p>
 <div class="routes">
-<div class="route"><a class="part" href="zh-foundations.html">01 · 基础</a><p><strong>有噪声，信息为什么还能恢复？</strong><br/>先把一个比特发三遍，再看看 HQC 怎样用循环移位处理长比特串。</p><div><a href="zh-foundations.html#syndrome">能纠正多少个错误？</a><a href="zh-foundations.html#checks">奇偶校验怎样定位翻转的比特？</a><a href="zh-foundations.html#ring">为什么移位和异或能做乘法？</a><a href="zh-foundations.html#qc">什么是准循环码？</a><a href="zh-foundations.html#implementation">选读 · 代码里如何实现？</a></div></div>
-<div class="route"><a class="part" href="zh-rs.html#correction">02 · 里德–所罗门码（RS）</a><p><strong>如何修复出错的字节？</strong><br/>从 16 字节消息出发，看外码怎样添加 30 个校验字节，又怎样用它们修复消息。</p><div><a href="zh-rs.html#rs">校验字节是怎么算出来的？</a><a href="zh-rs.html#locator">怎么找到出错的字节？</a><a href="zh-rs.html#evaluator">怎样恢复原来的字节值？</a></div></div>
-<div class="route"><a class="part" href="zh-rm.html#inner-code">03 · 里德–穆勒码（RM）</a><p><strong>如何从一堆有错的比特中找回一个字节？</strong><br/>从 46 个字节中挑一个，看看<a href="#experiment">下面的实验</a>里为什么翻转 95 位仍能恢复它。</p><div><a href="zh-rm.html#rm">为什么要把 8 位扩展到 384 位？</a><a href="zh-rm.html#hadamard">Bob 怎样比较 256 个候选字节？</a><a href="zh-rm.html#peak">得分相同时选谁？</a></div></div>
-<div class="route"><a class="part" href="zh-encryption.html#scheme">04 · 加密与解密</a><p><strong>Bob 为什么能消去大部分噪声？</strong><br/>从公钥到密文，跟着同一项走一遍，看看 Bob 用私钥怎样把它消掉。</p><div><a href="zh-encryption.html#pke">Bob 公开了什么？</a><a href="zh-encryption.html#encrypt">Alice 怎样隐藏编码后的消息？</a><a href="zh-encryption.html#decrypt">哪些错误会留给译码器？</a></div></div>
-<div class="route"><a class="part" href="zh-security.html#assumptions">05 · 安全性假设</a><p><strong>没有私钥的人能知道什么？</strong><br/>分清两个问题：哪些信息需要保密？双方按协议操作时，有多大把握得到同一把密钥？</p><div><a href="zh-security.html#search">伴随式透露了什么？</a><a href="zh-security.html#games">怎样定义保密性？</a><a href="zh-security.html#failure">译码什么时候会失败？</a><a href="zh-security.html#agreement">双方何时能得到相同的密钥？</a></div></div>
-<div class="route"><a class="part" href="zh-kem.html#encapsulation">06 · 密钥封装</a><p><strong>双方怎样得到同一把密钥？</strong><br/>把前面的步骤串起来，看看双方怎样派生密钥，以及 Bob 为什么还要检查密文。</p><div><a href="zh-kem.html#kem">Alice 如何派生密钥？</a><a href="zh-kem.html#decaps">验证失败怎么办？</a><a href="zh-kem.html#sizes">实际传输了多少字节？</a></div></div>
+<div class="route"><a class="part" href="zh-foundations.html">01 · 基础</a><p><strong>纠错编码的数学基础</strong><br/>从三位重复码出发，介绍距离、校验矩阵和循环移位在 HQC 中的作用。</p><div><a href="zh-foundations.html#syndrome">最小距离与纠错能力</a><a href="zh-foundations.html#checks">奇偶校验与错误定位</a><a href="zh-foundations.html#ring">循环移位与多项式乘法</a><a href="zh-foundations.html#qc">准循环码的结构</a><a href="zh-foundations.html#implementation">选读 · 多项式乘法的实现</a></div></div>
+<div class="route"><a class="part" href="zh-rs.html#correction">02 · Reed–Solomon（RS）</a><p><strong>字节级纠错</strong><br/>外码为 16 字节的消息添加 30 个校验字节，可纠正最多 15 个字节错误。</p><div><a href="zh-rs.html#rs">校验字节的生成</a><a href="zh-rs.html#locator">错误位置的确定</a><a href="zh-rs.html#evaluator">错误值的计算</a></div></div>
+<div class="route"><a class="part" href="zh-rm.html#inner-code">03 · Reed–Muller（RM）</a><p><strong>比特级纠错</strong><br/>内码将每个字节编码为 384 位。<a href="#experiment">交互实验</a>展示了翻转 95 位后仍能恢复原字节的原因。</p><div><a href="zh-rm.html#rm">从 8 位到 384 位</a><a href="zh-rm.html#hadamard">256 个候选字节的比较</a><a href="zh-rm.html#peak">得分相同时的选择规则</a></div></div>
+<div class="route"><a class="part" href="zh-encryption.html#scheme">04 · 加密与解密</a><p><strong>公钥加密与噪声消除</strong><br/>从公钥和密文的构造出发，说明私钥如何消去掩码中的公共项。</p><div><a href="zh-encryption.html#pke">密钥生成</a><a href="zh-encryption.html#encrypt">消息编码与加密</a><a href="zh-encryption.html#decrypt">解密与残余噪声</a></div></div>
+<div class="route"><a class="part" href="zh-security.html#assumptions">05 · 安全性假设</a><p><strong>保密性与正确性</strong><br/>分别介绍公开信息的安全性假设，以及通信双方按协议操作时密钥不一致的概率。</p><div><a href="zh-security.html#search">伴随式与安全性假设</a><a href="zh-security.html#games">保密性的定义</a><a href="zh-security.html#failure">译码失败概率</a><a href="zh-security.html#agreement">密钥一致性</a></div></div>
+<div class="route"><a class="part" href="zh-kem.html#encapsulation">06 · 密钥封装</a><p><strong>共享密钥的建立</strong><br/>结合密钥生成、封装和解封装三个算法，说明密钥派生与密文验证的关系。</p><div><a href="zh-kem.html#kem">密钥派生</a><a href="zh-kem.html#decaps">密文验证与隐式拒绝</a><a href="zh-kem.html#sizes">密钥与密文长度</a></div></div>
 </div></div>
-<div class="intro"><div><small>交互实验</small><p>试着译出一个字节。<code>03</code> 编码后得到一个 128 位的图案，一共放三份。拖动滑块，只在 <code>03</code> 和 <code>02</code> 的图案不同的位置翻转比特。翻转多少位后，译码器会改选 <code>02</code>？</p>
+<div class="intro"><div><small>交互实验</small><p>字节 <code>03</code> 的编码由三份相同的 128 位序列组成。拖动滑块可以改变翻转位数。实验只在 <code>03</code> 和 <code>02</code> 的编码不同的位置翻转比特，以便观察译码器何时改选 <code>02</code>。</p>
 <a class="start" href="#sheets">返回目录 ↑</a> <a class="jump" href="zh-encryption.html#scheme">跳到加密过程 →</a>
 </div>
 <figure id="experiment">
@@ -70,7 +70,7 @@
 </div>
 <div class="scores"><span>\(A(3)\) <b id="score3"></b></span><span>\(A(2)\) <b id="score2"></b></span><a href="zh-rm.html#peak">如何看懂得分 →</a></div>
 <figcaption aria-live="polite" id="verdict"></figcaption>
-<a href="zh-rm.html#hadamard">为什么结果变了？→</a>
+<a href="zh-rm.html#hadamard">查看得分与译码规则 →</a>
 <noscript>请启用 JavaScript 体验译码器。</noscript>
 </figure>
 </div>

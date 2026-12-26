@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=8"></script>
+<script defer="" src="notes.js?v=9"></script>
 <link rel="alternate" hreflang="en" href="security.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-security.html">
 </head>
@@ -23,8 +23,8 @@
 <a href="zh-index.html">HQC · 目录</a>
 <div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
 <a class="part" href="zh-foundations.html">01 · 基础</a>
-<a class="part" href="zh-rs.html">02 · 里德–所罗门码</a>
-<a class="part" href="zh-rm.html">03 · 里德–穆勒码</a>
+<a class="part" href="zh-rs.html">02 · Reed–Solomon</a>
+<a class="part" href="zh-rm.html">03 · Reed–Muller</a>
 <a class="part" href="zh-encryption.html">04 · 加密与解密</a>
 <a aria-current="page" class="part" href="#top">05 · 安全性分析</a>
 <a class="topic" href="#search">伴随式译码</a>
@@ -39,16 +39,16 @@
 <section id="assumptions">
 <small>HQC · 05 / 06</small>
 <h1>安全性假设与分析</h1>
-<p>假如 Alice 直接把密钥发给 Bob，两人能得到同一把密钥吗？当然可以。可旁听的人也拿到了。</p>
-<p>换个办法，两人各自在本地秘密选取一把 32 字节的密钥。旁人看不见，但他们碰巧选中同一把的概率又有多大？</p>
-<p>这两个极端例子提醒我们，评价 HQC 要分开问两个问题。</p>
-<ul><li>保密性。旁观者从公开交换中能知道什么？用<a href="#games">安全游戏</a>把问题说清楚。</li>
-<li>一致性。双方都按协议操作时，有多大概率得到不同的密钥？这由<a href="#agreement">正确性实验</a>衡量。</li></ul>
-<h3 id="search">伴随式告诉了我们什么？</h3>
-<p>回想<a href="zh-foundations.html#checks">重复码的例子</a>，收到 <code>101</code> 时两项校验都失败了，于是我们找到了中间那一位。当时我们知道校验矩阵、伴随式，还知道最多只有一位翻转。</p>
-<p>先记住手里的矩阵和伴随式。接下来每换一个问题，都留意回答者究竟要交出什么。</p>
+<p>HQC 的密钥封装机制需要同时满足保密性和正确性。直接发送共享密钥可以保证双方得到相同的值，但任何能读取通信内容的人也会获得这把密钥。</p>
+<p>反过来，若双方各自独立、均匀地生成一把 32 字节的密钥，通信过程不会泄露密钥，但两把密钥恰好相同的概率极低。</p>
+<p>因此，评估密钥封装机制时，需要分别考察以下两项性质。</p>
+<ul><li>保密性。通过<a href="#games">安全游戏</a>描述观察者能够获得的信息，以及区分真实密钥与随机密钥的能力。</li>
+<li>正确性。通过<a href="#agreement">正确性实验</a>衡量双方按协议操作时得到不同密钥的概率。</li></ul>
+<h3 id="search">伴随式与译码问题</h3>
+<p>在<a href="zh-foundations.html#checks">重复码的例子</a>中，接收字 <code>101</code> 对应的两项校验均未通过。在已知校验矩阵、伴随式和至多一位翻转的条件下，可以确定错误位于中间位置。</p>
+<p>下文使用矩阵和伴随式描述译码问题。各个定义的区别在于输入的分布以及要求输出的结果。</p>
 <h4>搜索与判定</h4>
-<p>拿到矩阵和伴随式，怎样才算答对？</p>
+<p>输入条件与输出要求</p>
 <ul>
 <li>搜索。给出一个重量符合要求、能产生这个伴随式的错误向量。找到任意一个就行。</li>
 <li>判定。猜样本由哪种过程生成。一种使用定重错误，另一种独立随机选取伴随式。</li>
@@ -73,7 +73,7 @@
 <p class="statement">给定 \((H,s)\sim\mathsf{SD}(N,K,\omega)\)，求任意 \(e\in\mathbb F_2^N\)，使 \(He^\top=s^\top\) 且 \(\operatorname{wt}(e)=\omega\)。</p><div class="derivation">
 <div class="step">
 <p class="lead">寻找二元字 <span class="eq">\(e\in\mathbb F_2^N\)</span>，使其重现伴随式 <span class="eq">\(He^\top=s^\top\)</span>，同时满足重量限制 <span class="eq">\(\operatorname{wt}(e)=\omega\)</span>。</p>
-<p class="step-note">什么算正确答案？把结果代回去，检查伴随式和重量是否同时符合要求。</p>
+<p class="step-note">验证结果时，将其代入校验方程，并检查向量的重量是否符合要求。</p>
 </div>
 </div><p>算法成功时需给出同时满足这两个条件的向量。</p>
 </div>
@@ -98,7 +98,7 @@
 <tbody><tr><td>结构化</td><td>均匀</td><td>\(s^\top=He^\top\)</td></tr>
 <tr><td>随机</td><td>均匀</td><td>均匀的 \(N-K\) 位，与 \(H\) 独立</td></tr></tbody></table>
 <p>多样本情形可以固定 \(H\)，为 \(E\) 的每一列独立抽取新的错误，再把 \(S=HE\) 与同样多的独立均匀伴随式列作比较。这和单样本假设是不同的问题。</p>
-<h4>换成准循环矩阵后有什么变化？</h4>
+<h4>准循环矩阵下的译码问题</h4>
 <p>问法相同，样本变了。矩阵有分块结构，每个错误块都要分别满足重量要求。</p>
 <p>下文的准循环实验取整数 \(B\ge2\)、\(n\ge1\)、\(0\le\omega\le n\)。集合 \(R_\omega^B\) 是 \(B\) 个 \(R_\omega\) 的笛卡尔积。</p>
 <div class="formal-definition" id="def-2-3-4">
@@ -136,9 +136,9 @@
 <p class="step-note">单位阵直接传递第一块，循环块将第二块乘以 \(h\)，最后逐位异或。</p>
 </div>
 </div>
-<h3 id="parity">为什么对照样本也要满足相同的奇偶性？</h3>
-<p>看看 <code>101</code> 和 <code>111</code>。前者有偶数个 1，后者有奇数个 1。把各位异或起来，只用一位就能区分这两种情况。这一位称为奇偶性。</p>
-<p>为什么要单独看这一位？下面两组样本需要满足相同的奇偶约束。先把数 1 这件事写成基础篇里的多项式运算。</p>
+<h3 id="parity">奇偶性约束与对照样本</h3>
+<p>向量 <code>101</code> 和 <code>111</code> 中 1 的个数分别为偶数和奇数。将向量中的所有比特异或，所得的一位结果表示向量的奇偶性。</p>
+<p>比较两组样本时，需要使它们满足相同的奇偶性约束。借助基础篇中的多项式表示，可以将这一约束写成代数形式。</p>
 <div class="formal-definition" id="bit-parity">
 <h5>定义 · 奇偶性</h5>
 <p class="statement">奇偶映射 \(\operatorname{par}:R\to\mathbb F_2\) 把 \(u\) 映到 \(u(1)\)。因为 \(1^n-1=0\)，选哪个多项式代表元都不影响结果。</p>
@@ -166,7 +166,7 @@
 </div>
 </div>
 <p>当 \(b=0\) 时结果为 \(\omega\bmod 2\)。当 \(b=1\) 时，两个重量同为 \(\omega\) 的贡献相消。</p>
-<h4>哪些矩阵满足指定的奇偶性？</h4>
+<h4>满足奇偶性约束的矩阵</h4>
 <p>之前每次只看一个字。描述随机采样时，还要说明哪些字和矩阵可以选。下面每个下标都是采样必须满足的条件。</p>
 <div class="formal-definition" id="spec-parity-spaces">
 <h5>定义 · 带奇偶约束的空间</h5>
@@ -248,7 +248,7 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 </div>
 <p>对照实验从 \(\mathbb F_{2,b_3}^n\) 均匀选第一块，第二块为均匀的 \((n-\ell)\) 位前缀。因为 \(\ell\ge1\)，每个前缀都恰好有 \(2^{\ell-1}\) 种满足指定奇偶性的补全。</p>
 <p>例如 \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\)。保留下来的位置相同，完整串的奇偶性却可以不同。</p>
-<h4>这些假设怎样对应到加密？</h4><p>双分块实验对应公钥关系 \(s=x+hy\)。三分块实验描述共用 \(r_2\) 的两个掩码。这里用的重量为 \(\omega_r=\omega_e\)，与秘密向量的重量 \(\omega\) 要区分开。</p><p>在 <a href="zh-encryption.html#encrypt">Alice 加密</a>时，把 \((r_1,e,r_2)\) 代入三个输入，用 \((h,s)\) 生成两个循环块。第一个输出 \(s_1\) 就是 \(u\)，前缀 \(T_{n-\ell}(s_2)\) 用来遮住编码后的消息。</p>
+<h4>安全性假设与加密方案的关系</h4><p>双分块实验对应公钥关系 \(s=x+hy\)。三分块实验描述共用 \(r_2\) 的两个掩码。这里用的重量为 \(\omega_r=\omega_e\)，与秘密向量的重量 \(\omega\) 要区分开。</p><p>在 <a href="zh-encryption.html#encrypt">Alice 加密</a>时，把 \((r_1,e,r_2)\) 代入三个输入，用 \((h,s)\) 生成两个循环块。第一个输出 \(s_1\) 就是 \(u\)，前缀 \(T_{n-\ell}(s_2)\) 用来遮住编码后的消息。</p>
 <h3 id="games">加密与密钥封装的安全游戏</h3>
 <p>现在把目光从公开信息的各个部分移到整个协议。想象有人暗中抛了一枚硬币，你的任务是猜出结果。</p>
 <ul><li>在<a href="zh-encryption.html#pke">加密游戏</a>中，硬币决定加密两条消息中的哪一条。</li>
@@ -286,10 +286,10 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 </div>
 <p class="step-note">预言机是一个能调用但看不到私钥的接口。这里 \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) 仅对 \(c\ne c^\star\) 开放。直接查询挑战密文会在解封装成功时给出真实密钥。参见 <a href="zh-kem.html#kem">HQC 怎样处理被修改的密文</a>。</p>
 </div>
-<h3 id="failure">译码失败的概率有多大？</h3>
-<p>换个问题。双方按协议操作，密文一位也没变，最后仍可能得到不同密钥吗？跟着消去掩码后剩下的噪声走完两层译码。</p>
+<h3 id="failure">译码失败概率</h3>
+<p>即使双方都按协议操作，密文在传输中也未发生变化，残余噪声仍可能导致译码失败。分析这一概率需要考虑噪声在内码和外码中的分布。</p>
 <p><a href="zh-encryption.html#decrypt">解密</a>时，截断前的残余错误为 \(e'=xr_2+r_1y+e\)。其中 \(x,y\) 是秘密向量，\(r_1,r_2\) 是本次生成的随机向量，\(e\) 是额外加入的错误。下面用两种模型描述翻转位数。</p>
-<p>为什么要不放回抽样？定重向量的每个 1 都占一个不同位置。先标记一组位置，就可以问随机选出的 1 有几个落在标记内。</p>
+<p>定重向量中每个 1 都占据不同的位置，因此可以用不放回抽样描述这些位置的选择过程。给定一组标记位置，统计落在其中的 1 的数量即可得到相应的随机变量。</p>
 <div class="formal-definition" id="hypergeom"><h5>定义 · 超几何分布</h5>
 <p>均匀且不放回地抽取 \(r\) 个位置，总共 \(n\) 个位置中有 \(w\) 个已标记。对整数 \(0\le w,r\le n\)，抽中的标记数 \(J\) 服从 \(\operatorname{Hypergeom}(n,w,r)\)。</p>
 <div class="eq">\[\Pr[J=j]=\frac{\binom wj\binom{n-w}{r-j}}{\binom nr}\]</div>
@@ -318,7 +318,7 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 <p>两个输入中每对非零位置恰好贡献一次重叠，所以总和固定。最后独立加入 \(e\)。</p>
 </div>
 <h4>从残余比特错误到消息恢复失败</h4>
-<p>96 个翻转落在哪里？平均分到两个 384 位块，每块只错 48 位，远低于 95 位的保证界。集中到一个块，就可能像 <a href="zh-rm.html#experiment">RM 实验</a>那样出现平局。即使判错，外码也只需修一个字节。</p>
+<p>以 96 个比特翻转为例。若平均分布在两个 384 位块中，每块只有 48 个错误，均在 95 位纠错范围内。若全部集中在一个块中，就可能出现 <a href="zh-rm.html#experiment">RM 实验</a>中的平局。即使该块译码错误，外码也只需纠正一个字节。</p>
 <p>记内码译错的字节数为 \(W\)。若 \(W\le t_1\)，外码保证能纠正。只有 \(W\gt t_1\) 时才可能超出保证范围。</p>
 <table class="numeric"><caption>译码失败率估计 · v5.1 §6.1 表 16</caption><thead><tr><th>参数集</th><th>RS 纠错半径</th><th>模型二估计值</th></tr></thead><tbody>
 <tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>
@@ -336,8 +336,8 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 </div>
 <p>最大值在期望里面。每对密钥都可以有不同的最坏消息。</p>
 </div>
-<h3 id="agreement">双方什么时候能得到同一把密钥？</h3>
-<p>译码器返回一条消息，就意味着交换成功了吗？Bob 还要派生密钥并验证密文。真正要比较的是他最终返回的密钥和 Alice 在同一次封装中留下的密钥。</p>
+<h3 id="agreement">密钥一致性与正确性</h3>
+<p>译码器返回候选消息后，Bob 还需要派生密钥并验证密文。正确性实验比较的是 Bob 最终返回的密钥与 Alice 在同一次封装中保留的密钥。</p>
 <div class="formal-definition" id="def-6-2-2">
 <h5>定义 6.2.2 · δ 正确的密钥封装</h5>
 <p class="statement">若正常封装和解封装得到不同密钥的概率不超过规定的界，就称 KEM 是 \(\delta\) 正确的，概率上界为 \(\delta\)。</p>
@@ -349,7 +349,7 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 </div>
 <p>这里的概率涵盖密钥生成和封装的随机性。<a href="#def-2-4-2">IND-CCA2 游戏</a>关心的是另一个问题：对手能否辨认真实密钥。</p>
 </div>
-<p>到这里，我们分清了保密性与一致性。最后一章会跟着两人走完整个过程，看看密文验证失败时 Bob 会怎么做。</p>
+<p>最后一章将结合封装与解封装流程，说明密文验证失败时的处理方式。</p>
 </section>
 <div class="turn"><a href="zh-encryption.html">← 加密与解密</a><a href="zh-index.html">目录</a><a href="zh-kem.html">下一章 · 密钥封装 →</a></div>
 <footer id="sources">

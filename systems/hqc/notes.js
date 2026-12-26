@@ -59,8 +59,8 @@ if (language) {
 
 const definitions = {
   "foundations.html": {
-    "hamming-weight": chinese ? "汉明重量" : "Hamming weight",
-    "hamming-distance": chinese ? "汉明距离" : "Hamming distance",
+    "hamming-weight": chinese ? "Hamming weight" : "Hamming weight",
+    "hamming-distance": chinese ? "Hamming distance" : "Hamming distance",
     "binary-xor": chinese ? "二元加法（异或）" : "Binary addition (XOR)",
     "code": chinese ? "码与码字" : "Code and codeword",
     "def-2-2-1": chinese ? "线性码与码字" : "Linear code and codeword",
@@ -84,13 +84,13 @@ const definitions = {
   },
   "rs.html": {
     "def-3-5-1": chinese ? "级联码" : "Concatenated codes",
-    "def-3-5-2": chinese ? "里德–所罗门码" : "Reed–Solomon codes",
+    "def-3-5-2": chinese ? "Reed–Solomon" : "Reed–Solomon codes",
     "error-locator": chinese ? "错误定位多项式" : "Error locator polynomial",
     "error-evaluator": chinese ? "错误求值多项式" : "Error evaluator polynomial"
   },
   "rm.html": {
-    "def-3-5-3": chinese ? "里德–穆勒码" : "Reed–Muller codes",
-    "walsh": chinese ? "沃尔什–阿达马变换" : "Walsh–Hadamard transform"
+    "def-3-5-3": chinese ? "Reed–Muller" : "Reed–Muller codes",
+    "walsh": chinese ? "Walsh–Hadamard 变换" : "Walsh–Hadamard transform"
   },
   "security.html": {
     "uniform-law": chinese ? "均匀分布" : "Uniform distribution",
