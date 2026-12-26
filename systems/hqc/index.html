@@ -7,7 +7,7 @@
 <meta name="description" content="How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=7">
+<link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
 <script defer src="notes.js?v=6"></script>
@@ -111,7 +111,7 @@
 </div>
 <p class="brief">A change from \(\mathtt{00}\) to \(\mathtt{FF}\) counts as one byte error or eight bit errors.</p>
 <p class="step-note"><b>Counting symbols and counting bits.</b> The bytes \(\mathtt{00}\) and \(\mathtt{FF}\) differ in one coordinate as words in \(\mathbb F_{256}^1\), but in eight coordinates as words in \(\mathbb F_2^8\). This distinction matters when the outer decoder counts incorrect bytes.</p>
-<table class="word-table"><caption>Which codeword is closer to \(\mathtt{101}\)?</caption>
+<table class="word-table distance"><caption>Which codeword is closer to \(\mathtt{101}\)?</caption>
 <thead><tr><th>Codeword</th><th>Where it differs</th><th>Distance</th></tr></thead>
 <tbody><tr><td>\(\mathtt{111}\)</td><td>Middle bit</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>First and last bits</td><td>2</td></tr></tbody></table>

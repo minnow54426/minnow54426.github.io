@@ -7,7 +7,7 @@
 <meta name="description" content="What changes when a decoder has to find a sparse error, or decide whether one was used at all?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=7">
+<link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
 <script defer src="notes.js?v=6"></script>
@@ -201,7 +201,7 @@ h_2\in\mathbb F_{2,b_2}^n
 </div>
 <h4>Three blocks · 3-DQCSD-PT</h4>
 <p>Now \(b_2\) denotes the parity of the second circulant. The two syndromes share one error block, so we need their joint distribution.</p>
-<table><caption>Parity labels in the two experiments</caption><thead><tr><th>Blocks</th><th>\(b_1\)</th><th>\(b_2\)</th><th>\(b_3\)</th></tr></thead><tbody><tr><th>Two</th><td>\(h\)</td><td>\(s\)</td><td>Unused</td></tr><tr><th>Three</th><td>\(h_1\)</td><td>\(h_2\)</td><td>\(s_1\)</td></tr></tbody></table>
+<table class="numeric"><caption>Parity labels in the two experiments</caption><thead><tr><th>Blocks</th><th>\(b_1\)</th><th>\(b_2\)</th><th>\(b_3\)</th></tr></thead><tbody><tr><th>Two</th><td>\(h\)</td><td>\(s\)</td><td>Unused</td></tr><tr><th>Three</th><td>\(h_1\)</td><td>\(h_2\)</td><td>\(s_1\)</td></tr></tbody></table>
 <div class="formal-definition" id="def-2-3-8">
 <h5>Definition 2.3.8 · 3-QCSD-PT distribution</h5>
 <p class="statement">Fix \(b_1,b_2\in\{0,1\}\), \(b_3=(1+b_1)\omega\bmod 2\) and \(1\le\ell&lt;n\). The distribution \(3\text{-}\mathsf{QCSD\text{-}PT}(n,\omega,b_1,b_2,b_3,\ell)\) outputs \((H,(s_1,T_{n-\ell}(s_2)))\) under the following experiment.</p><div class="derivation">
@@ -304,7 +304,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <h4>From residual bits to message failure</h4>
 <p>Where do the 96 flips land? Split them evenly between two 384-bit blocks and each block has just 48 errors, comfortably within the 95-flip guarantee. Put all 96 in one block and Bob might see a tie, just like the one in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even if he picks the wrong byte, the outer decoder has only one byte to fix.</p>
 <p>Let \(W\) count the wrong bytes after the inner decoder processes every block of the truncated word. Reed–Solomon guarantees recovery for \(W\le t_1\). A message failure therefore requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. This threshold tells us where the guarantee ends.</p>
-<table><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
+<table class="numeric"><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
 <tr><th>HQC-1</th><td>15</td><td>\(2^{-127.9}\)</td></tr>
 <tr><th>HQC-3</th><td>16</td><td>\(2^{-196.4}\)</td></tr>
 <tr><th>HQC-5</th><td>29</td><td>\(2^{-257.0}\)</td></tr></tbody></table>

@@ -7,7 +7,7 @@
 <meta name="description" content="How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=7">
+<link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
 <script defer src="notes.js?v=6"></script>
@@ -112,7 +112,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <h4 id="sizes">Key and ciphertext sizes</h4>
 <p>What actually travels from Alice to Bob? She packs \(u\) and \(v\) separately, so we round each one up to a whole number of bytes before counting the salt. There’s no separate field for the message or the shared key.</p>
 <p>The public key stores a 32-byte seed and \(\lceil n/8\rceil\) syndrome bytes. The ciphertext contains \(\lceil n/8\rceil\) bytes for \(u\), \(L/8\) bytes for \(v\) and 16 salt bytes.</p>
-<table><caption>HQC-KEM sizes in bytes · v5.1 Table 9</caption><thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead><tbody>
+<table class="numeric"><caption>HQC-KEM sizes in bytes · v5.1 Table 9</caption><thead><tr><th>Quantity</th><th>HQC-1</th><th>HQC-3</th><th>HQC-5</th></tr></thead><tbody>
 <tr><th>Public key</th><td>2,241</td><td>4,514</td><td>7,237</td></tr>
 <tr><th>Private seed</th><td>32</td><td>32</td><td>32</td></tr>
 <tr><th>Ciphertext</th><td>4,433</td><td>8,978</td><td>14,421</td></tr>

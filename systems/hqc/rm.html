@@ -7,7 +7,7 @@
 <meta name="description" content="Turn each byte into a repeated bit pattern and recover it from noisy copies.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=7">
+<link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
 <script defer src="notes.js?v=6"></script>
@@ -99,7 +99,7 @@
 <h4>How the blocks fit together</h4>
 <p>HQC calls the repeated code dRM. Let \(n_1\) be the number of RS bytes and \(\mu\) the total number of copies per byte, including the first. One block occupies \(n_2=16\mu\) bytes, or \(n'_2=128\mu\) bits. Keep all copies of one word together before moving to the next RS byte.</p>
 <p>Number RS bytes from \(i=0\). Block \(i\) starts at byte offset \(i n_2\). Within that block, copy \(j\) starts another \(16(j-1)\) bytes along. So byte \(q\) of that copy goes at offset \(i n_2+16(j-1)+q\) in the full encoded string.</p>
-<table><caption>Same 128-bit encoder, different numbers of blocks and copies</caption>
+<table class="numeric"><caption>Same 128-bit encoder, different numbers of blocks and copies</caption>
 <thead><tr><th>Instance</th><th>RS bytes</th><th>Copies</th><th>Bits per block</th><th>Total bits</th></tr></thead>
 <tbody><tr><th>HQC-1</th><td>46</td><td>3</td><td>384</td><td>17,664</td></tr>
 <tr><th>HQC-3</th><td>56</td><td>5</td><td>640</td><td>35,840</td></tr>
@@ -132,7 +132,7 @@
 <p>Within a row, \(u\) stays fixed. If it’s 0, the outputs are \((0,1)\). If it’s 1, they’re \((1,0)\). Either way, the two codewords agree at one position and disagree at the other. If \(a'_6=0\), use any other bit with \(a'_j=1\) for the same pairing.</p>
 </details>
 <p>So two distinct \(\mathrm{RM}(1,7)\) codewords can be <b>exactly 64 or 128 bits apart</b> before repetition.</p>
-<table>
+<table class="distance">
 <caption>Hamming distance in one 128-bit word</caption>
 <thead><tr><th scope="col">Which input bits differ?</th><th scope="col">Condition</th><th scope="col">Distance</th></tr></thead>
 <tbody>
@@ -212,7 +212,7 @@
 </figure>
 </div>
 <p>The two blocks disagree in 192 places. Each chosen flip transfers one mismatch from <code>02</code> to <code>03</code>. That’s why the two distances always add up to 192.</p>
-<table><caption>Number of bits that disagree with each pattern</caption>
+<table class="numeric"><caption>Number of bits that disagree with each pattern</caption>
 <thead><tr><th>Flips</th><th>0x03</th><th>0x02</th><th>Result</th></tr></thead>
 <tbody><tr><td>95</td><td>95</td><td>97</td><td>0x03</td></tr>
 <tr><td>96</td><td>96</td><td>96</td><td>0x02 · tie</td></tr>
@@ -315,7 +315,7 @@
 <p class="step-note">Each flip in this experiment moves the received word one bit away from <code>03</code> and one bit closer to <code>02</code>. The two distances always add up to 192. With each flip, the score at index 3 moves one step closer to zero and the score at index 2 drops by one.</p>
 </div>
 </div>
-<table><caption>\(k\) targeted flips · v5.1 adjusted coefficients</caption>
+<table class="numeric"><caption>\(k\) targeted flips · v5.1 adjusted coefficients</caption>
 <thead><tr><th>Flips</th><th>\(A(3)\)</th><th>\(A(2)\)</th><th>Byte</th></tr></thead>
 <tbody><tr><td>48</td><td>−144</td><td>−48</td><td>03</td></tr>
 <tr><td>95</td><td>−97</td><td>−95</td><td>03</td></tr>

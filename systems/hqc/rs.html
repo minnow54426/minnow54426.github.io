@@ -7,7 +7,7 @@
 <meta name="description" content="Follow 16 message bytes through the outer encoder, then locate and repair wrong bytes.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=7">
+<link rel="stylesheet" href="notes.css?v=8">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
 <script defer src="notes.js?v=6"></script>
@@ -126,7 +126,7 @@
 <p class="step-note">The constant parity byte is \(\mathtt{DA}\cdot\mathtt{4A}=\mathtt{19}\). Only the constant terms can contribute to degree zero.</p>
 </div></div>
 <p>Read from low to high. Positions 0–29 contain parity and positions 30–45 contain the original message.</p>
-<table><caption>HQC-1 outer codeword · hexadecimal bytes</caption><thead><tr><th>Indices</th><th>Coefficients</th></tr></thead><tbody>
+<table class="byte-list" id="outer-codeword"><caption>HQC-1 outer codeword · hexadecimal bytes</caption><thead><tr><th>Indices</th><th>Coefficients</th></tr></thead><tbody>
 <tr><td>0–5</td><td><code>19 A3 0B 62 2C 85</code></td></tr>
 <tr><td>6–11</td><td><code>31 D7 94 1C 10 CC</code></td></tr>
 <tr><td>12–17</td><td><code>E1 B7 28 EF 0A 15</code></td></tr>
@@ -233,14 +233,14 @@
 <p>Now suppose we miss again. We want to add a correction \(A\) to \(P\) so that \(\Delta_i(P+A)=0\). Since \(\Delta_i(P+A)=D_i+\Delta_i(A)\), we need a correction that produces exactly the same miss, \(\Delta_i(A)=D_i\). XOR the two together and they cancel.</p>
 <p>Which old rule should we use? Go back to the last time we needed a longer recurrence. We saved the rule that missed just before that increase. We may have changed the coefficients several times since then, but we kept that same saved rule.</p>
 <table id="bm-state"><caption>What we keep at step \(i\) after the first miss</caption>
-<thead><tr><th scope="col">Symbol</th><th scope="col" style="text-align:left">What it tells us</th></tr></thead>
-<tbody style="text-align:left">
-<tr><th scope="row">\(s\)</th><td style="text-align:left">The last step when the length grew.</td></tr>
-<tr><th scope="row">\(\ell\)</th><td style="text-align:left">The length just before that increase.</td></tr>
-<tr><th scope="row">\(B(z)\)</th><td style="text-align:left">The rule we used to predict \(S_s\), before we changed it.</td></tr>
-<tr><th scope="row">\(d_B\)</th><td style="text-align:left">How much that prediction missed by, \(d_B=\Delta_s(B)\ne0\).</td></tr>
-<tr><th scope="row">\(L\)</th><td style="text-align:left">The length we switched to at step \(s\) and still use now.</td></tr>
-<tr><th scope="row">\(h=i-s\)</th><td style="text-align:left">How many steps have passed since that increase.</td></tr>
+<thead><tr><th scope="col">Symbol</th><th scope="col">What it tells us</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(s\)</th><td>The last step when the length grew.</td></tr>
+<tr><th scope="row">\(\ell\)</th><td>The length just before that increase.</td></tr>
+<tr><th scope="row">\(B(z)\)</th><td>The rule we used to predict \(S_s\), before we changed it.</td></tr>
+<tr><th scope="row">\(d_B\)</th><td>How much that prediction missed by, \(d_B=\Delta_s(B)\ne0\).</td></tr>
+<tr><th scope="row">\(L\)</th><td>The length we switched to at step \(s\) and still use now.</td></tr>
+<tr><th scope="row">\(h=i-s\)</th><td>How many steps have passed since that increase.</td></tr>
 </tbody></table>
 <p>To see how the saved rule helps now, write \(B(z)=\sum_{k=0}^{\ell}b_kz^k\). Shifting it by \(h\) places makes it look back at the same syndromes it used at step \(s\).</p>
 <div class="eq">\[z^hB(z)=b_0z^h+\cdots+b_\ell z^{h+\ell}.\]</div>
