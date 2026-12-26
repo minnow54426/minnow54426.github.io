@@ -50,7 +50,15 @@
 <div class="eq">
 \[(16+30)\times(128\times3)=17\,664\text{ bits}.\]
 </div>
-<p>HQC-1 first adds 30 RS check bytes. The inner <a href="rm.html#rm">Reed–Muller (RM) code</a> then maps each of the 46 bytes to a distinct 128-bit pattern and repeats it three times. On reception, RM decodes each block first. To RS, seven wrong bits in one recovered byte count as one error. One wrong bit in each of seven bytes counts as seven.</p>
+<p>HQC-1 adds 30 RS check bytes to the 16 message bytes. The inner <a href="rm.html#rm">Reed–Muller (RM) code</a> turns each of those 46 bytes into a 128-bit pattern and repeats it three times. That gives us 46 blocks of 384 bits each.</p>
+<h4 id="byte-errors">What counts as one error?</h4>
+<p>Bob decodes in reverse order. First, RM turns each noisy 384-bit block back into one byte. RS then receives 46 bytes. <b>Each byte that differs from the original RS codeword at the same position counts as one error.</b></p>
+<p>Imagine that seven bits are still wrong <em>after RM decoding</em>. How many errors does RS have to correct? It depends on where those bits are.</p>
+<ul>
+<li><b>All seven in one byte.</b> Suppose RM returns <code>11111110</code> where the original byte was <code>00000000</code>. The other 45 bytes are correct. Only one byte needs repair, so RS counts <b>one error</b>.</li>
+<li><b>One in each of seven bytes.</b> Suppose seven bytes each change from <code>00000000</code> to <code>00000001</code>. Now seven different positions need repair, so RS counts <b>seven errors</b>.</li>
+</ul>
+<p>HQC-1 guarantees correction of up to <b>15 incorrect bytes</b> among those 46, including the check bytes. Any bit flips that RM already corrected use none of that allowance.</p>
 <div class="formal-definition" id="def-3-5-1">
 <h5>Definition 3.5.1 · Concatenated codes</h5>
 <p class="statement">Let \(\mathcal C_{\rm out}\) be an \([n_1,k_1,d_1]_q\) code and \(\mathcal C_{\rm in}\) an \([n'_2,k_2,d_2]_2\) code, with \(q=2^{k_2}\). A bijection \(\phi:\mathbb F_q\to\mathcal C_{\rm in}\) applied coordinatewise defines their concatenation. With a binary-linear bijection the resulting linear code has parameters \([n_1n'_2,k_1k_2,d\ge d_1d_2]_2\).</p>
@@ -62,7 +70,7 @@
 </div>
 <p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(d\ge31\cdot192=5\,952\).</p>
 </div>
-<h4 id="budget">Why 15 errors require 30 check bytes</h4>
+<h4 id="budget">Why 15 byte errors require 30 check bytes</h4>
 <p>Imagine two valid words that differ in just 30 positions. Copy the first word, then change 15 of those positions to match the second. The result is 15 errors away from either word. The same ambiguity arises for any smaller distance by splitting the differences as evenly as possible. To guarantee correction of 15 errors, every pair must differ in at least 31 positions.</p>
 <p>Now hide any 30 positions of every valid word. At least one difference between each pair survives, so the visible bytes must still distinguish all \(256^{16}\) messages. That takes at least 16 visible bytes. The total length must therefore be at least \(30+16=46\) bytes.</p>
 <p>We now know that 46 bytes are necessary. To show they suffice, we need 30 checks that separate every pair of codewords by at least 31 positions. What should those checks measure?</p>
