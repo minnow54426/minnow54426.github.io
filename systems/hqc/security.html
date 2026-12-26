@@ -41,6 +41,12 @@
 <h3 id="search">What a syndrome reveals</h3>
 <p>In the <a href="foundations.html#checks">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
 <h4>Search and decision</h4>
+<p>Imagine receiving a matrix and a syndrome. What would count as an answer?</p>
+<ul>
+<li><b>Search.</b> Return an error vector of the required weight that gives this syndrome. Any valid match counts.</li>
+<li><b>Decision.</b> Report which of two procedures you think produced the sample. One uses a fixed-weight error. The other chooses the syndrome independently at random.</li>
+</ul>
+<p>The definitions below specify how the samples are drawn and how we measure success as the problem grows.</p>
 <p>Let \(\lambda\) index a family of problem sizes. An efficient adversary is a randomized algorithm running in time polynomial in \(\lambda\). A nonnegative function \(\epsilon\) is negligible if for every positive integer \(c\), eventually \(\epsilon(\lambda)\lt\lambda^{-c}\). A hardness assumption says every efficient adversary has negligible search success or distinguishing advantage, as applicable.</p>
 <div class="formal-definition" id="uniform-law">
 <h5>Definition · Uniform distribution</h5>
@@ -86,7 +92,9 @@
 <tbody><tr><td>Structured</td><td>Uniform</td><td>\(s^\top=He^\top\)</td></tr>
 <tr><td>Random</td><td>Uniform</td><td>Uniform \(N-K\) bits, independent of \(H\)</td></tr></tbody></table>
 <p>For multiple samples one can hold \(H\) fixed, draw a fresh error for each column of \(E\) and compare \(S=HE\) with equally many independent uniform syndrome columns. This is a separate question from the single-sample assumption.</p>
-<p>For all QC experiments below let \(B\ge2\), \(n\ge1\) and \(0\le\omega\le n\) be integers. The set \(R_\omega^B\) is the Cartesian product of \(B\) copies of \(R_\omega\).</p><h4>What changes for a quasi-cyclic matrix?</h4>
+<h4>What changes for a quasi-cyclic matrix?</h4>
+<p>The question stays the same. What changes is the sample. The matrix now has a block structure, and each error block has its own weight requirement.</p>
+<p>For all QC experiments below let \(B\ge2\), \(n\ge1\) and \(0\le\omega\le n\) be integers. The set \(R_\omega^B\) is the Cartesian product of \(B\) copies of \(R_\omega\).</p>
 <div class="formal-definition" id="def-2-3-4">
 <h5>Definition 2.3.4 · B-QCSD distribution</h5>
 <p class="statement">Let \(\mathcal H_B\) be the family of check matrices in Definition 2.2.7. The distribution \(B\text{-}\mathsf{QCSD}(n,\omega)\) outputs \((H,s)\) with \(H\) uniform in \(\mathcal H_B\), \(x\) independently uniform in \(R_\omega^B\) and \(s^\top=Hx^\top\).</p><div class="derivation">
@@ -123,7 +131,7 @@
 </div>
 
 </div>
-<h4 id="parity">Why the random comparison must match parity</h4>
+<h3 id="parity">Why the random comparison must match parity</h3>
 <div class="formal-definition" id="bit-parity">
 <h5>Definition · Parity</h5>
 <p class="statement">The parity map \(\operatorname{par}:R\to\mathbb F_2\) sends \(u\) to \(u(1)\). This evaluation is independent of the representative because \(1^n-1=0\).</p>
@@ -235,8 +243,8 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 </div>
 <p>The comparison draws the first block uniformly from \(\mathbb F_{2,b_3}^n\) and the second from all \((n-\ell)\)-bit strings. For \(\ell\ge1\), every prefix has \(2^{\ell-1}\) completions of either prescribed parity, so full parity alone cannot rule out any prefix.</p>
 <p>For example, \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\). The retained coordinates are 0 through 2, and the two full words have opposite parity.</p>
-<h4>From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p> In <a href="encryption.html#encrypt">Part V</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
-<h4 id="games">Security games for encryption and key encapsulation</h4>
+<h4>From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p>In <a href="encryption.html#encrypt">Alice’s encryption step</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
+<h3 id="games">Security games for encryption and key encapsulation</h3>
 <p>So far the experiments have described individual pieces of public information. We can now ask about the complete protocol. In the <a href="encryption.html#pke">encryption game</a>, the hidden choice is which of two messages was encrypted. In the <a href="kem.html#kem">KEM game</a>, it is whether a proposed shared key is genuine.</p>
 <div class="formal-definition" id="def-2-4-1">
 <h5>Definition 2.4.1 · PKE under chosen-plaintext attack</h5>
@@ -270,7 +278,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 </div>
 <p class="step-note">An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
 </div>
-<h4 id="failure">How often does decoding fail?</h4>
+<h3 id="failure">How often does decoding fail?</h3>
 <p>Now change the question. Alice and Bob follow the protocol, and every ciphertext bit arrives unchanged. Can they still end up with different keys? To answer, follow the noise left after Bob removes the mask through both decoders.</p>
 <p>After <a href="encryption.html#decrypt">decryption</a> the remaining error is \(e'=xr_2+r_1y+e\) before truncation. Here \(x,y\) are secret vectors, \(r_1,r_2\) are fresh random vectors and \(e\) is the added error. The following models describe how many bits change.</p>
 <div class="formal-definition" id="hypergeom"><h5>Definition · Hypergeometric distribution</h5>
@@ -321,7 +329,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 </div>
 <p>The maximum is inside the expectation. A different message may be worst for each key pair.</p>
 </div>
-<h4 id="agreement">When do the two parties agree?</h4>
+<h3 id="agreement">When do the two parties agree?</h3>
 <p>The decoder returns a message, but the two parties ultimately use keys. To state correctness for the whole system, we compare the key Alice keeps with the one Bob returns for her ciphertext.</p>
 <div class="formal-definition" id="def-6-2-2">
 <h5>Definition 6.2.2 · δ-correct key encapsulation</h5>

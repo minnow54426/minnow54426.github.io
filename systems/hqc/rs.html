@@ -193,9 +193,22 @@
 <p class="step-note">With one error, neither factor of \(S_1\) is zero, so it’s safe to divide. With several errors, even \(S_1=0\) is possible if their contributions cancel.</p>
 </div>
 </div><p>For the damaged word above, the checks give \(S_1=\mathtt{CC}\) and \(S_2=\mathtt{BD}\). Their ratio is \(\mathtt{66}=\alpha^{30}\), locating the first message byte. Dividing \(\mathtt{CC}\) by \(\mathtt{66}\) gives the change \(\mathtt{02}\), so the original byte was \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\). This quick repair assumes exactly one error.</p>
-<h4 id="inverse-roots">Error locations and inverse roots</h4>
+<h4 id="inverse-roots">What changes when several bytes are wrong?</h4>
+<p>With one wrong byte, dividing two syndromes gave us its position. With several wrong bytes, each syndrome mixes their contributions. Which position would the ratio describe? In general, it won’t identify any of them.</p>
+<p>We’ll separate the repair into three tasks.</p>
+<ol>
+<li><b>Find a pattern.</b> Look for a rule that predicts each syndrome from earlier ones. We’ll work it out for two errors first, then let <a href="#berlekamp-massey">Berlekamp–Massey</a> find the rule when the error count is unknown.</li>
+<li><b>Locate the bytes.</b> Write the rule as a polynomial. Its roots give the inverses of the position labels.</li>
+<li><b>Repair the bytes.</b> Find <a href="#evaluator">how much each byte changed</a> and XOR that value into the received byte.</li>
+</ol>
+<h4>Error locations and inverse roots</h4>
 <p>With one error, each syndrome is the previous one multiplied by the same label \(\beta\). In characteristic two this says \(S_i+\beta S_{i-1}=0\). With two errors the two contributions advance by different multipliers. Their sum need not have a constant ratio.</p>
-<p>To see what rule to look for, temporarily assume we know both labels. Try canceling one contribution at a time. Write \(T_i=S_i+\beta_1S_{i-1}\). The first error cancels, leaving \(T_i=E_2(\beta_2+\beta_1)\beta_2^{i-1}\). This sequence has just one multiplier, so \(T_i+\beta_2T_{i-1}=0\). Expanding gives</p>
+<p>Suppose for a moment that we know the two labels \(\beta_1,\beta_2\). Can we remove one error at a time? Start by applying the one-error rule with \(\beta_1\). Call what remains \(T_i\).</p>
+<div class="eq fit">\[\begin{aligned}
+T_i&=S_i+\beta_1 S_{i-1}\\
+   &=E_2(\beta_2+\beta_1)\beta_2^{i-1}.
+\end{aligned}\]</div>
+<p>The first contribution has disappeared. The second is still multiplied by a factor of \(\beta_2\) at each step, so \(T_i+\beta_2T_{i-1}=0\). Substituting the two expressions for \(T_i\) and \(T_{i-1}\) gives</p>
 <div class="eq">\[S_i+(\beta_1+\beta_2)S_{i-1}+\beta_1\beta_2S_{i-2}=0.\]</div>
 <p>Let \(z\) stand for a shift back by one check. These two cancellations compose as \((1+\beta_1z)(1+\beta_2z)\). The coefficients tell us how to combine checks. The roots tell us which labels were used, because \(1+\beta z=0\) at \(z=\beta^{-1}\). This is why inverse locations appear.</p>
 <div class="formal-definition" id="error-locator">

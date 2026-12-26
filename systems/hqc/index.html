@@ -23,10 +23,20 @@
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
 <p>Alice and Bob want to agree on a secret key. Anyone can see what Alice sends, so she encrypts a random message. Here’s the surprising part of HQC. Alice deliberately adds noise, even on a perfect connection. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce what Alice sent.</p>
-<a class="start" href="foundations.html">Start with Foundations →</a> <a class="jump" href="#experiment">Try the decoder ↓</a></div>
+<a class="start" href="foundations.html">Start with Foundations →</a> <a class="jump" href="#sheets">Contents ↓</a> <a class="jump" href="#experiment">Try the decoder ↓</a></div>
+<h2 id="workflow">How HQC works</h2>
+<p>Bob starts with two secret strings of bits, \(x\) and \(y\). Both are sparse, which means very few bits are ones. A public seed gives everyone the same multiplier \(h\).</p>
+<p>Alice chooses a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She encodes the message, masks it and sends the two parts of the ciphertext, \(u,v\), along with the salt.</p>
+<p>In the equations below, addition means XOR, products are cyclic and \(T\) keeps a prefix the length of the encoded message.</p>
+<div class="trace" aria-label="Follow the HQC computation">
+<a href="encryption.html#pke"><b>01</b><span>Bob publishes the public seed and syndrome</span><em>\(s=x+hy\)</em></a>
+<a href="encryption.html#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
+<a href="encryption.html#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
+<a href="kem.html#kem"><b>04</b><span>Bob decodes and verifies</span><em>Bob derives the key and randomness again from the recovered message, public-key hash and salt. He returns the derived key only if decoding and re-encryption checks pass. Otherwise he returns a secret fallback key.</em></a>
+</div>
 <div id="sheets"><small>Table of contents · Six chapters</small>
-<h2>How can a noisy message give two people the same key?</h2>
-<p>Start with the first question if you’re new to codes. If you’re here to understand how Bob removes the mask, <a href="encryption.html#decrypt">jump to Bob’s decryption step</a>. The byte counts below follow HQC-1.</p>
+<h2>Choose a chapter</h2>
+<p>Start with Foundations if you’re new to codes. If you’re here to understand how Bob removes the mask, <a href="encryption.html#decrypt">jump to Bob’s decryption step</a>. The byte counts below follow HQC-1.</p>
 <div class="routes">
 <div class="route"><a class="part" href="foundations.html">01 · Foundations</a><p><strong>How can information survive noise?</strong><br>Start with one bit sent three times. Then see how rotations let HQC work with long strings of bits.</p><div><a href="foundations.html#syndrome">How much noise can we correct?</a><a href="foundations.html#checks">How do parity checks locate a flipped bit?</a><a href="foundations.html#ring">Why multiply with rotations and XOR?</a><a href="foundations.html#qc">What makes a code quasi-cyclic?</a><a href="foundations.html#implementation">Optional · How is this implemented?</a></div></div>
 <div class="route"><a class="part" href="rs.html#correction">02 · Reed–Solomon</a><p><strong>How can we recover corrupted bytes?</strong><br>Follow 16 message bytes as the outer code adds 30 check bytes. See how the receiver uses those checks to repair a damaged message.</p><div><a href="rs.html#rs">Where do the check bytes come from?</a><a href="rs.html#locator">How do we find the wrong bytes?</a><a href="rs.html#evaluator">How do we correct their values?</a></div></div>
@@ -36,7 +46,7 @@
 <div class="route"><a class="part" href="kem.html#encapsulation">06 · Key encapsulation</a><p><strong>How do Alice and Bob end up with the same key?</strong><br>Put the pieces together. Follow the key derivation on both sides and see why Bob checks the ciphertext before accepting the result.</p><div><a href="kem.html#kem">How does Alice derive the key?</a><a href="kem.html#decaps">What if verification fails?</a><a href="kem.html#sizes">How many bytes travel over the wire?</a></div></div>
 </div></div>
 <div class="intro"><div><small>Interactive example</small><p><b>Try decoding one byte.</b> The byte <code>03</code> is encoded as three copies of a 128-bit pattern. Move the slider to flip bits where the patterns for <code>03</code> and <code>02</code> differ. How many flips does it take before the decoder chooses <code>02</code>?</p>
-<a class="start" href="#sheets">Contents ↑</a> <a class="jump" href="encryption.html#scheme">Jump to encryption ↓</a>
+<a class="start" href="#sheets">Contents ↑</a> <a class="jump" href="encryption.html#scheme">Jump to encryption →</a>
 </div>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -51,20 +61,11 @@
 <button type="button" data-flips="96">96 flips</button>
 <button type="button" data-flips="97">97 flips</button>
 </div>
-<div class="scores"><span>\(A(3)\) <b id="score3"></b></span><span>\(A(2)\) <b id="score2"></b></span><a href="rm.html#peak">How to read scores ↓</a></div>
+<div class="scores"><span>\(A(3)\) <b id="score3"></b></span><span>\(A(2)\) <b id="score2"></b></span><a href="rm.html#peak">How to read scores →</a></div>
 <figcaption id="verdict" aria-live="polite"></figcaption>
-<a href="rm.html#hadamard">Why does the answer change? ↓</a>
+<a href="rm.html#hadamard">Why does the answer change? →</a>
 <noscript>Enable JavaScript to try the decoder.</noscript>
 </figure>
 </div>
 
-<small>How HQC works</small>
-<p>The slider shows what Bob does with one noisy block. Where did the noise come from? Let’s follow the message from the beginning. Bob starts with two secret strings of bits, \(x\) and \(y\). Both are sparse, which means very few bits are ones. A public seed gives everyone the same multiplier \(h\).</p>
-<p>Alice chooses a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She sends \(u,v\) and the salt. In the equations below, addition means XOR, products are cyclic and \(T\) keeps a prefix the length of the encoded message.</p>
-<div class="trace" aria-label="Follow the HQC computation">
-<a href="encryption.html#pke"><b>01</b><span>Bob publishes the public seed and syndrome</span><em>\(s=x+hy\)</em></a>
-<a href="encryption.html#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
-<a href="encryption.html#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
-<a href="kem.html#kem"><b>04</b><span>Bob decodes and verifies</span><em>Bob derives the key and randomness again from the recovered message, public-key hash and salt. He returns the derived key only if decoding and re-encryption checks pass. Otherwise he returns a secret fallback key.</em></a>
-</div>
 <a href="#sheets">Back to contents ↑</a></article></main></body></html>

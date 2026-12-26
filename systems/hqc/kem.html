@@ -83,24 +83,32 @@
 \end{aligned}\]
 </div>
 <h4 id="decaps">3 · Decaps — Bob</h4>
-<ol>
-<li><b>Decrypt.</b> Bob recovers a candidate \(m^\prime\) or gets a failure indication \(m^\prime=\bot\). Even a plausible message can be wrong.</li>
-<li><b>Rebuild.</b> For a candidate message, Bob repeats Alice’s derivation with the received salt and encrypts again.</li>
-<li><b>Compare.</b> Bob checks the entire rebuilt ciphertext against the one he received.</li>
-</ol>
-<p>Bob starts with just \(D\) and \(c\). The seed regenerates \(\mathrm{ek},\mathrm{dk}_{\rm PKE},\sigma\). Parsing \(c=((u,v),\mathrm{salt})\) separates the encrypted message from the salt needed for the check.</p>
+
+<p>Bob starts with the private seed \(D\) and the received ciphertext \(c=((u,v),\mathrm{salt})\). Keep three values separate as we follow the check.</p>
+<ul>
+<li><b>Private seed \(D\).</b> Bob uses it to regenerate \(\mathrm{ek}\), \(\mathrm{dk}_{\rm PKE}\) and the fallback secret \(\sigma\).</li>
+<li><b>Public salt.</b> Bob reads it from \(c\) and reuses it exactly as received.</li>
+<li><b>Encryption seed \(\theta'\).</b> Bob must reconstruct this from the candidate message, the public-key hash and the salt. It lets him repeat Alice’s encryption.</li>
+</ul>
 <div class="derivation">
 <div class="step">
-<p class="lead">Decryption gives the candidate <span class="eq">\(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\)</span>. For a message candidate, recompute the key and randomness, <span class="eq">\((K_{\rm ss}^{\prime},\theta')=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m'\parallel\mathrm{salt})\)</span>. Encrypt the candidate again to get <span class="eq">\(c'_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m',\theta')\)</span>.</p>
+<p><b>Recover the message.</b> Bob computes \(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\). If decoding fails, the final selection uses the fallback key.</p>
+<p><b>Rebuild the ciphertext.</b> For a candidate \(m'\), Bob derives a candidate key and an encryption seed together. Only the seed goes into the encryption step.</p>
+<div class="eq fit">\[\begin{aligned}
+(K_{\rm ss}^{\prime},\theta')&=\mathsf G(\mathsf H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}),\\
+c'_{\rm PKE}&=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
+c'&=(c'_{\rm PKE},\mathrm{salt}).
+\end{aligned}\]</div>
 <p class="step-note">If Bob recovered the same message and used the same public-key hash and salt, his encryption seed \(\theta^\prime\) matches Alice’s \(\theta\). Encrypting with that seed reproduces both \(u\) and \(v\).</p>
 </div>
 <div class="step">
-<p class="lead">Attach the received salt to rebuild the ciphertext, <span class="eq">\(c'=(c'_{\rm PKE},\mathrm{salt})\)</span>. Derive the fallback key independently from the received ciphertext and private material, <span class="eq">\(\overline{K}_{\rm ss}=\mathsf{J}(\mathsf{H}(\mathrm{ek})\parallel\sigma\parallel c)\)</span>.</p>
+<p><b>Derive the fallback key.</b> This calculation always uses the ciphertext \(c\) that arrived, even if Bob could not recover a message.</p>
+<div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
 <p class="step-note">Keep an eye on the prime. Bob builds \(c^\prime\) himself for the comparison. For the fallback key he uses \(c\), the ciphertext that actually arrived, along with the public-key hash and his private fallback secret.</p>
 </div>
 
 </div>
-<p>Bob selects the candidate key only when both conditions hold. Decoding must succeed and the rebuilt ciphertext must match the received one in full.</p>
+<p><b>Compare and select.</b> Bob selects the candidate key only when both conditions hold. Decoding must succeed and the rebuilt ciphertext must match the received one in full.</p>
 <div class="eq">
 \[\begin{aligned}
 K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline{K}_{\rm ss}&amp;\text{otherwise}.\end{cases}

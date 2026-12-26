@@ -63,7 +63,7 @@
 <p class="step-note">Why send a seed when Alice needs \(h\)? She can generate the same long string from that short seed. Bob only has to publish the seed and the syndrome he built from \(h\) and his two secrets. He keeps the private seed so he can recreate \(y\) later.</p>
 </div>
 </div>
-<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> from <a href="security.html">Part IV</a>. All vector products here use the <a href="foundations.html#ring">cyclic ring</a>.</p>
+<p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> in <a href="security.html">Security assumptions</a>. All vector products here use the <a href="foundations.html#ring">cyclic ring</a>.</p>
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 <h3 id="encrypt">Alice encrypts a message</h3>
 <p>It helps to read the two parts of the ciphertext together. The first gives Bob something to multiply by \(y\). The second carries the message under Alice’s mask.</p>
@@ -123,11 +123,20 @@
 <p class="step-note">In our left-to-right order, \(r_1=X^2\) puts a one in the last position. Multiplication by \(r_2=1\) leaves a word alone. The error \(e=X\) flips the middle bit.</p>
 </div>
 <div class="step">
-<p class="lead">The public syndrome and first ciphertext component coincide, <span class="eq">\(s=u=\mathtt{111}\)</span>. Masking the message gives <span class="eq">\(v=\mathtt{010}\)</span>. Bob computes <span class="eq">\(uy=\mathtt{111}\)</span> and recovers the noisy word <span class="eq">\(w=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}\)</span>.</p>
+<p><b>1. Compare Bob’s public value with Alice’s first ciphertext block.</b> These happen to agree for our choices of bits.</p>
+<div class="eq fit">\[\begin{aligned}
+s&=1+(1+X)X=1+X+X^2,\\
+u&=X^2+(1+X)=1+X+X^2.
+\end{aligned}\]</div>
+<p>Both read as \(\mathtt{111}\). Since \(r_2=1\), Alice’s mask \(sr_2\) is also \(\mathtt{111}\).</p>
+<p><b>2. Mask the message.</b> Alice XORs the encoded bit with the mask and the error.</p>
+<div class="eq fit">\[v=\mathtt{111}\oplus\mathtt{111}\oplus\mathtt{010}=\mathtt{010}.\]</div>
+<p><b>3. Remove the shared term.</b> Multiplying \(u\) by \(y=X\) rotates three ones, so \(uy=\mathtt{111}\). Bob now computes</p>
+<div class="eq fit">\[w=v\oplus uy=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.\]</div>
 <p class="step-note">The public syndrome and first ciphertext component happen to coincide for these choices. The second ciphertext component masks the repeated message. Rotating an all-ones word leaves it unchanged. After XOR the received word differs from the repeated one in its middle bit.</p>
 </div>
 </div>
-<p>First \(s=1+(1+X)X=1+X+X^2\) and \(u=X^2+(1+X)\) are both \(\mathtt{111}\). Then \(v=\mathtt{111}+\mathtt{111}+\mathtt{010}=\mathtt{010}\). Multiplying \(u\) by \(X\) rotates its three ones, leaving it unchanged. Bob XORs this product into \(v\) to obtain \(\mathtt{101}\). The residual error is \(xr_2+r_1y+e=1+X^3+X=X\). The middle bit flipped, exactly as in the <a href="foundations.html#syndrome">opening example</a>.</p>
+<p><b>4. Check which bit changed.</b> The residual error is \(xr_2+r_1y+e=1+X^3+X=X\), since \(X^3=1\). That’s the middle bit, exactly as in the <a href="foundations.html#syndrome">opening example</a>.</p>
 <p>Two of the three bits are one. Majority decoding therefore gives \(\operatorname{Decode}(\mathtt{101})=1\), the original message bit.</p>
 <p>The <a href="security.html#failure">error models and correctness bounds</a> describe how often this last step can fail.</p>
 <details id="parameters"><summary>Compare all three parameter sets</summary>

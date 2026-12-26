@@ -261,7 +261,8 @@
 <p>After two rounds the index reads \((a_1,a_0,z_6,\ldots,z_2)\). After seven it reads \((a_6,\ldots,a_0)\). Each original count has acquired one factor \((-1)^{a_i z_i}\) per round. Multiplying those seven signs gives \((-1)^{a\cdot z}\), exactly the sign in the transform definition. No extra reordering or division by 128 is needed.</p>
 <p>There are \(7\times64=448\) pairs in total. Each takes one addition and one subtraction. Two 128-entry arrays suffice because the old input can be reused after a round finishes.</p>
 </details>
-<h3 id="peak">5. Read the distances from the scores</h3>
+<h4 id="peak">5. Read the distances from the scores</h4>
+<p>The seven rounds leave us with 128 numbers, one for each pair of candidate bytes. To choose a winner, we need to know how each number relates to the mismatch count.</p>
 <p>For \(a\ne0\), we found \(d(0,a)=64\mu+\widehat U(a)\). There’s one exception. When \(a=0\) and \(b=0\), the pattern is all zeros. Its distance is simply the total number of received ones, \(\widehat U(0)\). There were no predicted ones to contribute the extra \(64\mu\).</p>
 <p>To use the same distance formula everywhere, subtract \(64\mu\) from entry zero and leave the other entries alone. Call the adjusted scores \(A(a)\). In HQC-1 that means subtracting 192 from the first entry only.</p>
 <div class="eq">\[A(a)=\begin{cases}\widehat U(0)-64\mu & a=0,\\\widehat U(a)&a\ne0.\end{cases}\]</div>
@@ -307,7 +308,7 @@
 <li><b>Put the bits together.</b> The seven-bit index is already the low part of the answer. Add 128 if the high bit is set. The decoded byte is \(128b_*+a_*\).</li>
 </ol>
 <p class="step-note">In symbols, \(a_*=\min\operatorname*{arg\,max}_a|A(a)|\) and \(b_*=\mathbf 1\{A(a_*)>0\}\). The indicator is 1 when its condition holds and 0 otherwise.</p>
-<h4>Read the scores in the experiment</h4>
+<h4>Back to the experiment · Reading the scores</h4>
 <p>For \(\mu=3\), we have \(L_{\rm RM}=384\). Bytes \(\mathtt{03}\) and \(\mathtt{02}\) differ only in the coefficient of \(z_0\). Exactly the 64 odd inputs differ per copy. The slider spreads flips across the three copies, changing only those 192 positions. Let \(k\) count the flips.</p>
 <div class="derivation">
 <div class="step">
