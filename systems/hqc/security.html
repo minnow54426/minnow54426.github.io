@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HQC · 04 · Security assumptions and analysis</title>
+<title>HQC · 05 · Security assumptions and analysis</title>
 <meta name="description" content="What changes when a decoder has to find a sparse error, or decide whether one was used at all?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
@@ -19,27 +19,27 @@
 <nav aria-label="HQC chapters">
 <a href="index.html#sheets">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Basics</a>
+<a class="part" href="index.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
-<a class="part" aria-current="page" href="#top">04 · Security analysis</a>
+<a class="part" href="encryption.html">04 · Encryption</a>
+<a class="part" aria-current="page" href="#top">05 · Security analysis</a>
 <a class="topic" href="#search">Syndrome decoding</a>
 <a class="topic" href="#parity">Parity constraints</a>
 <a class="topic" href="#games">Security games</a>
 <a class="topic" href="#failure">Decoding failure</a>
 <a class="topic" href="#agreement">Key agreement</a>
-<a class="part" href="encryption.html">05 · Encryption</a>
 <a class="part" href="kem.html">06 · KEM</a>
 <a class="topic" href="#sources">References</a>
 </nav>
 <article>
 <section id="assumptions">
-<small>HQC · 04 / 06</small>
+<small>HQC · 05 / 06</small>
 <h1>Security assumptions and analysis</h1>
 <p>Imagine Alice sends Bob a key in plain sight. Bob gets the right key every time. So does anyone listening. What if they each pick a key in private instead? Now nobody else sees their choices, but Alice and Bob almost never pick the same key. We need both secrecy and agreement.</p>
 <p>We’ll ask two questions about the same exchange. What can someone listening in learn? That’s what the <a href="#games">security games</a> measure. How often do Alice and Bob end up with different keys even when both follow the instructions? That’s the <a href="#agreement">correctness experiment</a>.</p>
 <h3 id="search">What a syndrome reveals</h3>
-<p>In the <a href="index.html#syndrome">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
+<p>In the <a href="index.html#checks">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
 <h4>Search and decision</h4>
 <p>Let \(\lambda\) index a family of problem sizes. An efficient adversary is a randomized algorithm running in time polynomial in \(\lambda\). A nonnegative function \(\epsilon\) is negligible if for every positive integer \(c\), eventually \(\epsilon(\lambda)\lt\lambda^{-c}\). A hardness assumption says every efficient adversary has negligible search success or distinguishing advantage, as applicable.</p>
 <div class="formal-definition" id="uniform-law">
@@ -334,9 +334,9 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 </div>
 <p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>
 </div>
-<p>To see where the residual errors come from, follow one message through key generation, encryption and decryption. The next chapter shows which terms cancel and which reach the decoder.</p>
+<p>We’ve separated secrecy from agreement. The final chapter follows both sides of the exchange and shows what Bob does when a ciphertext fails verification.</p>
 </section>
-<div class="turn"><a href="rm.html">← Reed–Muller</a><a href="index.html#sheets">Contents</a><a href="encryption.html">Next · Encryption →</a></div>
+<div class="turn"><a href="encryption.html">← Encryption and decryption</a><a href="index.html#sheets">Contents</a><a href="kem.html">Next · Key encapsulation →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§2.3–2.4 for assumptions and games, §§6.1–6.2 and Table 16 for failure estimates and correctness.</p>

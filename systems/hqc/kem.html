@@ -19,11 +19,11 @@
 <nav aria-label="HQC chapters">
 <a href="index.html#sheets">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Basics</a>
+<a class="part" href="index.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
-<a class="part" href="security.html">04 · Security analysis</a>
-<a class="part" href="encryption.html">05 · Encryption</a>
+<a class="part" href="encryption.html">04 · Encryption</a>
+<a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" aria-current="page" href="#top">06 · KEM</a>
 <a class="topic" href="#kem">Encapsulate a key</a>
 <a class="topic" href="#keygen-kem">Key generation</a>
@@ -120,7 +120,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <h4>What each party keeps</h4>
 <p>At the end of a successful exchange, Alice and Bob each have the same 32-byte key. What crossed the channel? Bob published his encapsulation key, and Alice sent \((u,v,\mathrm{salt})\). Bob kept \(D\) private and Alice kept \(K_{\rm ss}\). If the check fails, Bob’s fallback key also stays on his side.</p>
 </section>
-<div class="turn"><a href="encryption.html">← Encryption</a><a href="index.html#sheets">Contents</a><a href="index.html">Back to basics →</a></div>
+<div class="turn"><a href="security.html">← Security assumptions</a><a href="index.html#sheets">Contents</a><a href="index.html">Back to foundations ↑</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.1 and 3.7 for hashes and encapsulation, §4.2 and Table 9 for byte counts.</p>

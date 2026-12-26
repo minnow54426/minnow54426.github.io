@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HQC · 01 · Basics</title>
+<title>HQC · 01 · Foundations</title>
 <meta name="description" content="How can a parity check locate a flipped bit, and how can one vector describe a whole matrix?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
@@ -24,7 +24,7 @@
 <strong>Hamming Quasi-Cyclic</strong>
 <p>Alice and Bob want to agree on a secret key. Anyone can see what Alice sends, so she encrypts a random message. Here’s the surprising part of HQC. Alice deliberately adds noise, even on a perfect connection. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce what Alice sent.</p>
 <p><b>Try decoding one byte.</b> The byte <code>03</code> is encoded as three copies of a 128-bit pattern. Move the slider to flip bits where the patterns for <code>03</code> and <code>02</code> differ. How many flips does it take before the decoder chooses <code>02</code>?</p>
-<a class="start" href="#sheets">Explore all six pages ↓</a> <a class="jump" href="encryption.html#scheme">Jump to encryption ↓</a>
+<a class="start" href="#sheets">Choose a question ↓</a> <a class="jump" href="encryption.html#scheme">Jump to encryption ↓</a>
 </div>
 <figure id="experiment">
 <small>One byte encoded as 384 bits</small>
@@ -48,15 +48,16 @@
 <nav aria-label="HQC chapters">
 <a href="#sheets">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" aria-current="page" href="#top">01 · Basics</a>
-<a class="topic" href="#syndrome">Linear codes</a>
-<a class="topic" href="#ring">Cyclic products</a>
+<a class="part" aria-current="page" href="#top">01 · Foundations</a>
+<a class="topic" href="#syndrome">Correcting noise</a>
+<a class="topic" href="#checks">Parity checks</a>
+<a class="topic" href="#ring">Cyclic arithmetic</a>
 <a class="topic" href="#qc">Quasi-cyclic codes</a>
-<a class="topic" href="#toom">Toom–Cook</a>
+<a class="topic" href="#implementation">Implementation · optional</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
-<a class="part" href="security.html">04 · Security analysis</a>
-<a class="part" href="encryption.html">05 · Encryption</a>
+<a class="part" href="encryption.html">04 · Encryption</a>
+<a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" href="kem.html">06 · KEM</a>
 <a class="topic" href="#sources">References</a>
 </nav>
@@ -70,21 +71,23 @@
 <a href="encryption.html#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
 <a href="kem.html#kem"><b>04</b><span>Bob decodes and verifies</span><em>Bob derives the key and randomness again from the recovered message, public-key hash and salt. He returns the derived key only if decoding and re-encryption checks pass. Otherwise he returns a secret fallback key.</em></a>
 </div>
-<div id="sheets"><small>Six pages · 13 lessons</small><h2>Contents</h2><div class="routes">
-<div class="route"><a class="part" href="#coding">01 · Basics</a><p>How can parity checks locate a flipped bit, and how can one vector describe a whole matrix?</p><div><a href="#syndrome">Linear codes</a><a href="#ring">Cyclic products</a><a href="#qc">Quasi-cyclic codes</a><a href="#toom">Toom–Cook</a></div></div>
-<div class="route"><a class="part" href="rs.html#correction">02 · Reed–Solomon code</a><p>Follow 16 message bytes through the outer encoder, then locate and repair wrong bytes.</p><div><a href="rs.html#rs">RS encoding</a><a href="rs.html#locator">RS error correction</a></div></div>
-<div class="route"><a class="part" href="rm.html#inner-code">03 · Reed–Muller code</a><p>Turn each byte into a repeated bit pattern and recover it from noisy copies.</p><div><a href="rm.html#rm">RM encoding</a><a href="rm.html#hadamard">Hadamard decoding</a></div></div>
-<div class="route"><a class="part" href="security.html#assumptions">04 · Security assumptions and analysis</a><p>What changes when a decoder has to find a sparse error, or decide whether one was used at all?</p><div><a href="security.html#search">Syndrome decoding</a><a href="security.html#parity">Parity</a><a href="security.html#games">Security games</a><a href="security.html#failure">Failure rates</a></div></div>
-<div class="route"><a class="part" href="encryption.html#scheme">05 · Encryption and decryption</a><p>Trace the same mask through key generation, encryption and decryption to see which terms cancel.</p><div><a href="encryption.html#pke">Generate the keys</a><a href="encryption.html#encrypt">Encrypt a message</a><a href="encryption.html#decrypt">Decrypt and correct</a></div></div>
-<div class="route"><a class="part" href="kem.html#encapsulation">06 · Key encapsulation</a><p>How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?</p><div><a href="kem.html#kem">Key encapsulation</a><a href="kem.html#decaps">Decapsulation</a><a href="kem.html#sizes">Sizes</a></div></div>
+<div id="sheets"><small>Contents · Six chapters</small>
+<h2>How can a noisy message give two people the same key?</h2>
+<p>Start with the first question if you’re new to codes. If you’re here to understand the cancellation above, <a href="encryption.html#decrypt">jump to Bob’s decryption step</a>. The byte counts below follow HQC-1.</p>
+<div class="routes">
+<div class="route"><a class="part" href="#coding">01 · Foundations</a><p><strong>How can information survive noise?</strong><br>Start with one bit sent three times. Then see how rotations let HQC work with long strings of bits.</p><div><a href="#syndrome">How much noise can we correct?</a><a href="#checks">How do parity checks locate a flipped bit?</a><a href="#ring">Why multiply with rotations and XOR?</a><a href="#qc">What makes a code quasi-cyclic?</a><a href="#implementation">Optional · How is this implemented?</a></div></div>
+<div class="route"><a class="part" href="rs.html#correction">02 · Reed–Solomon</a><p><strong>How can we recover corrupted bytes?</strong><br>Follow 16 message bytes as the outer code adds 30 check bytes. See how the receiver uses those checks to repair a damaged message.</p><div><a href="rs.html#rs">Where do the check bytes come from?</a><a href="rs.html#locator">How do we find the wrong bytes?</a><a href="rs.html#evaluator">How do we correct their values?</a></div></div>
+<div class="route"><a class="part" href="rm.html#inner-code">03 · Reed–Muller</a><p><strong>How can we recover a byte from noisy bits?</strong><br>Zoom in on one of those 46 bytes. See why the decoder in the opening experiment can still recover it after 95 flips.</p><div><a href="rm.html#rm">Why expand eight bits to 384?</a><a href="rm.html#hadamard">How does Bob compare all 256 bytes?</a><a href="rm.html#peak">Which score wins a tie?</a></div></div>
+<div class="route"><a class="part" href="encryption.html#scheme">04 · Encryption and decryption</a><p><strong>Why can Bob remove most of the noise?</strong><br>Follow the same term from Bob’s public key into Alice’s ciphertext and watch it cancel when Bob uses his secret key.</p><div><a href="encryption.html#pke">What does Bob publish?</a><a href="encryption.html#encrypt">How does Alice hide the encoded message?</a><a href="encryption.html#decrypt">Which errors reach the decoder?</a></div></div>
+<div class="route"><a class="part" href="security.html#assumptions">05 · Security assumptions</a><p><strong>What can an observer learn without Bob’s secret?</strong><br>Separate two questions that are easy to confuse. What stays private, and how often do honest parties agree?</p><div><a href="security.html#search">What does a syndrome reveal?</a><a href="security.html#games">How do we define secrecy?</a><a href="security.html#failure">When can decoding fail?</a><a href="security.html#agreement">When do Alice and Bob agree?</a></div></div>
+<div class="route"><a class="part" href="kem.html#encapsulation">06 · Key encapsulation</a><p><strong>How do Alice and Bob end up with the same key?</strong><br>Put the pieces together. Follow the key derivation on both sides and see why Bob checks the ciphertext before accepting the result.</p><div><a href="kem.html#kem">How does Alice derive the key?</a><a href="kem.html#decaps">What if verification fails?</a><a href="kem.html#sizes">How many bytes travel over the wire?</a></div></div>
 </div></div>
 <section id="coding">
 <small>HQC · 01 / 06</small>
-<h2>Basics</h2>
-<h4>Codes and cyclic arithmetic</h4>
+<h2>Foundations</h2>
 <p>Why can Bob recover the message if anyone can run the decoder? His private key lets him cancel a term in the mask. Only then does the decoder see a word close enough to the original for error correction to work reliably.</p>
 <p>We’ll start with the smallest example of error correction, then build the cyclic arithmetic behind that cancellation. The <a href="rs.html#rs">next two chapters</a> show how HQC protects an entire message. The <a href="security.html#search">security chapter</a> asks what an observer can learn from the public information.</p>
-<h3 id="syndrome"><span id="formal-definitions">Distance and syndromes</span></h3>
+<h3 id="syndrome"><span id="formal-definitions">1. How much noise can we correct?</span></h3>
 <p>Suppose you send a single bit and I receive a one. Did you send a one, or did a zero flip on the way? From that one bit alone, I can’t tell. If you send the bit three times, I can take a vote.</p>
 <p>Let’s agree that zero travels as \(\mathtt{000}\) and one as \(\mathtt{111}\). We call those two patterns <b>codewords</b>. Now imagine opening the message and seeing \(\mathtt{101}\). Which one would you pick?</p>
 <p id="spec-notation">Let \(N\ge 1\) be an integer and \(q\) a prime power. A word of length \(N\) over the finite field \(\mathbb F_q\) is a tuple \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\). Write \(I_N=\{0,\ldots,N-1\}\) for its coordinate indices and \(|S|\) for the number of elements of a finite set \(S\). We use \(q=2\) for bits and \(q=256\) for Reed–Solomon symbols.</p>
@@ -131,8 +134,8 @@
 </div>
 </div>
 <p>Adding the same mask twice removes it. In particular, \(1+1=0\), so addition and subtraction are identical.</p>
-<h4>Encode a message, then check a word</h4>
-<p>We could write both valid words on a scrap of paper. Try that with a 128-bit message and we’d need \(2^{128}\) entries. We need a shorter way to describe the same information. How does the sender build a codeword? How can the receiver check it without knowing the original message? We’ll give each job its own matrix.</p>
+<h4>What makes a word valid?</h4>
+<p>We could write both valid words on a scrap of paper. Try that with a 128-bit message and we’d need \(2^{128}\) entries. We need a shorter way to describe the same information. A linear code lets us build every valid word from a small set of building blocks.</p>
 <div class="formal-definition" id="code">
 <h5>Definition · Code and codeword</h5>
 <p class="statement">A code of length \(N\) over \(\mathbb F_q\) is a nonempty subset \(\mathcal C\subseteq\mathbb F_q^N\). A word \(c\) is a codeword of \(\mathcal C\) if and only if \(c\in\mathcal C\). The code is linear if it is a vector subspace over \(\mathbb F_q\).</p>
@@ -150,6 +153,37 @@
 </div>
 <p class="takeaway">The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words. Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>
 </div>
+<h4>When is the answer unique?</h4>
+<p>There are two ways to get \(\mathtt{101}\). Flip the middle bit of \(\mathtt{111}\), or flip both outside bits of \(\mathtt{000}\). The first explanation needs fewer flips. How much noise can we allow before two explanations both qualify?</p>
+<div class="formal-definition" id="def-2-2-5">
+<h5>Definition 2.2.5 · Minimum distance</h5>
+<p class="statement">For a code \(\mathcal C\subseteq\mathbb F_q^N\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">The minimum distance is the smallest distance between distinct codewords, <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>. For a linear code this is the smallest nonzero codeword weight, <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>. The guaranteed correction radius is <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>.</p>
+<p class="step-note">Which two words are we comparing? The received word is one flip from \(\mathtt{111}\), but the two valid words are three flips apart. That second distance gives \(d=3\). In a linear code, the difference of two distinct codewords is itself a nonzero codeword. Every nonzero codeword also occurs as its difference from zero. So looking for the closest pair is the same as looking for the lightest nonzero codeword.</p>
+</div>
+<p>A change in fewer than \(d\) positions cannot turn a codeword into another codeword, so up to \(d-1\) changes are detectable. Correction requires identifying the original word, which explains the smaller radius \(t\).</p>
+<p class="takeaway">For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\).</p>
+</div>
+</div>
+<div class="formal-definition" id="unique-radius">
+<h5>Definition · Unique decoding radius</h5>
+<p class="statement">For \(c\in\mathbb F_q^N\) and integer \(0\le j\le N\), the closed Hamming ball of radius \(j\) about \(c\) consists of all words at distance at most \(j\). The unique decoding radius \(t\) of a code with at least two words is the largest such \(j\) for which the balls about distinct codewords are pairwise disjoint.</p>
+<div class="step">
+<p class="lead">A Hamming ball contains all words within \(j\) changes of its center. <span class="eq">\(\mathcal B_j(c):=\{r\in\mathbb F_q^N:d_H(r,c)\le j\}\)</span></p>
+<p class="step-note">A received word in exactly one such ball determines a unique candidate codeword.</p>
+</div>
+</div>
+<p>Why the floor and the minus one? By the triangle inequality, if distinct codewords \(c,c'\) were both within \(t\) of a received word \(r\), then</p>
+<div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
+<p class="brief">To guarantee a unique answer, require \(2t\lt d\). Distances three and four allow one error. Distance five allows two.</p>
+<p class="step-note">If \(2t\lt d\), the two balls cannot overlap. Since \(t\) and \(d\) are integers, \(2t\le d-1\), giving \(t=\lfloor(d-1)/2\rfloor\). For \(d=3\) or \(d=4\), the radius is one. For \(d=5\), it is two. A decoder may still succeed beyond this radius on particular error patterns.</p>
+<p class="brief">At the next radius, two codewords can both explain the received word.</p>
+<p class="step-note">To see why the bound is tight, take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
+<aside>For the repetition code, the radius is one. Receiving \(\mathtt{101}\) therefore tells us the sender chose \(\mathtt{111}\) only if we can rule out two or more flips. Enough flips can turn one valid word into another.</aside>
+<h3 id="checks">2. How do parity checks locate a flipped bit?</h3>
+<p>We know when the nearest word is unique. How can we find it without listing every valid word? The sender uses a generator matrix to build a codeword. The receiver uses a parity-check matrix to see which checks fail.</p>
 <div class="formal-definition" id="def-2-2-2">
 <h5>Definition 2.2.2 · Generator matrix</h5>
 <p class="statement">Let \(\mathcal C\) be an \([N,K]\) code. A matrix \(G\in\mathbb F_2^{K\times N}\) is a generator matrix of \(\mathcal C\) if and only if \(\mathcal C=\{mG:m\in\mathbb F_2^K\}\).</p>
@@ -232,36 +266,8 @@
 <tr><td>100</td><td>011</td><td>10</td><td>First</td></tr>
 <tr><td>010</td><td>101</td><td>11</td><td>Middle</td></tr>
 <tr><td>001</td><td>110</td><td>01</td><td>Last</td></tr></tbody></table>
-<h4>When is the answer unique?</h4>
-<p>There are two ways to get \(\mathtt{101}\). Flip the middle bit of \(\mathtt{111}\), or flip both outside bits of \(\mathtt{000}\). Both explanations give syndrome \(\mathtt{11}\). The table picks the first because it assumes at most one flip. How much noise can we allow before two explanations both qualify?</p>
-<div class="formal-definition" id="def-2-2-5">
-<h5>Definition 2.2.5 · Minimum distance</h5>
-<p class="statement">For a code \(\mathcal C\subseteq\mathbb F_q^N\) with at least two codewords, its minimum distance \(d\) is the minimum of \(d_H(u,v)\) over all distinct \(u,v\in\mathcal C\). An \([N,K,d]\) code corrects every error of weight at most \(t=\lfloor(d-1)/2\rfloor\).</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">The minimum distance is the smallest distance between distinct codewords, <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>. For a linear code this is the smallest nonzero codeword weight, <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>. The guaranteed correction radius is <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>.</p>
-<p class="step-note">Which two words are we comparing? The received word is one flip from \(\mathtt{111}\), but the two valid words are three flips apart. That second distance gives \(d=3\). In a linear code, the difference of two distinct codewords is itself a nonzero codeword. Every nonzero codeword also occurs as its difference from zero. So looking for the closest pair is the same as looking for the lightest nonzero codeword.</p>
-</div>
-<p>A change in fewer than \(d\) positions cannot turn a codeword into another codeword, so up to \(d-1\) changes are detectable. Correction requires identifying the original word, which explains the smaller radius \(t\).</p>
-<p class="takeaway">For a linear code, the differences of distinct codewords are precisely the nonzero codewords. For the repetition code, \(d=3\), even though the received word is only one bit from \(\mathtt{111}\).</p>
-</div>
-</div>
-<div class="formal-definition" id="unique-radius">
-<h5>Definition · Unique decoding radius</h5>
-<p class="statement">For \(c\in\mathbb F_q^N\) and integer \(0\le j\le N\), the closed Hamming ball of radius \(j\) about \(c\) consists of all words at distance at most \(j\). The unique decoding radius \(t\) of a code with at least two words is the largest such \(j\) for which the balls about distinct codewords are pairwise disjoint.</p>
-<div class="step">
-<p class="lead">A Hamming ball contains all words within \(j\) changes of its center. <span class="eq">\(\mathcal B_j(c):=\{r\in\mathbb F_q^N:d_H(r,c)\le j\}\)</span></p>
-<p class="step-note">A received word in exactly one such ball determines a unique candidate codeword.</p>
-</div>
-</div>
-<p>Why the floor and the minus one? By the triangle inequality, if distinct codewords \(c,c'\) were both within \(t\) of a received word \(r\), then</p>
-<div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
-<p class="brief">To guarantee a unique answer, require \(2t\lt d\). Distances three and four allow one error. Distance five allows two.</p>
-<p class="step-note">If \(2t\lt d\), the two balls cannot overlap. Since \(t\) and \(d\) are integers, \(2t\le d-1\), giving \(t=\lfloor(d-1)/2\rfloor\). For \(d=3\) or \(d=4\), the radius is one. For \(d=5\), it is two. A decoder may still succeed beyond this radius on particular error patterns.</p>
-<p class="brief">At the next radius, two codewords can both explain the received word.</p>
-<p class="step-note">To see why the bound is tight, take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
-<aside>For the repetition code, the radius is one. Receiving \(\mathtt{101}\) therefore tells us the sender chose \(\mathtt{111}\) only if we can rule out two or more flips. Even a word that passes every check could have changed from one valid word to another.</aside>
-<h3 id="ring">Cyclic multiplication</h3>
+<p>There’s a limit to what those checks tell us. Flipping the middle bit of \(\mathtt{111}\) or both outside bits of \(\mathtt{000}\) gives the same received word \(\mathtt{101}\) and the same syndrome \(\mathtt{11}\). The table picks the middle bit because we assumed at most one flip.</p>
+<h3 id="ring">3. Why multiply with rotations and XOR?</h3>
 <p>The little repetition code worked because Bob only had one wrong bit to fix. In HQC, he first has to remove most of Alice’s mask. Let’s see how he does the multiplication that makes this possible, starting with a single rotation.</p>
 <h4>Multiply with rotations and XOR</h4>
 <p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
@@ -329,50 +335,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 
 </div>
 <p>Commutativity lets us swap the two factors. One \(n\)-bit column determines an \(n\times n\) matrix. A multiplier of weight \(\omega\) selects exactly \(\omega\) rotated copies to XOR.</p>
-<div class="formal-definition" id="sparse">
-<h5>Definition · Sparse word</h5>
-<p class="statement">Given \(0\le j\le n\), a word \(u\in\mathbb F_2^n\) is \(j\)-sparse if \(\operatorname{wt}(u)\le j\). An exact-weight word has precisely \(j\) nonzero coordinates. In a cyclic product the weight counts how many shifted copies are selected.</p>
-</div>
-<h4>Storage, weight and truncation</h4>
-<p>Index zero is the least significant bit when packed. The coefficient string \(\mathtt{001}\) represents \(X^2\) and packs as the integer \(4\). Ordinary integer multiplication would introduce carries.</p>
-<div class="formal-definition" id="pack">
-<h5>Definition · Bit packing</h5>
-<p class="statement">For \(n\ge1\), the little-endian packing map \(\operatorname{pack}:\mathbb F_2^n\to\{0,\ldots,2^n-1\}\) is defined using ordinary integer arithmetic.</p>
-<div class="step">
-<p class="lead">Packing gives bit \(i\) the integer value \(2^i\). <span class="eq">\(\operatorname{pack}(u):=\sum_{i=0}^{n-1}u_i2^i\)</span></p>
-<p class="step-note">Coordinate \(i\) has place value \(2^i\).</p>
-</div>
-</div>
-<div class="formal-definition" id="fixed-weight">
-<h5>Definition · Fixed-weight words</h5>
-<p class="statement">For an integer \(0\le\omega\le n\), the weight class \(R_\omega\) consists of the elements of \(R\) whose unique degree-below-\(n\) representatives have exactly \(\omega\) nonzero coefficients.</p>
-<div class="step">
-<p class="lead">The weight class <span class="eq">\(R_\omega:=\{u\in R:\operatorname{wt}(u)=\omega\}\)</span> contains words with exactly \(\omega\) ones. Choosing their positions gives <span class="eq">\(|R_\omega|=\binom n\omega\)</span>.</p>
-<p class="step-note">For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace. Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p>
-</div>
-<p class="takeaway">For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace. Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p>
-</div>
-<div class="formal-definition" id="prefix">
-<h5>Definition · Prefix projection</h5>
-<p class="statement">For an integer \(0\le L\le n\), the linear map \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) returns a prefix of length \(L\).</p>
-<div class="step">
-<p class="lead">For \(u\in\mathbb F_2^n\), keep indices 0 through \(L-1\) when \(L>0\). <span class="eq">\(T_L(u):=(u_i)_{0\le i&lt;L}\)</span></p>
-<p class="step-note">The endpoint \(L\) is excluded. Thus \(T_0\) returns the empty word and \(T_n\) is the identity.</p>
-</div>
-</div>
-<div class="formal-definition" id="spec-truncate">
-<h5>Definition · Truncation</h5>
-<p class="statement">For each integer \(0\le\ell\le n\), the map \(\operatorname{Truncate}(\cdot,\ell):\mathbb F_2^n\to\mathbb F_2^{n-\ell}\) deletes the last \(\ell\) coordinates. For a packed input and \(8\mid(n-\ell)\), its output is the first \((n-\ell)/8\) bytes.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Dropping \(\ell\) bits leaves \(n-\ell\) coordinates, so <span class="eq">\(\operatorname{Truncate}(u,\ell)=T_{n-\ell}(u)\)</span>. For a five-bit word, <span class="eq">\(T_3(\mathtt{10110})=\operatorname{Truncate}(\mathtt{10110},2)\)</span>, which gives <span class="eq">\(T_3(\mathtt{10110})=\mathtt{101}\)</span>.</p>
-<p class="step-note">Subtract the number discarded from the original length to get the retained length. Keeping three of five coordinates discards two. Read the first three bits in their original order.</p>
-</div>
-</div>
-</div>
-<p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
-<p class="step-note">In our five-bit example, \(n=5,L=3,\ell=2\), so we drop the last two bits. Keeping a prefix commutes with XOR, which gives \(T_L(a+b)=T_L(a)+T_L(b)\). Multiplication is different. A high term can wrap into a position we keep, so multiply first. HQC-1 drops five bits from \(17\,669\), leaving exactly \(17\,664\) for the concatenated code.</p>
-<h3 id="qc">Quasi-cyclic matrices</h3>
+<h3 id="qc">4. What makes a code quasi-cyclic?</h3>
 <p>A single row determines a circulant matrix because every other row is a rotation of it. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
 <div class="formal-definition" id="def-2-2-6">
 <h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
@@ -464,7 +427,52 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p>Let \(\mathcal H_B\) denote the family of these matrices as the \(B-1\) defining vectors range independently over \(\mathbb F_2^n\). This systematic form is an extra condition on a QC code.</p>
 <p class="brief">Each check enforces \(c_i^\top=A_i m^\top\). The circulant blocks preserve simultaneous rotation.</p>
 <p class="step-note">Each check block enforces \(c_i^\top=A_i m^\top\). The check matrix has \((B-1)n\) independent rows and the generator has \(n\). Every block column of \(GH^\top\) cancels as above. Since circulant multiplication commutes with simultaneous rotation, the resulting code is QC.</p>
-<h3 id="toom">Toom–Cook multiplication</h3>
+<h3 id="implementation">5. How is this implemented?</h3>
+<p><b>Optional.</b> To follow the message through the two encoders, <a href="rs.html#correction">continue to Reed–Solomon</a>. For the implementation details, start with how HQC stores a long vector, then see how it speeds up multiplication.</p>
+<div class="formal-definition" id="sparse">
+<h5>Definition · Sparse word</h5>
+<p class="statement">Given \(0\le j\le n\), a word \(u\in\mathbb F_2^n\) is \(j\)-sparse if \(\operatorname{wt}(u)\le j\). An exact-weight word has precisely \(j\) nonzero coordinates. In a cyclic product the weight counts how many shifted copies are selected.</p>
+</div>
+<h4>Storage, weight and truncation</h4>
+<p>Index zero is the least significant bit when packed. The coefficient string \(\mathtt{001}\) represents \(X^2\) and packs as the integer \(4\). Ordinary integer multiplication would introduce carries.</p>
+<div class="formal-definition" id="pack">
+<h5>Definition · Bit packing</h5>
+<p class="statement">For \(n\ge1\), the little-endian packing map \(\operatorname{pack}:\mathbb F_2^n\to\{0,\ldots,2^n-1\}\) is defined using ordinary integer arithmetic.</p>
+<div class="step">
+<p class="lead">Packing gives bit \(i\) the integer value \(2^i\). <span class="eq">\(\operatorname{pack}(u):=\sum_{i=0}^{n-1}u_i2^i\)</span></p>
+<p class="step-note">Coordinate \(i\) has place value \(2^i\).</p>
+</div>
+</div>
+<div class="formal-definition" id="fixed-weight">
+<h5>Definition · Fixed-weight words</h5>
+<p class="statement">For an integer \(0\le\omega\le n\), the weight class \(R_\omega\) consists of the elements of \(R\) whose unique degree-below-\(n\) representatives have exactly \(\omega\) nonzero coefficients.</p>
+<div class="step">
+<p class="lead">The weight class <span class="eq">\(R_\omega:=\{u\in R:\operatorname{wt}(u)=\omega\}\)</span> contains words with exactly \(\omega\) ones. Choosing their positions gives <span class="eq">\(|R_\omega|=\binom n\omega\)</span>.</p>
+<p class="step-note">For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace. Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p>
+</div>
+<p class="takeaway">For \(n=3\), \(R_1=\{1,X,X^2\}\). A nonzero weight class excludes zero and therefore cannot be a subspace. Each choice of \(\omega\) support positions determines a unique binary word. Uniform sampling of the support gives a uniform word in this class.</p>
+</div>
+<div class="formal-definition" id="prefix">
+<h5>Definition · Prefix projection</h5>
+<p class="statement">For an integer \(0\le L\le n\), the linear map \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) returns a prefix of length \(L\).</p>
+<div class="step">
+<p class="lead">For \(u\in\mathbb F_2^n\), keep indices 0 through \(L-1\) when \(L>0\). <span class="eq">\(T_L(u):=(u_i)_{0\le i&lt;L}\)</span></p>
+<p class="step-note">The endpoint \(L\) is excluded. Thus \(T_0\) returns the empty word and \(T_n\) is the identity.</p>
+</div>
+</div>
+<div class="formal-definition" id="spec-truncate">
+<h5>Definition · Truncation</h5>
+<p class="statement">For each integer \(0\le\ell\le n\), the map \(\operatorname{Truncate}(\cdot,\ell):\mathbb F_2^n\to\mathbb F_2^{n-\ell}\) deletes the last \(\ell\) coordinates. For a packed input and \(8\mid(n-\ell)\), its output is the first \((n-\ell)/8\) bytes.</p>
+<div class="derivation">
+<div class="step">
+<p class="lead">Dropping \(\ell\) bits leaves \(n-\ell\) coordinates, so <span class="eq">\(\operatorname{Truncate}(u,\ell)=T_{n-\ell}(u)\)</span>. For a five-bit word, <span class="eq">\(T_3(\mathtt{10110})=\operatorname{Truncate}(\mathtt{10110},2)\)</span>, which gives <span class="eq">\(T_3(\mathtt{10110})=\mathtt{101}\)</span>.</p>
+<p class="step-note">Subtract the number discarded from the original length to get the retained length. Keeping three of five coordinates discards two. Read the first three bits in their original order.</p>
+</div>
+</div>
+</div>
+<p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
+<p class="step-note">In our five-bit example, \(n=5,L=3,\ell=2\), so we drop the last two bits. Keeping a prefix commutes with XOR, which gives \(T_L(a+b)=T_L(a)+T_L(b)\). Multiplication is different. A high term can wrap into a position we keep, so multiply first. HQC-1 drops five bits from \(17\,669\), leaving exactly \(17\,664\) for the concatenated code.</p>
+<h4 id="toom">Toom–Cook multiplication</h4>
 <p>The rotation examples show what a cyclic product means. For longer inputs, we can reduce the work by computing five smaller products in place of nine. Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
 <div class="derivation">
 <div class="step">

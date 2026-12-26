@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HQC · 05 · Encryption and decryption</title>
+<title>HQC · 04 · Encryption and decryption</title>
 <meta name="description" content="Trace the same mask through key generation, encryption and decryption to see which terms cancel.">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
@@ -19,25 +19,25 @@
 <nav aria-label="HQC chapters">
 <a href="index.html#sheets">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Basics</a>
+<a class="part" href="index.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
-<a class="part" href="security.html">04 · Security analysis</a>
-<a class="part" aria-current="page" href="#top">05 · Encryption</a>
+<a class="part" aria-current="page" href="#top">04 · Encryption</a>
 <a class="topic" href="#pke">Generate the keys</a>
 <a class="topic" href="#encrypt">Encrypt a message</a>
 <a class="topic" href="#decrypt">Decrypt and correct</a>
 <a class="topic" href="#parameters">Parameter sets</a>
+<a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" href="kem.html">06 · KEM</a>
 <a class="topic" href="#sources">References</a>
 </nav>
 <article>
 <section id="scheme">
-<small>HQC · 05 / 06</small>
+<small>HQC · 04 / 06</small>
 <h1>Encryption and decryption</h1>
 <p>Anyone can run the <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders. If Alice sends the codeword as it is, anyone can read her message. So what can Bob do with his private key that someone listening in can’t?</p>
 <p>Bob can make a close copy of Alice’s mask. Think about what happens when he XORs his copy into the masked message. Wherever the two masks agree, he gets the original bit back. Wherever they differ, he gets a flipped bit. If few enough bits flip, the decoder takes care of the rest.</p>
-<p>First we’ll follow a random message \(m\) through public-key encryption (PKE). The <a href="kem.html#kem">next chapter</a> shows how the key encapsulation mechanism (KEM) turns that message into a shared key.</p>
+<p>First we’ll follow a random message \(m\) through public-key encryption (PKE). The <a href="kem.html#kem">final chapter</a> shows how the key encapsulation mechanism (KEM) turns that message into a shared key.</p>
 <p>The worked example uses HQC-1. You can <a href="#parameters">compare all three parameter sets</a> at the end.</p>
 <h3 id="pke">Bob generates the keys</h3>
 <p>Bob keeps \(x\) and \(y\) to himself. His public key gives Alice \(h\) and \(s=x+hy\). Watch what happens to the \(hy\) part when Alice multiplies \(s\) by a fresh random vector \(r_2\). She gets a term \(hyr_2\). Bob can get that same term by multiplying a masked copy of \(hr_2\) by \(y\). That’s the part we’ll see cancel.</p>
@@ -148,9 +148,9 @@
 <tr><th>\(\operatorname{wt}(x),\operatorname{wt}(y)\)</th><td>67</td><td>101</td><td>132</td></tr>
 <tr><th>\(\operatorname{wt}(r_1),\operatorname{wt}(r_2),\operatorname{wt}(e)\)</th><td>76</td><td>114</td><td>150</td></tr>
 </tbody></table></details>
-<p>In the example, majority voting restored the original bit. In HQC, Bob gets a candidate message and still needs to check it against the ciphertext. The <a href="kem.html#decaps">next chapter</a> explains that check and gives the <a href="kem.html#sizes">key and ciphertext sizes</a> in bytes.</p>
+<p>In the example, majority voting restored the original bit. In HQC, Bob gets a candidate message and still needs to check it against the ciphertext. The <a href="kem.html#decaps">final chapter</a> explains that check and gives the <a href="kem.html#sizes">key and ciphertext sizes</a> in bytes.</p>
 </section>
-<div class="turn"><a href="security.html">← Security analysis</a><a href="index.html#sheets">Contents</a><a href="kem.html">Next · KEM →</a></div>
+<div class="turn"><a href="rm.html">← Reed–Muller</a><a href="index.html#sheets">Contents</a><a href="security.html">Next · Security assumptions →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.1–3.2 for seed expansion and sampling, §3.6 for encryption and §4 for parameters.</p>

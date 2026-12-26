@@ -19,7 +19,7 @@
 <nav aria-label="HQC chapters">
 <a href="index.html#sheets">HQC · Contents</a>
 <div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
-<a class="part" href="index.html">01 · Basics</a>
+<a class="part" href="index.html">01 · Foundations</a>
 <a class="part" aria-current="page" href="#top">02 · Reed–Solomon</a>
 <a class="topic" href="#rs">Concatenated codes</a>
 <a class="topic" href="#budget">Why 30 check bytes?</a>
@@ -34,8 +34,8 @@
 <a class="topic" href="#evaluator">Error evaluator</a>
 <a class="topic" href="#repair">Worked repair</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
-<a class="part" href="security.html">04 · Security analysis</a>
-<a class="part" href="encryption.html">05 · Encryption</a>
+<a class="part" href="encryption.html">04 · Encryption</a>
+<a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" href="kem.html">06 · KEM</a>
 <a class="topic" href="#sources">References</a>
 </nav>
@@ -189,7 +189,7 @@
 <p class="step-note">Read a term like \(E_aY^{j_a}\) in two parts. The exponent tells Bob which byte to visit. The coefficient tells him what to XOR into it.</p>
 </div>
 </div>
-<p>Evaluating at a <a href="#generator">generator root</a> plays the same role as multiplying by \(H\) in the <a href="index.html#syndrome">binary example</a>. Both operations cancel the codeword. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
+<p>Evaluating at a <a href="#generator">generator root</a> plays the same role as multiplying by \(H\) in the <a href="index.html#checks">binary example</a>. Both operations cancel the codeword. Define the location number \(\beta_a=\alpha^{j_a}\). We have \(2t\) equations for \(\nu\) locations and \(\nu\) values.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The first two checks give <span class="eq">\(S_1=E_1\beta_1+\cdots+E_\nu\beta_\nu\)</span> and <span class="eq">\(S_2=E_1\beta_1^2+\cdots+E_\nu\beta_\nu^2\)</span>. The final check raises each location number to the power \(2t\), giving <span class="eq">\(S_{2t}=E_1\beta_1^{2t}+\cdots+E_\nu\beta_\nu^{2t}\)</span>.</p>
@@ -405,7 +405,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p>As a final check, correcting position 30 changes syndrome \(i\) by \(\mathtt{02}(\alpha^{30})^i\). That cancels the entire contribution of the single error, so all 30 checks return to zero. This verifies codeword membership. The <a href="#unique-repair">distance guarantee</a> is what identifies that word as the original when at most 15 bytes were wrong.</p>
 <p>Throughout this repair we took the 46 received bytes as given. Where did those byte decisions come from? The inner decoder makes each one from a block of 384 noisy bits.</p>
 </section>
-<div class="turn"><a href="index.html">← Basics</a><a href="index.html#sheets">Contents</a><a href="rm.html">Next · Reed–Muller →</a></div>
+<div class="turn"><a href="index.html">← Foundations</a><a href="index.html#sheets">Contents</a><a href="rm.html">Next · Reed–Muller →</a></div>
 <footer id="sources">
 <h3>References</h3>
 <p><a href="https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf">HQC specification v5.1 ↗</a> · 9 November 2026. See §§3.5.1–3.5.2 and Table 6 for concatenation, the RS generator and decoding.</p>
