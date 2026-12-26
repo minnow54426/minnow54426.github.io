@@ -71,9 +71,34 @@
 <p>Two distinct outer words differ in at least \(d_1\) symbols. Each differing symbol contributes at least \(d_2\) differing bits. For HQC-1 this gives \(d\ge31\cdot192=5\,952\).</p>
 </div>
 <h4 id="budget">Why 15 byte errors require 30 check bytes</h4>
-<p>Imagine two valid words that differ in just 30 positions. Copy the first word, then change 15 of those positions to match the second. The result is 15 errors away from either word. The same ambiguity arises for any smaller distance by splitting the differences as evenly as possible. To guarantee correction of 15 errors, every pair must differ in at least 31 positions.</p>
-<p>Now hide any 30 positions of every valid word. At least one difference between each pair survives, so the visible bytes must still distinguish all \(256^{16}\) messages. That takes at least 16 visible bytes. The total length must therefore be at least \(30+16=46\) bytes.</p>
-<p>We now know that 46 bytes are necessary. To show they suffice, we need 30 checks that separate every pair of codewords by at least 31 positions. What should those checks measure?</p>
+<p>Bob knows that up to 15 bytes may be wrong. He doesn’t know <em>which</em> bytes. Why does that make him need twice as many check bytes?</p>
+<p><b>Start with one wrong byte.</b> In this toy example, Alice sends the same byte twice. Bob receives <code>03 07</code>. Which byte did Alice mean to send?</p>
+<table>
+<caption>Two ways Bob could receive <code>03 07</code></caption>
+<thead><tr><th>Alice sent</th><th>What changed?</th></tr></thead>
+<tbody>
+<tr><td><code>03 03</code></td><td>The second byte changed from <code>03</code> to <code>07</code>.</td></tr>
+<tr><td><code>07 07</code></td><td>The first byte changed from <code>07</code> to <code>03</code>.</td></tr>
+</tbody></table>
+<p>Both explanations fit. Now give Alice a third copy. If Bob receives <code>03 07 03</code>, only <code>03 03 03</code> fits the one-error limit. Starting from <code>07 07 07</code> would require two changes.</p>
+<p><b>Why must two HQC-1 codewords differ in at least 31 places?</b> Suppose two valid codewords, A and B, differ in exactly 30 byte positions. Look only at those positions. Bob receives the first 15 from A and the other 15 from B.</p>
+<ul>
+<li>If Alice sent A, the last 15 of those bytes changed.</li>
+<li>If Alice sent B, the first 15 changed.</li>
+</ul>
+<p>Bob is stuck again. The same trick works for fewer than 30 differences by splitting them as evenly as possible. But with 31 differences, even if 15 bytes change to match B, at least \(31-15=16\) still disagree with B. That rules B out.</p>
+<p><b>Why would 29 check bytes fall short?</b> HQC-1 keeps the original 16 message bytes in the codeword. Take two messages that differ in just one byte. Let the first byte be <code>03</code> in one and <code>07</code> in the other, with all 15 remaining bytes identical.</p>
+<ul>
+<li><b>29 check bytes.</b> Even if every check byte changes, the two codewords differ in at most \(1+29=30\) places. Bob still can’t guarantee a unique answer.</li>
+<li><b>30 check bytes.</b> Now \(1+30=31\) differences are possible. The <a href="#roots">Reed–Solomon distance proof</a> below shows that the code actually guarantees at least 31 differences for <em>every</em> pair of distinct messages.</li>
+</ul>
+<p>That’s why HQC-1 encodes <b>16 message bytes + 30 check bytes = 46 bytes</b>. Bob can correct up to 15 wrong bytes anywhere in those 46, even if some of the check bytes themselves are wrong.</p>
+<details><summary>Could a different encoder squeeze the same guarantee into 45 bytes?</summary>
+<p>Suppose an encoder mixes the message and check bytes so that the original message is no longer visible. We still need every pair of codewords to differ in at least 31 positions.</p>
+<p>Cover the same 30 positions in every codeword. At least one difference between each pair must remain visible. So we should still be able to tell all \(256^{16}\) possible messages apart.</p>
+<p>With 45 bytes in total, only \(45-30=15\) bytes remain visible. They can show just \(256^{15}\) patterns, too few for all the messages. We need at least 16 visible bytes, so any such encoder needs at least \(30+16=46\) bytes.</p>
+</details>
+<p>How does Reed–Solomon choose those 30 check bytes? First we need to see how it adds and multiplies bytes.</p>
 <h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
 <p>What if we just XOR all the bytes and require the result to be zero? Change any one byte by \(\mathtt{02}\) and the check reads \(\mathtt{02}\). That tells us what changed, but where? We’d get the same answer at every position. Two identical changes would even cancel. Let’s give each position its own weight.</p>
 <p>A useful weight should let us undo its effect by division. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
