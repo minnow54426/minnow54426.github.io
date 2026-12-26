@@ -71,7 +71,17 @@
 <tbody><tr><td>\(\mathtt{111}\)</td><td>Middle bit</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>First and last bits</td><td>2</td></tr></tbody></table>
 <p>Only the middle bit needs to change to get back to \(\mathtt{111}\). That makes it the nearest codeword, so we decode the message as one.</p>
-<aside><b>Notation.</b> A linear code \(\mathcal C\) has length \(N\), dimension \(K\), minimum distance \(d\) and correction radius \(t\). Vectors are rows. The syndrome is \(s\), so the check equation is \(s^\top=Hr^\top\). Write \(\operatorname{wt}\) for Hamming weight and \(\omega\) for a prescribed weight. A quasi-cyclic word has \(B\) blocks of \(n\) bits. A prefix keeps \(L\) bits and drops \(\ell=n-L\).</aside>
+<aside id="notation">
+<b>Notation at a glance</b>
+<ul style="padding-left:1.25em;margin:.5em 0 0">
+<li><b>Message and codeword.</b> A linear code \(\mathcal C\) encodes \(K\) message symbols into \(N\) codeword symbols. We call \(K\) the dimension and \(N\) the length.</li>
+<li><b>Distance and correction.</b> Any two distinct codewords differ in at least \(d\) positions. This minimum distance guarantees that we can correct up to \(t=\lfloor(d-1)/2\rfloor\) symbol errors. We call \(t\) the correction radius.</li>
+<li><b>Weight.</b> \(\operatorname{wt}(a)\) counts the nonzero symbols in \(a\). If we require exactly \(\omega\) of them, we write \(\operatorname{wt}(a)=\omega\).</li>
+<li><b>Syndrome.</b> To check a received word \(r\), we use the parity-check matrix \(H\) to compute the syndrome \(s\). We write vectors as rows, so the equation is \(s^\top=Hr^\top\). The superscript \(\top\) turns each row into a column.</li>
+<li><b>Blocks.</b> A binary quasi-cyclic word contains \(B\) blocks of \(n\) bits each, for a total of \(N=Bn\) bits.</li>
+<li><b>Prefix.</b> Keeping the first \(L\) bits of an \(n\)-bit block drops the last \(\ell=n-L\) bits.</li>
+</ul>
+</aside>
 <h4>Add with XOR</h4>
 <p>How can we record the change from \(\mathtt{111}\) to \(\mathtt{101}\) without carrying both words around? Write a one where they differ and a zero where they agree. This gives \(\mathtt{010}\). Applying the same change twice restores the original, so the same operation can describe the error and undo it.</p>
 <div class="formal-definition" id="binary-xor">
