@@ -100,18 +100,72 @@
 </details>
 <p>How does Reed–Solomon choose those 30 check bytes? First we need to see how it adds and multiplies bytes.</p>
 <h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
-<p>What if we just XOR all the bytes and require the result to be zero? Change any one byte by \(\mathtt{02}\) and the check reads \(\mathtt{02}\). That tells us what changed, but where? We’d get the same answer at every position. Two identical changes would even cancel. Let’s give each position its own weight.</p>
-<p>A useful weight should let us undo its effect by division. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
-<p>In the HQC ring, multiplying by \(X\) rotates a binary vector. Here, \(Y\) tracks byte positions in a codeword and \(Z\) tracks bit positions within a byte. We read each byte as a polynomial, \((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\). HQC v5.1 (§2.1 and Table 2) specifies the field \(\mathbb F_{256}=\mathbb F_2[Z]/(Z^8+Z^4+Z^3+Z+1)\) and its primitive element. Adding the bit coefficients modulo two gives bytewise XOR. To multiply two bytes, multiply their polynomials and reduce the product modulo this irreducible degree-eight polynomial. All byte labels below are hexadecimal, so \(\mathtt{02}\) represents \(Z\) and \(\mathtt{03}\) represents the primitive element \(\alpha=Z+1\). Its powers \(\alpha^0,\ldots,\alpha^{254}\) give every nonzero field element exactly once, and \(\alpha^{255}=1\).</p>
-<p>Each byte is its own additive inverse, so subtraction is XOR too.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">The byte product represents a power of \(Z\), <span class="eq">\(\mathtt{80}\times\mathtt{02}\longleftrightarrow Z^8\)</span>. Reduction by the field polynomial gives <span class="eq">\(\mathtt{80}\times\mathtt{02}\equiv Z^4+Z^3+Z+1=\mathtt{1B}\)</span>.</p>
-<p class="step-note">Write \(\mathtt{80}\) as a single one in bit 7. Multiplying by \(Z\) shifts it one place beyond the byte. Replace \(Z^8\) with the four lower powers from the field equation. Bits 4, 3, 1 and 0 are now set, giving \(\mathtt{1B}\).</p>
-</div>
-<p class="takeaway">Reducing \(Z^8\) leaves bits 4, 3, 1 and 0 set. Their combined byte is \(\mathtt{1B}\).</p>
-</div>
+<p>We have room for 30 checks. What should the first one tell us? Let’s try the simplest rule we know. XOR all the bytes and require the result to be zero.</p>
+<p>Take the three bytes <code>01 02 03</code>. Their XOR is zero. Now change one byte by XORing it with <code>02</code>. All byte values in this example are hexadecimal.</p>
+<table><caption>Can the XOR tell us where the change happened?</caption>
+<thead><tr><th>Changed position</th><th>Bytes</th><th>XOR</th></tr></thead>
+<tbody>
+<tr><td>None</td><td><code>01 02 03</code></td><td><code>00</code></td></tr>
+<tr><td>0</td><td><code>03 02 03</code></td><td><code>02</code></td></tr>
+<tr><td>1</td><td><code>01 00 03</code></td><td><code>02</code></td></tr>
+<tr><td>2</td><td><code>01 02 01</code></td><td><code>02</code></td></tr>
+</tbody></table>
+<p>The last three rows tell us the same thing. If exactly one byte changed, XOR gives us the XOR difference, <code>02</code>. But which byte should Bob repair? And if two bytes both changed by <code>02</code>, their contributions would cancel.</p>
+<h4>What if each position had its own weight?</h4>
+<p>Let’s design a toy code with two checks. Keep the ordinary XOR and give each position a different multiplier \(w_i\) in the second check. Write \(r_0,r_1,r_2\) for the bytes Bob receives. The two results are</p>
+<div class="eq fit">\[\begin{aligned}
+S_0&=r_0+r_1+r_2,\\
+S_1&=w_0r_0+w_1r_1+w_2r_2.
+\end{aligned}\]</div>
+<p>Now Alice must choose words that make <em>both</em> checks zero. Suppose only the middle byte changes by a nonzero amount \(E\). All the original contributions still cancel. What’s left?</p>
+<div class="eq fit">\[S_0=E,\qquad S_1=w_1E.\]</div>
+<p>Divide the second result by the first and we get \(S_1/S_0=w_1\). That label tells Bob to repair the middle byte. There’s just one missing piece. How do we divide one byte by another?</p>
+<h4>Why ordinary arithmetic modulo 256 fails</h4>
+<p>A byte has 256 possible values. Why not multiply as usual and keep the remainder modulo 256? Try working backwards from a product of zero. In decimal,</p>
+<div class="eq">\[\begin{aligned}
+2\times 0&\equiv 0\pmod{256},\\
+2\times 128&\equiv 0\pmod{256}.
+\end{aligned}\]</div>
+<p>Which number did we double? We can’t tell. We need multiplication by every nonzero byte to be reversible. A <b>finite field</b> gives us exactly that property.</p>
+<h4>How does a byte become a polynomial?</h4>
+<p>Look at the ones in a byte. A one at position 0 contributes \(1\), a one at position 1 contributes \(Z\), and a one at position 7 contributes \(Z^7\). Count from the right, starting at zero.</p>
+<table><caption>Three ways to read the same byte</caption>
+<thead><tr><th>Hex</th><th>Bits</th><th>Polynomial</th></tr></thead>
+<tbody>
+<tr><td><code>01</code></td><td><code>00000001</code></td><td>\(1\)</td></tr>
+<tr><td><code>02</code></td><td><code>00000010</code></td><td>\(Z\)</td></tr>
+<tr><td><code>03</code></td><td><code>00000011</code></td><td>\(Z+1\)</td></tr>
+<tr><td><code>80</code></td><td><code>10000000</code></td><td>\(Z^7\)</td></tr>
+</tbody></table>
+<p>In general, \((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\). We use \(Z\) inside one byte, \(Y\) for byte positions in an RS codeword and \(X\) for rotations of binary vectors in the HQC ring.</p>
+<h4>What happens when the product needs a ninth bit?</h4>
+<p>Adding coefficients modulo two gives us XOR. For example, \(\mathtt{02}+\mathtt{03}=Z+(Z+1)=1=\mathtt{01}\). Every byte added to itself gives zero, so subtraction is XOR too.</p>
+<p>Now multiply <code>80</code> by <code>02</code>. We get \(Z^7 Z=Z^8\). A byte has room only for powers up to \(Z^7\). How do we bring the result back into eight bits?</p>
+<p>HQC v5.1 (§2.1 and Table 2) specifies the irreducible polynomial \(P(Z)=Z^8+Z^4+Z^3+Z+1\). The field is</p>
+<div class="eq">\[\mathbb F_{256}=\mathbb F_2[Z]/(P(Z)).\]</div>
+<p>That slash tells us to keep the remainder after division by \(P(Z)\). Here the leading terms cancel in a single step.</p>
+<div class="eq fit">\[\begin{aligned}
+Z^8+P(Z)&=Z^4+Z^3+Z+1\\
+&\longleftrightarrow\mathtt{00011011}.
+\end{aligned}\]</div>
+<p>Bits 4, 3, 1 and 0 are set. Read the two groups of four bits as <code>0001</code> and <code>1011</code>. That gives us \(\mathtt{80}\times\mathtt{02}=\mathtt{1B}\).</p>
+<p class="step-note">In the cyclic ring we replaced \(X^n\) by 1. Inside a byte the divisor is different. Replace \(Z^8\) by \(Z^4+Z^3+Z+1\), repeating the reduction for higher powers until the degree is below eight.</p>
+<h4>Where do the position labels come from?</h4>
+<p>We wanted distinct nonzero weights. Start with <code>01</code> and repeatedly multiply by \(\alpha=Z+1=\mathtt{03}\), the primitive element specified by HQC. The first three labels are \(\alpha^0=\mathtt{01}\), \(\alpha^1=\mathtt{03}\) and \(\alpha^2=(Z+1)^2=Z^2+1=\mathtt{05}\).</p>
+<p>Try the middle-byte error again. With \(E=\mathtt{02}\) and \(w_1=\mathtt{03}\), the weighted check gives \((Z+1)Z=Z^2+Z=\mathtt{06}\). Dividing <code>06</code> by <code>02</code> in the field returns <code>03</code>, the label of position 1.</p>
+<p>Why keep using powers of <code>03</code>? The powers \(\alpha^0,\ldots,\alpha^{254}\) visit every nonzero byte exactly once before \(\alpha^{255}=1\). We only need 46 labels.</p>
+
+
+
+
+
+
+
+
+
+
 <h4 id="generator">Defining the RS code by its roots</h4>
+<p>In our toy code, \(S_0\) was an unweighted check and \(S_1\) was weighted. HQC starts with the weighted check and then squares each weight for the next one. Does the ratio still work? For one error, \(S_1=w_iE\) and \(S_2=w_i^2E\), so \(S_2/S_1=w_i\). We get the same position label.</p>
 <p>Give position \(j\) the label \(\alpha^j\). The 46 labels are distinct because the powers repeat only after 255 steps. For the first check, multiply each byte by its label and add. For the second, square each label before multiplying. Continue through power 30.</p>
 <div class="eq">\[\sum_{j=0}^{45}c_j(\alpha^j)^i=0,\qquad 1\le i\le30.\]</div>
 <p>Pack the bytes into \(C(Y)=\sum_{j=0}^{45}c_jY^j\). Since \((\alpha^j)^i=(\alpha^i)^j\), check \(i\) simply says \(C(\alpha^i)=0\). The same 30 constraints now have a convenient encoding rule. Each root requires a linear factor, and the roots are distinct, so their product must divide \(C\).</p>
@@ -127,6 +181,7 @@
 <p>HQC-1 uses a shortened code with 46 symbols. It keeps the full code’s degree-30 generator. We will <a href="#shortening">prove why shortening preserves the distance</a> after encoding the message.</p>
 </div>
 <h4 id="division">Systematic encoding and long division</h4>
+<p>Suppose Alice wants the message bytes to stay exactly where she puts them. Can she fill in the other 30 bytes so that all 30 checks vanish? We just turned that problem into a single test. The finished polynomial must divide evenly by \(g(Y)\).</p>
 <p>From here on, \((N,K,d,t)\) refer to the outer code in symbols. Set \(p=N-K=2t\). A systematic encoder keeps the \(K\) message bytes intact and puts \(p\) check bytes before them.</p>
 <p>Once we put the message in the high coefficients, all we can change is the low end. What should go there? The remainder is exactly what’s left over when we divide by \(g\). Adding it back cancels it. No other choice works, because the difference between two choices would have to be a nonzero multiple of \(g\) with degree below \(\deg g=p\).</p>
 <div class="derivation">
@@ -170,6 +225,7 @@
 <tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
 </tbody></table>
 <h4 id="roots">Minimum distance and shortening</h4>
+<p>Could changing one message byte leave one of the 30 check bytes untouched? If so, the two words would differ in at most 30 places. We’d be back at the tie we saw <a href="#budget">at the start</a>.</p>
 <p>The example shows how to generate a valid word. We still owe a proof that any two such words differ in at least 31 positions. Equivalently, they can agree in at most 15 of the 46 positions. It is easier to count agreements if we first describe the full code by polynomial evaluation.</p>
 <p>Keep two polynomials separate. In \(C(Y)\) the bytes are <em>coefficients</em>. In the evaluation description the bytes are <em>values</em> of a lower-degree polynomial \(f\) at \(N\) distinct points \(\beta_0,\ldots,\beta_{N-1}\).</p>
 <div class="derivation">
@@ -273,6 +329,7 @@ T_i&=S_i+\beta_1 S_{i-1}\\
 <p class="statement">For any polynomial \(F(z)=\sum_{k=0}^r f_kz^k\) define \(\Delta_i(F)=\sum_{k=0}^r f_kS_{i-k}\), using zero padding for indices below 1 only in this computation. For the candidate, \(p_0=1\), so the discrepancy at step \(i\) is</p>
 <div class="eq">\[D_i=\Delta_i(P)=S_i+\sum_{k=1}^L p_k S_{i-k}.\]</div>
 <p>The padded values are bookkeeping. A length-\(L\) recurrence is required to fit only indices greater than \(L\).</p></div>
+<p>What should Bob do when a prediction misses? He needs to fix today’s prediction without spoiling yesterday’s. That’s why the algorithm keeps two rules. \(P\) is the one Bob is testing. \(B\) is a saved rule whose earlier miss tells him how to make a correction.</p>
 <p><b>Initialization.</b> Set \(P=B=1\), length \(L=0\), saved discrepancy \(d_B=1\) and shift \(h=1\). The saved polynomial \(B(z)\) plays a different role from the encoding remainder \(B(Y)\). On a correct prediction, keep the same candidate.</p>
 <p>What happens the first time we guess wrong? Say it’s at step \(i\). Until now every syndrome was zero, so no combination of earlier values could have predicted this one. We need a rule of length \(i\). Here \(h=i\), and we add \(D_i z^i\) to \(P\). The new rule starts making predictions at \(i+1\). Keep the old rule and its miss handy. We’ll use both the next time a prediction fails.</p>
 <h5>How a previous discrepancy repairs this one</h5>
@@ -379,6 +436,7 @@ u_1+u_2+\cdots+u_\nu &amp;=0\\
 </details>
 <p>A zero of \(\Lambda(\alpha^{-j})\) flags position \(j\). The next step finds the byte to XOR into that position.</p>
 <h4 id="evaluator">Recovering error values</h4>
+<p>Suppose the locator points to position 30. Bob reads <code>01</code> there. Should he replace it with <code>03</code>, <code>07</code> or something else? The position alone can’t tell him. He still needs the value to XOR into that byte.</p>
 <p>Now the positions are known. For two errors we could eliminate the second value by adding \(\beta_2 S_1\) to \(S_2\). This leaves \(E_1\beta_1(\beta_1+\beta_2)\), which we can divide by the known nonzero factors. The evaluator performs the same isolation for any number of errors by making every unwanted term vanish at a chosen root.</p>
 <p>Extend \(S_i\) formally by the error power sum for every \(i\ge1\). Only the first \(2t\) checks come from evaluating \(R\) at generator roots.</p>
 <div class="derivation">

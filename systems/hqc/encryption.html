@@ -36,11 +36,15 @@
 <small>HQC · 04 / 06</small>
 <h1>Encryption and decryption</h1>
 <p>Anyone can run the <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders. If Alice sends the codeword as it is, anyone can read her message. So what can Bob do with his private key that someone listening in can’t?</p>
-<p>Bob can make a close copy of Alice’s mask. Think about what happens when he XORs his copy into the masked message. Wherever the two masks agree, he gets the original bit back. Wherever they differ, he gets a flipped bit. If few enough bits flip, the decoder takes care of the rest.</p>
+<p>We’ve learned how Bob can repair a noisy message. But the decoder is public. If Bob and a listener both see the same ciphertext, why can’t they just run the same decoder?</p>
+<p>Try a three-bit calculation. Alice wants to hide <code>111</code>. She XORs it with <code>101</code> and sends <code>010</code>. Bob has a slightly different mask, <code>111</code>. What does he get?</p>
+<div class="eq fit">\[\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.\]</div>
+<p>Bob’s mask was wrong in the middle bit. So is the word he recovered. A majority vote still gives him the original one. The question for HQC is how to let Bob build a close enough mask using his private key.</p>
 <p>First we’ll follow a random message \(m\) through public-key encryption (PKE). The <a href="kem.html#kem">final chapter</a> shows how the key encapsulation mechanism (KEM) turns that message into a shared key.</p>
 <p>The worked example uses HQC-1. You can <a href="#parameters">compare all three parameter sets</a> at the end.</p>
 <h3 id="pke">Bob generates the keys</h3>
-<p>Bob keeps \(x\) and \(y\) to himself. His public key gives Alice \(h\) and \(s=x+hy\). Watch what happens to the \(hy\) part when Alice multiplies \(s\) by a fresh random vector \(r_2\). She gets a term \(hyr_2\). Bob can get that same term by multiplying a masked copy of \(hr_2\) by \(y\). That’s the part we’ll see cancel.</p>
+<p>What can Bob publish that Alice can use without learning his secrets? Start with a public multiplier \(h\) and two private sparse vectors \(x,y\). Bob publishes enough information to reconstruct \(h\) and the sum \(s=x+hy\).</p>
+<p>Imagine Alice multiplies \(s\) by a fresh random vector \(r_2\). Her product contains \(hyr_2\). Bob knows \(y\), so if Alice gives him a masked version of \(hr_2\), he can produce the same term. Keep an eye on it as we build the two keys.</p>
 <div class="formal-definition" id="pke-definition">
 <h5>Definition · Public-key encryption</h5>
 <p class="statement">For fixed parameters, a public-key encryption scheme is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), messages \(\mathcal M\), randomness \(\Theta\) and ciphertexts \(\mathcal X\). Write \(\mathcal P(S)\) for the probability laws on \(S\). Here \(\bot\) denotes failure.</p>
@@ -66,7 +70,8 @@
 <p><b>Output</b> · Anyone with \(\mathrm{ek}\) can regenerate \(h\). Bob can regenerate \(y\) from the private seed. The public syndrome is the <a href="security.html#parity">two-block equation</a> in <a href="security.html">Security assumptions</a>. All vector products here use the <a href="foundations.html#ring">cyclic ring</a>.</p>
 <p><b>Why can’t an outsider just solve for the secrets?</b> Anyone can pick a value for \(y\) and set \(x=s+hy\). The hard part is finding a pair where <em>both</em> strings have the required small weight. HQC’s security relies on assumptions about problems of this kind.</p>
 <h3 id="encrypt">Alice encrypts a message</h3>
-<p>It helps to read the two parts of the ciphertext together. The first gives Bob something to multiply by \(y\). The second carries the message under Alice’s mask.</p>
+<p>Alice can now compute \(sr_2\). If she used it to mask the message, how would Bob know what to remove? He doesn’t know \(r_2\).</p>
+<p>That’s why the ciphertext comes in two parts. The first, \(u\), gives Bob a masked version of \(hr_2\) to multiply by \(y\). The second, \(v\), carries the encoded message under Alice’s mask.</p>
 <p><b>Inputs</b> · Bob’s public key, a 16-byte message and a 32-byte randomness seed \(\theta\). Expand \(\theta\) to sample \(r_2,e,r_1\) in that order, each with 76 ones.</p>
 <p>For encoding, read the 128 bits of \(m\) as 16 bytes. Reed–Solomon expands them to 46 symbols. Reed–Muller then encodes each symbol in 384 bits.</p>
 <p>That gives a <a href="rs.html#rs">concatenated codeword</a> \(\operatorname{Encode}(m)\) of 17,664 bits. The ring has 17,669 coefficients, so \(T=T_{17\,664}\) drops the last five coefficients of the mask to match the codeword.</p>
@@ -80,7 +85,8 @@
 <aside>Follow \(r_2\) through the two components. It appears in \(hr_2\) inside \(u\) and in \(sr_2\) inside \(v\). Bob’s next multiplication brings the two copies of \(hyr_2\) together.</aside>
 <p>The <a href="security.html#def-2-4-1">chosen-plaintext experiment</a> describes what an observer sees. Bob has one more piece of information, his private vector \(y\).</p>
 <h3 id="decrypt">Bob decrypts and corrects</h3>
-<p>Bob multiplies \(u\) by \(y\) at full ring length, then XORs the retained prefix into \(v\). Since truncation is linear, we can combine the masks before taking their prefix.</p>
+<p>Bob has \(u\), \(v\) and his private vector \(y\). Which operation will bring back the term \(hyr_2\)? Multiplying \(u\) by \(y\) gives \(r_1y+hr_2y\). The order of the factors doesn’t matter, so we’ve found the term we wanted.</p>
+<p>There’s a small length mismatch. Bob computes the product at full ring length, then keeps just enough bits to XOR it into \(v\). Since truncation is linear, we can also combine the masks before taking their prefix.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Bob adds the truncated secret product, giving <span class="eq">\(w=v+T(uy)\)</span>. Combining the masks before truncation yields <span class="eq">\(w=\operatorname{Encode}(m)+T(sr_2+e+uy)\)</span>.</p>
@@ -107,11 +113,12 @@
 <p class="step-note">The underbraced term shows exactly where \(w\) differs from the encoded message. A one flips the corresponding bit. A zero leaves it unchanged.</p>
 </div>
 </div>
-<p>The remaining errors come from encryption itself, even if the network delivered every bit perfectly. HQC chooses sparse strings so the errors are usually within reach of the decoder.</p>
+<p>Now we can answer the opening question. The decoder gets a different input after Bob uses \(y\). The shared term has disappeared, leaving only the errors from the sparse vectors. Those errors are usually small enough for the two codes to repair, even though Alice deliberately introduced them.</p>
 <p class="brief">Decode each of the 46 blocks to one byte. Reed–Solomon can correct up to 15 wrong bytes.</p>
 <p class="step-note">Bob splits \(w\) into 46 blocks of 384 bits. Each <a href="rm.html#hadamard">RM decision</a> yields one byte. The <a href="rs.html#locator">RS decoder</a> recovers \(m\) if at most 15 decisions were wrong. Beyond that guarantee, decryption may fail or return another message. The KEM checks the result.</p>
 <h4>Check the cancellation by hand</h4>
-<p>Let’s shrink everything down to three bits so we can see the cancellation happen. Keep an eye on the middle bit. Can Bob still read the message if that bit comes out wrong?</p>
+<p>Remember the masks <code>101</code> and <code>111</code> from the opening example? We picked them by hand. Can the encryption equations actually produce them?</p>
+<p>Follow the middle bit through the calculation.</p>
 <p>We’re back to \(n=3\). Write the coefficients of \(1,X,X^2\) from left to right, so \(1+X\) reads \(\mathtt{110}\). Three rotations bring us back to the start, giving \(X^3=1\). We’ll keep every bit, so \(T\) does nothing here. The message is one, encoded as \(\mathtt{111}\).</p>
 <div class="derivation">
 <div class="step">
@@ -128,8 +135,8 @@
 s&=1+(1+X)X=1+X+X^2,\\
 u&=X^2+(1+X)=1+X+X^2.
 \end{aligned}\]</div>
-<p>Both read as \(\mathtt{111}\). Since \(r_2=1\), Alice’s mask \(sr_2\) is also \(\mathtt{111}\).</p>
-<p><b>2. Mask the message.</b> Alice XORs the encoded bit with the mask and the error.</p>
+<p>Both read as \(\mathtt{111}\). Since \(r_2=1\), the product \(sr_2\) is also \(\mathtt{111}\).</p>
+<p><b>2. Mask the message.</b> Combine \(sr_2\) with the error \(e\). Their XOR is \(\mathtt{111}\oplus\mathtt{010}=\mathtt{101}\), exactly Alice’s mask from the beginning. She applies it to the encoded bit.</p>
 <div class="eq fit">\[v=\mathtt{111}\oplus\mathtt{111}\oplus\mathtt{010}=\mathtt{010}.\]</div>
 <p><b>3. Remove the shared term.</b> Multiplying \(u\) by \(y=X\) rotates three ones, so \(uy=\mathtt{111}\). Bob now computes</p>
 <div class="eq fit">\[w=v\oplus uy=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.\]</div>

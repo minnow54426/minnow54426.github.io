@@ -22,18 +22,22 @@
 <small>Post-quantum cryptography · Study notes</small>
 <h1>HQC</h1>
 <strong>Hamming Quasi-Cyclic</strong>
-<p>Alice and Bob want to agree on a secret key. Anyone can see what Alice sends, so she encrypts a random message. Here’s the surprising part of HQC. Alice deliberately adds noise, even on a perfect connection. Bob uses his private key to remove most of the mask, corrects the remaining errors and checks that he can reproduce what Alice sent.</p>
+<p>Suppose Alice and Bob want to agree on a secret key. Anyone listening can copy every bit Alice sends. How can Bob learn something that the listener can’t?</p>
+<p>Bob has one advantage. He holds a private key. Alice uses his public key to hide a random message under a mask. His private key lets him remove most of that mask. Why would <em>most</em> be enough?</p>
 <a class="start" href="foundations.html">Start with Foundations →</a> <a class="jump" href="#sheets">Contents ↓</a> <a class="jump" href="#experiment">Try the decoder ↓</a></div>
 <h2 id="workflow">How HQC works</h2>
-<p>Bob starts with two secret strings of bits, \(x\) and \(y\). Both are sparse, which means very few bits are ones. A public seed gives everyone the same multiplier \(h\).</p>
-<p>Alice chooses a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She encodes the message, masks it and sends the two parts of the ciphertext, \(u,v\), along with the salt.</p>
-<p>In the equations below, addition means XOR, products are cyclic and \(T\) keeps a prefix the length of the encoded message.</p>
+<p>Imagine Alice sends a single bit three times. If Bob sees <code>101</code> and knows that at most one bit changed, he can still recover the original <code>1</code>. HQC uses two more powerful codes to do the same job for a whole message.</p>
+<p>Here the noise is deliberate. Even on a perfect connection, Bob expects some bits to be wrong after he removes the mask. Let’s see where those errors come from.</p>
+<p>Bob picks two secret strings of bits, \(x\) and \(y\). Both are sparse, meaning very few bits are ones. A public seed gives everyone the same multiplier \(h\). Bob publishes that seed and a value \(s\) that combines his secrets.</p>
+<p>Alice picks a random message \(m\) and a public salt. She combines them with a hash of Bob’s public key to derive the shared key and the randomness for three sparse vectors \(r_1,r_2,e\). She keeps the key and sends the salt along with two masked values, \(u\) and \(v\).</p>
+<p>Follow the two paths to the same term. Alice gets \(hyr_2\) from \(sr_2\). Bob gets it from \(uy\). When he adds the results, the two copies cancel. Here addition means XOR, products are cyclic and \(T\) keeps just enough bits to match the encoded message.</p>
 <div class="trace" aria-label="Follow the HQC computation">
 <a href="encryption.html#pke"><b>01</b><span>Bob publishes the public seed and syndrome</span><em>\(s=x+hy\)</em></a>
 <a href="encryption.html#encrypt"><b>02</b><span>Alice masks the codeword</span><em>\(u=r_1+hr_2\) &nbsp; \(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
 <a href="encryption.html#decrypt"><b>03</b><span>Bob cancels the shared term</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
 <a href="kem.html#kem"><b>04</b><span>Bob decodes and verifies</span><em>Bob derives the key and randomness again from the recovered message, public-key hash and salt. He returns the derived key only if decoding and re-encryption checks pass. Otherwise he returns a secret fallback key.</em></a>
 </div>
+<p>That leaves Bob with two jobs. First, repair enough bits to recover the message. Then check that the message really does reproduce Alice’s ciphertext. The chapters below build up to those two steps.</p>
 <div id="sheets"><small>Table of contents · Six chapters</small>
 <h2>Choose a chapter</h2>
 <p>Start with Foundations if you’re new to codes. If you’re here to understand how Bob removes the mask, <a href="encryption.html#decrypt">jump to Bob’s decryption step</a>. The byte counts below follow HQC-1.</p>

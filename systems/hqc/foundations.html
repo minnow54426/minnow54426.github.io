@@ -46,13 +46,16 @@
 <section id="coding">
 <small>HQC · 01 / 06</small>
 <h1>Foundations</h1>
-<p>Why can Bob recover the message if anyone can run the decoder? His private key lets him cancel a term in the mask. Only then does the decoder see a word close enough to the original for error correction to work reliably.</p>
-<p>We’ll start with the smallest example of error correction, then build the cyclic arithmetic behind that cancellation. The <a href="rs.html#rs">next two chapters</a> show how HQC protects an entire message. The <a href="security.html#search">security chapter</a> asks what an observer can learn from the public information.</p>
+<p>Suppose Alice sends a single bit and Bob receives a one. Did Alice send a one, or did a zero flip on the way? From that one bit alone, Bob can’t tell.</p>
+<p>What could Alice send along with the bit to help him decide? We’ll start with the smallest useful example, then use it to build the checks and rotations that appear throughout HQC.</p>
+<p>One question will come back in <a href="encryption.html#decrypt">decryption</a>. If anyone can run the decoder, what does Bob’s private key buy him? It brings the noisy word close enough to a valid one for the decoder to help.</p>
 <h3 id="syndrome"><span id="formal-definitions">1. How much noise can we correct?</span></h3>
-<p>Suppose you send a single bit and I receive a one. Did you send a one, or did a zero flip on the way? From that one bit alone, I can’t tell. If you send the bit three times, I can take a vote.</p>
-<p>We’ll send \(\mathtt{000}\) for zero and \(\mathtt{111}\) for one. These two patterns are our <b>codewords</b>. Suppose I receive \(\mathtt{101}\). Two of the three bits are ones, so I’d vote for one. Why does that vote make sense?</p>
-<p>If you sent \(\mathtt{111}\), only the middle bit had to flip. If you sent \(\mathtt{000}\), both the first and last bits had to flip. So if at most one bit changed, I know you sent \(\mathtt{111}\).</p>
-<p>That gives us a way to decode even when there’s no obvious vote to take. Compare what arrived with each codeword and count the positions where they differ. That count is the <b>Hamming distance</b>. We can also record each mismatch as a one and each match as a zero. Comparing \(\mathtt{101}\) with \(\mathtt{111}\) gives \(\mathtt{010}\). Counting the ones in this pattern gives us the same answer. We call that count the pattern’s <b>Hamming weight</b>.</p>
+<p>Let’s try sending the same bit three times. If one copy changes, the other two can still outvote it.</p>
+<p>Alice sends \(\mathtt{000}\) for zero and \(\mathtt{111}\) for one. These two patterns are our <b>codewords</b>. Bob receives \(\mathtt{101}\). The vote says one. Can we explain that answer without taking a vote?</p>
+<ul><li>Starting from \(\mathtt{111}\), only the middle bit has to flip.</li><li>Starting from \(\mathtt{000}\), both the first and last bits have to flip.</li></ul>
+<p>So if at most one bit changed, only \(\mathtt{111}\) fits.</p>
+<p>Now we have a rule that works even when there’s no obvious vote. Compare what arrived with each codeword and count the positions where they differ. That count is the <b>Hamming distance</b>.</p>
+<p>How could we do the counting with bits? Write a one for each mismatch and a zero for each match. Comparing \(\mathtt{101}\) with \(\mathtt{111}\) gives \(\mathtt{010}\). Counting the ones gives the same answer. We call that count the pattern’s <b>Hamming weight</b>.</p>
 <p id="spec-notation">Here, \(\mathtt{101}\) is a <b>word</b> with \(N=3\) positions and \(q=2\) possible symbols per position. Later, Reed–Solomon will use a whole byte as one symbol, so \(q=256\). The same counting rules work for both.</p>
 <p>In general, for an integer \(N\ge 1\) and a prime power \(q\), a word of length \(N\) over the finite field \(\mathbb F_q\) is a tuple \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\). We number the positions from zero, so their index set is \(I_N=\{0,\ldots,N-1\}\). We write \(|S|\) for the number of elements in a finite set \(S\).</p>
 <div class="formal-definition" id="hamming-weight">
@@ -157,7 +160,9 @@
 <p class="step-note">To see why the bound is tight, take two codewords at distance \(d\). Form a received word that agrees with the first on roughly half of their differing positions and the second on the rest. Its two distances are \(\lfloor d/2\rfloor\) and \(\lceil d/2\rceil\), both at most \(t+1\). At that radius no decoder can guarantee recovery of the original in all cases. When bits flip independently with equal probability below one half, nearest-word decoding is also maximum likelihood.</p>
 <aside>For the repetition code, the radius is one. Receiving \(\mathtt{101}\) therefore tells us the sender chose \(\mathtt{111}\) only if we can rule out two or more flips. Enough flips can turn one valid word into another.</aside>
 <h3 id="checks">2. How do parity checks locate a flipped bit?</h3>
-<p>We know when the nearest word is unique. How can we find it without listing every valid word? The sender uses a generator matrix to build a codeword. The receiver uses a parity-check matrix to see which checks fail.</p>
+<p>We found the nearest word by comparing \(\mathtt{101}\) with both candidates. Would we want to repeat that for every possible 16-byte message? There are \(256^{16}\) of them.</p>
+<p>Try a shortcut. In a valid three-bit word, the first two bits agree and the last two agree. In \(\mathtt{101}\), both comparisons fail. Which bit takes part in both? The middle one.</p>
+<p>Those two comparisons are parity checks. We’ll use one matrix to describe how Alice <em>builds</em> a codeword and another to describe how Bob <em>checks</em> it.</p>
 <div class="formal-definition" id="def-2-2-2">
 <h5>Definition 2.2.2 · Generator matrix</h5>
 <p class="statement">Let \(\mathcal C\) be an \([N,K]\) code. A matrix \(G\in\mathbb F_2^{K\times N}\) is a generator matrix of \(\mathcal C\) if and only if \(\mathcal C=\{mG:m\in\mathbb F_2^K\}\).</p>
@@ -213,6 +218,7 @@
 <p class="brief">Two independent checks leave one free bit. The only valid words are \(\mathtt{000}\) and \(\mathtt{111}\).</p>
 <p class="step-note">The rows of \(H\) are independent. Two independent checks leave one free bit, which must be repeated across all three positions. Thus the kernel is precisely \(\{\mathtt{000},\mathtt{111}\}\). Other independent check bases are possible; the generator and check matrices need not be unique.</p>
 <h4>What the syndrome tells us</h4>
+<p>Bob can record the outcome of each check with one bit. Write zero for a pass and one for a failure. The resulting list is called a <b>syndrome</b>. For our two failed checks, we expect \(\mathtt{11}\). Let’s see how the matrix gives us that answer.</p>
 <div class="formal-definition" id="def-2-2-4">
 <h5>Definition 2.2.4 · Syndrome</h5>
 <p class="statement">Given a parity-check matrix \(H\) for \(\mathcal C\) and a word \(r\in\mathbb F_2^N\), its syndrome \(s\) is defined by \(s^\top=Hr^\top\). Then \(r\in\mathcal C\iff s=0\).</p>
@@ -242,9 +248,10 @@
 <tr><td>001</td><td>110</td><td>01</td><td>Last</td></tr></tbody></table>
 <p>There’s a limit to what those checks tell us. Flipping the middle bit of \(\mathtt{111}\) or both outside bits of \(\mathtt{000}\) gives the same received word \(\mathtt{101}\) and the same syndrome \(\mathtt{11}\). The table picks the middle bit because we assumed at most one flip.</p>
 <h3 id="ring">3. Why multiply with rotations and XOR?</h3>
-<p>The little repetition code worked because Bob only had one wrong bit to fix. In HQC, he first has to remove most of Alice’s mask. Let’s see how he does the multiplication that makes this possible, starting with a single rotation.</p>
+<p>The small matrix above fits on a line. Now imagine writing out a square binary matrix with 17,669 rows and just as many columns. Could we describe the action of the whole matrix using one row?</p>
+<p>We can if each row is a rotation of the previous one. To see why this helps Bob remove Alice’s mask, let’s build the operation one shift at a time.</p>
 <h4>Multiply with rotations and XOR</h4>
-<p>Write \(X\) for a one-place rotation to the right. The last bit wraps around to the front. Multiplying by \(1+X\) means XORing the original with a rotated copy.</p>
+<p>Suppose we want a one in the last position to move to the first. Multiplying by \(X\) moves each coefficient up by one degree. That takes care of every position except the last. What rule would make that last coefficient come back to the beginning?</p>
 <p>HQC works with long binary vectors. To multiply them, read the entries as polynomial coefficients starting at degree zero. The polynomial variable \(X\) records the position of a bit.</p>
 <div class="formal-definition" id="cyclic-ring">
 <h5>Definition · Binary cyclic ring</h5>
@@ -328,7 +335,8 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 </div>
 <p>Commutativity lets us swap the two factors. One \(n\)-bit column determines an \(n\times n\) matrix. A multiplier of weight \(\omega\) selects exactly \(\omega\) rotated copies to XOR.</p>
 <h3 id="qc">4. What makes a code quasi-cyclic?</h3>
-<p>A single row determines a circulant matrix because every other row is a rotation of it. To use several such products side by side, divide the word into equal blocks. A shift must wrap inside each block so that the last bit of one product never enters the next. This is the symmetry used below.</p>
+<p>Try rotating \(\mathtt{001}\mid\mathtt{100}\) one place to the right. Should the last bit of the first block cross the bar?</p>
+<p>We want the blocks to rotate independently, so the bit stays inside its block. We get \(\mathtt{100}\mid\mathtt{010}\). The important question is whether this simultaneous rotation takes every valid word to another valid word. That’s the property we want to capture.</p>
 <div class="formal-definition" id="def-2-2-6">
 <h5>Definition 2.2.6 · Quasi-cyclic codes</h5>
 <p class="statement">Let \(R=\mathbb F_2[X]/(X^n-1)\). An \([Bn,K,d]\) code \(\mathcal C\subseteq R^B\) is quasi-cyclic of index \(B\) if for every \(c=(c_0,\ldots,c_{B-1})\in\mathcal C\), the simultaneous shift \((Xc_0,\ldots,Xc_{B-1})\) also belongs to \(\mathcal C\).</p>
@@ -426,7 +434,8 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="statement">Given \(0\le j\le n\), a word \(u\in\mathbb F_2^n\) is \(j\)-sparse if \(\operatorname{wt}(u)\le j\). An exact-weight word has precisely \(j\) nonzero coordinates. In a cyclic product the weight counts how many shifted copies are selected.</p>
 </div>
 <h4>Storage, weight and truncation</h4>
-<p>Index zero is the least significant bit when packed. The coefficient string \(\mathtt{001}\) represents \(X^2\) and packs as the integer \(4\). Ordinary integer multiplication would introduce carries.</p>
+<p>Why does \(\mathtt{001}\) pack as the integer \(4\)? We wrote the coefficients in the order \(1,X,X^2\). The one belongs to \(X^2\), so it occupies bit 2 in memory. Index zero is the least significant bit.</p>
+<p>Can we now multiply the packed integers directly? Ordinary multiplication would introduce carries. Our polynomial coefficients need XOR instead.</p>
 <div class="formal-definition" id="pack">
 <h5>Definition · Bit packing</h5>
 <p class="statement">For \(n\ge1\), the little-endian packing map \(\operatorname{pack}:\mathbb F_2^n\to\{0,\ldots,2^n-1\}\) is defined using ordinary integer arithmetic.</p>
@@ -465,7 +474,8 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="brief">Multiply before truncating so that high terms can wrap around. HQC-1 keeps 17,664 of 17,669 bits.</p>
 <p class="step-note">In our five-bit example, \(n=5,L=3,\ell=2\), so we drop the last two bits. Keeping a prefix commutes with XOR, which gives \(T_L(a+b)=T_L(a)+T_L(b)\). Multiplication is different. A high term can wrap into a position we keep, so multiply first. HQC-1 drops five bits from \(17\,669\), leaving exactly \(17\,664\) for the concatenated code.</p>
 <h4 id="toom">Toom–Cook multiplication</h4>
-<p>The rotation examples show what a cyclic product means. For longer inputs, we can reduce the work by computing five smaller products in place of nine. Split each binary polynomial into three blocks of \(m\) coefficients. Temporarily treat \(T=X^m\) as an independent variable. The blocks themselves are polynomials in \(X\).</p>
+<p>Split each input into three blocks. If we multiply each block on the left by every block on the right, we need \(3\times3=9\) smaller products. But how many blocks of the result do we actually need to determine?</p>
+<p>Give each block \(m\) coefficients and write \(T=X^m\). For now, treat \(T\) as an independent variable. Each block is itself a polynomial in \(X\).</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Split the inputs into three blocks each, <span class="eq">\(A(T)=A_0+A_1T+A_2T^2\)</span> and <span class="eq">\(B(T)=B_0+B_1T+B_2T^2\)</span>. Their product <span class="eq">\(C(T)=A(T)B(T)\)</span> has five coefficient blocks, <span class="eq">\(C(T)=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4\)</span>.</p>
@@ -474,6 +484,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 
 </div>
 <h4>Five products instead of nine</h4>
+<p>There are only five powers, from \(T^0\) through \(T^4\). Several of the nine products land in the same block. Can we find the five sums directly? We’ll evaluate the two inputs at five points, multiply their values at each point and then recover the five blocks.</p>
 <p>The product has degree at most four. Evaluate at \(0,1,U,U+1,\infty\), where \(U=X^w\) for a word size such as \(w=64\). Multiplication by \(U\) shifts one word. Multiplication by \(U+1\) XORs that shift with the original. At infinity we read the leading coefficient.</p>
 <div class="derivation" id="five-products">
 <p>At zero, only the constant terms survive. At one, we XOR the three blocks of each input before multiplying. Together with the evaluations at \(U\), \(U+1\) and \(\infty\), that gives us five products.</p>

@@ -39,8 +39,9 @@
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller code</h1>
 <h3 id="rm">How Reed–Muller encodes one byte</h3>
-<p>Reed–Muller takes one byte at a time. It turns the eight bits into a pattern of 128 bits. In HQC-1, we put three copies of that pattern side by side to make <b>one 384-bit block</b>.</p>
-<p>Here’s where that byte comes from. HQC-1 starts with 16 message bytes. Reed–Solomon (RS) adds 30 check bytes so it can repair whole bytes later. Reed–Muller (RM) protects each of those 46 bytes against bit flips, including the check bytes. We call RM the <em>inner code</em> because it runs last when encoding and first when decoding.</p>
+<p>Take one byte from Reed–Solomon, say <code>03</code>. Its bits are <code>00000011</code>. How can we turn those eight bits into a pattern that Bob can recognize even after many bits flip?</p>
+<p>Let’s build the first four bits together. Once we know how to make those, the same rule gives us all 128. HQC-1 places three copies of that pattern side by side to form <b>one 384-bit block</b>.</p>
+<p>We’ll do this for each of the 46 bytes from <a href="rs.html#rs">Reed–Solomon (RS)</a>, including the 30 check bytes. Reed–Muller (RM) is the <em>inner code</em> because Alice applies it last and Bob undoes it first.</p>
 <p>How do we get 128 bits from just eight? Each output bit starts with the leftmost bit of the byte. We then XOR in a different selection of the other seven bits. XOR means that each selected 1 flips the result and each selected 0 leaves it alone.</p>
 <p>The position tells us which bits to select. Number the positions from 0 to 127 and write each number in seven binary digits. Line those digits up with the last seven bits of the byte. A 1 means “include this bit” and a 0 means “skip it.”</p>
 <table class="word-table" id="rm-first-four">
@@ -52,18 +53,22 @@
 <tr><th scope="row">2</th><td><code>0000010</code></td><td>Leftmost XOR next-to-last</td></tr>
 <tr><th scope="row">3</th><td><code>0000011</code></td><td>Leftmost XOR both last bits</td></tr>
 </tbody></table>
+<p>Try those four selections on <code>03</code>. The starting bit is 0 and the last two bits are both 1. We get \(0\), \(0\oplus1\), \(0\oplus1\) and \(0\oplus1\oplus1\). So the pattern starts with <code>0110</code>. The fourth result is zero because the two ones cancel.</p>
 <p>By position 127, we’ve used every possible selection once. Position 0 includes none of the seven optional bits, and position 127 includes all seven. That’s where the length comes from. Each of seven bits can be included or skipped, giving \(2^7=128\) choices.</p>
 <h4>Where the copies go</h4>
+<p>Where will Bob find the fourth bit we just computed? Its index is 3, so he’ll see it at positions 3, 131 and 259. These three bits were identical when Alice sent them.</p>
 <p>Within each block, the three copies start at positions 0, 128 and 256. So the bit at position \(z\) appears at \(z\), \(128+z\) and \(256+z\). In general, its position in copy \(j\) is \(128(j-1)+z\), counting copies from 1.</p>
 <p>Now zoom out to the full <a href="rs.html#rs">Reed–Solomon output</a>. Its 46 bytes contain 368 bits. Each byte gets its own 384-bit block, so the 46 blocks together contain \(46\times384=17{,}664\) bits.</p>
 <h4>Writing the encoding rule as a formula</h4>
+<p>Do we need a table with 128 rows to encode another byte? Each row already tells us which bits to include. We just need a compact way to say “keep the selected bits and XOR them together.”</p>
 <p>Write the byte as \((b_7,b_6,\ldots,b_0)\). Call the leftmost bit \(b=b_7\) and the remaining bits \(a=(b_6,\ldots,b_0)\). Write the position as \(z=(z_6,\ldots,z_0)\), so the rightmost digit \(z_0\) selects \(b_0\). We use \(z\) for both a position number and its seven binary digits. The two views agree because \(z=\sum_{i=0}^6 2^i z_i\).</p>
 <p>Inside the encoder we work in \(\mathbb F_2=\{0,1\}\). Multiplication is AND, so \(b_i z_i\) keeps \(b_i\) when the switch is on and gives zero otherwise. Addition is XOR, so two ones cancel and the result is 1 exactly when an odd number of ones remain. The dot product \(a\cdot z\) XORs the selected bits. Adding the starting bit gives the output at that position.</p>
 <div class="eq">\[f(z)=b+a\cdot z\quad\text{in }\mathbb F_2.\]</div>
 <p>This is an <em>affine</em> function, a linear rule plus a constant. The name \(\mathrm{RM}(1,7)\) tells us that the degree is at most one and there are seven input variables. Each of the 256 possible bytes gives a different pattern.</p>
 <p>How do we know two bytes can’t give the same pattern? Read position 0 to get \(b=f(0)\). Then look at positions 1, 2, 4, 8, 16, 32 and 64. Each turns on just one switch, so \(f(2^i)=b+b_i\). XOR with \(f(0)\) to recover \(b_i\). Those eight positions determine the original byte when there’s no noise. The other positions help us when some bits flip.</p>
 <h4>Putting all 128 choices in one matrix</h4>
-<p>The generator matrix in v5.1 §3.5.3 puts one selection in each column. A 1 at the top of every column ensures that the leftmost bit always participates.</p>
+<p>Imagine turning the selection table sideways. Each output position now has a column, with a one beside every input bit we want to include. That’s our generator matrix.</p>
+<p>Why is the top row all ones in the matrix in v5.1 §3.5.3? Every output starts with the leftmost bit, even when the selection is empty.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The high bit supplies the constant term in <span class="eq">\(f(z_6,\ldots,z_0)=b_7+b_6z_6+\cdots+b_0z_0\)</span>. Each input defines a generator column, <span class="eq">\(G_{\rm RM}[:,z]=(1,z_6,\ldots,z_0)^\top\)</span>. Multiplying by the message row gives <span class="eq">\(w=(b_7,\ldots,b_0)G_{\rm RM}\)</span>.</p>
@@ -78,6 +83,7 @@
 </div>
 <p>To get the 128-bit word, XOR together the rows whose corresponding byte bits are 1. The resulting word occupies 16 bytes, so three copies take 48 bytes.</p>
 <h4 id="packing">How the bits fit into bytes</h4>
+<p>We wrote <code>0110</code> in the order the encoder produces the bits. Which end of the first stored byte gets the first bit? Position 0 goes into the least significant bit.</p>
 <p>The 128 answers form a <em>codeword</em>, the bit string produced by the encoder. Pack them eight at a time, starting at the most significant bit of each output byte. Positions 0 through 7 fill the first byte from left to right. Position 8 starts the next byte.</p>
 <p>More precisely, let \(q\) run from 0 to 15. The output byte \(W[q]\) gets the eight bits \(f(8q+k)\) for \(0\le k&lt;8\). The first bit has weight 128 and the last has weight 1. We’re back to ordinary integer addition here.</p>
 <div class="eq">\[W[q]=\sum_{k=0}^{7}2^{7-k}f(8q+k).\]</div>
@@ -105,8 +111,10 @@
 <tr><th>HQC-3</th><td>56</td><td>5</td><td>640</td><td>35,840</td></tr>
 <tr><th>HQC-5</th><td>90</td><td>5</td><td>640</td><td>57,600</td></tr></tbody></table>
 <h4>How far apart are two encoded bytes?</h4>
+<p>Go back to <code>03</code> and change it to <code>02</code>. Only the rightmost bit changes. An output changes exactly when its selection includes that bit. Among the first four positions, that happens at 1 and 3. Across all 128 positions it happens at every odd index, so 64 outputs change.</p>
+<p>Could changing several input bits make the patterns <em>closer</em>? To answer that, we need to count where two patterns disagree.</p>
 <p>The <em>Hamming weight</em> of a binary word \(x\) is the number of ones, \(\operatorname{wt}(x)=|\{i:x_i=1\}|\). The <em>Hamming distance</em> between equal-length words counts the places where they disagree, \(d_H(x,y)=\operatorname{wt}(x\oplus y)\). The smallest distance between distinct codewords is the code’s <em>minimum distance</em>.</p>
-<p>Changing the leftmost bit alone flips every output. Changing any one of the other seven bits flips exactly half the outputs because half the selections include it. What if several bits change together? To count the differences, XOR the two patterns. Each place where they disagree becomes a one.</p>
+<p>Changing the leftmost bit alone flips all 128 outputs. For any other change, let’s XOR the two patterns and look at the ones that survive.</p>
 <p>Suppose the two bytes have coefficients \((b,a)\) and \((\tilde b,\tilde a)\). XOR their outputs at each position. The constant terms combine into \(b'=b+\tilde b\), and the seven other coefficients combine into \(a'=a+\tilde a\). Because the bytes differ, these eight differences can’t all be zero. The result is another affine function \(h(z)=b'+a'\cdot z\). If \(a'=0\), the words differ only in the constant, so \(b'=1\) and the weight is 128. Otherwise choose \(j\) with \(a'_j=1\) and hold the other six inputs fixed.</p>
 <div class="derivation">
 <div class="step">
@@ -148,6 +156,7 @@
 <p class="takeaway">With 95 flips the transmitted word is strictly closer. At 96 a tie becomes possible.</p>
 </div>
 <h4>Why the guarantee stops at 95 flips</h4>
+<p>The three copies of <code>03</code> and <code>02</code> differ in \(3\times64=192\) places. Imagine flipping only bits where they disagree. Each flip takes us one step away from <code>03</code> and one step closer to <code>02</code>. When can the two distances first be equal?</p>
 <p>Bob chooses the valid block closest to what he received. Suppose \(e\) bits flipped. The original block is now \(e\) bits away. Every other block started at least 192 bits away, and each flip can bring it closer by at most one. So every competitor is still at least \(192-e\) bits away.</p>
 <p>For a guaranteed win we need \(e&lt;192-e\), or \(2e&lt;192\). At 95 flips the closest competitor is at least 97 bits away. At 96 flips, a tie is possible if all the flips fall among the 192 differences of a closest pair. Other patterns of 96 flips can still decode correctly.</p>
 <p>With \(\mu\) copies, two distinct words differ in at least \(64\mu\) positions. Five copies give \([640,8,320]\) and guarantee correction of up to 159 bit flips per block. These bounds apply separately to each block.</p>
@@ -188,7 +197,8 @@
 <p>HQC-1 puts three copies of that word together. Every differing position now appears three times, while the message stays the same eight bits. That’s how we get \([384,8,192]_2\).</p>
 </details>
 <h3 id="decode-block">How Bob gets one byte back</h3>
-<p>After removing the encryption mask, Bob has a noisy version of the encoded string. He knows where each block starts because the lengths are fixed. For HQC-1 he takes 48 bytes at a time and splits them into three 16-byte copies.</p>
+<p>Alice started with one byte and sent a 384-bit block. Now Bob has those 384 bits after removing the mask, and the three copies may disagree. Which byte would explain what he sees?</p>
+<p>The fixed block lengths tell Bob where to look. In HQC-1 he takes 48 bytes at a time and splits them into three 16-byte copies.</p>
 <p>One way to decode is to encode all 256 possible bytes, count the mismatches against each candidate and keep the closest. That gives us a clear target. The decoder below finds the same minimum distance by sharing the work across candidates.</p>
 <p>First, watch what happens at the edge of the guarantee. The experiment starts with hexadecimal <code>03</code> and flips only positions where its block differs from <code>02</code>. The decoder considers all 256 candidates. The display follows these two because each flip brings one closer and pushes the other away.</p>
 <div class="lab"><p><b>Try the boundary.</b> Start at 95 flips, then advance to 96 and 97. Watch which byte wins and how the two distances change.</p>
@@ -234,6 +244,7 @@
 <p>To find the bits in memory, split \(z=8q+k\), where \(q=\lfloor z/8\rfloor\) is the byte number and \(k=z\bmod 8\) is the position from the left. In copy \(j\), take byte \(R[16(j-1)+q]\), shift it right by \(7-k\) and keep its lowest bit. This exactly reverses the packing order.</p>
 </details>
 <h4>2. Compare two bytes at a time</h4>
+<p>What happens if we change <code>03</code> to <code>83</code>? Only the starting bit changes, so every output flips. If Bob has already counted the mismatches for one byte, he gets the count for the other for free.</p>
 <p>Remember the encoding rule \(f(z)=b+a\cdot z\). The seven low bits \(a\) choose the pattern. The high bit \(b\) either leaves it alone or flips every bit.</p>
 <p>Keep \(a\) fixed. Wherever the byte with \(b=0\) matches a received bit, the byte with \(b=1\) misses it, and vice versa. Their distances add up to the full block length. So if the first byte has 95 mismatches in a 384-bit block, the other has \(384-95=289\).</p>
 <p>That leaves just <b>128 distances to calculate</b>, one for each choice of \(a\) with \(b=0\). We’ll call that distance \(d(0,a)\).</p>
@@ -301,6 +312,7 @@
 <p>So a positive correlation for the high-bit-zero candidate corresponds to a negative adjusted score. Both calculations choose the same byte.</p>
 </details>
 <h4>6. Pick the closest byte</h4>
+<p>Would you choose a score of \(+40\) or \(-90\)? For HQC-1 the better byte in the first pair has \(192-40=152\) mismatches. In the second pair it has only \(192-90=102\). The negative score wins here.</p>
 <p>For each pair, the smaller distance is \(64\mu-|A(a)|\). The larger the magnitude, the fewer the mismatches. This is why <code>FindPeaks</code> looks for the score farthest from zero, including negative scores.</p>
 <ol>
 <li><b>Find the low seven bits.</b> Scan indices 0 through 127. Keep the index \(a_*\) with the largest absolute score. Replace it only for a strictly larger magnitude, so the smallest index wins a tie.</li>
@@ -324,6 +336,7 @@
 <tr><td>97</td><td>−95</td><td>−97</td><td>02</td></tr></tbody></table>
 <aside><a href="#experiment" data-try-tie>Try 96 flips ↑</a> Both words are equally close. The smaller peak index gives \(\mathtt{02}\). At 97 flips, \(\mathtt{02}\) is strictly closer. This targeted pattern illustrates the distance bound. It does not model the probability of an HQC failure.</aside>
 <h4>What Reed–Solomon gets back</h4>
+<p>If Bob chooses <code>02</code> when Alice encoded <code>03</code>, does he lose the whole message? He still has the 30 RS check bytes protecting the outer word.</p>
 <p>Place the winning byte from block \(i\) at position \(i\) in the RS word. The decoder always returns a byte, even in a tie. It passes no confidence score or erasure marker to the outer decoder. A wrong decision therefore counts as one wrong RS symbol, however many bits flipped inside that block.</p>
 <p>For HQC-1, the 46 block decisions give 46 bytes. The <a href="rs.html#locator">Reed–Solomon decoder</a> can correct up to 15 wrong bytes and recover the original 16 message bytes. If the tie above costs one byte, 14 more can still be wrong. HQC-3 corrects up to 16 wrong bytes among 56 to recover 24 bytes. HQC-5 corrects up to 29 among 90 to recover 32 bytes.</p>
 <p>This is why the total number of flipped bits alone doesn’t tell us whether decoding succeeds. Their distribution across blocks matters, and so does which valid pattern each noisy block ends up closest to.</p>

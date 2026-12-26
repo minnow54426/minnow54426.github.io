@@ -36,10 +36,14 @@
 <section id="assumptions">
 <small>HQC · 05 / 06</small>
 <h1>Security assumptions and analysis</h1>
-<p>Imagine Alice sends Bob a key in plain sight. Bob gets the right key every time. So does anyone listening. What if they each pick a key in private instead? Now nobody else sees their choices, but Alice and Bob almost never pick the same key. We need both secrecy and agreement.</p>
-<p>We’ll ask two questions about the same exchange. What can someone listening in learn? That’s what the <a href="#games">security games</a> measure. How often do Alice and Bob end up with different keys even when both follow the instructions? That’s the <a href="#agreement">correctness experiment</a>.</p>
+<p>Suppose Alice simply sends Bob the key. Will they agree? Every time. But anyone listening gets the key too.</p>
+<p>Now suppose they each choose a 32-byte key privately. Nobody else sees either choice. What are the chances they chose the same one?</p>
+<p>These two examples show why we need to ask two separate questions about HQC.</p>
+<ul><li><b>Secrecy.</b> What can an observer learn from the public exchange? The <a href="#games">security games</a> make that question precise.</li>
+<li><b>Agreement.</b> If Alice and Bob follow every step, how often do their keys differ? That’s what the <a href="#agreement">correctness experiment</a> measures.</li></ul>
 <h3 id="search">What a syndrome reveals</h3>
-<p>In the <a href="foundations.html#checks">repetition example</a>, the syndrome of a single flip matched one column of the parity-check matrix. That example gave us the location of the flip. In the definitions below, pay attention to what each experiment asks the observer to report.</p>
+<p>Think back to <a href="foundations.html#checks">the word <code>101</code></a>. Both parity checks failed, and we could point to the middle bit. What exactly did we know at the time? We had a check matrix, the syndrome and a promise that at most one bit had flipped.</p>
+<p>Keep the matrix and the syndrome in view. As we change the question, pay attention to what counts as an answer.</p>
 <h4>Search and decision</h4>
 <p>Imagine receiving a matrix and a syndrome. What would count as an answer?</p>
 <ul>
@@ -132,6 +136,8 @@
 
 </div>
 <h3 id="parity">Why the random comparison must match parity</h3>
+<p>Take the words <code>101</code> and <code>111</code>. One has an even number of ones and the other has an odd number. We can keep just that one bit of information by XORing the entries. This is the <em>parity</em> of the word.</p>
+<p>Why does one bit deserve its own section? In the experiments below we want the comparison samples to obey the same parity conditions. First let’s translate counting ones into the polynomial notation from Foundations.</p>
 <div class="formal-definition" id="bit-parity">
 <h5>Definition · Parity</h5>
 <p class="statement">The parity map \(\operatorname{par}:R\to\mathbb F_2\) sends \(u\) to \(u(1)\). This evaluation is independent of the representative because \(1^n-1=0\).</p>
@@ -162,6 +168,7 @@
 </div>
 <p>For \(b=0\) the result is \(\omega\bmod 2\). For \(b=1\) the two contributions cancel even when \(\omega\) is odd.</p>
 <h4>Which matrices have the required parity?</h4>
+<p>We’ve been describing one word at a time. To describe a random draw, we need to say which words and matrices are eligible. Read each subscript below as a condition the sample must satisfy.</p>
 <div class="formal-definition" id="spec-parity-spaces">
 <h5>Definition · Parity-restricted spaces</h5>
 <p class="statement">For \(b,b_1,b_2\in\{0,1\}\), the following sets consist respectively of length-\(n\) words, two-block check matrices and three-block check matrices satisfying the indicated parity constraints.</p><div class="derivation">
@@ -208,7 +215,7 @@ h_2\in\mathbb F_{2,b_2}^n
 </div><p>Both experiments use the same parity constraints on matrix and syndrome.</p>
 </div>
 <h4>Three blocks · 3-DQCSD-PT</h4>
-<p>Now \(b_2\) denotes the parity of the second circulant. The two syndromes share one error block, so we need their joint distribution.</p>
+<p>What changes when the same error block appears in two sums? We now have to describe what the pair looks like together. Before reading the formulas, check the labels in the table. In this experiment \(b_2\) refers to the second circulant.</p>
 <table class="numeric"><caption>Parity labels in the two experiments</caption><thead><tr><th>Blocks</th><th>\(b_1\)</th><th>\(b_2\)</th><th>\(b_3\)</th></tr></thead><tbody><tr><th>Two</th><td>\(h\)</td><td>\(s\)</td><td>Unused</td></tr><tr><th>Three</th><td>\(h_1\)</td><td>\(h_2\)</td><td>\(s_1\)</td></tr></tbody></table>
 <div class="formal-definition" id="def-2-3-8">
 <h5>Definition 2.3.8 · 3-QCSD-PT distribution</h5>
@@ -245,7 +252,10 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>For example, \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\). The retained coordinates are 0 through 2, and the two full words have opposite parity.</p>
 <h4>From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p>In <a href="encryption.html#encrypt">Alice’s encryption step</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
 <h3 id="games">Security games for encryption and key encapsulation</h3>
-<p>So far the experiments have described individual pieces of public information. We can now ask about the complete protocol. In the <a href="encryption.html#pke">encryption game</a>, the hidden choice is which of two messages was encrypted. In the <a href="kem.html#kem">KEM game</a>, it is whether a proposed shared key is genuine.</p>
+<p>So far we’ve described pieces of the public information. What would it mean to keep the message or key private in the complete exchange? Imagine someone flips a hidden coin. Your job is to guess the outcome.</p>
+<ul><li>In the <a href="encryption.html#pke">encryption game</a>, the coin chooses which of two messages gets encrypted.</li>
+<li>In the <a href="kem.html#kem">KEM game</a>, it chooses whether the proposed key is the real shared key or an independent random one.</li></ul>
+<p>In each definition, look for what the challenger hands over, which questions the observer may ask and how the final guess is scored.</p>
 <div class="formal-definition" id="def-2-4-1">
 <h5>Definition 2.4.1 · PKE under chosen-plaintext attack</h5>
 <p class="statement">For a public-key encryption scheme and a two-stage adversary \(\mathcal A\), the IND-CPA experiment returns one exactly when the guessed bit \(b'\) equals the uniform challenge bit \(b\). The adversary chooses two equal-length messages and retains its state between stages.</p>
@@ -281,6 +291,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <h3 id="failure">How often does decoding fail?</h3>
 <p>Now change the question. Alice and Bob follow the protocol, and every ciphertext bit arrives unchanged. Can they still end up with different keys? To answer, follow the noise left after Bob removes the mask through both decoders.</p>
 <p>After <a href="encryption.html#decrypt">decryption</a> the remaining error is \(e'=xr_2+r_1y+e\) before truncation. Here \(x,y\) are secret vectors, \(r_1,r_2\) are fresh random vectors and \(e\) is the added error. The following models describe how many bits change.</p>
+<p>Why does the model start by drawing positions without replacement? A sparse vector of fixed weight chooses distinct positions for its ones. If we mark a group of positions in advance, we can ask how many chosen ones land inside it.</p>
 <div class="formal-definition" id="hypergeom"><h5>Definition · Hypergeometric distribution</h5>
 <p>Draw \(r\) positions uniformly without replacement from \(n\) positions, of which \(w\) are marked. For integers \(0\le w,r\le n\), the number \(J\) of marked positions drawn has law \(\operatorname{Hypergeom}(n,w,r)\).</p>
 <div class="eq">\[\Pr[J=j]=\frac{\binom wj\binom{n-w}{r-j}}{\binom nr}\]</div>
@@ -330,7 +341,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <p>The maximum is inside the expectation. A different message may be worst for each key pair.</p>
 </div>
 <h3 id="agreement">When do the two parties agree?</h3>
-<p>The decoder returns a message, but the two parties ultimately use keys. To state correctness for the whole system, we compare the key Alice keeps with the one Bob returns for her ciphertext.</p>
+<p>Suppose Bob’s decoder returns a message. Does that alone tell us the exchange succeeded? He still has to derive a key and check the ciphertext. To measure agreement, we compare the key he actually returns with the key Alice kept from that same exchange.</p>
 <div class="formal-definition" id="def-6-2-2">
 <h5>Definition 6.2.2 · δ-correct key encapsulation</h5>
 <p class="statement">A KEM is \(\delta\)-correct if the probability of disagreement between encapsulation and decapsulation is at most \(\delta\) over the following honest experiment.</p>
