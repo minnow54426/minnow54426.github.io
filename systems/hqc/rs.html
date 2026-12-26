@@ -69,16 +69,8 @@
 <h4 id="field">Byte arithmetic in \(\mathbb F_{256}\)</h4>
 <p>What if we just XOR all the bytes and require the result to be zero? Change any one byte by \(\mathtt{02}\) and the check reads \(\mathtt{02}\). That tells us what changed, but where? We’d get the same answer at every position. Two identical changes would even cancel. Let’s give each position its own weight.</p>
 <p>A useful weight should let us undo its effect by division. Ordinary arithmetic modulo 256 fails here. Multiplying either 0 or 128 by 2 gives 0 modulo 256. A field makes every nonzero multiplier reversible.</p>
-<p>\(X\) rotates binary vectors in the HQC ring. \(Z\) indexes bits inside a field element. \(Y\) indexes the bytes in a codeword. In \(\mathbb F_{256}\), addition is XOR and multiplication reduces a binary polynomial modulo an irreducible polynomial of degree eight.</p>
-<div class="eq">
-\[\begin{aligned}
-(b_7\ldots b_0)&amp;\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7.
-\end{aligned}\]
-</div>
-<p>HQC v5.1 fixes the field and its primitive element in §2.1 and Table 2. All byte labels below are hexadecimal.</p>
-<div class="eq">\[\mathbb F_{256}=\mathbb F_2[Z]/(Z^8+Z^4+Z^3+Z+1)\]</div>
-<p>The byte \(\mathtt{02}\) represents \(Z\). The primitive element is \(\alpha=Z+1=\mathtt{03}\). Its powers \(\alpha^0,\ldots,\alpha^{254}\) enumerate the nonzero elements, and \(\alpha^{255}=1\).</p>
-<p>Adding field elements means adding their bit coefficients modulo two, which is bytewise XOR. Each byte is its own additive inverse, so subtraction is XOR too.</p>
+<p>In the HQC ring, multiplying by \(X\) rotates a binary vector. Here, \(Y\) tracks byte positions in a codeword and \(Z\) tracks bit positions within a byte. We read each byte as a polynomial, \((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\). HQC v5.1 (§2.1 and Table 2) specifies the field \(\mathbb F_{256}=\mathbb F_2[Z]/(Z^8+Z^4+Z^3+Z+1)\) and its primitive element. Adding the bit coefficients modulo two gives bytewise XOR. To multiply two bytes, multiply their polynomials and reduce the product modulo this irreducible degree-eight polynomial. All byte labels below are hexadecimal, so \(\mathtt{02}\) represents \(Z\) and \(\mathtt{03}\) represents the primitive element \(\alpha=Z+1\). Its powers \(\alpha^0,\ldots,\alpha^{254}\) give every nonzero field element exactly once, and \(\alpha^{255}=1\).</p>
+<p>Each byte is its own additive inverse, so subtraction is XOR too.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The byte product represents a power of \(Z\), <span class="eq">\(\mathtt{80}\times\mathtt{02}\longleftrightarrow Z^8\)</span>. Reduction by the field polynomial gives <span class="eq">\(\mathtt{80}\times\mathtt{02}\equiv Z^4+Z^3+Z+1=\mathtt{1B}\)</span>.</p>
