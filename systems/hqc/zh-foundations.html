@@ -85,17 +85,6 @@
 <p class="brief">汉明距离统计的是对应元素不同的位置数，因此计算前要先确定每个位置代表一个比特还是一个字节。</p>
 <p>以十六进制字节 \(\mathtt{00}\) 和 \(\mathtt{FF}\) 为例。按比特比较，\(\mathtt{00000000}\) 与 \(\mathtt{11111111}\) 的八个位置都不同，汉明距离为 8。按字节比较，两个序列各只有一个位置，该位置的取值不同，汉明距离为 1。</p>
 <p class="step-note">这两种表示分别对应 \(\mathbb F_2^8\) 和 \(\mathbb F_{256}^1\)。HQC 的 <a href="zh-rs.html#byte-errors">Reed–Solomon 外码</a>以字节为单位统计错误。</p>
-<aside id="notation">
-<b>符号速查</b>
-<ul style="padding-left:1.25em;margin:.5em 0 0">
-<li>消息与 codeword。线性码 \(\mathcal C\) 把 \(K\) 个消息符号编码成 \(N\) 个符号。\(K\) 是维数，\(N\) 是码长。</li>
-<li>距离与纠错。两个不同的 codeword 至少有 \(d\) 个位置不同。由最小距离可保证纠正 \(t=\lfloor(d-1)/2\rfloor\) 个符号错误，这个数称为纠错半径 \(t\)。</li>
-<li>重量。\(\operatorname{wt}(a)\) 统计 \(a\) 中非零符号的数量。若规定恰有 \(\omega\) 个，就写成 \(\operatorname{wt}(a)=\omega\)。</li>
-<li>伴随式。检查接收字 \(r\) 时，用校验矩阵 \(H\) 计算伴随式 \(s\)。向量默认按行写，所以 \(s^\top=Hr^\top\)。上标 \(\top\) 把行变成列。</li>
-<li>分块。二元准循环 codeword 有 \(B\) 块，每块 \(n\) 位，总长 \(N=Bn\) 位。</li>
-<li>前缀。保留前 \(L\) 位时，原来 \(n\) 位的块会丢掉最后 \(\ell=n-L\) 位。</li>
-</ul>
-</aside>
 <h4>用异或做加法</h4>
 <p>从 \(\mathtt{111}\) 变到 \(\mathtt{101}\) 时，两者的异或结果 \(\mathtt{010}\) 标出了所有翻转的位置。</p>
 <div class="formal-definition" id="binary-xor">
@@ -540,6 +529,18 @@ C(V)&amp;=C_0+C_1V+C_2V^2+C_3V^3+C_4V^4.
 <p>求 \(C_3\) 时分子恰为 \(C_3(U^2+U)\)。在 \(\mathbb F_2[X]\) 中整除，代回 \(T=X^m\) 后再按环长 \(n\) 折回。</p>
 <p>我们已经看到了两件不同的事。循环乘法让 Bob 消去掩码，纠错码负责处理残余错误。下一章回到第二件事，把三位小例子换成 HQC-1 的 16 字节消息。</p>
 </section>
+<details id="notation">
+<summary>本章符号速查</summary>
+<ul style="padding-left:1.25em;margin:.5em 0 0">
+<li>消息与 codeword。线性码 \(\mathcal C\) 把 \(K\) 个消息符号编码成 \(N\) 个符号。\(K\) 是维数，\(N\) 是码长。</li>
+<li>距离与纠错。两个不同的 codeword 至少有 \(d\) 个位置不同。由最小距离可保证纠正 \(t=\lfloor(d-1)/2\rfloor\) 个符号错误，这个数称为纠错半径 \(t\)。</li>
+<li>重量。\(\operatorname{wt}(a)\) 统计 \(a\) 中非零符号的数量。若规定恰有 \(\omega\) 个，就写成 \(\operatorname{wt}(a)=\omega\)。</li>
+<li>伴随式。检查接收字 \(r\) 时，用校验矩阵 \(H\) 计算伴随式 \(s\)。向量默认按行写，所以 \(s^\top=Hr^\top\)。上标 \(\top\) 把行变成列。</li>
+<li>分块。二元准循环 codeword 有 \(B\) 块，每块 \(n\) 位，总长 \(N=Bn\) 位。</li>
+<li>前缀。保留前 \(L\) 位时，原来 \(n\) 位的块会丢掉最后 \(\ell=n-L\) 位。</li>
+</ul>
+</details>
+
 <div class="turn"><a href="#top">↑ 顶部</a><a href="zh-index.html">目录</a><a href="zh-rs.html">下一章 · Reed–Solomon →</a></div>
 <footer id="sources">
 <h3>参考资料</h3><p>编号沿用 HQC v5.1。为便于对照，规范中的 \([n,k,d]\)、准循环指数 \(s\)、伴随式 \(\mathbf y\)、重量函数 \(\omega(\cdot)\) 和纠错半径 \(\Delta\)，本文分别记为 \([N,K,d]\)、\(B\)、\(s\)、\(\operatorname{wt}(\cdot)\) 和 \(t\)。</p>
