@@ -39,11 +39,62 @@
 <section id="encapsulation">
 <small>HQC · 06 / 06</small>
 <h1>密钥封装</h1>
-<p>密钥封装机制（KEM）用于在公开信道上建立共享密钥。在 HQC-1 中，Bob <a href="zh-encryption.html#decrypt">解密</a>后得到的候选消息只有 16 字节，而 Alice 保留的共享密钥为 32 字节。消息是密钥派生的输入之一，双方还需要结合公钥哈希和盐值计算共享密钥。</p>
-<h3 id="kem">密钥派生与密文验证</h3>
-<p>Bob 通过重新加密候选消息来验证收到的密文。验证能否成立，取决于他能否重现 Alice 加密时使用的随机数。</p>
-<p>公钥加密允许同一条消息对应不同的密文。即使消息完全正确，换用新的加密种子通常也会得到不同的结果。因此，重新加密必须使用与封装时相同的种子。</p>
-<p>Alice 用随机消息、公钥哈希和盐值一起派生共享密钥与加密种子。Bob 已知公钥，可以从密文中读取盐值。只要译码恢复了原始消息，他就具备了相同的三项输入。</p>
+<p><a href="zh-encryption.html#flow">上一章</a>里，Alice 加密一条消息，Bob 解密后得到这条消息。现在两人想得到同一把 32 字节的密钥。以 HQC-1 为例，Bob 解密得到的消息只有 16 字节。他怎么从中算出 Alice 手里的密钥？</p>
+<h3 id="kem">一次密钥封装中，双方传了什么？</h3>
+<p>Alice 把这 16 字节的随机消息 \(m\) 和另外两项已知数据放在一起计算密钥。第一项是 Bob 的公钥哈希，第二项是她随密文发出的公开盐值。Bob 拿到密文时，三项里只缺 \(m\)。</p>
+<table><thead>
+<tr><th>步骤</th><th>公开传输</th><th>留在本地</th></tr>
+</thead><tbody>
+<tr><td>生成密钥</td><td>Bob → Alice，公钥 \(\mathrm{ek}\)（2,241 字节）</td><td>Bob 保存私有种子 \(D\)</td></tr>
+<tr><td>封装</td><td>Alice → Bob，密文 \(c=(u,v,\mathrm{salt})\)（4,433 字节）</td><td>Alice 保存共享密钥 \(K_{\rm ss}\)</td></tr>
+<tr><td>解封装</td><td>无需再发送数据</td><td>Bob 验证后选出一把 32 字节的密钥</td></tr>
+</tbody></table>
+<h4 id="keygen-kem">1 · Bob 生成密钥（KeyGen）</h4>
+<p>Bob 随机选取 32 字节的 \(D\) 作为 KEM 私钥。令 \(L_m=k/8\) 表示消息的字节数。在 HQC-1 中，\(L_m=16\)，写成一个字节就是 <code>0x10</code>。Bob 把它接在 \(D\) 后面。下文用 \(\parallel\) 表示拼接。</p>
+<div class="eq fit">\[\mathrm{seed}_{\rm PKE}=\operatorname{SHAKE256}(D\parallel L_m,32).\]</div>
+<p>这里的 32 指读取 32 字节。Bob 把读出的种子交给上一章的<a href="zh-encryption.html#pke">公钥加密算法</a>，生成一对密钥。</p>
+<div class="eq fit">\[(\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE}).\]</div>
+<p>Bob 公布 \(\mathrm{ek}\)。他只需保存 \(D\)，因为相同的输入总能生成同一对密钥。稍后真正用来解密的是重建出的 \(\mathrm{dk}_{\rm PKE}\)。</p>
+<h4 id="encaps">2 · Alice 封装（Encaps）</h4>
+<p>Alice 收到 \(\mathrm{ek}\) 后，独立随机生成 16 字节的消息 \(m\) 和 16 字节的盐值 \(\mathrm{salt}\)。她先用 \(\mathsf H\) 算出 32 字节的公钥哈希，再按下面的顺序拼接三个输入。</p>
+<div class="eq fit">\[(K_{\rm ss},\theta)=\mathsf G(\mathsf H(\mathrm{ek})\parallel m\parallel\mathrm{salt}).\]</div>
+<p>\(\mathsf G\) 输出 64 字节。Alice 从中间切开，前后两半各有一个用途。</p>
+<ul><li>第 0–31 字节是共享密钥 \(K_{\rm ss}\)，由 Alice 保留。</li>
+<li>第 32–63 字节用作种子 \(\theta\)，用于加密 \(m\)。Bob 验证时会重建这个种子。</li></ul>
+<p>Alice 用后半段 \(\theta\) 生成加密所需的随机向量，按上一章的<a href="zh-encryption.html#encrypt">加密步骤</a>得到 \(u,v\)，再附上盐值。</p>
+<div class="eq fit">\[(u,v)=\operatorname{Encrypt}(\mathrm{ek},m,\theta),\qquad c=((u,v),\mathrm{salt}).\]</div>
+<p>Alice 留下 32 字节的 \(K_{\rm ss}\)，只发送 \(c\)。HQC-1 的 \(u\) 有 17,669 位，装满 2,208 字节后还剩 5 位，需要再用一个字节。\(v\) 的 17,664 位刚好装满 2,208 字节。再加上盐值，发送的总长度为</p>
+<div class="eq">
+\[\begin{aligned}
+\underbrace{2\,209}_{u}+\underbrace{2\,208}_{v}+\underbrace{16}_{\mathrm{salt}}&amp;=4\,433\ \text{bytes}.
+\end{aligned}\]
+</div>
+<h4 id="decaps">3 · Bob 解封装（Decaps）</h4>
+<p>Bob 手里只有 \(D\) 和收到的 \(c\)。他要先找回 \(m\)，再检查用这条消息能否生成收到的密文。下面用撇号标记 Bob 算出的候选值。</p>
+<h5>① 重建密钥，拆开密文</h5>
+<p>Bob 再次把 \(D\parallel L_m\) 交给 SHAKE256，这次从头读取 48 字节。前 32 字节和生成密钥时完全一样，后 16 字节是备用秘密 \(\sigma\)。</p>
+<div class="eq fit">\[\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m).\]</div>
+<p>用前 32 字节重新生成 \(\mathrm{ek}\) 和 \(\mathrm{dk}_{\rm PKE}\)。收到的 4,433 字节中，前 2,209 字节是 \(u\)，接着 2,208 字节是 \(v\)，最后 16 字节是盐值。</p>
+<h5>② 解密，补齐密钥派生的输入</h5>
+<p>Bob 用重建的 PKE 私钥<a href="zh-encryption.html#decrypt">解密</a>，得到候选消息  \(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\)。若译码失败，记为 \(m'=\bot\)，最终选择备用密钥。</p>
+<p>现在 Bob 有了公钥、候选消息和原来的盐值。他按 Alice 的顺序重新计算 \(\mathsf G\)。如果 \(m^\prime=m\)，两人输入的每个字节都相同，因此前半段的密钥和后半段的加密种子都会相同。</p>
+<div class="eq fit">\[(K'_{\rm ss},\theta')=\mathsf G(\mathsf H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}).\]</div>
+<h5>③ 用同一个种子重做加密</h5>
+<p>Bob 没有收到 Alice 的密钥，无法直接比较两把密钥。他可以比较密文。若重新抽取随机数，即使消息相同，密文也可能不同。因此 Bob 使用刚算出的 \(\theta'\)。</p>
+<div class="eq fit">\[(u',v')=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\qquad c'=((u',v'),\mathrm{salt}).\]</div>
+<h5>④ 计算备用密钥，选择输出</h5>
+<p>无论验证能否通过，Bob 都会计算备用密钥。这里用的是实际收到的密文 \(c\)，而非重建的 \(c^\prime\)。</p>
+<div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
+<p>比较并选择。只有译码成功且重建的密文与收到的密文完全一致，才选择候选密钥。</p>
+<div class="eq">
+\[\begin{aligned}
+K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline{K}_{\rm ss}&amp;\text{otherwise}.\end{cases}
+\end{aligned}\]
+</div>
+<p>密文验证失败时，Bob 使用秘密材料、公钥哈希和收到的密文派生备用密钥。无论验证结果如何，调用者都会得到一把 32 字节的密钥。这种处理方式称为隐式拒绝。</p>
+<p>实现时，译码失败处理、比较和选择都不能泄露走了哪条路径。共享密钥可交给合适的认证加密协议保护应用数据。</p>
+<aside>恢复出正确消息并不保证密文验证成功。例如，若传输中 \(v\) 的一位发生翻转，Bob 仍可能恢复出 \(m\)。重新加密会得到原始的 \(v\)，与收到的密文不同，因此 Bob 返回备用密钥。</aside>
+<p>正常传输时双方得到相同密钥的概率，见<a href="zh-security.html#agreement">密钥一致性界</a>。对修改过的密文如何建模，见<a href="zh-security.html#def-2-4-2">选择密文安全游戏</a>。</p>
 <div class="formal-definition" id="kem-definition">
 <h5>定义 · 密钥封装机制</h5>
 <p class="statement">KEM 由三个算法组成。公钥、私钥、共享密钥、密文的空间分别为 \(\mathcal E\)、\(\mathcal D\)、\(\mathcal K\)、\(\mathcal X\)。给定有限集 \(S\)，记 \(\mathcal P(S)\) 为 \(S\) 上所有概率分布的集合。</p>
@@ -53,7 +104,6 @@
 </div>
 <p class="takeaway">正常交换时，两把密钥不一致的概率应满足<a href="zh-security.html#def-6-2-2">正确性界</a>。</p>
 </div>
-<p>密文验证失败时，Bob 使用秘密材料、公钥哈希和收到的密文派生备用密钥。无论验证结果如何，调用者都会得到一把 32 字节的密钥。这种处理方式称为隐式拒绝。</p>
 <p>HQC v5.1 通过 Fujisaki–Okamoto 变换把可重现的加密和隐式拒绝结合起来。下表中不同用途的哈希函数在输入末尾追加各自的分隔字节，\(\parallel\) 表示拼接。</p>
 <p>消息长度 \(L_m=k/8\) 以字节计。HQC-1、3、5 分别为 16、24、32 字节。编码前缀长 \(L=n_1n^\prime_2\) 位。像 \(\mathsf G\) 这样的无衬线字母表示哈希函数，\(G,H\) 表示编码矩阵和校验矩阵。</p>
 <table><caption>哈希函数 · v5.1 §3.1，表 2、3</caption><thead><tr><th>函数</th><th>哈希算法</th><th>末尾追加的字节</th></tr></thead><tbody>
@@ -61,68 +111,6 @@
 <tr><th>\(\mathsf H\)</th><td>SHA3-256</td><td>0x01</td></tr>
 <tr><th>\(\mathsf I\)</th><td>SHA3-512</td><td>0x02</td></tr>
 <tr><th>\(\mathsf J\)</th><td>SHA3-256</td><td>0x03</td></tr></tbody></table>
-<h4 id="keygen-kem">1 · Bob 生成密钥（KeyGen）</h4>
-<p>生成加密密钥对所需的种子和备用秘密可以从同一个初始种子派生。保留这个初始种子，就能在需要时重新生成相应的材料。</p>
-<p>Bob 随机选取 32 字节的种子 \(D\)，末尾拼上一个字节的消息长度 \(L_m\)，把 \(D\parallel L_m\) 交给 SHAKE256。生成加密密钥时只需读取前 32 字节。</p>
-<p>等密文到达，再运行一次 SHAKE256。这次多读 \(L_m\) 字节，得到备用秘密 \(\sigma\)。下面把两段输出写在一起。</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">展开私有种子得到 PKE 种子和备用秘密 <span class="eq fit">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>，再用 <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span> 生成加密密钥。</p>
-<p>初始种子和消息长度确定后，输出流也随之确定。前 32 字节用于生成密钥对，紧随其后的部分用于生成备用秘密。</p>
-</div>
-</div>
-<p>以 HQC-1 为例，\(L_m=16\)。第一次读出 32 字节，第二次从同一条输出流的开头读出 48 字节。前 32 字节仍是原来的 PKE 种子，后 16 字节才是 \(\sigma\)。因此 Bob 公布 \(\mathrm{ek}\) 后，只需保存 \(D\) 就能重建两者。</p>
-<h4 id="encaps">2 · Alice 封装（Encaps）</h4>
-<p>Alice 获得公钥 \(\mathrm{ek}\) 后，独立生成两个随机串。长度为 \(L_m\) 字节的消息 \(m\) 经过加密后发送，16 字节的盐值则随密文明文传输。</p>
-<p>在 HQC-1 中，Alice 依次拼接 32 字节的公钥摘要、16 字节的消息和 16 字节的盐值，交给 \(\mathsf G\)。输入和输出碰巧都是 64 字节。下面分成两半的是哈希输出。</p>
-<ul><li>第 0–31 字节是共享密钥 \(K_{\rm ss}\)，由 Alice 保留。</li>
-<li>第 32–63 字节用作种子 \(\theta\)，用于加密 \(m\)。Bob 验证时会重建这个种子。</li></ul>
-<div class="derivation">
-<div class="step">
-<p class="lead">同时派生共享密钥和加密随机数 <span class="eq">\((K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\)</span>，加密得到 <span class="eq">\(c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)</span>，最后附上公开盐值 <span class="eq">\(c=(c_{\rm PKE},\mathrm{salt})\)</span>。</p>
-<p>Bob 已经有盐值和公钥，还差一条消息。只要解密正确，他就能重现全部 64 字节。</p>
-</div>
-</div>
-<p>Alice 留下 32 字节的 \(K_{\rm ss}\)，只发送 \(c\)。HQC-1 的 \(u\) 有 17,669 位，装满 2,208 字节后还剩 5 位，需要再用一个字节。\(v\) 的 17,664 位刚好装满 2,208 字节。再加上盐值，发送的总长度为</p>
-<div class="eq">
-\[\begin{aligned}
-\underbrace{2\,209}_{u}+\underbrace{2\,208}_{v}+\underbrace{16}_{\mathrm{salt}}&amp;=4\,433\ \text{bytes}.
-\end{aligned}\]
-</div>
-<h4 id="decaps">3 · Bob 解封装（Decaps）</h4>
-<p>Bob 收到的密文里有盐值，他也能用 \(D\) 重建公钥。对照 Alice 交给 \(\mathsf G\) 的三段输入，还差消息 \(m\)。因此他先解密，得到候选消息。</p>
-<p>从私有种子 \(D\) 和收到的密文 \(c=((u,v),\mathrm{salt})\) 出发，注意区分下面三个量。</p>
-<ul>
-<li>私有种子 \(D\) 用来重建 \(\mathrm{ek}\)、\(\mathrm{dk}_{\rm PKE}\) 和备用秘密 \(\sigma\)。</li>
-<li>公开盐值直接从 \(c\) 读取，原样使用。</li>
-<li>加密种子 \(\theta'\) 由候选消息、公钥哈希和盐值重建，用来重现 Alice 的加密过程。</li>
-</ul>
-<div class="derivation">
-<div class="step">
-<p>恢复消息。Bob 计算 \(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\)。若译码失败，最后选择备用密钥。</p>
-<p>重建密文。由候选消息 \(m'\) 同时派生候选密钥和加密种子。只有种子参与下一步加密。</p>
-<div class="eq fit">\[\begin{aligned}
-(K_{\rm ss}^{\prime},\theta')&amp;=\mathsf G(\mathsf H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}),\\
-c'_{\rm PKE}&amp;=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
-c'&amp;=(c'_{\rm PKE},\mathrm{salt}).
-\end{aligned}\]</div>
-<p>若消息、公钥哈希、盐值一致，Bob 的种子 \(\theta^\prime\) 就等于 Alice 的 \(\theta\)，重新加密能重现 \(u\) 和 \(v\)。</p>
-</div>
-<div class="step">
-<p>派生备用密钥。即使消息恢复失败，也始终用收到的密文 \(c\) 进行这一步。</p>
-<div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
-<p>注意撇号。\(c^\prime\) 是 Bob 重建的密文。派生备用密钥用的是实际收到的 \(c\)、公钥哈希和备用秘密。</p>
-</div>
-</div>
-<p>比较并选择。只有译码成功且重建的密文与收到的密文完全一致，才选择候选密钥。</p>
-<div class="eq">
-\[\begin{aligned}
-K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline{K}_{\rm ss}&amp;\text{otherwise}.\end{cases}
-\end{aligned}\]
-</div>
-<p>调用者总会得到一把密钥。实现时，译码失败处理、比较和选择都不能泄露走了哪条路径。共享密钥可交给合适的认证加密协议保护应用数据。</p>
-<aside>恢复出正确消息并不保证密文验证成功。例如，若传输中 \(v\) 的一位发生翻转，Bob 仍可能恢复出 \(m\)。重新加密会得到原始的 \(v\)，与收到的密文不同，因此 Bob 返回备用密钥。</aside>
-<p>正常传输时双方得到相同密钥的概率，见<a href="zh-security.html#agreement">密钥一致性界</a>。对修改过的密文如何建模，见<a href="zh-security.html#def-2-4-2">选择密文安全游戏</a>。</p>
 <h4 id="sizes">密钥与密文的长度</h4>
 <p>HQC 的共享密钥只有 32 字节，而密文长度达到数千字节。密文由两个长向量和盐值组成，消息与共享密钥均没有单独的传输字段。</p>
 <p>前面已经算出，HQC-1 中一个 17,669 位的向量需要 2,209 字节。公钥中的伴随式也是这个长度，加上 32 字节的公开种子，公钥共占 \(2\,209+32=2\,241\) 字节。</p>

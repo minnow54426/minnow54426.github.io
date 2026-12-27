@@ -38,11 +38,62 @@
 <section id="encapsulation">
 <small>HQC · 06 / 06</small>
 <h1>Key encapsulation</h1>
-<p>Alice keeps a 32-byte key. Bob <a href="encryption.html#decrypt">decrypts</a> the HQC-1 ciphertext and gets a 16-byte message. How can he recover the same 32 bytes Alice kept? And how can he tell whether he decoded the message correctly?</p>
-<h3 id="kem">Encapsulate a shared key</h3>
-<p>Let’s start with the check. If Bob has the right message, could he simply encrypt it again and compare the two ciphertexts?</p>
-<p>Think back to Alice’s mask. A fresh encryption seed gives a new mask, so even the right message will usually produce a different ciphertext. For the comparison to mean anything, Bob needs to repeat Alice’s <em>exact</em> calculation.</p>
-<p>What do they already have in common? Both know Bob’s public key. Both can read the salt in the ciphertext. If Bob decoded correctly, they also have the same message. Alice uses these three inputs to derive two things at once, the key she keeps and the seed she encrypts with. Bob can now reproduce both.</p>
+<p>In the <a href="encryption.html#flow">last chapter</a> Alice encrypted a message and Bob decrypted it. Now they want to agree on a 32-byte key. In HQC-1 Bob recovers just 16 bytes from decryption. How does he get the same 32-byte key as Alice?</p>
+<h3 id="kem">What travels between Bob and Alice?</h3>
+<p>Alice derives the key from three inputs. One is the random 16-byte message \(m\). The other two are the hash of Bob’s public key and a public salt she sends with the ciphertext. By the time Bob receives it, only \(m\) is missing.</p>
+<table><thead>
+<tr><th>Step</th><th>Sent over the channel</th><th>Kept locally</th></tr>
+</thead><tbody>
+<tr><td>KeyGen</td><td>Bob → Alice, public key \(\mathrm{ek}\) (2,241 bytes)</td><td>Bob keeps his private seed \(D\)</td></tr>
+<tr><td>Encaps</td><td>Alice → Bob, ciphertext \(c=(u,v,\mathrm{salt})\) (4,433 bytes)</td><td>Alice keeps \(K_{\rm ss}\)</td></tr>
+<tr><td>Decaps</td><td>No further transmission</td><td>Bob checks the ciphertext and selects a 32-byte key</td></tr>
+</tbody></table>
+<h4 id="keygen-kem">1 · KeyGen — Bob</h4>
+<p>Bob chooses a random 32-byte seed \(D\) as his KEM private key. Let \(L_m=k/8\) be the message length in bytes. For HQC-1 this is 16, encoded as the single byte <code>0x10</code>. Bob appends that byte to \(D\). We write \(\parallel\) for concatenation.</p>
+<div class="eq fit">\[\mathrm{seed}_{\rm PKE}=\operatorname{SHAKE256}(D\parallel L_m,32).\]</div>
+<p>The 32 specifies how many bytes to read. Bob feeds these bytes into <a href="encryption.html#pke">PKE key generation</a> from the previous chapter.</p>
+<div class="eq fit">\[(\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE}).\]</div>
+<p>Bob publishes \(\mathrm{ek}\). Keeping \(D\) is enough to reproduce both keys. When Bob needs to decrypt, he will regenerate \(\mathrm{dk}_{\rm PKE}\).</p>
+<h4 id="encaps">2 · Encaps — Alice</h4>
+<p>Alice independently samples a 16-byte message \(m\) and a 16-byte salt \(\mathrm{salt}\). She hashes Bob’s public key with \(\mathsf H\) to get 32 bytes and concatenates the three inputs in this order.</p>
+<div class="eq fit">\[(K_{\rm ss},\theta)=\mathsf G(\mathsf H(\mathrm{ek})\parallel m\parallel\mathrm{salt}).\]</div>
+<p>Alice splits the 64 bytes from \(\mathsf G\) into two equal halves.</p>
+<ul><li><b>Bytes 0–31.</b> Alice keeps these as the shared key \(K_{\rm ss}\).</li>
+<li><b>Bytes 32–63.</b> Alice uses these as the seed \(\theta\) to encrypt \(m\). Bob will reconstruct this seed when he checks the packet.</li></ul>
+<p>Alice uses \(\theta\) to generate the random vectors for <a href="encryption.html#encrypt">PKE encryption</a>. She appends the salt to the resulting pair.</p>
+<div class="eq fit">\[(u,v)=\operatorname{Encrypt}(\mathrm{ek},m,\theta),\qquad c=((u,v),\mathrm{salt}).\]</div>
+<p>Keep the 32-byte \(K_{\rm ss}\) and send only \(c\). For HQC-1 the transmitted length is</p>
+<div class="eq">
+\[\begin{aligned}
+\underbrace{2\,209}_{u}+\underbrace{2\,208}_{v}+\underbrace{16}_{\mathrm{salt}}&amp;=4\,433\ \text{bytes}.
+\end{aligned}\]
+</div>
+<h4 id="decaps">3 · Decaps — Bob</h4>
+<p>Bob starts with \(D\) and the received ciphertext \(c\). He first recovers a candidate message, then checks whether it reproduces the ciphertext. Primes mark Bob’s candidate values.</p>
+<h5>① Regenerate the keys and unpack the ciphertext</h5>
+<p>Bob runs SHAKE256 on \(D\parallel L_m\) again, reading 48 bytes from the start. The first 32 match the original PKE seed. The next 16 give him a private fallback secret \(\sigma\).</p>
+<div class="eq fit">\[\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m).\]</div>
+<p>Bob regenerates \(\mathrm{ek}\) and \(\mathrm{dk}_{\rm PKE}\) from the first 32 bytes. He splits the 4,433 received bytes into \(u\) (2,209 bytes), \(v\) (2,208 bytes) and the salt (16 bytes).</p>
+<h5>② Recover the missing input</h5>
+<p>Bob <a href="encryption.html#decrypt">decrypts</a> the PKE ciphertext to obtain \(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\). If decoding fails, the final selection uses the fallback key.</p>
+<p>Bob now has the public key, a candidate message and the original salt. He repeats Alice’s calculation. If \(m^\prime=m\), every input byte matches, so both halves of the output match too.</p>
+<div class="eq fit">\[(K'_{\rm ss},\theta')=\mathsf G(\mathsf H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}).\]</div>
+<h5>③ Reproduce Alice’s encryption</h5>
+<p>Bob never received Alice’s key, so he cannot compare keys. He can compare ciphertexts. Fresh randomness could change the ciphertext even for the right message, so he uses the seed he just derived.</p>
+<div class="eq fit">\[(u',v')=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\qquad c'=((u',v'),\mathrm{salt}).\]</div>
+<h5>④ Derive the fallback key and select the output</h5>
+<p>This calculation always uses the ciphertext \(c\) that arrived, even if Bob could not recover a message.</p>
+<div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
+<p><b>Compare and select.</b> Bob selects the candidate key only when both conditions hold. Decoding must succeed and the rebuilt ciphertext must match the received one in full.</p>
+<div class="eq">
+\[\begin{aligned}
+K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline{K}_{\rm ss}&amp;\text{otherwise}.\end{cases}
+\end{aligned}\]
+</div>
+<p>What if Bob’s check fails? His caller still receives a 32-byte key. Bob derives this fallback key from private material, the public-key hash and the ciphertext he received. The return value has the same format in either case. That’s <b>implicit rejection</b>.</p>
+<p>Implementations must handle decode failure, comparison and selection without leaking the chosen path. The shared key can then be used in a suitable authenticated encryption protocol for application data.</p>
+<aside><b>Can Bob recover the right message and still reject the ciphertext?</b> Suppose one bit of \(v\) changes in transit and Bob still recovers \(m\). Re-encryption gives him Alice’s original \(v\), which differs from the one he received. The message is correct, yet the ciphertext check fails and Bob returns the fallback key.</aside>
+<p>See the <a href="security.html#agreement">key agreement bound</a> and the <a href="security.html#def-2-4-2">chosen-ciphertext security game</a> for the two guarantees.</p>
 <div class="formal-definition" id="kem-definition">
 <h5>Definition · Key encapsulation mechanism</h5>
 <p class="statement">A KEM is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), shared keys \(\mathcal K\) and ciphertexts \(\mathcal X\). For a finite set \(S\), let \(\mathcal P(S)\) denote the set of probability laws on \(S\).</p>
@@ -52,7 +103,6 @@
 </div>
 <p class="takeaway">For an honest exchange, the <a href="security.html#def-6-2-2">correctness bound</a> limits how often Bob’s key differs from Alice’s.</p>
 </div>
-<p>What if Bob’s check fails? His caller still receives a 32-byte key. Bob derives this fallback key from private material, the public-key hash and the ciphertext he received. The return value has the same format in either case. That’s <b>implicit rejection</b>.</p>
 <p>HQC v5.1 combines reproducible encryption and implicit rejection in the Fujisaki–Okamoto transform. The following hash functions serve different purposes. Each appends its own separator byte to the input, with \(\parallel\) denoting concatenation.</p>
 <p>Let \(L_m=k/8\) be the message length in bytes. It is 16 for HQC-1, 24 for HQC-3 and 32 for HQC-5. The encoded prefix has \(L=n_1n^\prime_2\) bits. Sans-serif letters such as \(\mathsf G\) denote hash functions. The letters \(G,H\) denote code matrices.</p>
 <table><caption>Hash functions · v5.1 §3.1, Tables 2 and 3</caption><thead><tr><th>Function</th><th>Hash</th><th>Byte appended to input</th></tr></thead><tbody>
@@ -60,70 +110,6 @@
 <tr><th>\(\mathsf H\)</th><td>SHA3-256</td><td>0x01</td></tr>
 <tr><th>\(\mathsf I\)</th><td>SHA3-512</td><td>0x02</td></tr>
 <tr><th>\(\mathsf J\)</th><td>SHA3-256</td><td>0x03</td></tr></tbody></table>
-<h4 id="keygen-kem">1 · KeyGen — Bob</h4>
-<p>Bob needs his encryption keys now and a private fallback secret later. Does he have to store them all? He can regenerate them from the same starting point.</p>
-<p>Bob starts with one random 32-byte seed \(D\). He appends the message length \(L_m\) as a single byte and feeds \(D\parallel L_m\) to SHAKE256. Right now he needs only the first 32 output bytes to generate his encryption keys.</p>
-<p>Later, when a ciphertext arrives, he’ll run SHAKE256 again and read a little further. The next \(L_m\) bytes give him the fallback secret \(\sigma\). The equation below shows both parts of the stream together.</p>
-<div class="derivation">
-<div class="step">
-<p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq fit">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
-<p>Why can Bob wait until later to read the extra bytes? The same seed and message length give the same stream every time. He can always use the first 32 bytes to rebuild his public key and private encryption seed, then read the next part for the fallback secret.</p>
-</div>
-</div>
-<p>The output length is in bytes. Bob publishes \(\mathrm{ek}\) and keeps only \(D\) as his decapsulation key. From that one seed he can reconstruct both encryption keys and \(\sigma\).</p>
-<h4 id="encaps">2 · Encaps — Alice</h4>
-<p>Suppose we could watch Alice build the packet. Which parts would we see? She starts with Bob’s public key \(\mathrm{ek}\) and picks two independent random strings. One is the \(L_m\)-byte message \(m\), which she’ll encrypt. The other is a 16-byte salt, which she’ll send in the clear.</p>
-<p>Alice runs \(\mathsf G\) on the public-key digest, the message and the salt. Follow the 64 output bytes in order.</p>
-<ul><li><b>Bytes 0–31.</b> Alice keeps these as the shared key \(K_{\rm ss}\).</li>
-<li><b>Bytes 32–63.</b> Alice uses these as the seed \(\theta\) to encrypt \(m\). Bob will reconstruct this seed when he checks the packet.</li></ul>
-<div class="derivation">
-<div class="step">
-<p class="lead">Derive the shared key and encryption randomness together, <span class="eq">\((K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\)</span>. Encrypt the message with that randomness, <span class="eq">\(c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)</span>, then attach the public salt, <span class="eq">\(c=(c_{\rm PKE},\mathrm{salt})\)</span>.</p>
-<p>Knowing the salt and the public key gives Bob only two of the three inputs. Once he has the message too, he can reproduce both halves of Alice’s hash output.</p>
-</div>
-</div>
-<p>Keep the 32-byte \(K_{\rm ss}\) and send only \(c\). For HQC-1 the transmitted length is</p>
-<div class="eq">
-\[\begin{aligned}
-\underbrace{2\,209}_{u}+\underbrace{2\,208}_{v}+\underbrace{16}_{\mathrm{salt}}&amp;=4\,433\ \text{bytes}.
-\end{aligned}\]
-</div>
-<h4 id="decaps">3 · Decaps — Bob</h4>
-
-<p>Try running Alice’s calculation from Bob’s side. The salt is in the packet. His public key can be regenerated. The one input he still needs is \(m\), so he has to decrypt before he can repeat the hash.</p>
-<p>Bob starts with the private seed \(D\) and the received ciphertext \(c=((u,v),\mathrm{salt})\). Keep three values separate as we follow the check.</p>
-<ul>
-<li><b>Private seed \(D\).</b> Bob uses it to regenerate \(\mathrm{ek}\), \(\mathrm{dk}_{\rm PKE}\) and the fallback secret \(\sigma\).</li>
-<li><b>Public salt.</b> Bob reads it from \(c\) and reuses it exactly as received.</li>
-<li><b>Encryption seed \(\theta'\).</b> Bob must reconstruct this from the candidate message, the public-key hash and the salt. It lets him repeat Alice’s encryption.</li>
-</ul>
-<div class="derivation">
-<div class="step">
-<p><b>Recover the message.</b> Bob computes \(m'=\operatorname{Decrypt}(\mathrm{dk}_{\rm PKE},(u,v))\). If decoding fails, the final selection uses the fallback key.</p>
-<p><b>Rebuild the ciphertext.</b> For a candidate \(m'\), Bob derives a candidate key and an encryption seed together. Only the seed goes into the encryption step.</p>
-<div class="eq fit">\[\begin{aligned}
-(K_{\rm ss}^{\prime},\theta')&=\mathsf G(\mathsf H(\mathrm{ek})\parallel m'\parallel\mathrm{salt}),\\
-c'_{\rm PKE}&=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
-c'&=(c'_{\rm PKE},\mathrm{salt}).
-\end{aligned}\]</div>
-<p>If Bob recovered the same message and used the same public-key hash and salt, his encryption seed \(\theta^\prime\) matches Alice’s \(\theta\). Encrypting with that seed reproduces both \(u\) and \(v\).</p>
-</div>
-<div class="step">
-<p><b>Derive the fallback key.</b> This calculation always uses the ciphertext \(c\) that arrived, even if Bob could not recover a message.</p>
-<div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
-<p>Keep an eye on the prime. Bob builds \(c^\prime\) himself for the comparison. For the fallback key he uses \(c\), the ciphertext that actually arrived, along with the public-key hash and his private fallback secret.</p>
-</div>
-
-</div>
-<p><b>Compare and select.</b> Bob selects the candidate key only when both conditions hold. Decoding must succeed and the rebuilt ciphertext must match the received one in full.</p>
-<div class="eq">
-\[\begin{aligned}
-K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ c'=c,\\\overline{K}_{\rm ss}&amp;\text{otherwise}.\end{cases}
-\end{aligned}\]
-</div>
-<p>The caller receives a key in either case. Implementations must handle decode failure, comparison and selection without leaking the chosen path. The shared key can then be used in a suitable authenticated encryption protocol for application data.</p>
-<aside><b>Can Bob recover the right message and still reject the ciphertext?</b> Suppose one bit of \(v\) changes in transit and Bob still recovers \(m\). Re-encryption gives him Alice’s original \(v\), which differs from the one he received. The message is correct, yet the ciphertext check fails and Bob returns the fallback key.</aside>
-<p>See the <a href="security.html#agreement">key agreement bound</a> and the <a href="security.html#def-2-4-2">chosen-ciphertext security game</a> for the two guarantees.</p>
 <h4 id="sizes">Key and ciphertext sizes</h4>
 <p>Why does Alice send thousands of bytes to agree on a 32-byte key? Look at what crosses the wire. The packet contains two long binary vectors and a salt. There’s no separate field for the message or the shared key.</p>
 <p>For HQC-1, \(u\) has 17,669 bits. The first 2,208 bytes hold 17,664 bits, leaving five bits that need one more byte. The vector \(v\) has exactly 17,664 bits. Packing each separately and adding the 16-byte salt gives \(2\,209+2\,208+16=4\,433\) bytes.</p>
