@@ -7,10 +7,10 @@
 <meta content="从重复码出发，理解汉明距离、校验矩阵、循环移位与准循环码。" name="description"/>
 <link href="../../assets/css/theme.css" rel="stylesheet"/>
 <link href="katex/katex.min.css" rel="stylesheet"/>
-<link href="notes.css?v=10" rel="stylesheet"/>
+<link href="notes.css?v=12" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=11"></script>
+<script defer="" src="notes.js?v=12"></script>
 <style>
 #five-products {container-type:inline-size}
 #five-products .narrow-products {display:none}
@@ -29,15 +29,34 @@
 <main class="layout">
 <nav aria-label="HQC 章节">
 <a href="zh-index.html">HQC · 目录</a>
-<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select></div>
 <a aria-current="page" class="part" href="#top">01 · 基础</a>
-<a class="topic" href="#syndrome">距离与纠错</a>
-<a class="topic" href="#checks">生成矩阵与校验矩阵</a>
-<a class="topic" href="#locate">伴随式与错误定位</a>
-<a class="topic" href="#formal-definitions">从例子到一般定义</a>
-<a class="topic" href="#ring">循环运算</a>
-<a class="topic" href="#qc">准循环码</a>
-<a class="topic" href="#implementation">实现细节 · 选读</a>
+<a class="topic chapter" href="#syndrome">距离与纠错</a>
+<a class="topic chapter" href="#checks">生成矩阵与校验矩阵</a>
+<a class="topic" href="#topic-1">Alice 如何把一位写成三位</a>
+<a class="topic" href="#topic-2">Bob 如何检查三位是否相同</a>
+<a class="topic chapter" href="#locate">伴随式与错误定位</a>
+<a class="topic" href="#topic-3">为什么不知道发送的内容也能查表？</a>
+<a class="topic chapter" href="#formal-definitions">从例子到一般定义</a>
+<a class="topic" href="#topic-4">用异或做加法</a>
+<a class="topic" href="#topic-5">码与 codeword 的定义</a>
+<a class="topic" href="#topic-6">唯一译码的条件</a>
+<a class="topic" href="#topic-7">生成矩阵、校验矩阵与伴随式</a>
+<a class="topic chapter" href="#ring">循环运算</a>
+<a class="topic" href="#wrap-around">为什么乘以 X 会让末位回到开头？</a>
+<a class="topic" href="#topic-8">从多项式系数到矩阵</a>
+<a class="topic chapter" href="#qc">准循环码</a>
+<a class="topic" href="#topic-9">两个分块，消息在前</a>
+<a class="topic" href="#rotation-checks">三个分块，消息在后</a>
+<a class="topic chapter" href="#implementation">实现细节 · 选读</a>
+<a class="topic" href="#topic-10">稀疏向量与定重向量</a>
+<a class="topic" href="#topic-11">从多项式系数到整数</a>
+<a class="topic" href="#topic-12">前缀投影与截断</a>
+<a class="topic" href="#toom">Toom–Cook 乘法</a>
+<a class="topic" href="#topic-13">从九次乘法减少到五次</a>
+<a class="topic" href="#topic-14">为什么四个有限点和一个最高次系数就够了？</a>
+<a class="topic" href="#topic-15">用插值还原中间三块</a>
+<a class="topic" href="#notation">本章符号速查</a>
 <a class="part" href="zh-rs.html">02 · Reed–Solomon</a>
 <a class="part" href="zh-rm.html">03 · Reed–Muller</a>
 <a class="part" href="zh-encryption.html">04 · 加密与解密</a>
@@ -63,9 +82,9 @@
 <p>这个码只有两个 codeword，它们在三个位置上都不同，所以最小距离为 3。从其中任意一个出发，翻转一位后，离它只有一步，离另一个还差两位。这就解释了为什么无论翻转的是哪一位，多数表决都能纠正这一次错误。</p>
 <h3 id="checks">2. 为 [3, 1, 3] 重复码构造生成矩阵和校验矩阵</h3>
 <p>每个 codeword 长 3 位，其中只有 1 位可以自由选取，最小距离为 3。把码长、维数和最小距离按这个顺序写在一起，就得到 \([3,1,3]\)。</p>
-<h4>Alice 如何把一位写成三位</h4>
+<h4 id="topic-1">Alice 如何把一位写成三位</h4>
 <p>给定消息比特 \(m\)，Alice 要得到的是 \(c=(m,m,m)\)。把这一操作写成矩阵乘法 \(c=mG\)，就得到生成矩阵 \(G=\begin{bmatrix}1&amp;1&amp;1\end{bmatrix}\)。当 \(m=0\) 时，\(0G=\mathtt{000}\)；当 \(m=1\) 时，\(1G=\mathtt{111}\)。</p>
-<h4>Bob 如何检查三位是否相同</h4>
+<h4 id="topic-2">Bob 如何检查三位是否相同</h4>
 <p>Bob 不知道 \(m\)，但知道合法的三位必须相同。只要比较前两位，再比较后两位，就能检查这个条件。两个比特相同时异或为 0，不同时异或为 1。用加号表示异或，两条校验方程为</p>
 <div class="eq">\[\begin{cases}
 c_0+c_1=0,\\
@@ -86,7 +105,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <tr><td>100</td><td>011</td><td>10</td><td>首位</td></tr>
 <tr><td>010</td><td>101</td><td>11</td><td>中间</td></tr>
 <tr><td>001</td><td>110</td><td>01</td><td>末位</td></tr></tbody></table>
-<h4>为什么不知道发送的内容也能查表？</h4>
+<h4 id="topic-3">为什么不知道发送的内容也能查表？</h4>
 <p>假设 Alice 发送的是 \(\mathtt{000}\)，中间一位翻转后，Bob 收到 \(\mathtt{010}\)。两项校验仍然都失败，伴随式还是 \(\mathtt{11}\)。两次发送的内容不同，但翻转的位置相同。</p>
 <p>记发送的 codeword 为 \(c\)，则接收字为 \(r=c+e\)。把两项校验结果写成一列，得到 \(s^\top=Hr^\top\)。由于发送的 codeword 满足 \(Hc^\top=0\)，有</p>
 <div class="eq">\[s^\top=Hr^\top=H(c+e)^\top=Hc^\top+He^\top=He^\top.\]</div>
@@ -104,7 +123,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">给定 \(a\in\mathbb F_q^N\)，汉明重量指的是其中非零元素的个数。</p>
 <div class="step">
 <p class="lead">\(a\) 中非零元素的下标组成支撑集 <span class="eq">\(\operatorname{supp}(a):=\{i\in I_N:a_i\ne 0\}\)</span>。用 \(|S|\) 表示有限集合 \(S\) 中的元素个数，则 <span class="eq">\(\operatorname{wt}(a):=|\operatorname{supp}(a)|\)</span>。</p>
-<p class="step-note">无论符号的值多大，只要非零就计一次。重量是 0 到 \(N\) 之间的整数，<span class="eq">\(\operatorname{wt}:\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。只有零字的重量为零。</p>
+<p>无论符号的值多大，只要非零就计一次。重量是 0 到 \(N\) 之间的整数，<span class="eq">\(\operatorname{wt}:\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。只有零字的重量为零。</p>
 </div>
 <p class="takeaway">例如 \(\operatorname{supp}(\mathtt{101})=\{0,2\}\)，所以 \(\operatorname{wt}(\mathtt{101})=2\)。</p>
 </div>
@@ -113,38 +132,38 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">给定 \(a,b\in\mathbb F_q^N\)，汉明距离指的是两个向量中对应元素不相等的位置数。</p>
 <div class="step">
 <p class="lead">按定义，<span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>，也可以写成 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>。二进制下减法就是异或，所以 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\; (q=2)\)</span>。</p>
-<p class="step-note">距离的定义域和值域为 <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。两个输入来自同一字母表，不一定是 codeword。对每个 \(i\)，差 \(a_i-b_i\) 非零当且仅当 \(a_i\ne b_i\)。特别地，\(d_H(a,0)=\operatorname{wt}(a)\)。二进制下 \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\)，结果的重量为 1。</p>
+<p>距离的定义域和值域为 <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。两个输入来自同一字母表，不一定是 codeword。对每个 \(i\)，差 \(a_i-b_i\) 非零当且仅当 \(a_i\ne b_i\)。特别地，\(d_H(a,0)=\operatorname{wt}(a)\)。二进制下 \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\)，结果的重量为 1。</p>
 </div>
 <p class="takeaway">例如 \(\mathtt{101}\) 和 \(\mathtt{111}\) 只在下标 1 处不同，因此汉明距离为 1。</p>
 </div>
 <p class="brief">汉明距离统计的是对应元素不同的位置数，因此计算前要先确定每个位置代表一个比特还是一个字节。</p>
 <p>以十六进制字节 \(\mathtt{00}\) 和 \(\mathtt{FF}\) 为例。按比特比较，\(\mathtt{00000000}\) 与 \(\mathtt{11111111}\) 的八个位置都不同，汉明距离为 8。按字节比较，两个序列各只有一个位置，该位置的取值不同，汉明距离为 1。</p>
-<p class="step-note">这两种表示分别对应 \(\mathbb F_2^8\) 和 \(\mathbb F_{256}^1\)。HQC 的 <a href="zh-rs.html#byte-errors">Reed–Solomon 外码</a>以字节为单位统计错误。</p>
-<h4>用异或做加法</h4>
+<p>这两种表示分别对应 \(\mathbb F_2^8\) 和 \(\mathbb F_{256}^1\)。HQC 的 <a href="zh-rs.html#byte-errors">Reed–Solomon 外码</a>以字节为单位统计错误。</p>
+<h4 id="topic-4">用异或做加法</h4>
 <p>在三位重复码的例子中，\(\mathtt{111}\) 与 \(\mathtt{101}\) 的异或结果 \(\mathtt{010}\) 标出了翻转的位置。将这个结果再与接收字异或，就能把中间一位翻转回来。原因在于异或就是二元向量的加法。</p>
 <div class="formal-definition" id="binary-xor">
 <h5>定义 · 二元加法（异或）</h5>
 <p class="statement">给定 \(a,b\in\mathbb F_2^N\)，二元加法指的是将对应分量相加后对 2 取模，记为 \(a+b=a\oplus b\)。</p>
 <div class="step">
 <p class="lead">对任意 \(i\in I_N\)，有 <span class="eq">\((a\oplus b)_i:=(a_i+b_i)\bmod 2\)</span></p>
-<p class="step-note">相同得 0，不同得 1。相当于逐位标出哪里发生了变化。</p>
+<p>相同得 0，不同得 1。相当于逐位标出哪里发生了变化。</p>
 </div>
 </div>
 <div class="derivation">
 <div class="step">
 <p class="lead">翻转中间一位得到 <span class="eq">\(\mathtt{111}+\mathtt{010}=\mathtt{101}\)</span>。再加一次相同掩码，得到 <span class="eq">\(\mathtt{101}+\mathtt{010}=\mathtt{111}\)</span>。</p>
-<p class="step-note">中间一位翻转后，再翻转一次就回到原来的值。</p>
+<p>中间一位翻转后，再翻转一次就回到原来的值。</p>
 </div>
 </div>
 <p>在 \(\mathbb F_2\) 中，\(1+1=0\)，每个元素的加法逆元都是它本身。因此加法和减法相同，对同一向量连续异或两次也会恢复原值。</p>
-<h4>码与 codeword 的定义</h4>
+<h4 id="topic-5">码与 codeword 的定义</h4>
 <p>三位重复码只有两个 codeword，可以直接列出。对于 128 位消息，可能的输入有 \(2^{128}\) 种。要描述这么多输入对应的编码结果，可以先把所有合法的输出看成一个集合。</p>
 <div class="formal-definition" id="code">
 <h5>定义 · 码与 codeword</h5>
 <p class="statement">长度为 \(N\)、定义在 \(\mathbb F_q\) 上的码是非空子集 \(\mathcal C\subseteq\mathbb F_q^N\)。字 \(c\) 是 \(\mathcal C\) 的 codeword 当且仅当 \(c\in\mathcal C\)。如果该集合是 \(\mathbb F_q\) 上的向量子空间，就称为线性码。</p>
 <div class="step">
 <p class="lead">三位重复码只有两个 codeword，<span class="eq">\(\mathcal C=\{\mathtt{000},\mathtt{111}\}\)</span>。</p>
-<p class="step-note">在这个重复码里，\(\mathtt{101}\) 是一个字，但只有 \(\mathcal C\) 中的元素才是 codeword。</p>
+<p>在这个重复码里，\(\mathtt{101}\) 是一个字，但只有 \(\mathcal C\) 中的元素才是 codeword。</p>
 </div>
 </div>
 <p>三位重复码还有一个性质。任意两个 codeword 异或后，结果仍属于这个集合。对于二元码，这种封闭性正是线性码的特征。</p>
@@ -153,11 +172,11 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">给定整数 \(0\le K\le N\)，若 \(\mathcal C\) 是 \(\mathbb F_2^N\) 的一个 \(K\) 维子空间，就称 \(\mathcal C\) 为 \([N,K]\) 二元线性码。这里 \(N\) 表示码长，\(K\) 表示维数。</p>
 <div class="step">
 <p class="lead">用符号表示为 <span class="eq">\(\mathcal C\le\mathbb F_2^N,\; \dim_{\mathbb F_2}\mathcal C=K\)</span>。集合中的每个元素都是 codeword，即 <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>。</p>
-<p class="step-note">从所有长为 \(N\) 的二进制串中，选出包含零且对异或封闭的集合。取一组基，就有 \(K\) 个基本单元。每个单元可选可不选，每种选法恰好给出一个不同的 codeword，共 \(2^K\)。</p>
+<p>从所有长为 \(N\) 的二进制串中，选出包含零且对异或封闭的集合。取一组基，就有 \(K\) 个基本单元。每个单元可选可不选，每种选法恰好给出一个不同的 codeword，共 \(2^K\)。</p>
 </div>
 <p class="takeaway">全集包含所有长为 \(N\) 的字。子空间含零且对异或封闭。基包含 \(K\) 个字，各自独立决定是否参加异或，恰好生成 \(2^K\) 个不同的 codeword。</p>
 </div>
-<h4>唯一译码的条件</h4>
+<h4 id="topic-6">唯一译码的条件</h4>
 <p>接收字 \(\mathtt{101}\) 既可能来自 \(\mathtt{111}\) 的一次翻转，也可能来自 \(\mathtt{000}\) 的两次翻转。前面能唯一确定发送的是 \(\mathtt{111}\)，依赖于至多一位出错的假设。对一般的码，这个错误数上限由最接近的两个 codeword 之间的距离决定。</p>
 <div class="formal-definition" id="def-2-2-5">
 <h5>定义 2.2.5 · 最小距离</h5>
@@ -165,7 +184,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <div class="derivation">
 <div class="step">
 <p class="lead">不同的 codeword 间距离的最小值为 <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>。对线性码，它也就是非零 codeword 的最小重量 <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>。保证纠错半径为 <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>。</p>
-<p class="step-note">要分清比较的是谁。接收字离 \(\mathtt{111}\) 只差一位，两个合法 codeword 之间却差三位。后者才决定 \(d=3\)。在线性码中，不同的 codeword 的差恰好遍历全部非零 codeword，因为每个非零 codeword 都可以减去零。</p>
+<p>要分清比较的是谁。接收字离 \(\mathtt{111}\) 只差一位，两个合法 codeword 之间却差三位。后者才决定 \(d=3\)。在线性码中，不同的 codeword 的差恰好遍历全部非零 codeword，因为每个非零 codeword 都可以减去零。</p>
 </div>
 <p>改变少于 \(d\) 个位置不可能变成另一个 codeword，因此最多可检测 \(d-1\) 个错误。纠错还要找到原始 codeword，所以保证半径只有 \(t\)。</p>
 <p class="takeaway">在线性码中，不同的 codeword 之差恰为非零 codeword。重复码满足 \(d=3\)，虽然接收字离 \(\mathtt{111}\) 只有一位。</p>
@@ -177,16 +196,16 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">给定 \(c\in\mathbb F_q^N\) 和整数 \(0\le j\le N\)，半径为 \(j\)、中心为 \(c\) 的闭 Hamming ball 包含与中心距离不超过 \(j\) 的所有字。对至少含两个 codeword 的码，唯一译码半径 \(t\) 是使不同的 codeword 为中心的球两两不相交的最大 \(j\)。</p>
 <div class="step">
 <p class="lead">Hamming ball 收集从中心最多改动 \(j\) 个位置能到达的所有字。<span class="eq">\(\mathcal B_j(c):=\{r\in\mathbb F_q^N:d_H(r,c)\le j\}\)</span></p>
-<p class="step-note">接收字只落在一个球里，就只能选那个球的中心。</p>
+<p>接收字只落在一个球里，就只能选那个球的中心。</p>
 </div>
 </div>
 <p>纠错半径的上界来自三角不等式。若两个不同的 codeword \(c,c'\) 都在半径 \(t\) 以内，它们与接收字 \(r\) 之间的距离满足</p>
 <div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
 <p class="brief">要保证唯一，就得有 \(2t\lt d\)。</p>
-<p class="step-note">若 \(2t\lt d\)，两个球不可能相交。由于 \(t\) 和 \(d\) 是整数，\(2t\le d-1\)，从而 \(t=\lfloor(d-1)/2\rfloor\)。当 \(d=3\) 或 \(d=4\) 时，半径为 1。当 \(d=5\) 时，半径为 2。</p>
+<p>若 \(2t\lt d\)，两个球不可能相交。由于 \(t\) 和 \(d\) 是整数，\(2t\le d-1\)，从而 \(t=\lfloor(d-1)/2\rfloor\)。当 \(d=3\) 或 \(d=4\) 时，半径为 1。当 \(d=5\) 时，半径为 2。</p>
 <p class="brief">半径再加一，就可能有两个 codeword 都符合条件。</p>
-<p class="step-note">取距离为 \(d\) 的两个 codeword，把不同的位置尽量平分，一半抄第一个，另一半抄第二个。新串到两者的距离分别是 \(\lfloor d/2\rfloor\) 和 \(\lceil d/2\rceil\)，都不超过 \(t+1\)。此时没有译码器能保证总选对。若各位以相同且小于一半的概率独立翻转，最近邻译码也就是最大似然译码。</p>
-<h4>生成矩阵、校验矩阵与伴随式</h4>
+<p>取距离为 \(d\) 的两个 codeword，把不同的位置尽量平分，一半抄第一个，另一半抄第二个。新串到两者的距离分别是 \(\lfloor d/2\rfloor\) 和 \(\lceil d/2\rceil\)，都不超过 \(t+1\)。此时没有译码器能保证总选对。若各位以相同且小于一半的概率独立翻转，最近邻译码也就是最大似然译码。</p>
+<h4 id="topic-7">生成矩阵、校验矩阵与伴随式</h4>
 <p>三位重复码的 \(G\) 有一行，\(H\) 有两行。一般地，若码长为 \(N\)、维数为 \(K\)，就需要 \(K\) 个独立的生成向量和 \(N-K\) 条独立的校验方程。选取不同的基可以得到不同的矩阵，但它们描述的 codeword 集合相同。</p>
 <div class="formal-definition" id="def-2-2-2">
 <h5>定义 2.2.2 · 生成矩阵</h5>
@@ -194,7 +213,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <div class="derivation">
 <div class="step">
 <p class="lead">每个消息位对应一行，<span class="eq">\(G\in\mathbb F_2^{K\times N}\)</span>。各行线性无关，所以 <span class="eq">\(\operatorname{rank}(G)=K\)</span>。让消息遍历所有取值，就生成整个码 <span class="eq">\(\mathcal C=\{mG:m\in\mathbb F_2^K\}\)</span>。</p>
-<p class="step-note">逐位读消息。1 表示把 \(G\) 的对应行加入异或，0 表示跳过。若某行能由其他行异或得到，不同选法就会产生相同结果。满行秩排除了这种情况。所有 \(K\) 位消息恰好把每个长为 \(N\) 的 codeword 生成一次。</p>
+<p>逐位读消息。1 表示把 \(G\) 的对应行加入异或，0 表示跳过。若某行能由其他行异或得到，不同选法就会产生相同结果。满行秩排除了这种情况。所有 \(K\) 位消息恰好把每个长为 \(N\) 的 codeword 生成一次。</p>
 </div>
 </div>
 </div>
@@ -204,7 +223,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">线性码 \(\mathcal C\le\mathbb F_q^N\) 的对偶码 \(\mathcal C^\perp\) 由所有与每个 codeword 正交的向量 \(z\in\mathbb F_q^N\) 组成。对任意 \(c\in\mathcal C\)，正交性由下列双线性型定义。</p>
 <div class="step">
 <p class="lead">内积先逐位相乘，再求和 <span class="eq">\(\langle c,z\rangle:=\sum_{i\in I_N}c_i z_i\)</span>。</p>
-<p class="step-note">求和在 \(\mathbb F_q\) 中进行，正交意味着 \(\langle c,z\rangle=0\)。</p>
+<p>求和在 \(\mathbb F_q\) 中进行，正交意味着 \(\langle c,z\rangle=0\)。</p>
 </div>
 </div>
 <div class="formal-definition" id="def-2-2-3">
@@ -213,24 +232,24 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <div class="derivation">
 <div class="step">
 <p class="lead">对偶码包含与所有 codeword 正交的向量 <span class="eq">\(\mathcal C^\perp=\{z\in\mathbb F_2^N:cz^\top=0\ \forall c\in\mathcal C\}\)</span>。校验矩阵有 \(N-K\) 行，<span class="eq">\(H\in\mathbb F_2^{(N-K)\times N}\)</span>，这些行生成对偶码 <span class="eq">\(\mathcal C^\perp=\{uH:u\in\mathbb F_2^{N-K}\}\)</span>。</p>
-<p class="step-note">二元内积 \(cz^\top=\bigoplus_i c_i z_i\) 对所有 codeword 都为零，当且仅当 \(z\) 属于对偶码。每列对应一位，每行对应一次校验。所有对偶 codeword 都可由校验行线性组合得到。</p>
+<p>二元内积 \(cz^\top=\bigoplus_i c_i z_i\) 对所有 codeword 都为零，当且仅当 \(z\) 属于对偶码。每列对应一位，每行对应一次校验。所有对偶 codeword 都可由校验行线性组合得到。</p>
 </div>
 <div class="step">
 <p class="lead">校验独立给出 <span class="eq">\(\operatorname{rank}(H)=N-K\)</span>。通过全部校验的字组成原码 <span class="eq">\(\mathcal C=\{c\in\mathbb F_2^N:Hc^\top=0\}\)</span>。生成矩阵的每行都与校验矩阵的每行正交，因此 <span class="eq">\(GH^\top=0\ \Longleftrightarrow\ HG^\top=0\)</span>。</p>
-<p class="step-note">校验必须独立，才能恰好留下 \(K\) 个自由坐标。通过全部校验的字组成 \(H\) 的核。乘积的每个元素都是两行的内积，转置后两者交换顺序。</p>
+<p>校验必须独立，才能恰好留下 \(K\) 个自由坐标。通过全部校验的字组成 \(H\) 的核。乘积的每个元素都是两行的内积，转置后两者交换顺序。</p>
 </div>
 <p class="takeaway">\(cz^\top=\bigoplus_i c_i z_i\) 对所有 codeword 为零当且仅当 \(z\) 在对偶码中。原码就是 \(H\) 的核。</p>
 </div>
 </div>
 <p class="brief">\(H\) 的每一行都是一次异或校验。秩满足要求时，\(GH^\top=0\) 表明两个矩阵描述同一个码。</p>
-<p class="step-note">\(H\) 的每一行给出一个异或约束。反过来，若秩满足要求且乘积为零，则 \(G\) 的行空间包含于 \(H\) 的核。两者维数同为 \(K\)，所以它们相等。</p>
+<p>\(H\) 的每一行给出一个异或约束。反过来，若秩满足要求且乘积为零，则 \(G\) 的行空间包含于 \(H\) 的核。两者维数同为 \(K\)，所以它们相等。</p>
 <div class="formal-definition" id="def-2-2-4">
 <h5>定义 2.2.4 · 伴随式</h5>
 <p class="statement">给定校验矩阵 \(H\)、对应的码 \(\mathcal C\) 和字 \(r\in\mathbb F_2^N\)，伴随式 \(s\) 定义为 \(s^\top=Hr^\top\)。于是 \(r\in\mathcal C\iff s=0\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">按行写伴随式 <span class="eq">\(\operatorname{Syn}_H(r)=(Hr^\top)^\top\)</span>。全零意味着 <span class="eq">\(r\in\mathcal C\iff\operatorname{Syn}_H(r)=0\)</span>。</p>
-<p class="step-note">先按列计算再转成行。伴随式每一位对应一次校验，<span class="eq">\(\operatorname{Syn}_H:\mathbb F_2^N\to\mathbb F_2^{N-K}\)</span>。共 \(N-K\) 个独立约束。全零只能说明收到的是合法 codeword，变成另一个 codeword 也会通过。</p>
+<p>先按列计算再转成行。伴随式每一位对应一次校验，<span class="eq">\(\operatorname{Syn}_H:\mathbb F_2^N\to\mathbb F_2^{N-K}\)</span>。共 \(N-K\) 个独立约束。全零只能说明收到的是合法 codeword，变成另一个 codeword 也会通过。</p>
 </div>
 <p class="takeaway">伴随式全零只保证属于这个码，不能证明传输中没有错误。</p>
 </div>
@@ -257,7 +276,7 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <div class="derivation">
 <div class="step">
 <p class="lead">要让移位首尾相接，使用环 <span class="eq">\(R=\mathbb F_2[X]/(X^n-1)\)</span>。每个系数就是一位 <span class="eq">\(u(X)=\sum_{i=0}^{n-1}u_i X^i\)</span>。移位 \(n\) 次回到原串，因为 <span class="eq">\(X^n=1\)</span>。</p>
-<p class="step-note">第 \(i\) 位是 \(X^i\) 的系数。越过 \(X^{n-1}\) 后到达 \(X^n\)，在这里等于 1，所以回到第零位。两多项式之差若能被 \(X^n-1\) 整除，就表示同一个字。</p>
+<p>第 \(i\) 位是 \(X^i\) 的系数。越过 \(X^{n-1}\) 后到达 \(X^n\)，在这里等于 1，所以回到第零位。两多项式之差若能被 \(X^n-1\) 整除，就表示同一个字。</p>
 </div>
 <p class="takeaway">在这个商环中，两个多项式相等当且仅当它们的差能被 \(X^n-1\) 整除。</p>
 </div>
@@ -268,18 +287,18 @@ Hc^\top=\begin{bmatrix}c_0+c_1\\c_1+c_2\end{bmatrix}.\]</div>
 <p class="statement">循环右移一位的映射 \(\rho:\mathbb F_2^n\to\mathbb F_2^n\) 是一个置换。对每个 \(u\in\mathbb F_2^n\) 和 \(i\in I_n\)，按以下规则定义。</p>
 <div class="step">
 <p class="lead">每一位接收前一位的值，下标 0 接收末位的值。<span class="eq">\(\rho(u)_i:=u_{(i-1)\bmod n}\)</span></p>
-<p class="step-note">乘以 \(X\) 时，末位回到开头，其余位右移。这就是把 \(\rho(u)\) 写成环里的乘法 \(Xu(X)\)，所在的环为 \(R\)。</p>
+<p>乘以 \(X\) 时，末位回到开头，其余位右移。这就是把 \(\rho(u)\) 写成环里的乘法 \(Xu(X)\)，所在的环为 \(R\)。</p>
 </div>
 </div>
 <p>将原串与它的旋转副本相加，也可以用一次多项式乘法表示。取表中右移一次后的 \(\mathtt{001}\) 为例。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">乘以 \(1+X\) 就是加上一份旋转后的副本，<span class="eq">\((1+X)X^2=X^2+1\)</span>。写成比特串就是 <span class="eq">\(\mathtt{001}\oplus\mathtt{100}=\mathtt{101}\)</span>。</p>
-<p class="step-note">连续乘三次 \(X\) 就回到原串。展开乘积，把 \(X^3\) 换成 1。\(X^2\) 和常数项的 1 在不同位置，异或后有两个 1。</p>
+<p>连续乘三次 \(X\) 就回到原串。展开乘积，把 \(X^3\) 换成 1。\(X^2\) 和常数项的 1 在不同位置，异或后有两个 1。</p>
 </div>
 </div>
 <p>普通多项式乘法合并次数相同的项。循环卷积还要合并次数相差 \(n\) 的整数倍的项。系数加法都模二，没有进位。</p>
-<h4>从多项式系数到矩阵</h4>
+<h4 id="topic-8">从多项式系数到矩阵</h4>
 <p>例如，把错误向量 \(\mathtt{010}\) 与它右移一位的结果 \(\mathtt{001}\) 异或，得到 \(\mathtt{011}\)。在环中，这一步就是 \(X+X\cdot X=(1+X)X\)。因此，乘以 \(1+X\) 可以用一次循环移位和一次异或完成。</p>
 <p>计算乘积的第 \(k\) 个系数时，先考虑两个输入中下标分别为 \(i\) 和 \(j\) 的项。它们相乘后次数为 \(i+j\)，约简后下标为 \((i+j)\bmod n\)。因此对给定的 \(i\)，只有 \(j=(k-i)\bmod n\) 对该系数有贡献。</p>
 <div class="formal-definition" id="convolution">
@@ -296,7 +315,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <div class="derivation">
 <div class="step">
 <p class="lead">常数项收集下标和为 0 或 3 的乘积，得到 <span class="eq">\(w_0=u_0v_0+u_1v_2+u_2v_1\)</span>。其余两项分别为 <span class="eq">\(w_1=u_0v_1+u_1v_0+u_2v_2\)</span> 和 <span class="eq">\(w_2=u_0v_2+u_1v_1+u_2v_0\)</span>。</p>
-<p class="step-note">次数和为 0 或 3 的项都对常数项有贡献。例如 \(u_1v_2X^3=u_1v_2\)，因为 \(X^3=1\)。</p>
+<p>次数和为 0 或 3 的项都对常数项有贡献。例如 \(u_1v_2X^3=u_1v_2\)，因为 \(X^3=1\)。</p>
 </div>
 <p class="takeaway">每一行收集下标和模 3 相同的乘积。观察 \(w_1\) 就能看出绕回的那一项。</p>
 </div>
@@ -305,13 +324,13 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p class="statement">映射 \(\operatorname{rot}:\mathbb F_2^n\to\mathbb F_2^{n\times n}\) 给每个 \(v\) 指定唯一的矩阵。对所有 \(i,j\in I_n\)，元素按下式定义。</p>
 <div class="step">
 <p class="lead">行列下标决定从 \(v\) 中取哪一位，<span class="eq">\([\operatorname{rot}(v)]_{ij}:=v_{(i-j)\bmod n}\)</span>。</p>
-<p class="step-note">第 \(j\) 列是 \(\rho^j(v)\) 的转置。以 \(n=3\) 为例：</p>
+<p>第 \(j\) 列是 \(\rho^j(v)\) 的转置。以 \(n=3\) 为例：</p>
 </div>
 </div>
 <div class="derivation">
 <div class="step">
 <p class="lead">逐列旋转得到 <span class="eq">\(\operatorname{rot}(v)=\begin{bmatrix}v_0&amp;v_2&amp;v_1\\v_1&amp;v_0&amp;v_2\\v_2&amp;v_1&amp;v_0\end{bmatrix}\)</span>。作用于列向量得到 <span class="eq">\((uv)^\top=\operatorname{rot}(v)u^\top\)</span>。改写成行向量形式为 <span class="eq">\(w=u\operatorname{rot}(v)^\top=v\operatorname{rot}(u)^\top\)</span>，交换因子也可写成 <span class="eq">\(w=\big[\operatorname{rot}(u)v^\top\big]^\top\)</span>。</p>
-<p class="step-note">把 \(v\) 放在第一列，以后每列向下循环移一位。乘上 \(u\) 就是根据 \(u\) 的各位决定选哪些列异或。每列都是 \(v\) 的一个旋转副本。</p>
+<p>把 \(v\) 放在第一列，以后每列向下循环移一位。乘上 \(u\) 就是根据 \(u\) 的各位决定选哪些列异或。每列都是 \(v\) 的一个旋转副本。</p>
 </div>
 </div>
 <p>乘法满足交换律。只用一个 \(n\) 位的列就能确定整个 \(n\times n\) 矩阵。若乘数重量为 \(\omega\)，只需选出 \(\omega\) 个移位副本异或。</p>
@@ -326,8 +345,8 @@ c\in\mathcal C\Rightarrow (Xc_0,\ldots,Xc_{B-1})\in\mathcal C.
 \]</div>
 </div>
 <p class="brief">乘以 \(X\) 会让各块分别循环右移一位。</p>
-<p class="step-note">乘以 \(X\) 时，各块独立旋转。\(B=1\) 就是普通循环码。每个循环矩阵只需存 \(n\) 位，无需逐个存储 \(n^2\) 个元素。</p>
-<h4>两个分块，消息在前</h4>
+<p>乘以 \(X\) 时，各块独立旋转。\(B=1\) 就是普通循环码。每个循环矩阵只需存 \(n\) 位，无需逐个存储 \(n^2\) 个元素。</p>
+<h4 id="topic-9">两个分块，消息在前</h4>
 <p>取 \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\)。例如，消息 \(\mathtt{001}\) 对应 \(\mathtt{001}\mid\mathtt{100}\)。将两块同时右移一位，得到 \(\mathtt{100}\mid\mathtt{010}\)，这正是消息 \(\mathtt{100}\) 对应的 codeword。</p>
 <p>对任意消息 \(m\)，移位结果都是 \((\rho(m),\rho^2(m))\)。令 \(m^\prime=\rho(m)\)，结果就写成了 \((m^\prime,\rho(m^\prime))\)，仍属于原码。两个分块共 6 位，前 3 位可以自由选取，后 3 位由前一块唯一确定，因此这是一个 \([6,3]\) 准循环码。</p>
 <p class="statement">构造旋转矩阵 P。行向量满足 \(mP=\rho(m)=(m_2,m_0,m_1)\)。观察三个基向量的去向：\(\mathtt{100}\to\mathtt{010}\)、\(\mathtt{010}\to\mathtt{001}\)、\(\mathtt{001}\to\mathtt{100}\)。它们决定 \(P\) 的各行，因此 \(P=\operatorname{rot}(X)^\top\)。</p>
@@ -338,14 +357,14 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <div class="derivation">
 <div class="step">
 <p class="lead">把单位矩阵和旋转矩阵横向拼接，得到 <span class="eq">\(G=[I_3\mid P]\)</span>。展开为 <span class="eq">\(G=\left[\begin{array}{ccc|ccc}1&amp;0&amp;0&amp;0&amp;1&amp;0\\0&amp;1&amp;0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;1&amp;0&amp;0\end{array}\right]\)</span>，于是 <span class="eq">\(c=mG=(m,mP)\)</span>。</p>
-<p class="step-note">左半边复制消息，右半边将其循环右移一位。</p>
+<p>左半边复制消息，右半边将其循环右移一位。</p>
 </div>
 </div>
 <p>构造 H。任取 \(c=(a,b)\)，合法条件为 \(b=aP\)，转置后就是 \(P^\top a^\top+b^\top=0\)，所以 \(H=[P^\top\mid I_3]\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">将生成矩阵乘以校验矩阵的转置得到 <span class="eq">\(GH^\top=[I_3\mid P]\begin{bmatrix}P\\I_3\end{bmatrix}\)</span>。两份 \(P\) 抵消，故 <span class="eq">\(GH^\top=P+P=0_{3\times3}\)</span>。</p>
-<p class="step-note">转置校验矩阵后，每个生成行都与每个校验行做一次内积。</p>
+<p>转置校验矩阵后，每个生成行都与每个校验行做一次内积。</p>
 </div>
 </div>
 <p>乘积的每一项都是生成行和校验行的内积。合法 codeword 都通过校验，因此 \(P\)。</p>
@@ -353,18 +372,18 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <div class="derivation">
 <div class="step">
 <p class="lead">对 \(G=[I_3\mid P]\)，分块相乘得到 <span class="eq">\(GG^\top=[I_3\mid P]\begin{bmatrix}I_3\\P^\top\end{bmatrix}=I_3+PP^\top\)</span>。在 \(\mathbb F_2\) 上相同两项相加为零，所以 <span class="eq">\(GG^\top=I_3+I_3=0_{3\times3}\)</span>。</p>
-<p class="step-note">任选 \(G\) 的一行。左右两边各有一个 1，自身内积为 \(1+1=0\)。</p>
+<p>任选 \(G\) 的一行。左右两边各有一个 1，自身内积为 \(1+1=0\)。</p>
 </div>
 </div>
 <p>转置会撤销旋转，因为 \(P^\top=P^{-1}=P^2\)。对 \(c=(a,b)\)，条件 \(Gc^\top=0\) 等价于 \(b=aP\)。例如 \(a=\mathtt{001}\) 时 \(b=\mathtt{100}\)。</p>
 <div class="eq">\[Gc^\top=\begin{bmatrix}a_0+b_1\\a_1+b_2\\a_2+b_0\end{bmatrix}=\begin{bmatrix}0+0\\0+0\\1+1\end{bmatrix}=0.\]</div>
 <p class="brief">这是自对偶码，所以这里可以取 \(H=G\)。</p>
-<p class="step-note">由于 \(G\) 有三个独立行，取 \(H=G\) 时，\(GG^\top=0\) 也就给出了 \(GH^\top=0\)。</p>
+<p>由于 \(G\) 有三个独立行，取 \(H=G\) 时，\(GG^\top=0\) 也就给出了 \(GH^\top=0\)。</p>
 <h4 id="rotation-checks">三个分块，消息在后</h4>
 <p>从下标 0 开始，按从左到右的顺序读 \(c=mG=(p\mid q\mid m)\)。第 0–2 位是 \(p=mP\)，第 3–5 位是 \(q=mP^2\)，第 6–8 位才是原消息 \(m\)。</p>
 <p>取 \(m=\mathtt{001}\)，右移一次得到 \(p=\mathtt{100}\)，右移两次得到 \(q=\mathtt{010}\)。</p>
 <div class="eq">\[c=(\underbrace{\mathtt{100}}_{p\, (0\text{–}2)}\mid\underbrace{\mathtt{010}}_{q\, (3\text{–}5)}\mid\underbrace{\mathtt{001}}_{m\, (6\text{–}8)})\]</div>
-<p class="step-note">三块同时右移一位得到 \(\mathtt{010}\mid\mathtt{001}\mid\mathtt{100}\)，对应的新消息是 \(\mathtt{100}\)。</p>
+<p>三块同时右移一位得到 \(\mathtt{010}\mid\mathtt{001}\mid\mathtt{100}\)，对应的新消息是 \(\mathtt{100}\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">把原消息放在两个旋转副本之后，得到 <span class="eq">\(G=[P\mid P^2\mid I_3]\)</span>。展开为 <span class="eq">\(G=\left[\begin{array}{ccc|ccc|ccc}
@@ -372,7 +391,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;0&amp;1&amp;0\\
 1&amp;0&amp;0&amp;0&amp;1&amp;0&amp;0&amp;0&amp;1
 \end{array}\right]\)</span>。</p>
-<p class="step-note">前两块是旋转副本，最后的单位矩阵原样保留消息。</p>
+<p>前两块是旋转副本，最后的单位矩阵原样保留消息。</p>
 </div>
 </div>
 <p>这个 \(3\times9\) 生成矩阵的最后一块是单位矩阵，秩为 3。因此得到 \([9,3]\) 码，码率为 \(1/3\)。</p>
@@ -381,16 +400,16 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p>第 0–2 行选取 \(p\)，跳过 \(q\)，检查第一次旋转是否满足 <span class="eq">\(p^\top+P^\top m^\top=0\)</span>。</p>
 <p>第 3–5 行选取 \(q\)，跳过 \(p\)，检查第二次旋转是否满足 <span class="eq">\(q^\top+(P^2)^\top m^\top=0\)</span>。</p>
 <p class="brief">六个独立校验留下三个自由比特。</p>
-<p class="step-note">前三行检查 \(p\) 是否为消息右移一位的结果，后三行检查 \(q\) 是否为右移两位的结果。合起来得到 \(6\times9\) 校验矩阵。</p>
+<p>前三行检查 \(p\) 是否为消息右移一位的结果，后三行检查 \(q\) 是否为右移两位的结果。合起来得到 \(6\times9\) 校验矩阵。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">乘以校验矩阵的转置得到 <span class="eq">\(GH^\top=[P\mid P^2\mid I_3]
 \begin{bmatrix}I_3&amp;0\\0&amp;I_3\\P&amp;P^2\end{bmatrix}\)</span>，化简后为 <span class="eq">\(GH^\top=[P+P\mid P^2+P^2]=0_{3\times6}\)</span>。</p>
-<p class="step-note">转置后的每个分块列各自归零，六项校验全部通过。</p>
+<p>转置后的每个分块列各自归零，六项校验全部通过。</p>
 </div>
 </div>
 <p class="brief">假设只有第二块第一位翻转，伴随式 \(\mathtt{000}\mid\mathtt{100}\) 就指向这个位置。</p>
-<p class="step-note">两个分块列分别为零。本例中 \(P^\top m^\top=(1,0,0)^\top=p^\top\) 且 \((P^2)^\top m^\top=(0,1,0)^\top=q^\top\)，两项校验的异或结果均为零。与双分块不同，这里的 \(GG^\top=PP^\top+P^2(P^2)^\top+I_3=I_3\) 并不为零。若第二块第一位翻转，接收字变为 \(\mathtt{100}\mid\mathtt{110}\mid\mathtt{001}\)，伴随式为 \(\mathtt{000}\mid\mathtt{100}\)。第一次旋转仍正确，第二次不符。在这个单错例子里就能定位翻转位。生成矩阵与校验矩阵不能混用。</p>
+<p>两个分块列分别为零。本例中 \(P^\top m^\top=(1,0,0)^\top=p^\top\) 且 \((P^2)^\top m^\top=(0,1,0)^\top=q^\top\)，两项校验的异或结果均为零。与双分块不同，这里的 \(GG^\top=PP^\top+P^2(P^2)^\top+I_3=I_3\) 并不为零。若第二块第一位翻转，接收字变为 \(\mathtt{100}\mid\mathtt{110}\mid\mathtt{001}\)，伴随式为 \(\mathtt{000}\mid\mathtt{100}\)。第一次旋转仍正确，第二次不符。在这个单错例子里就能定位翻转位。生成矩阵与校验矩阵不能混用。</p>
 <p>上面两个例子都把原消息完整地保留在一个分块中，其余分块由消息计算得到。这种直接保留消息的编码方式称为系统编码。以下统一将消息放在最后一块。</p>
 <div class="formal-definition" id="def-2-2-7">
 <h5>定义 2.2.7 · 系统准循环码</h5>
@@ -403,16 +422,16 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 \vdots&amp; &amp;\ddots&amp;\vdots&amp;\vdots\\
 0&amp;0&amp;\cdots&amp;I_n&amp;A_{B-2}
 \end{array}\right]\)</span>，对应的生成矩阵为 <span class="eq">\(G=[A_0^\top\mid\cdots\mid A_{B-2}^\top\mid I_n]\)</span>。</p>
-<p class="step-note">横着读 \(H\) 的每个分块行，前面选取待检块，最后一块作用于消息。\(G\) 则用消息生成这些块。</p>
+<p>横着读 \(H\) 的每个分块行，前面选取待检块，最后一块作用于消息。\(G\) 则用消息生成这些块。</p>
 </div>
 </div>
 </div>
 <p>用 \(\mathcal H_B\) 表示这类矩阵组成的集合。由 \(B-1\) 个来自 \(\mathbb F_2^n\) 的向量确定各循环块。</p>
 <p class="brief">每块校验要求 \(c_i^\top=A_i m^\top\)。循环块只需记录首列即可重建。</p>
-<p class="step-note">每块满足 \(c_i^\top=A_i m^\top\)。校验矩阵有 \((B-1)n\) 个独立行，留下 \(n\) 个自由坐标。验证 \(GH^\top\) 为零即可核对生成关系。</p>
+<p>每块满足 \(c_i^\top=A_i m^\top\)。校验矩阵有 \((B-1)n\) 个独立行，留下 \(n\) 个自由坐标。验证 \(GH^\top\) 为零即可核对生成关系。</p>
 <h3 id="implementation">7. 多项式运算的实现</h3>
 <p>前面用首列表示整个循环矩阵。实现时，还需要决定怎样存储这一列、怎样计算乘积，以及保留乘积中的哪些位。本节为选读，关注纠错流程的读者可以直接进入下一章 <a href="zh-rs.html#correction">Reed–Solomon</a>。</p>
-<h4>稀疏向量与定重向量</h4>
+<h4 id="topic-10">稀疏向量与定重向量</h4>
 <p>三位重复码的单比特错误可以写成 \(\mathtt{100},\mathtt{010},\mathtt{001}\)，也可以只记录翻转的位置 \(0,1,2\)。若要求恰好翻转一位，只有这三种选择。若要求至多翻转一位，还要计入 \(\mathtt{000}\)。这就是指定重量和限制重量上限的区别。</p>
 <div class="formal-definition" id="sparse">
 <h5>定义 · 稀疏字</h5>
@@ -423,21 +442,21 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="statement">对整数 \(0\le\omega\le n\)，重量类 \(R_\omega\) 包含环 \(R\) 中所有长度为 \(n\)、重量恰为 \(\omega\) 的字。</p>
 <div class="step">
 <p class="lead">集合 <span class="eq">\(R_\omega:=\{u\in R:\operatorname{wt}(u)=\omega\}\)</span> 中每个字恰有 \(\omega\) 个 1。选择这些位置的方案数为 <span class="eq">\(|R_\omega|=\binom n\omega\)</span>。</p>
-<p class="step-note">当 \(n=3\) 时，\(R_1=\{1,X,X^2\}\)。非零重量类不含零，因此不是子空间。每选出 \(\omega\) 个支撑位置就确定一个二元字。均匀选择支撑集即可均匀采样。</p>
+<p>当 \(n=3\) 时，\(R_1=\{1,X,X^2\}\)。非零重量类不含零，因此不是子空间。每选出 \(\omega\) 个支撑位置就确定一个二元字。均匀选择支撑集即可均匀采样。</p>
 </div>
 <p class="takeaway">当 \(n=3\) 时，\(R_1=\{1,X,X^2\}\)。非零重量类不含零。只需均匀选择 \(\omega\) 个不同位置。</p>
 </div>
-<h4>从多项式系数到整数</h4>
+<h4 id="topic-11">从多项式系数到整数</h4>
 <p>循环环中的向量按系数从低次到高次排列，整数的二进制表示通常将最高位写在左侧。例如，向量 \(\mathtt{001}\) 按 \(1,X,X^2\) 排列，唯一的 1 对应 \(X^2\)。打包时它占据从 0 开始编号的第 2 位，所以整数值为 \(2^2=4\)。</p>
 <div class="formal-definition" id="pack">
 <h5>定义 · 比特打包</h5>
 <p class="statement">给定 \(n\ge1\)，小端打包映射 \(\operatorname{pack}:\mathbb F_2^n\to\{0,\ldots,2^n-1\}\) 定义如下。</p>
 <div class="step">
 <p class="lead">位置 \(i\) 的位权为 \(2^i\)，所以 <span class="eq">\(\operatorname{pack}(u):=\sum_{i=0}^{n-1}u_i2^i\)</span>。</p>
-<p class="step-note">坐标 \(i\) 的位权为 \(2^i\)。</p>
+<p>坐标 \(i\) 的位权为 \(2^i\)。</p>
 </div>
 </div>
-<h4>前缀投影与截断</h4>
+<h4 id="topic-12">前缀投影与截断</h4>
 <p>若只保留前两位，接收字 \(\mathtt{101}\) 变成 \(\mathtt{10}\)，错误向量 \(\mathtt{010}\) 变成 \(\mathtt{01}\)。两者异或得到 \(\mathtt{11}\)，正是原 codeword \(\mathtt{111}\) 的前两位。</p>
 <p>HQC-1 的环元素有 17,669 位，编码后的消息只有 17,664 位。为了将两者逐位异或，需要从环元素中保留前 17,664 位，也就是删去末尾 5 位。两种表述对应下面的两个记号。</p>
 <div class="formal-definition" id="prefix">
@@ -445,7 +464,7 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <p class="statement">给定整数 \(0\le L\le n\)，线性映射 \(T_L:\mathbb F_2^n\to\mathbb F_2^L\) 返回最前面的 \(L\) 位。</p>
 <div class="step">
 <p class="lead">对 \(u\in\mathbb F_2^n\)，保留下标 0 到 \(L-1\)（当 \(L&gt;0\) 时），即 <span class="eq">\(T_L(u):=(u_i)_{0\le i&lt;L}\)</span>。</p>
-<p class="step-note">右端点 \(L\) 不包含在内。因此 \(T_0\) 返回空串，\(T_n\) 保留全部输入。</p>
+<p>右端点 \(L\) 不包含在内。因此 \(T_0\) 返回空串，\(T_n\) 保留全部输入。</p>
 </div>
 </div>
 <div class="formal-definition" id="spec-truncate">
@@ -454,12 +473,12 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">删去 \(\ell\) 位还剩 \(n-\ell\) 位，所以 <span class="eq">\(\operatorname{Truncate}(u,\ell)=T_{n-\ell}(u)\)</span>。例如 <span class="eq">\(T_3(\mathtt{10110})=\operatorname{Truncate}(\mathtt{10110},2)\)</span>，即 <span class="eq">\(T_3(\mathtt{10110})=\mathtt{101}\)</span>。</p>
-<p class="step-note">从原长减去丢掉的位数，就得到要保留的长度。</p>
+<p>从原长减去丢掉的位数，就得到要保留的长度。</p>
 </div>
 </div>
 </div>
 <p class="brief">先乘再截断，否则会漏掉从高次项绕回开头的贡献。</p>
-<p class="step-note">五位示例中 \(n=5,L=3,\ell=2\)，所以删掉最后两位。投影满足 \(T_L(a+b)=T_L(a)+T_L(b)\)。HQC-1 将 \(17\,669\) 位截到 \(17\,664\) 位。</p>
+<p>五位示例中 \(n=5,L=3,\ell=2\)，所以删掉最后两位。投影满足 \(T_L(a+b)=T_L(a)+T_L(b)\)。HQC-1 将 \(17\,669\) 位截到 \(17\,664\) 位。</p>
 <h4 id="toom">Toom–Cook 乘法</h4>
 <p>仍以 \(\mathtt{101}\) 为例，它对应 \(1+X^2\)。先不做循环约简，两份这样的多项式相乘，两个交叉项 \(X^2\) 相加为零，结果是 \(1+X^4\)。如果把系数打包成整数 5 再平方，却会得到 \(25=(11001)_2\)。差异来自整数加法的进位。</p>
 <p>对于 HQC 中的长多项式，逐项相乘需要大量运算。Toom–Cook 通过拆分输入、求值和插值，把一次长多项式乘法转化为若干次较短的多项式乘法。</p>
@@ -468,16 +487,16 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">两个输入写作 <span class="eq">\(A(T)=A_0+A_1T+A_2T^2\)</span> 和 <span class="eq">\(B(T)=B_0+B_1T+B_2T^2\)</span>。它们的乘积 <span class="eq">\(C(T)=A(T)B(T)\)</span> 展开后是 <span class="eq">\(C(T)=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4\)</span>。</p>
-<p class="step-note">两边按相同位置分块，\(T\) 和 \(T^2\) 分别移动一块、两块。结果最高到 \(T^4\)。</p>
+<p>两边按相同位置分块，\(T\) 和 \(T^2\) 分别移动一块、两块。结果最高到 \(T^4\)。</p>
 <p>例如，乘积中 \(T^2\) 的系数来自三对下标和为 2 的项，因此 \(C_2=A_0B_2+A_1B_1+A_2B_0\)。九次乘法分别贡献给五个系数，按次数从低到高，每个系数包含的乘积数依次为 1、2、3、2、1。</p>
 </div>
 </div>
-<h4>从九次乘法减少到五次</h4>
+<h4 id="topic-13">从九次乘法减少到五次</h4>
 <p>目标是恢复五个系数 \(C_0,\ldots,C_4\)。与其单独计算九个分块乘积，可以先在选定的点代入 \(A\) 和 \(B\)，每个点只计算一次乘积，再通过插值恢复系数。</p>
 <p>乘积次数至多为四。选取 \(0,1,U,U+1,\infty\)，其中 \(U=X^w\)，例如字长 \(w=64\)。乘以 \(U\) 左移一个机器字，乘以 \(U+1\) 则把移位结果和原数异或。无穷远点取最高次系数。</p>
-<details><summary>为什么四个有限点和一个最高次系数就够了？</summary>
+<h4 id="topic-14">为什么四个有限点和一个最高次系数就够了？</h4>
 <p>假设两个次数至多为 4 的多项式符合这五个条件。由于 \(T^4\) 的系数相同，相减后次数至多为 3。它们又在 \(0,1,U,U+1\) 四个不同的点取值相同，因此差多项式有四个不同的根。次数至多为 3 的非零多项式不可能有四个根，所以两者完全相同。</p>
-<p>这里先在普通多项式环 \(\mathbb F_2[X]\) 中计算，\(U=X^w\) 与 0、1 不同。恢复系数并代回 \(T=X^m\) 后，才按环长度约简。</p></details>
+<p>这里先在普通多项式环 \(\mathbb F_2[X]\) 中计算，\(U=X^w\) 与 0、1 不同。恢复系数并代回 \(T=X^m\) 后，才按环长度约简。</p>
 <div class="derivation" id="five-products">
 <p>在零点只留下常数项。在 1 处先把每个输入的三块异或，再相乘。加上 \(U\)、\(U+1\) 和 \(\infty\) 处的值，共五个乘积。</p>
 <div class="eq wide-products">\[\left\{\begin{aligned}
@@ -494,18 +513,18 @@ C(U)&amp;=(A_0+A_1U+A_2U^2)\\&amp;\quad{}\cdot(B_0+B_1U+B_2U^2),\\
 C(U+1)&amp;=A(U+1)B(U+1),\\
 C(\infty)&amp;=A_2B_2=C_4.
 \end{aligned}\right.\]</div>
-<p class="step-note">零点给出最低块。在 1 处，两个因子分别把自己的三块异或起来。</p>
-<p class="step-note">在 \(U\) 处，中间块和高块分别移一字和两字。算 \(U+1\) 时可复用中间结果。无穷远处只取两个最高块相乘。</p>
-<p class="step-note">零和无穷远确定首尾两块，另外三点决定中间三块。</p>
+<p>零点给出最低块。在 1 处，两个因子分别把自己的三块异或起来。</p>
+<p>在 \(U\) 处，中间块和高块分别移一字和两字。算 \(U+1\) 时可复用中间结果。无穷远处只取两个最高块相乘。</p>
+<p>零和无穷远确定首尾两块，另外三点决定中间三块。</p>
 </div>
 <p>特征为二，所以 \((U+1)^2=U^2+1\) 中的交叉项相消。这样就能复用之前的两次求值。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">复用 \(U\) 处的值，得到 <span class="eq">\(A(U+1)=A(U)+A_1+A_2\)</span> 和 <span class="eq">\(B(U+1)=B(U)+B_1+B_2\)</span>。</p>
-<p class="step-note">特征为二，\(U+1\) 的混合项出现两次，异或后为零。</p>
+<p>特征为二，\(U+1\) 的混合项出现两次，异或后为零。</p>
 </div>
 </div>
-<h4>用插值还原中间三块</h4>
+<h4 id="topic-15">用插值还原中间三块</h4>
 <p>已知 \(C_0\) 和 \(C_4\)，还剩 \(C_1,C_2,C_3\) 三个未知块。记 \(V=U+1\)，把同一乘积在三点的值排在一起。</p>
 <div class="derivation">
 <div class="step">
@@ -514,28 +533,27 @@ C(1)&amp;=C_0+C_1+C_2+C_3+C_4,\\
 C(U)&amp;=C_0+C_1U+C_2U^2+C_3U^3+C_4U^4,\\
 C(V)&amp;=C_0+C_1V+C_2V^2+C_3V^3+C_4V^4.
 \end{aligned}\right.\]</div>
-<p class="step-note">在 1 处，每块权重都是 1。在 \(U\) 处，每块按次数移位。代入 \(U+1\) 得到第三条独立关系。</p>
+<p>在 1 处，每块权重都是 1。在 \(U\) 处，每块按次数移位。代入 \(U+1\) 得到第三条独立关系。</p>
 </div>
 </div>
 <p>对每一行做相同处理。取 \(t\in\{1,U,U+1\}\)，异或消去 \(C_0\) 和 \(C_4t^4\)，剩余每一项都有公因子 \(t\)，所以可以整除。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">去掉首尾再除以 \(t\)，得到 <span class="eq">\(D(t)=\frac{C(t)+C_0+C_4t^4}{t}\)</span>。只剩中间三块，故 <span class="eq">\(D(t)=C_1+C_2t+C_3t^2\)</span>。</p>
-<p class="step-note">首尾已知，异或即可消去。除去公因子后次数都降一，剩下二次多项式。</p>
+<p>首尾已知，异或即可消去。除去公因子后次数都降一，剩下二次多项式。</p>
 </div>
 </div>
 <div class="derivation">
 <div class="step">
 <p class="lead">把两个移位点的值相加消去 \(C_1\)，得到 <span class="eq">\(S=D(U)+D(U+1)=C_2+C_3\)</span>。接着依次算 <span class="eq">\(C_1=D(1)+S\)</span>、<span class="eq">\(C_3=\frac{D(U)+C_1+US}{U^2+U}\)</span> 和 <span class="eq">\(C_2=S+C_3\)</span>。</p>
-<p class="step-note">即使还不知道各块，也能先求出 \(C_2+C_3\)。要求 \(C_1\)，从 \(D(1)\) 中消去这个和。再把 \(C_1\) 和 \(US\) 从 \(D(U)\) 中消去，剩下 \((U^2+U)C_3\)。整除得到 \(C_3\)，最后由 \(S\) 还原 \(C_2\)。</p>
+<p>即使还不知道各块，也能先求出 \(C_2+C_3\)。要求 \(C_1\)，从 \(D(1)\) 中消去这个和。再把 \(C_1\) 和 \(US\) 从 \(D(U)\) 中消去，剩下 \((U^2+U)C_3\)。整除得到 \(C_3\)，最后由 \(S\) 还原 \(C_2\)。</p>
 </div>
-<p class="step-note">两点之和 \(S\) 消去 \(C_1\)。再利用 \(D(U)\) 就能分离各块。</p>
+<p>两点之和 \(S\) 消去 \(C_1\)。再利用 \(D(U)\) 就能分离各块。</p>
 </div>
 <p>求 \(C_3\) 时分子恰为 \(C_3(U^2+U)\)。在 \(\mathbb F_2[X]\) 中整除，代回 \(T=X^m\) 后再按环长 \(n\) 折回。</p>
 <p>循环矩阵和多项式乘法解释了 HQC 如何处理长向量。解密后残留的错误则需要由纠错码处理。下一章从 HQC-1 的 16 字节消息出发，介绍 Reed–Solomon 如何添加校验字节并纠正错误。</p>
 </section>
-<details id="notation">
-<summary>本章符号速查</summary>
+<h4 id="notation">本章符号速查</h4>
 <ul style="padding-left:1.25em;margin:.5em 0 0">
 <li>消息与 codeword。线性码 \(\mathcal C\) 把 \(K\) 个消息符号编码成 \(N\) 个符号。\(K\) 是维数，\(N\) 是码长。</li>
 <li>距离与纠错。两个不同的 codeword 至少有 \(d\) 个位置不同。由最小距离可保证纠正 \(t=\lfloor(d-1)/2\rfloor\) 个符号错误，这个数称为纠错半径 \(t\)。</li>
@@ -544,7 +562,7 @@ C(V)&amp;=C_0+C_1V+C_2V^2+C_3V^3+C_4V^4.
 <li>分块。二元准循环 codeword 有 \(B\) 块，每块 \(n\) 位，总长 \(N=Bn\) 位。</li>
 <li>前缀。保留前 \(L\) 位时，原来 \(n\) 位的块会丢掉最后 \(\ell=n-L\) 位。</li>
 </ul>
-</details>
+
 <div class="turn"><a href="#top">↑ 顶部</a><a href="zh-index.html">目录</a><a href="zh-rs.html">下一章 · Reed–Solomon →</a></div>
 <footer id="sources">
 <h3>参考资料</h3><p>编号沿用 HQC v5.1。为便于对照，规范中的 \([n,k,d]\)、准循环指数 \(s\)、伴随式 \(\mathbf y\)、重量函数 \(\omega(\cdot)\) 和纠错半径 \(\Delta\)，本文分别记为 \([N,K,d]\)、\(B\)、\(s\)、\(\operatorname{wt}(\cdot)\) 和 \(t\)。</p>

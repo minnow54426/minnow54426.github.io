@@ -8,10 +8,10 @@
 <meta content="跟着双方完成密钥生成、封装和解封装，理解密文验证与隐式拒绝。" name="description"/>
 <link href="../../assets/css/theme.css" rel="stylesheet"/>
 <link href="katex/katex.min.css" rel="stylesheet"/>
-<link href="notes.css?v=10" rel="stylesheet"/>
+<link href="notes.css?v=12" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=11"></script>
+<script defer="" src="notes.js?v=12"></script>
 <link rel="alternate" hreflang="en" href="kem.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-kem.html">
 </head>
@@ -21,18 +21,19 @@
 <main class="layout">
 <nav aria-label="HQC 章节">
 <a href="zh-index.html">HQC · 目录</a>
-<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select></div>
 <a class="part" href="zh-foundations.html">01 · 基础</a>
 <a class="part" href="zh-rs.html">02 · Reed–Solomon</a>
 <a class="part" href="zh-rm.html">03 · Reed–Muller</a>
 <a class="part" href="zh-encryption.html">04 · 加密与解密</a>
 <a class="part" href="zh-security.html">05 · 安全性分析</a>
 <a aria-current="page" class="part" href="#top">06 · 密钥封装</a>
-<a class="topic" href="#kem">建立共享密钥</a>
+<a class="topic chapter" href="#kem">建立共享密钥</a>
 <a class="topic" href="#keygen-kem">生成密钥</a>
 <a class="topic" href="#encaps">封装</a>
 <a class="topic" href="#decaps">解封装</a>
 <a class="topic" href="#sizes">密钥与密文长度</a>
+<a class="topic" href="#topic-1">封装与解封装的最终输出</a>
 <a class="topic" href="#sources">参考资料</a>
 </nav>
 <article>
@@ -49,7 +50,7 @@
 <p class="statement">KEM 由三个算法组成。公钥、私钥、共享密钥、密文的空间分别为 \(\mathcal E\)、\(\mathcal D\)、\(\mathcal K\)、\(\mathcal X\)。给定有限集 \(S\)，记 \(\mathcal P(S)\) 为 \(S\) 上所有概率分布的集合。</p>
 <div class="step">
 <p class="lead">生成密钥对 <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>。封装同时产生共享密钥和密文 <span class="eq">\(\operatorname{Encaps}:\mathcal E\to\mathcal P(\mathcal K\times\mathcal X)\)</span>。解封装用私钥处理收到的密文 <span class="eq">\(\operatorname{Decaps}:\mathcal D\times\mathcal X\to\mathcal K\)</span>。</p>
-<p class="step-note">Bob 在 \(\mathcal E\times\mathcal D\) 中生成密钥对。Alice 用公钥同时得到自己保留的密钥 \(K_{\rm ss}\) 和发给 Bob 的密文 \(c\)。每个合法长度的输入都有密钥输出。正确性界限定正常交换中两人密钥不同的概率。见<a href="zh-security.html#def-6-2-2">正确性界</a>。</p>
+<p>Bob 在 \(\mathcal E\times\mathcal D\) 中生成密钥对。Alice 用公钥同时得到自己保留的密钥 \(K_{\rm ss}\) 和发给 Bob 的密文 \(c\)。每个合法长度的输入都有密钥输出。正确性界限定正常交换中两人密钥不同的概率。见<a href="zh-security.html#def-6-2-2">正确性界</a>。</p>
 </div>
 <p class="takeaway">正常交换时，两把密钥不一致的概率应满足<a href="zh-security.html#def-6-2-2">正确性界</a>。</p>
 </div>
@@ -68,7 +69,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">展开私有种子得到 PKE 种子和备用秘密 <span class="eq fit">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>，再用 <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span> 生成加密密钥。</p>
-<p class="step-note">初始种子和消息长度确定后，输出流也随之确定。前 32 字节用于生成密钥对，紧随其后的部分用于生成备用秘密。</p>
+<p>初始种子和消息长度确定后，输出流也随之确定。前 32 字节用于生成密钥对，紧随其后的部分用于生成备用秘密。</p>
 </div>
 </div>
 <p>以 HQC-1 为例，\(L_m=16\)。第一次读出 32 字节，第二次从同一条输出流的开头读出 48 字节。前 32 字节仍是原来的 PKE 种子，后 16 字节才是 \(\sigma\)。因此 Bob 公布 \(\mathrm{ek}\) 后，只需保存 \(D\) 就能重建两者。</p>
@@ -80,7 +81,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">同时派生共享密钥和加密随机数 <span class="eq">\((K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\)</span>，加密得到 <span class="eq">\(c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)</span>，最后附上公开盐值 <span class="eq">\(c=(c_{\rm PKE},\mathrm{salt})\)</span>。</p>
-<p class="step-note">Bob 已经有盐值和公钥，还差一条消息。只要解密正确，他就能重现全部 64 字节。</p>
+<p>Bob 已经有盐值和公钥，还差一条消息。只要解密正确，他就能重现全部 64 字节。</p>
 </div>
 </div>
 <p>Alice 留下 32 字节的 \(K_{\rm ss}\)，只发送 \(c\)。HQC-1 的 \(u\) 有 17,669 位，装满 2,208 字节后还剩 5 位，需要再用一个字节。\(v\) 的 17,664 位刚好装满 2,208 字节。再加上盐值，发送的总长度为</p>
@@ -106,12 +107,12 @@
 c'_{\rm PKE}&amp;=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
 c'&amp;=(c'_{\rm PKE},\mathrm{salt}).
 \end{aligned}\]</div>
-<p class="step-note">若消息、公钥哈希、盐值一致，Bob 的种子 \(\theta^\prime\) 就等于 Alice 的 \(\theta\)，重新加密能重现 \(u\) 和 \(v\)。</p>
+<p>若消息、公钥哈希、盐值一致，Bob 的种子 \(\theta^\prime\) 就等于 Alice 的 \(\theta\)，重新加密能重现 \(u\) 和 \(v\)。</p>
 </div>
 <div class="step">
 <p>派生备用密钥。即使消息恢复失败，也始终用收到的密文 \(c\) 进行这一步。</p>
 <div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
-<p class="step-note">注意撇号。\(c^\prime\) 是 Bob 重建的密文。派生备用密钥用的是实际收到的 \(c\)、公钥哈希和备用秘密。</p>
+<p>注意撇号。\(c^\prime\) 是 Bob 重建的密文。派生备用密钥用的是实际收到的 \(c\)、公钥哈希和备用秘密。</p>
 </div>
 </div>
 <p>比较并选择。只有译码成功且重建的密文与收到的密文完全一致，才选择候选密钥。</p>
@@ -132,7 +133,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <tr><th>私有种子</th><td>32</td><td>32</td><td>32</td></tr>
 <tr><th>密文</th><td>4,433</td><td>8,978</td><td>14,421</td></tr>
 <tr><th>共享密钥</th><td>32</td><td>32</td><td>32</td></tr></tbody></table>
-<h4>封装与解封装的最终输出</h4>
+<h4 id="topic-1">封装与解封装的最终输出</h4>
 <p>在 HQC-1 中，Bob 恢复的 16 字节消息补齐了密钥派生所需的输入。验证成功后，双方保留同一次哈希计算输出的前 32 字节作为共享密钥。</p>
 <p>Bob 公开封装密钥，秘密保存 \(D\)。Alice 发送 \((u,v,\mathrm{salt})\)。两人都没有发送共享密钥。即使检查失败，备用密钥也只留在 Bob 这一端。</p>
 </section>

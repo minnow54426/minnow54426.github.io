@@ -132,8 +132,6 @@ function followFragment() {
     else if (!sidebar) location.replace(localized("foundations.html") + location.hash);
     return;
   }
-  const note = target.closest("details");
-  if (note) note.open = true;
   target.scrollIntoView({behavior:"instant"});
 }
 window.addEventListener("hashchange", followFragment);
@@ -151,11 +149,10 @@ const pages = [...sidebar.querySelectorAll(".part")];
 const currentFile = location.pathname.split("/").pop().replace(/^zh-/, "") || "index.html";
 const lessons = document.getElementById("lesson-picker");
 const terms = document.getElementById("term-picker");
-const mode = document.getElementById("note-mode");
 const narrow = matchMedia("(max-width:800px)");
 
 for (const link of sidebar.querySelectorAll("a")) {
-  const label = link.classList.contains("topic") ? "↳ " + link.textContent : link.textContent;
+  const label = link.classList.contains("topic") ? (link.classList.contains("chapter") ? "↳ " : "　· ") + link.textContent : link.textContent;
   lessons.add(new Option(label, link.getAttribute("href")));
 }
 for (const link of pages) {
@@ -176,49 +173,6 @@ for (const picker of [lessons,terms]) {
     else location.href = url;
   });
 }
-
-for (const panel of document.querySelectorAll("article details")) {
-  const heading = panel.querySelector("summary");
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "fold-close";
-  close.textContent = chinese ? "收起本节 ↑" : "Collapse section ↑";
-  close.addEventListener("click", () => {
-    panel.open = false;
-    heading.focus({preventScroll:true});
-    panel.scrollIntoView({block:"nearest", behavior:"instant"});
-  });
-  panel.append(close);
-}
-for (const note of document.querySelectorAll("article .step-note")) {
-  const label = document.createElement("span");
-  label.className = "note-label";
-  label.textContent = chinese ? "步骤说明" : "Step note";
-  note.prepend(label);
-}
-
-function labelMode() {
-  const on = document.body.classList.contains("expanded");
-  const label = chinese ? (on ? "隐藏步骤说明" : "显示步骤说明") : on ? "Hide step notes" : "Show step notes";
-  mode.textContent = narrow.matches ? (chinese ? (on ? "隐藏说明" : "显示说明") : on ? "Notes on" : "Notes off") : label;
-  mode.setAttribute("aria-label", label);
-  mode.setAttribute("aria-pressed", String(on));
-}
-try {
-  document.body.classList.toggle("expanded", sessionStorage.getItem("hqc-notes") === "on");
-} catch {}
-labelMode();
-narrow.addEventListener("change", labelMode);
-mode.addEventListener("click", () => {
-  const boundary = narrow.matches ? sidebar.getBoundingClientRect().bottom : 0;
-  const anchor = [...document.querySelectorAll("article h3,article h4,article h5,article .lead,article table")]
-    .find(el => el.getBoundingClientRect().top >= boundary);
-  const y = anchor?.getBoundingClientRect().top;
-  const expanded = document.body.classList.toggle("expanded");
-  try { sessionStorage.setItem("hqc-notes", expanded ? "on" : "off"); } catch {}
-  labelMode();
-  if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:"instant"});
-});
 
 const topics = [...sidebar.querySelectorAll('a[href^="#"]:not(.part)')].map(link => ({
   link, target:document.getElementById(link.hash.slice(1))

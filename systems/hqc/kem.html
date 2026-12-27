@@ -7,10 +7,10 @@
 <meta name="description" content="How do both parties derive the same key, and what does Bob return when a ciphertext fails verification?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=10">
+<link rel="stylesheet" href="notes.css?v=12">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=8"></script>
+<script defer src="notes.js?v=12"></script>
 <link rel="alternate" hreflang="en" href="kem.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-kem.html">
 </head>
@@ -20,18 +20,19 @@
 <main class="layout">
 <nav aria-label="HQC chapters">
 <a href="index.html">HQC · Contents</a>
-<div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
+<div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select></div>
 <a class="part" href="foundations.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" href="encryption.html">04 · Encryption</a>
 <a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" aria-current="page" href="#top">06 · KEM</a>
-<a class="topic" href="#kem">Encapsulate a key</a>
+<a class="topic chapter" href="#kem">Encapsulate a key</a>
 <a class="topic" href="#keygen-kem">Key generation</a>
 <a class="topic" href="#encaps">Encapsulation</a>
 <a class="topic" href="#decaps">Decapsulation</a>
 <a class="topic" href="#sizes">Key and ciphertext sizes</a>
+<a class="topic" href="#topic-1">What each party keeps</a>
 <a class="topic" href="#sources">References</a>
 </nav>
 <article>
@@ -48,7 +49,7 @@
 <p class="statement">A KEM is a triple of algorithms on public keys \(\mathcal E\), secret keys \(\mathcal D\), shared keys \(\mathcal K\) and ciphertexts \(\mathcal X\). For a finite set \(S\), let \(\mathcal P(S)\) denote the set of probability laws on \(S\).</p>
 <div class="step">
 <p class="lead">Generate the key pair, <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>. Encapsulation samples a shared key and ciphertext together, <span class="eq">\(\operatorname{Encaps}:\mathcal E\to\mathcal P(\mathcal K\times\mathcal X)\)</span>. Decapsulation returns a key for the received ciphertext, <span class="eq">\(\operatorname{Decaps}:\mathcal D\times\mathcal X\to\mathcal K\)</span>.</p>
-<p class="step-note">Bob gets a pair of keys in \(\mathcal E\times\mathcal D\). Alice uses the public one to produce two things together, a key \(K_{\rm ss}\) to keep and a ciphertext \(c\) to send. Bob gets a key back for every ciphertext in the input space. The <a href="security.html#def-6-2-2">correctness bound</a> limits how often his key differs from Alice’s in an honest exchange.</p>
+<p>Bob gets a pair of keys in \(\mathcal E\times\mathcal D\). Alice uses the public one to produce two things together, a key \(K_{\rm ss}\) to keep and a ciphertext \(c\) to send. Bob gets a key back for every ciphertext in the input space. The <a href="security.html#def-6-2-2">correctness bound</a> limits how often his key differs from Alice’s in an honest exchange.</p>
 </div>
 <p class="takeaway">For an honest exchange, the <a href="security.html#def-6-2-2">correctness bound</a> limits how often Bob’s key differs from Alice’s.</p>
 </div>
@@ -67,7 +68,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Expand the private seed to obtain the PKE seed and fallback secret, <span class="eq fit">\(\mathrm{seed}_{\rm PKE}\parallel\sigma=\operatorname{SHAKE256}(D\parallel L_m,32+L_m)\)</span>. Regenerate the encryption keys with <span class="eq">\((\mathrm{ek},\mathrm{dk}_{\rm PKE})=\operatorname{KeyGen}_{\rm PKE}(\mathrm{seed}_{\rm PKE})\)</span>.</p>
-<p class="step-note">Why can Bob wait until later to read the extra bytes? The same seed and message length give the same stream every time. He can always use the first 32 bytes to rebuild his public key and private encryption seed, then read the next part for the fallback secret.</p>
+<p>Why can Bob wait until later to read the extra bytes? The same seed and message length give the same stream every time. He can always use the first 32 bytes to rebuild his public key and private encryption seed, then read the next part for the fallback secret.</p>
 </div>
 </div>
 <p>The output length is in bytes. Bob publishes \(\mathrm{ek}\) and keeps only \(D\) as his decapsulation key. From that one seed he can reconstruct both encryption keys and \(\sigma\).</p>
@@ -79,7 +80,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Derive the shared key and encryption randomness together, <span class="eq">\((K_{\rm ss},\theta)=\mathsf{G}(\mathsf{H}(\mathrm{ek})\parallel m\parallel\mathrm{salt})\)</span>. Encrypt the message with that randomness, <span class="eq">\(c_{\rm PKE}=\operatorname{Encrypt}(\mathrm{ek},m,\theta)\)</span>, then attach the public salt, <span class="eq">\(c=(c_{\rm PKE},\mathrm{salt})\)</span>.</p>
-<p class="step-note">Knowing the salt and the public key gives Bob only two of the three inputs. Once he has the message too, he can reproduce both halves of Alice’s hash output.</p>
+<p>Knowing the salt and the public key gives Bob only two of the three inputs. Once he has the message too, he can reproduce both halves of Alice’s hash output.</p>
 </div>
 </div>
 <p>Keep the 32-byte \(K_{\rm ss}\) and send only \(c\). For HQC-1 the transmitted length is</p>
@@ -106,12 +107,12 @@
 c'_{\rm PKE}&=\operatorname{Encrypt}(\mathrm{ek},m',\theta'),\\
 c'&=(c'_{\rm PKE},\mathrm{salt}).
 \end{aligned}\]</div>
-<p class="step-note">If Bob recovered the same message and used the same public-key hash and salt, his encryption seed \(\theta^\prime\) matches Alice’s \(\theta\). Encrypting with that seed reproduces both \(u\) and \(v\).</p>
+<p>If Bob recovered the same message and used the same public-key hash and salt, his encryption seed \(\theta^\prime\) matches Alice’s \(\theta\). Encrypting with that seed reproduces both \(u\) and \(v\).</p>
 </div>
 <div class="step">
 <p><b>Derive the fallback key.</b> This calculation always uses the ciphertext \(c\) that arrived, even if Bob could not recover a message.</p>
 <div class="eq fit">\[\overline K_{\rm ss}=\mathsf J(\mathsf H(\mathrm{ek})\parallel\sigma\parallel c).\]</div>
-<p class="step-note">Keep an eye on the prime. Bob builds \(c^\prime\) himself for the comparison. For the fallback key he uses \(c\), the ciphertext that actually arrived, along with the public-key hash and his private fallback secret.</p>
+<p>Keep an eye on the prime. Bob builds \(c^\prime\) himself for the comparison. For the fallback key he uses \(c\), the ciphertext that actually arrived, along with the public-key hash and his private fallback secret.</p>
 </div>
 
 </div>
@@ -133,7 +134,7 @@ K_{\rm ss,out}&amp;=\begin{cases}K_{\rm ss}^{\prime}&amp;m'\ne\bot\ \text{and}\ 
 <tr><th>Private seed</th><td>32</td><td>32</td><td>32</td></tr>
 <tr><th>Ciphertext</th><td>4,433</td><td>8,978</td><td>14,421</td></tr>
 <tr><th>Shared key</th><td>32</td><td>32</td><td>32</td></tr></tbody></table>
-<h4>What each party keeps</h4>
+<h4 id="topic-1">What each party keeps</h4>
 <p>Return to the question we started with. How did Bob turn a 16-byte HQC-1 message into Alice’s 32-byte key? He used the message as the missing input to the same hash calculation. When the check succeeds, both parties keep the first 32 bytes of its output.</p>
 <p>Bob published his encapsulation key and kept \(D\) private. Alice sent \((u,v,\mathrm{salt})\). Neither sent the shared key. If the check fails, Bob’s fallback key stays on his side too.</p>
 </section>

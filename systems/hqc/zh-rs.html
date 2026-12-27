@@ -7,19 +7,12 @@
 <meta content="跟着一条 16 字节的消息，了解 Reed–Solomon 怎样添加校验字节、定位并修复错误。" name="description"/>
 <link href="../../assets/css/theme.css" rel="stylesheet"/>
 <link href="katex/katex.min.css" rel="stylesheet"/>
-<link href="notes.css?v=10" rel="stylesheet"/>
+<link href="notes.css?v=12" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=11"></script>
+<script defer="" src="notes.js?v=12"></script>
 <link rel="alternate" hreflang="en" href="rs.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rs.html">
-<style>
-#note-mode[hidden]{display:none}
-nav a.topic.rs-group{padding-left:.25em;margin-top:.5em;font-weight:700}
-nav a.topic:not(.rs-group){padding-left:1.35em;font-size:.9rem}
-nav a.topic[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);font-weight:700}
-@media(max-width:800px){nav .jumpers{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
-</style>
 </head>
 <body id="top">
 <a class="skip-link" href="#correction">跳到正文</a>
@@ -27,21 +20,21 @@ nav a.topic[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);font-w
 <main class="layout">
 <nav aria-label="HQC 章节">
 <a href="zh-index.html">HQC · 目录</a>
-<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><span hidden id="note-mode"></span></div>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select></div>
 <a class="part" href="zh-foundations.html">01 · 基础</a>
 <a aria-current="page" class="part" href="#top">02 · Reed–Solomon</a>
-<a class="topic rs-group" href="#rs">如何编码</a>
+<a class="topic chapter" href="#rs">如何编码</a>
 <a class="topic" href="#division">系统编码与求余</a>
 <a class="topic" href="#generator">生成多项式</a>
 <a class="topic" href="#field">字节与有限域</a>
 <a class="topic" href="#weights">加权校验</a>
 <a class="topic" href="#encoding-example">计算 30 个校验字节</a>
-<a class="topic rs-group" href="#roots">有什么性质</a>
+<a class="topic chapter" href="#roots">有什么性质</a>
 <a class="topic" href="#budget">最小距离与纠错能力</a>
 <a class="topic" href="#distance-proof">最小距离证明</a>
 <a class="topic" href="#byte-errors">字节错误的计数</a>
 <a class="topic" href="#concatenated">级联码</a>
-<a class="topic rs-group" href="#locator">如何译码</a>
+<a class="topic chapter" href="#locator">如何译码</a>
 <a class="topic" href="#syndromes">伴随式与单错修复</a>
 <a class="topic" href="#inverse-roots">多错定位</a>
 <a class="topic" href="#berlekamp-massey">Berlekamp–Massey</a>

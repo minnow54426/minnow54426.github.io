@@ -7,10 +7,10 @@
 <meta name="description" content="What changes when a decoder has to find a sparse error, or decide whether one was used at all?">
 <link rel="stylesheet" href="../../assets/css/theme.css">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="notes.css?v=10">
+<link rel="stylesheet" href="notes.css?v=12">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/auto-render.min.js"></script>
-<script defer src="notes.js?v=8"></script>
+<script defer src="notes.js?v=12"></script>
 <link rel="alternate" hreflang="en" href="security.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-security.html">
 </head>
@@ -20,17 +20,24 @@
 <main class="layout">
 <nav aria-label="HQC chapters">
 <a href="index.html">HQC · Contents</a>
-<div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select><button id="note-mode" type="button" aria-pressed="false" aria-label="Show step notes">Show step notes</button></div>
+<div class="jumpers"><select id="lesson-picker" aria-label="Jump to chapter"></select><select id="term-picker" aria-label="Jump to definition"><option value="">Definitions</option></select></div>
 <a class="part" href="foundations.html">01 · Foundations</a>
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" href="encryption.html">04 · Encryption</a>
 <a class="part" aria-current="page" href="#top">05 · Security analysis</a>
-<a class="topic" href="#search">Syndrome decoding</a>
-<a class="topic" href="#parity">Parity constraints</a>
-<a class="topic" href="#games">Security games</a>
-<a class="topic" href="#failure">Decoding failure</a>
-<a class="topic" href="#agreement">Key agreement</a>
+<a class="topic chapter" href="#search">Syndrome decoding</a>
+<a class="topic" href="#topic-1">Search and decision</a>
+<a class="topic" href="#topic-2">What changes for a quasi-cyclic matrix?</a>
+<a class="topic chapter" href="#parity">Parity constraints</a>
+<a class="topic" href="#topic-3">Which matrices have the required parity?</a>
+<a class="topic" href="#topic-4">Two blocks · 2-DQCSD-P</a>
+<a class="topic" href="#topic-5">Three blocks · 3-DQCSD-PT</a>
+<a class="topic" href="#topic-6">From assumptions to encryption</a>
+<a class="topic chapter" href="#games">Security games</a>
+<a class="topic chapter" href="#failure">Decoding failure</a>
+<a class="topic" href="#topic-7">From residual bits to message failure</a>
+<a class="topic chapter" href="#agreement">Key agreement</a>
 <a class="part" href="kem.html">06 · KEM</a>
 <a class="topic" href="#sources">References</a>
 </nav>
@@ -46,7 +53,7 @@
 <h3 id="search">What a syndrome reveals</h3>
 <p>Think back to <a href="foundations.html#checks">the word <code>101</code></a>. Both parity checks failed, and we could point to the middle bit. What exactly did we know at the time? We had a check matrix, the syndrome and a promise that at most one bit had flipped.</p>
 <p>Keep the matrix and the syndrome in view. As we change the question, pay attention to what counts as an answer.</p>
-<h4>Search and decision</h4>
+<h4 id="topic-1">Search and decision</h4>
 <p>Imagine receiving a matrix and a syndrome. What would count as an answer?</p>
 <ul>
 <li><b>Search.</b> Return an error vector of the required weight that gives this syndrome. Any valid match counts.</li>
@@ -63,7 +70,7 @@
 <p class="statement">For \(0&lt;K&lt;N\) and \(0\le\omega\le N\), \(\mathsf{SD}(N,K,\omega)\) is the distribution of \((H,s)\) obtained by sampling \(H\) and \(e\) independently and uniformly as follows.</p><div class="derivation">
 <div class="step">
 <p class="lead">Draw a uniform check matrix, <span class="eq">\(H\xleftarrow{\$}\mathbb F_2^{(N-K)\times N}\)</span>, and a uniform fixed-weight error, <span class="eq">\(e\xleftarrow{\$}\{e\in\mathbb F_2^N:\operatorname{wt}(e)=\omega\}\)</span>. Compute <span class="eq">\(s^\top=He^\top\)</span> and reveal the pair, <span class="eq">\(\operatorname{output}\ (H,s)\)</span>.</p>
-<p class="step-note">Whenever you see a dollar sign over an arrow, every choice in the indicated set is equally likely. Here, imagine flipping a fair coin for each matrix entry. Separately, pick a word uniformly from all words of the required weight. Each row gives one check bit. Everyone sees the matrix and those bits, but the original error stays hidden.</p>
+<p>Whenever you see a dollar sign over an arrow, every choice in the indicated set is equally likely. Here, imagine flipping a fair coin for each matrix entry. Separately, pick a word uniformly from all words of the required weight. Each row gives one check bit. Everyone sees the matrix and those bits, but the original error stays hidden.</p>
 </div>
 
 </div><p>The draws of matrix and error are independent. The syndrome belongs to \(\mathbb F_2^{N-K}\).</p>
@@ -73,12 +80,12 @@
 <p class="statement">Given \((H,s)\sim\mathsf{SD}(N,K,\omega)\), find any \(e\in\mathbb F_2^N\) such that \(He^\top=s^\top\) and \(\operatorname{wt}(e)=\omega\).</p><div class="derivation">
 <div class="step">
 <p class="lead">Find a binary word <span class="eq">\(e\in\mathbb F_2^N\)</span> that reproduces the syndrome, <span class="eq">\(He^\top=s^\top\)</span>, and meets the weight constraint, <span class="eq">\(\operatorname{wt}(e)=\omega\)</span>.</p>
-<p class="step-note">What counts as a correct answer? The word must have the right length, reproduce every published check bit and contain exactly the requested number of ones.</p>
+<p>What counts as a correct answer? The word must have the right length, reproduce every published check bit and contain exactly the requested number of ones.</p>
 </div>
 </div><p>A successful algorithm produces a witness, not necessarily the original sampled witness.</p>
 </div>
 <p class="brief">Any solution of the specified weight works. Solving the linear system alone may give too many ones.</p>
-<p class="step-note">There may be several words with the same syndrome and weight \(\omega\). Any of them counts. A word with too many ones fails even if it passes all the checks, which is why simply solving the linear equations doesn’t settle the question.</p>
+<p>There may be several words with the same syndrome and weight \(\omega\). Any of them counts. A word with too many ones fails even if it passes all the checks, which is why simply solving the linear equations doesn’t settle the question.</p>
 <div class="formal-definition" id="def-2-3-3">
 <h5>Definition 2.3.3 · DSD problem</h5>
 <p class="statement">The decisional syndrome decoding problem \(\mathsf{DSD}(N,K,\omega)\) asks an algorithm given \((H,s)\) to distinguish the following distributions with non-negligible advantage.</p><div class="derivation">
@@ -86,19 +93,19 @@
 <p class="lead">In the structured case, <span class="eq">\(\mathcal D_0=\mathsf{SD}(N,K,\omega)\)</span>. The comparison draws the matrix and syndrome uniformly, <span class="eq">\(\mathcal D_1=\mathsf U\!\left(
 \mathbb F_2^{(N-K)\times N}\times\mathbb F_2^{N-K}
 \right)\)</span>.</p>
-<p class="step-note">The structured experiment uses a hidden error of the prescribed weight. The comparison draws a matrix and an independent uniform syndrome. Every pair in the product space is equally likely.</p>
+<p>The structured experiment uses a hidden error of the prescribed weight. The comparison draws a matrix and an independent uniform syndrome. Every pair in the product space is equally likely.</p>
 </div>
 </div><p>An efficient adversary must distinguish them with non-negligible advantage. Let the adversary output one bit. For each experiment, average over the public input and the adversary’s own random choices.</p><div class="eq">\[p_i=\Pr_{z\sim\mathcal D_i}[\mathcal A(z)=1]\]</div><p>For each branch \(i\in\{0,1\}\), record the probability that the observer outputs one. The absolute difference measures how much the sample changes that response.</p><div class="eq">\[\operatorname{Adv}(\mathcal A)=|p_0-p_1|\]</div>
 <p>With a fair hidden branch, the absolute difference between guessing success and \(1/2\) is \(|p_0-p_1|/2\). The encryption and KEM games below use this guessing convention.</p>
 </div>
 <p class="brief">A decision algorithm only needs to distinguish the two distributions.</p>
-<p class="step-note">Here efficient means running in time polynomial in the security parameter \(\lambda\). An advantage is negligible if for every positive integer \(c\) it is eventually smaller than \(\lambda^{-c}\). A successful efficient distinguisher achieves non-negligible advantage as the security parameter grows. A decision algorithm need not recover any error vector; it distinguishes distributions, not merely whether an unrestricted linear system is solvable.</p>
+<p>Here efficient means running in time polynomial in the security parameter \(\lambda\). An advantage is negligible if for every positive integer \(c\) it is eventually smaller than \(\lambda^{-c}\). A successful efficient distinguisher achieves non-negligible advantage as the security parameter grows. A decision algorithm need not recover any error vector; it distinguishes distributions, not merely whether an unrestricted linear system is solvable.</p>
 <table><caption>Decisional syndrome decoding (DSD)</caption>
 <thead><tr><th>Experiment</th><th>Choose \(H\)</th><th>Choose \(s\)</th></tr></thead>
 <tbody><tr><td>Structured</td><td>Uniform</td><td>\(s^\top=He^\top\)</td></tr>
 <tr><td>Random</td><td>Uniform</td><td>Uniform \(N-K\) bits, independent of \(H\)</td></tr></tbody></table>
 <p>For multiple samples one can hold \(H\) fixed, draw a fresh error for each column of \(E\) and compare \(S=HE\) with equally many independent uniform syndrome columns. This is a separate question from the single-sample assumption.</p>
-<h4>What changes for a quasi-cyclic matrix?</h4>
+<h4 id="topic-2">What changes for a quasi-cyclic matrix?</h4>
 <p>The question stays the same. What changes is the sample. The matrix now has a block structure, and each error block has its own weight requirement.</p>
 <p>For all QC experiments below let \(B\ge2\), \(n\ge1\) and \(0\le\omega\le n\) be integers. The set \(R_\omega^B\) is the Cartesian product of \(B\) copies of \(R_\omega\).</p>
 <div class="formal-definition" id="def-2-3-4">
@@ -106,11 +113,11 @@
 <p class="statement">Let \(\mathcal H_B\) be the family of check matrices in Definition 2.2.7. The distribution \(B\text{-}\mathsf{QCSD}(n,\omega)\) outputs \((H,s)\) with \(H\) uniform in \(\mathcal H_B\), \(x\) independently uniform in \(R_\omega^B\) and \(s^\top=Hx^\top\).</p><div class="derivation">
 <div class="step">
 <p class="lead">Choose a quasi-cyclic check matrix, <span class="eq">\(H\xleftarrow{\$}\mathcal H_B\)</span>. Write the unknown word in blocks, <span class="eq">\(x=(x_0,\ldots,x_{B-1})\)</span>, and draw each block independently, <span class="eq">\(x_i\xleftarrow{\$} R_\omega\; (0\le i&lt;B)\)</span>.</p>
-<p class="step-note">Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly. Partition the hidden word into equal blocks, one per block column. Impose the weight constraint separately on every block.</p>
+<p>Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly. Partition the hidden word into equal blocks, one per block column. Impose the weight constraint separately on every block.</p>
 </div>
 <div class="step">
 <p class="lead">Compute the syndrome of the complete word, <span class="eq">\(s^\top=Hx^\top\)</span>, then reveal the matrix and syndrome, <span class="eq">\(\operatorname{output}\ (H,s)\)</span>.</p>
-<p class="step-note">Look at the last error block. It contributes to every block of the syndrome, even though we only multiply the matrix by the error column once. The observer sees the matrix and the whole syndrome.</p>
+<p>Look at the last error block. It contributes to every block of the syndrome, even though we only multiply the matrix by the error column once. The observer sees the matrix and the whole syndrome.</p>
 </div>
 <p class="takeaway">Choose a systematic QC matrix by sampling the defining vector of each circulant independently and uniformly. Multiply once to obtain all syndrome blocks. Each includes a contribution from the same last error block.</p>
 </div><p>All error blocks are sampled independently; the total weight is \(B\omega\), and \(s\in\mathbb F_2^{Bn-n}\).</p>
@@ -124,7 +131,7 @@
 <p class="lead">The structured distribution is <span class="eq">\(\mathcal D_0=B\text{-}\mathsf{QCSD}(n,\omega)\)</span>. The specification gives the comparison distribution as <span class="eq">\(\mathcal D_1^{\rm printed}=\mathsf U\!\left(
 \mathbb F_2^{(Bn-n)\times Bn}\times
 \mathbb F_2^{Bn-n}\right)\)</span>.</p>
-<p class="step-note">The structured input comes from the block sampling experiment just described. The printed comparison samples every entry freely, including the matrix entries. This changes a publicly visible property.</p>
+<p>The structured input comes from the block sampling experiment just described. The printed comparison samples every entry freely, including the matrix entries. This changes a publicly visible property.</p>
 </div>
 </div>
 <p><b>Reading note.</b> Taken literally, the full uniform matrix space makes the structure of \(H\) itself a trivial distinguisher. The meaningful QC comparison holds the QC matrix distribution fixed and randomizes only the syndrome, i.e. \(\mathsf U(\mathcal H_B\times\mathbb F_2^{Bn-n})\). This is also the pattern of the explicit parity variants below. </p>
@@ -133,7 +140,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Use the two-block matrix <span class="eq">\(H=[I_n\mid\operatorname{rot}(h)]\)</span>. Applying it to the secret blocks gives <span class="eq">\(s^\top=H\begin{bmatrix}x^\top\\y^\top\end{bmatrix}\)</span>, or in ring notation, <span class="eq">\(s=x+hy\)</span>.</p>
-<p class="step-note">The identity passes the first error through. The circulant multiplies the second by \(h\). Stack the two error columns and apply the check matrix. In ring notation the identity copies the first word and cyclic multiplication transforms the second.</p>
+<p>The identity passes the first error through. The circulant multiplies the second by \(h\). Stack the two error columns and apply the check matrix. In ring notation the identity copies the first word and cyclic multiplication transforms the second.</p>
 </div>
 
 </div>
@@ -148,7 +155,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">Parity is the number of ones modulo two, <span class="eq">\(\operatorname{par}(e)=\bigoplus_{i=0}^{n-1}e_i=\operatorname{wt}(e)\bmod 2\)</span>. Evaluating the public syndrome at one gives <span class="eq">\(s(1)=x(1)+h(1)y(1)\)</span>. Substituting the common weight yields <span class="eq">\(s(1)=(1+b)(\omega\bmod 2)\quad\text{in }\mathbb F_2\)</span>.</p>
-<p class="step-note">Plugging in one turns every power of \(X\) into one. What’s left is the XOR of all the coefficients, which tells us whether the weight is odd or even. We can do this on both sides of the public equation because evaluation respects sums and products. The two secrets have the same weight, so only that weight and the parity of \(h\) matter here.</p>
+<p>Plugging in one turns every power of \(X\) into one. What’s left is the XOR of all the coefficients, which tells us whether the weight is odd or even. We can do this on both sides of the public equation because evaluation respects sums and products. The two secrets have the same weight, so only that weight and the parity of \(h\) matter here.</p>
 </div>
 
 </div>
@@ -157,19 +164,19 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">The rotation matrix <span class="eq">\(A=\begin{bmatrix}0&amp;0&amp;1\\1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}\)</span> moves the last bit to the front, giving <span class="eq">\(Ae^\top=\begin{bmatrix}e_2\\e_0\\e_1\end{bmatrix}\)</span>.</p>
-<p class="step-note">Follow the last bit as it moves to the front. The number of ones stays the same because we’ve only rearranged the bits. Each column of the rotation matrix contains exactly one set bit, so all columns have odd parity.</p>
+<p>Follow the last bit as it moves to the front. The number of ones stays the same because we’ve only rearranged the bits. Each column of the rotation matrix contains exactly one set bit, so all columns have odd parity.</p>
 </div>
 </div>
 <p>More generally, all columns of \(A=\operatorname{rot}(h)\) have the same parity \(b\). Multiplication by \(e^\top\) selects precisely the columns where \(e\) has ones.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">XOR the parities of the selected columns to get <span class="eq">\(\operatorname{par}(Ae^\top)=\bigoplus_{j:e_j=1} b=b\operatorname{par}(e)\)</span>. Since <span class="eq">\(\operatorname{par}(u+v)=\operatorname{par}(u)+\operatorname{par}(v)\)</span>, the syndrome parity is <span class="eq">\(\operatorname{par}(x+hy)=(\omega+b\omega)\bmod 2\)</span>.</p>
-<p class="step-note">Each selected column contributes the same parity bit. An even number of selections cancels it. XOR of two words adds their parities modulo two. Apply those two rules to the direct and rotated contributions of the public syndrome.</p>
+<p>Each selected column contributes the same parity bit. An even number of selections cancels it. XOR of two words adds their parities modulo two. Apply those two rules to the direct and rotated contributions of the public syndrome.</p>
 </div>
 
 </div>
 <p>For \(b=0\) the result is \(\omega\bmod 2\). For \(b=1\) the two contributions cancel even when \(\omega\) is odd.</p>
-<h4>Which matrices have the required parity?</h4>
+<h4 id="topic-3">Which matrices have the required parity?</h4>
 <p>We’ve been describing one word at a time. To describe a random draw, we need to say which words and matrices are eligible. Read each subscript below as a condition the sample must satisfy.</p>
 <div class="formal-definition" id="spec-parity-spaces">
 <h5>Definition · Parity-restricted spaces</h5>
@@ -186,12 +193,12 @@ I_n&amp;0&amp;\operatorname{rot}(h_1)\\
 h_1\in\mathbb F_{2,b_1}^n\\
 h_2\in\mathbb F_{2,b_2}^n
 \end{array}\right\}\)</span>.</p>
-<p class="step-note">Restrict a binary vector by requiring its coefficient sum to equal the chosen bit. For two blocks the one circulant must come from the specified parity class. For three blocks impose a separate parity condition on each circulant in the last block column.</p>
+<p>Restrict a binary vector by requiring its coefficient sum to equal the chosen bit. For two blocks the one circulant must come from the specified parity class. For three blocks impose a separate parity condition on each circulant in the last block column.</p>
 </div>
 </div><p>Here \(h(1)\) is the parity of the coefficients of the polynomial representing \(h\).</p>
 </div>
 <p>Once you know the first \(n-1\) bits and the required parity, there’s only one choice left for the last bit.</p>
-<h4>Two blocks · 2-DQCSD-P</h4>
+<h4 id="topic-4">Two blocks · 2-DQCSD-P</h4>
 <p>Fix the parity \(b_1\) of \(h\). The equation \(s=x+hy\) then fixes the parity \(b_2\) of the syndrome.</p>
 <div class="formal-definition" id="def-2-3-6">
 <h5>Definition 2.3.6 · 2-QCSD-P distribution</h5>
@@ -200,7 +207,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <p class="lead">Choose a matrix <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1}^{n\times2n}\)</span> and two independent sparse blocks <span class="eq">\(x_1,x_2\xleftarrow{\$}R_\omega
 \quad\text{independently}\)</span>. Compute <span class="eq">\(s^\top=H(x_1,x_2)^\top\)</span>. The output has the required syndrome parity, <span class="eq">\(\operatorname{output}\ (H,s)
 \in\mathbb F_{2,b_1}^{n\times2n}\times\mathbb F_{2,b_2}^n\)</span>.</p>
-<p class="step-note">Sample the defining vector of the public circulant uniformly subject to its parity. Choose two independent error blocks, each of exactly the target weight. XOR the first block with the cyclic product of the second and the public vector. In the public-key example \(x_1=x\) and \(x_2=y\). The first parity bit constrains the matrix. The second constrains the syndrome that accompanies it.</p>
+<p>Sample the defining vector of the public circulant uniformly subject to its parity. Choose two independent error blocks, each of exactly the target weight. XOR the first block with the cyclic product of the second and the public vector. In the public-key example \(x_1=x\) and \(x_2=y\). The first parity bit constrains the matrix. The second constrains the syndrome that accompanies it.</p>
 </div>
 <p class="takeaway">In the public-key example \(x_1=x\) and \(x_2=y\). The first parity bit constrains the matrix. The second constrains the syndrome that accompanies it.</p>
 </div>
@@ -212,11 +219,11 @@ h_2\in\mathbb F_{2,b_2}^n
 <p class="lead">The structured distribution is <span class="eq">\(\mathcal D_0=2\text{-}\mathsf{QCSD\text{-}P}(n,\omega,b_1,b_2)\)</span>. Its uniform comparison preserves the parity constraint, <span class="eq">\(\mathcal D_1=\mathsf U\!\left(
 \mathbb F_{2,b_1}^{n\times2n}\times
 \mathbb F_{2,b_2}^{n}\right)\)</span>.</p>
-<p class="step-note">The structured pair contains a syndrome computed from sparse errors. The random pair respects the same public parity constraints but chooses its syndrome independently.</p>
+<p>The structured pair contains a syndrome computed from sparse errors. The random pair respects the same public parity constraints but chooses its syndrome independently.</p>
 </div>
 </div><p>Both experiments use the same parity constraints on matrix and syndrome.</p>
 </div>
-<h4>Three blocks · 3-DQCSD-PT</h4>
+<h4 id="topic-5">Three blocks · 3-DQCSD-PT</h4>
 <p>What changes when the same error block appears in two sums? We now have to describe what the pair looks like together. Before reading the formulas, check the labels in the table. In this experiment \(b_2\) refers to the second circulant.</p>
 <table class="numeric"><caption>Parity labels in the two experiments</caption><thead><tr><th>Blocks</th><th>\(b_1\)</th><th>\(b_2\)</th><th>\(b_3\)</th></tr></thead><tbody><tr><th>Two</th><td>\(h\)</td><td>\(s\)</td><td>Unused</td></tr><tr><th>Three</th><td>\(h_1\)</td><td>\(h_2\)</td><td>\(s_1\)</td></tr></tbody></table>
 <div class="formal-definition" id="def-2-3-8">
@@ -225,7 +232,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <div class="step">
 <p class="lead">Choose a three-block matrix <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n}\)</span> and sample the inputs independently, <span class="eq">\(x_i\xleftarrow{\$} R_\omega\; (i=1,2,3)\)</span>. Compute both syndromes, <span class="eq">\((s_1,s_2)^\top=H(x_1,x_2,x_3)^\top\)</span>. Shorten only the second one, <span class="eq">\(\operatorname{output}\ (H,(s_1,
 T_{n-\ell}(s_2)))\)</span>.</p>
-<p class="step-note">Draw the two circulants independently from their respective parity classes. Each of the three inputs is an independent uniform word of the specified weight. One matrix multiplication forms two syndromes that share the last input. Publish the first syndrome in full and only the retained prefix of the second.</p>
+<p>Draw the two circulants independently from their respective parity classes. Each of the three inputs is an independent uniform word of the specified weight. One matrix multiplication forms two syndromes that share the last input. Publish the first syndrome in full and only the retained prefix of the second.</p>
 </div>
 </div><p>The error blocks are independent. Only the second syndrome block is truncated. The output space is</p><div class="eq">\[\begin{aligned}
 \mathcal S&amp;=\mathbb F_{2,b_1,b_2}^{2n\times3n}\times
@@ -236,7 +243,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The two outputs <span class="eq">\(s_1=x_1+h_1x_3\)</span> and <span class="eq">\(s_2=x_2+h_2x_3\)</span> share the third input. Before truncation their parities are <span class="eq">\(\operatorname{par}(s_1)=(\omega+b_1\omega)\bmod 2=b_3\)</span> and <span class="eq">\(\operatorname{par}(s_2)=(\omega+b_2\omega)\bmod 2\)</span>.</p>
-<p class="step-note">The first circulant multiplies the shared input and the first error masks the product. The second circulant multiplies the same input, now masked by the second error. The first output has a fixed parity that can be checked publicly. The second full output also has fixed parity, but some of its bits will be discarded.</p>
+<p>The first circulant multiplies the shared input and the first error masks the product. The second circulant multiplies the same input, now masked by the second error. The first output has a fixed parity that can be checked publicly. The second full output also has fixed parity, but some of its bits will be discarded.</p>
 </div>
 
 </div>
@@ -246,13 +253,13 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="step">
 <p class="lead">The structured case reveals the truncated syndrome, <span class="eq">\(\mathcal D_0=3\text{-}\mathsf{QCSD\text{-}PT}
 (n,\omega,b_1,b_2,b_3,\ell)\)</span>. The comparison samples uniformly from the same space, <span class="eq">\(\mathcal D_1=\mathsf U(\mathcal S)\)</span>.</p>
-<p class="step-note">The structured sample preserves the dependence induced by the shared hidden block. The comparison draws independently from the matrix family, the first parity class and the unrestricted prefix space.</p>
+<p>The structured sample preserves the dependence induced by the shared hidden block. The comparison draws independently from the matrix family, the first parity class and the unrestricted prefix space.</p>
 </div>
 </div><p>The adversary outputs a bit indicating which experiment it believes produced the sample. It need not recover \(x_1,x_2,x_3\).</p>
 </div>
 <p>The comparison draws the first block uniformly from \(\mathbb F_{2,b_3}^n\) and the second from all \((n-\ell)\)-bit strings. For \(\ell\ge1\), every prefix has \(2^{\ell-1}\) completions of either prescribed parity, so full parity alone cannot rule out any prefix.</p>
 <p>For example, \(T_3(\mathtt{10110})=T_3(\mathtt{10111})=\mathtt{101}\). The retained coordinates are 0 through 2, and the two full words have opposite parity.</p>
-<h4>From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p>In <a href="encryption.html#encrypt">Alice’s encryption step</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
+<h4 id="topic-6">From assumptions to encryption</h4><p>The two-block experiment models the public relation \(s=x+hy\). The three-block experiment concerns two masks generated using a common \(r_2\). Here the common block weight is \(\omega_r=\omega_e\), distinct from the secret weight \(\omega\).</p><p>In <a href="encryption.html#encrypt">Alice’s encryption step</a>, substitute \((r_1,e,r_2)\) for the three inputs and \((h,s)\) for the two circulants’ defining vectors. The first output \(s_1\) gives \(u\). The prefix \(T_{n-\ell}(s_2)\) masks the encoded message.</p>
 <h3 id="games">Security games for encryption and key encapsulation</h3>
 <p>So far we’ve described pieces of the public information. What would it mean to keep the message or key private in the complete exchange? Imagine someone flips a hidden coin. Your job is to guess the outcome.</p>
 <ul><li>In the <a href="encryption.html#pke">encryption game</a>, the coin chooses which of two messages gets encrypted.</li>
@@ -264,11 +271,11 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">The challenger generates <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>. The adversary chooses two messages, <span class="eq">\((m_0,m_1)\leftarrow\mathcal A_{\rm choose}(\mathrm{ek})\)</span>. The challenger selects one with a fair bit <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span> and draws fresh randomness <span class="eq">\(\theta\xleftarrow{\$}\mathbb B^{|\mathrm{seed}|}\)</span>.</p>
-<p class="step-note">Bob’s public key is already on the table when the adversary picks two messages. A fair coin decides which one gets encrypted. The encryption also uses its own fresh random seed, independent of that coin toss.</p>
+<p>Bob’s public key is already on the table when the adversary picks two messages. A fair coin decides which one gets encrypted. The encryption also uses its own fresh random seed, independent of that coin toss.</p>
 </div>
 <div class="step">
 <p class="lead">The challenger encrypts the selected message, <span class="eq">\(c\leftarrow\operatorname{Encrypt}(\mathrm{ek},m_b,\theta)\)</span>. The adversary guesses the hidden bit, <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}(\mathrm{ek},c)\)</span>. Its advantage over random guessing is <span class="eq">\(\mathrm{Adv}_{\rm PKE}^{\rm IND\text{-}CPA}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>.</p>
-<p class="step-note">The observer sees just one ciphertext along with the public key. Which of the two messages did it come from? A blind guess is right half the time. We measure how far the actual success rate is from that baseline.</p>
+<p>The observer sees just one ciphertext along with the public key. Which of the two messages did it come from? A blind guess is right half the time. We measure how far the actual success rate is from that baseline.</p>
 </div>
 <p class="takeaway">The adversary chooses the messages before the challenger draws the hidden bit. A correct guess has probability one half by chance alone.</p>
 </div>
@@ -281,14 +288,14 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Generate the challenge keys, <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>, and flip a fair bit, <span class="eq">\(b\xleftarrow{\$}\{0,1\}\)</span>. Encapsulation supplies the real shared key and challenge ciphertext, <span class="eq">\((K_{\rm ss,0},c^\star)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>.</p>
-<p class="step-note">Both versions of this game start with a fresh key pair and a genuine encapsulation. The ciphertext is real either way. A fair coin decides which key the observer gets alongside it.</p>
+<p>Both versions of this game start with a fresh key pair and a genuine encapsulation. The ciphertext is real either way. A fair coin decides which key the observer gets alongside it.</p>
 </div>
 <div class="step">
 <p class="lead">Draw an independent key of the same length, <span class="eq">\(K_{\rm ss,1}\xleftarrow{\$}\mathbb B^{|K_{\rm ss}|}\)</span>. The adversary guesses which key it received, <span class="eq">\(b'\leftarrow\mathcal A_{\rm guess}^{\mathcal O}(K_{\rm ss,b},c^\star)\)</span>. Its advantage over random guessing is <span class="eq">\(\mathrm{Adv}_{\rm KEM}^{\rm IND\text{-}CCA2}=\left|\Pr[b'=b]-\tfrac12\right|\)</span>.</p>
-<p class="step-note">One choice is the key that came with the ciphertext. The other is an independent, uniformly random string of the same length. The observer can ask Bob to decapsulate other ciphertexts and then guesses which key was shown. Again, the advantage is the absolute gap between the success rate and one half.</p>
+<p>One choice is the key that came with the ciphertext. The other is an independent, uniformly random string of the same length. The observer can ask Bob to decapsulate other ciphertexts and then guesses which key was shown. Again, the advantage is the absolute gap between the success rate and one half.</p>
 </div>
 </div>
-<p class="step-note">An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
+<p>An oracle is a service the adversary can query without learning the secret key. Here the service \(\mathcal O(c)=\operatorname{Decaps}(\mathrm{dk},c)\) is available only for \(c\ne c^\star\). Querying the challenge itself would reveal the real key whenever decapsulation succeeds. See <a href="kem.html#kem">how HQC handles modified ciphertexts</a>.</p>
 </div>
 <h3 id="failure">How often does decoding fail?</h3>
 <p>Now change the question. Alice and Bob follow the protocol, and every ciphertext bit arrives unchanged. Can they still end up with different keys? To answer, follow the noise left after Bob removes the mask through both decoders.</p>
@@ -304,7 +311,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Summing over odd overlap sizes gives <span class="eq">\(p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\)</span>. Combining the two product bits with the added error gives <span class="eq">\(p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\)</span>. Model the residual bits as independent trials, <span class="eq">\(e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\)</span>.</p>
-<p class="step-note">Follow a single bit. Each product contributes a one if the number of overlaps is odd. The XOR of the two products is one when exactly one of them contributes a one. The extra error bit then either keeps that result or flips it. This model uses the resulting probability independently at every position.</p>
+<p>Follow a single bit. Each product contributes a one if the number of overlaps is odd. The XOR of the two products is one when exactly one of them contributes a one. The extra error bit then either keeps that result or flips it. This model uses the resulting probability independently at every position.</p>
 </div>
 
 </div>
@@ -316,13 +323,13 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Sample the overlap counts subject to their total, <span class="eq wrap-math">\(Z_j\sim\operatorname{Hypergeom}(n,\omega,\omega_r)^{\otimes n}\)</span> conditioned on <span class="eq">\(\sum_i Z_{j,i}=\omega\omega_r\)</span>. Keep their parities, <span class="eq">\(t_j=Z_j\bmod 2\)</span>. Draw an independent fixed-weight error, <span class="eq">\(e\xleftarrow{\$}R_{\omega_e}\)</span>, then combine the three vectors, <span class="eq">\(e'=t_1+t_2+e\)</span>.</p>
-<p class="step-note">For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates. Reduce each integer overlap count to its parity. Choose the independent additive mask uniformly at its exact weight. XOR the two product vectors with that mask to get the modeled error.</p>
+<p>For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates. Reduce each integer overlap count to its parity. Choose the independent additive mask uniformly at its exact weight. XOR the two product vectors with that mask to get the modeled error.</p>
 </div>
 <p class="takeaway">For each \(j\in\{1,2\}\), start with \(n\) independent counts. Each count records how many of \(\omega_r\) positions drawn without replacement hit a marked set of size \(\omega\) among \(n\). Condition on their sum as shown. This last step couples the coordinates.</p>
 </div>
 <p>Every pair of occupied input positions contributes once to the integer cyclic product. Fixing the total preserves this constraint and couples coordinates. The independent mask \(e\) also has fixed weight. Both definitions describe models for estimating decoding failure.</p>
 </div>
-<h4>From residual bits to message failure</h4>
+<h4 id="topic-7">From residual bits to message failure</h4>
 <p>Where do the 96 flips land? Split them evenly between two 384-bit blocks and each block has just 48 errors, comfortably within the 95-flip guarantee. Put all 96 in one block and Bob might see a tie, just like the one in the <a href="rm.html#experiment">Reed–Muller experiment</a>. Even if he picks the wrong byte, the outer decoder has only one byte to fix.</p>
 <p>Let \(W\) count the wrong bytes after the inner decoder processes every block of the truncated word. Reed–Solomon guarantees recovery for \(W\le t_1\). A message failure therefore requires \(W\gt t_1\). For HQC-1 that means at least 16 wrong decisions among 46. This threshold tells us where the guarantee ends.</p>
 <table class="numeric"><caption>Estimated decoding failure rates · v5.1 §6.1, Table 16</caption><thead><tr><th>Parameter set</th><th>RS radius</th><th>Model 2 estimate</th></tr></thead><tbody>
@@ -336,7 +343,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">For fixed keys and a fixed message, average over encryption randomness to obtain <span class="eq">\(f_{ek,dk}(m)=\Pr_{\theta}[\operatorname{Decrypt}(\mathrm{dk},c_\theta)\ne m]\)</span>. Average the worst message failure rate over key pairs sampled by \(\operatorname{KeyGen}()\) to get the bound <span class="eq">\(\mathbb E_{\mathrm{ek},\mathrm{dk}}\left[\max_{m\in\mathcal M} f_{ek,dk}(m)\right]\le\delta\)</span>.</p>
-<p class="step-note">Imagine encrypting the same message again and again under the same public key, changing only the encryption seed. How often does Bob get the message wrong? For each key pair, take the message with the highest failure rate. Then average those rates over key pairs and compare the result with the bound.</p>
+<p>Imagine encrypting the same message again and again under the same public key, changing only the encryption seed. How often does Bob get the message wrong? For each key pair, take the message with the highest failure rate. Then average those rates over key pairs and compare the result with the bound.</p>
 </div>
 
 </div>
@@ -350,7 +357,7 @@ T_{n-\ell}(s_2)))\)</span>.</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">Generate a fresh key pair, <span class="eq">\((\mathrm{ek},\mathrm{dk})\leftarrow\operatorname{KeyGen}()\)</span>, and encapsulate under its public key, <span class="eq">\((K_{\rm ss},c)\leftarrow\operatorname{Encaps}(\mathrm{ek})\)</span>. Correctness bounds the probability that the two keys disagree, <span class="eq">\(\Pr[\operatorname{Decaps}(\mathrm{dk},c)\ne K_{\rm ss}]\le\delta\)</span>.</p>
-<p class="step-note">Give Bob a fresh key pair and let Alice encapsulate a key for him. She keeps the key and sends the ciphertext. We count a disagreement whenever Bob returns a different key. The correctness bound limits how often that happens.</p>
+<p>Give Bob a fresh key pair and let Alice encapsulate a key for him. She keeps the key and sends the ciphertext. We count a disagreement whenever Bob returns a different key. The correctness bound limits how often that happens.</p>
 </div>
 </div>
 <p>This probability includes key generation and encapsulation randomness. The <a href="#def-2-4-2">IND-CCA2 game</a> asks a separate question about an adversary’s ability to recognize the shared key.</p>

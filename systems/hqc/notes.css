@@ -258,9 +258,6 @@ article [id],#sheets{scroll-margin-top:76px}
 @media print{.jumpers,.turn{display:none}}
 
 html{overflow-anchor:none}
-#note-mode{display:block;width:100%;margin-top:.45rem;cursor:pointer;padding:.45em .25em;font:600 .87rem var(--font-body);background:transparent;border:1px solid var(--accent2);border-radius:4px;color:var(--accent2)}
-#note-mode[aria-pressed=true]{color:white;background:var(--accent2)}
-body:not(.expanded) .step-note,.expanded :is(.takeaway,.brief){display:none}
 article .step {margin:1em 0}
 article .step p.lead {font-size:1em;margin:0;line-height:1.75}
 article p.step-note {
@@ -290,7 +287,6 @@ article .takeaway{margin:.45em 0 1em}
 @media(max-width:800px){
 nav .jumpers{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) auto;gap:4px}
 .jumpers select{font-size:.82rem;padding:.55em .2em}
-#note-mode{width:auto;margin:0;padding:0 .55em;font-size:.8rem}
 }
 
 
@@ -336,3 +332,8 @@ header a:first-child {margin-right:auto}
 html:lang(zh) body {font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 html:lang(zh) article p {line-height:1.9}
 @media(max-width:500px){header a:first-child {flex-basis:100%}}
+
+nav a.topic.chapter{padding-left:.25em;margin-top:.5em;font-weight:700}
+nav a.topic:not(.chapter){padding-left:1.35em;font-size:.9rem}
+nav a.topic[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);font-weight:700}
+@media(max-width:800px){nav .jumpers{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
