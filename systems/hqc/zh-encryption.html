@@ -26,11 +26,10 @@
 <a class="part" href="zh-rs.html">02 · Reed–Solomon</a>
 <a class="part" href="zh-rm.html">03 · Reed–Muller</a>
 <a aria-current="page" class="part" href="#top">04 · 加密与解密</a>
+<a class="topic chapter" href="#flow">HQC-1 加解密全流程</a>
 <a class="topic chapter" href="#pke">生成密钥</a>
 <a class="topic chapter" href="#encrypt">加密消息</a>
-<a class="topic" href="#topic-1">三位教学示例 · 为什么要先乘再截断？</a>
 <a class="topic chapter" href="#decrypt">解密与纠错</a>
-<a class="topic" href="#topic-2">三位教学示例 · 从公钥到消息恢复</a>
 <a class="topic" href="#parameters">参数对照</a>
 <a class="part" href="zh-security.html">05 · 安全性分析</a>
 <a class="part" href="zh-kem.html">06 · 密钥封装</a>
@@ -40,6 +39,21 @@
 <section id="scheme">
 <small>HQC · 04 / 06</small>
 <h1>加密与解密</h1>
+<h3 id="flow">HQC-1 加解密全流程</h3>
+<h4>Bob 生成密钥</h4>
+<p>Bob 用 \(\mathsf I\) 将 PKE 种子展开成私有种子和公开种子。前者依次生成 \(y,x\)，后者生成 \(h\)。Bob 算出 \(s=x+hy\)，把公钥 \((\mathrm{seed}_{\rm ek},s)\) 交给 Alice，自己保留私钥 \(\mathrm{seed}_{\rm dk}\)。</p>
+<h4>Alice 加密并发送密文</h4>
+<p>Alice 从公钥中取出 \(s\)，用公开种子重建 \(h\)。她展开 32 字节的加密种子 \(\theta\)，依次生成 \(r_2,e,r_1\)，每个向量都有 76 个 1。</p>
+<p>她先用 RS 把 16 字节的消息 \(m\) 编成 46 字节，再用 RM 把每个字节编成 384 位。拼起来就是 \(46\times384=17\,664\) 位的 \(\operatorname{Encode}(m)\)。</p>
+<p>下面的加法都是异或。乘法按长度为 17,669 的循环卷积计算，\(T\) 保留前 17,664 位。Alice 计算两个分量</p>
+<div class="eq fit">\[\begin{aligned}u&=r_1+hr_2,\\v&=\operatorname{Encode}(m)+T(sr_2+e).\end{aligned}\]</div>
+<p>Alice 发送的 PKE 密文是 \((u,v)\)。其中 \(v\) 包含加了掩码的消息，\(u\) 让 Bob 能用私钥消去部分噪声。</p>
+<h4>Bob 解密并恢复消息</h4>
+<p>Bob 只需用私有种子重建第一个向量 \(y\)。他把完整的 \(u\) 乘以 \(y\)，截断后与 \(v\) 异或。由于 \(sr_2\) 和 \(uy\) 都含有 \(hyr_2\)，这一项恰好抵消。</p>
+<div class="eq fit">\[w=v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e).\]</div>
+<p>Bob 把 \(w\) 切成 46 块，每块 384 位。RM 先把每块译成一个字节，RS 再从这 46 个字节中恢复 16 字节的消息 \(m'\)。只要 RM 判错的字节不超过 15 个，就能保证 \(m'=m\)。</p>
+<p>公钥解密到这里结束。<a href="zh-kem.html#decaps">KEM 解封装</a>还会用恢复的消息重新加密，核对密文后决定使用哪把密钥。</p>
+<h4>三位示例 · 为什么消去部分噪声就够了？</h4>
 <p>HQC 的公钥加密方案利用接收方的公钥为编码后的消息加入噪声。Reed–Muller（<a href="zh-rm.html#hadamard">RM</a>）和 Reed–Solomon（<a href="zh-rs.html#locator">RS</a>）的译码算法都是公开的，单独使用纠错编码无法保护消息的机密性。</p>
 <p>私钥的作用在于消去大部分噪声。当残余错误处于纠错范围内时，Bob 就能通过公开的译码算法恢复消息。</p>
 <p>先用三位重复码做一个教学示例。Alice 将 codeword <code>111</code> 与掩码 <code>101</code> 异或，得到 <code>010</code>。Bob 使用的掩码为 <code>111</code>，与 Alice 的掩码只相差一位。</p>

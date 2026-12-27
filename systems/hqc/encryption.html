@@ -25,10 +25,10 @@
 <a class="part" href="rs.html">02 · Reed–Solomon</a>
 <a class="part" href="rm.html">03 · Reed–Muller</a>
 <a class="part" aria-current="page" href="#top">04 · Encryption</a>
+<a class="topic chapter" href="#flow">HQC-1 from input to output</a>
 <a class="topic chapter" href="#pke">Generate the keys</a>
 <a class="topic chapter" href="#encrypt">Encrypt a message</a>
 <a class="topic chapter" href="#decrypt">Decrypt and correct</a>
-<a class="topic" href="#topic-1">Check the cancellation by hand</a>
 <a class="topic" href="#parameters">Parameter sets</a>
 <a class="part" href="security.html">05 · Security analysis</a>
 <a class="part" href="kem.html">06 · KEM</a>
@@ -38,6 +38,21 @@
 <section id="scheme">
 <small>HQC · 04 / 06</small>
 <h1>Encryption and decryption</h1>
+<h3 id="flow">HQC-1 from input to output</h3>
+<h4>Bob generates the keys</h4>
+<p>Bob applies \(\mathsf I\) to the PKE seed. The private seed generates \(y\) then \(x\), and the public seed generates \(h\). Bob computes \(s=x+hy\), gives Alice the public key \((\mathrm{seed}_{\rm ek},s)\) and keeps the private seed \(\mathrm{seed}_{\rm dk}\).</p>
+<h4>Alice encrypts and sends the ciphertext</h4>
+<p>Alice reads \(s\) from the public key and regenerates \(h\) from its seed. She expands the 32-byte encryption seed \(\theta\) to sample \(r_2,e,r_1\) in order, each with 76 ones.</p>
+<p>RS turns the 16-byte message \(m\) into 46 bytes. RM encodes each byte into 384 bits. Joining the blocks gives the \(46\times384=17\,664\) bits of \(\operatorname{Encode}(m)\).</p>
+<p>Addition means XOR. Multiplication uses cyclic convolution of length 17,669, and \(T\) keeps the first 17,664 bits. Alice computes</p>
+<div class="eq fit">\[\begin{aligned}u&=r_1+hr_2,\\v&=\operatorname{Encode}(m)+T(sr_2+e).\end{aligned}\]</div>
+<p>Alice sends the PKE ciphertext \((u,v)\). The masked message is in \(v\). Bob uses \(u\) with his private key to remove part of the noise.</p>
+<h4>Bob decrypts and recovers the message</h4>
+<p>Bob regenerates only the first vector \(y\) from his private seed. He multiplies the full \(u\) by \(y\), truncates the product and XORs it with \(v\). The term \(hyr_2\) occurs in both \(sr_2\) and \(uy\), so it cancels.</p>
+<div class="eq fit">\[w=v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e).\]</div>
+<p>Bob splits \(w\) into 46 blocks of 384 bits. RM decodes each block to one byte. RS takes those 46 bytes and returns a 16-byte message \(m'\). If RM got at most 15 bytes wrong, then \(m'=m\).</p>
+<p>This ends PKE decryption. During <a href="kem.html#decaps">KEM decapsulation</a>, Bob also re-encrypts the recovered message and checks the ciphertext before selecting a key.</p>
+<h4>Why removing some noise is enough</h4>
 <p>Anyone can run the <a href="rm.html#hadamard">Reed–Muller</a> and <a href="rs.html#locator">Reed–Solomon</a> decoders. If Alice sends the codeword as it is, anyone can read her message. So what can Bob do with his private key that someone listening in can’t?</p>
 <p>We’ve learned how Bob can repair a noisy message. But the decoder is public. If Bob and a listener both see the same ciphertext, why can’t they just run the same decoder?</p>
 <p>Try a three-bit calculation. Alice wants to hide <code>111</code>. She XORs it with <code>101</code> and sends <code>010</code>. Bob has a slightly different mask, <code>111</code>. What does he get?</p>
