@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=9"></script>
+<script defer="" src="notes.js?v=10"></script>
 <link rel="alternate" hreflang="en" href="rs.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rs.html">
 </head>
@@ -46,16 +46,16 @@
 <section id="correction">
 <small>HQC · 02 / 06</small>
 <h1>Reed–Solomon</h1>
-<p>Reed–Solomon（RS）是 HQC 使用的外码，以字节为单位纠正错误。在三位重复码中，\(\mathtt{101}\) 可以直接判定为非法码字。字节本身却没有这样的限制。即使接收方读到的 \(\mathtt{01}\) 与原值 \(\mathtt{03}\) 不同，两者仍是合法的字节值。RS 通过字节之间的校验关系识别这类错误。</p>
+<p>Reed–Solomon（RS）是 HQC 使用的外码，以字节为单位纠正错误。在三位重复码中，\(\mathtt{101}\) 可以直接判定为非法 codeword。字节本身却没有这样的限制。即使接收方读到的 \(\mathtt{01}\) 与原值 \(\mathtt{03}\) 不同，两者仍是合法的字节值。RS 通过字节之间的校验关系识别这类错误。</p>
 <h3 id="rs">HQC-1 中的级联码</h3>
-<p>HQC-1 的消息可以是任意 16 个字节。RS 编码器在消息中加入校验字节，生成满足全部校验方程的码字。</p>
+<p>HQC-1 的消息可以是任意 16 个字节。RS 编码器在消息中加入校验字节，生成满足全部校验方程的 codeword。</p>
 <div class="flow"><div><b>16</b>消息字节</div><div><b>46</b>RS 符号</div><div><b>17,664</b>编码后的比特</div></div>
 <div class="eq">
 \[(16+30)\times(128\times3)=17\,664\text{ bits}.\]
 </div>
-<p>HQC-1 的外码将 16 个消息字节与 30 个校验字节组成一个 46 字节的码字。<a href="zh-rm.html#rm">Reed–Muller（RM）</a> 作为内码，将每个字节编码为 128 位，再重复三次。最终得到 46 个长度为 384 位的块。</p>
+<p>HQC-1 的外码将 16 个消息字节与 30 个校验字节组成一个 46 字节的 codeword。<a href="zh-rm.html#rm">Reed–Muller（RM）</a> 作为内码，将每个字节编码为 128 位，再重复三次。最终得到 46 个长度为 384 位的块。</p>
 <h4 id="byte-errors">字节错误的计数方式</h4>
-<p>Bob 按相反的顺序译码。RM 先从每个带噪的 384 位块中恢复一个字节，RS 接手这 46 个字节。只要某个位置的字节与原 RS 码字不同，这个位置就算一个错误。</p>
+<p>Bob 按相反的顺序译码。RM 先从每个带噪的 384 位块中恢复一个字节，RS 接手这 46 个字节。只要某个位置的字节与原 RS codeword 不同，这个位置就算一个错误。</p>
 <p>RS 统计的是 RM 译码后仍然出错的字节数。以七个错误比特为例，它们所在的字节位置决定了 RS 需要纠正的错误数。</p>
 <ul>
 <li>七位集中在一个字节。假设 RM 输出 <code>11111110</code>，原值是 <code>00000000</code>，其余 45 个字节全对。只有一个位置需要修复，RS 只算一个错误。</li>
@@ -64,17 +64,17 @@
 <p>HQC-1 保证能纠正这 46 个字节中最多 15 个错误字节，校验字节也算在内。RM 已经纠正的比特错误不占这 15 个名额。</p>
 <div class="formal-definition" id="def-3-5-1">
 <h5>定义 3.5.1 · 级联码</h5>
-<p class="statement">设外码 \(\mathcal C_{\rm out}\) 的参数为 \([n_1,k_1,d_1]_q\)，内码 \(\mathcal C_{\rm in}\) 的参数为 \([n'_2,k_2,d_2]_2\)，满足 \(q=2^{k_2}\)。用双射 \(\phi:\mathbb F_q\to\mathcal C_{\rm in}\) 将每个外码符号编码为内码字，级联码参数为 \([n_1n'_2,k_1k_2,d\ge d_1d_2]_2\)。</p>
+<p class="statement">设外码 \(\mathcal C_{\rm out}\) 的参数为 \([n_1,k_1,d_1]_q\)，内码 \(\mathcal C_{\rm in}\) 的参数为 \([n'_2,k_2,d_2]_2\)，满足 \(q=2^{k_2}\)。用双射 \(\phi:\mathbb F_q\to\mathcal C_{\rm in}\) 将每个外码符号编码为内 codeword，级联码参数为 \([n_1n'_2,k_1k_2,d\ge d_1d_2]_2\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">逐个编码外码符号，得到 <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>。</p>
 <p class="step-note">编码前的消息由 \(k_1\) 个符号组成，每个符号占 \(k_2\) 位，因为 \(q=2^{k_2}\)。逐符号映射可逆，因此编码后的序列虽然更长，携带的消息仍为 \(k_1k_2\) 位。</p>
 </div>
 </div>
-<p>两个不同的外码字至少有 \(d_1\) 个符号不同，每个不同符号又贡献至少 \(d_2\) 个比特差异。HQC-1 因此满足 \(d\ge31\cdot192=5\,952\)。</p>
+<p>两个不同的外码的 codeword 至少有 \(d_1\) 个符号不同，每个不同符号又贡献至少 \(d_2\) 个比特差异。HQC-1 因此满足 \(d\ge31\cdot192=5\,952\)。</p>
 </div>
 <h4 id="budget">纠正 15 个字节错误所需的校验长度</h4>
-<p>HQC-1 要求译码器在错误位置未知的情况下，保证纠正任意 15 个字节错误。这一要求决定了码字之间的最小距离，也决定了所需的校验字节数。</p>
+<p>HQC-1 要求译码器在错误位置未知的情况下，保证纠正任意 15 个字节错误。这一要求决定了 codeword 之间的最小距离，也决定了所需的校验字节数。</p>
 <p>先考虑纠正一个错误的情形。Alice 将同一个字节发送两次，Bob 收到 <code>03 07</code>。在最多发生一次错误的条件下，存在两种可能的解释。</p>
 <table>
 <caption>收到 <code>03 07</code> 的两种可能</caption>
@@ -84,7 +84,7 @@
 <tr><td><code>07 07</code></td><td>第一个字节从 <code>07</code> 变为 <code>03</code>。</td></tr>
 </tbody></table>
 <p>两种解释都符合条件。若将重复次数增加到三次，收到 <code>03 07 03</code> 时，只有 <code>03 03 03</code> 符合最多出错一次的条件。从 <code>07 07 07</code> 出发则需要改变两个字节。</p>
-<p>要保证纠正 15 个字节错误，任意两个外码字至少要相差 31 个位置。假设合法码字 A 和 B 只在 30 个位置上不同。在这些位置中，接收字的前 15 个字节取自 A，后 15 个取自 B。</p>
+<p>要保证纠正 15 个字节错误，任意两个外码的 codeword 至少要相差 31 个位置。假设合法 codeword A 和 B 只在 30 个位置上不同。在这些位置中，接收字的前 15 个字节取自 A，后 15 个取自 B。</p>
 <ul>
 <li>如果发的是 A，后 15 个字节错了。</li>
 <li>如果发的是 B，前 15 个字节错了。</li>
@@ -92,18 +92,18 @@
 <p>Bob 又没法判断。差异少于 30 个时也能尽量平分。可若相差 31 个位置，即使有 15 个改成了 B 的值，仍有 \(31-15=16\) 个位置和 B 不同。这样就排除了 B。</p>
 <p>以 29 个校验字节为例。HQC-1 使用系统编码，原样保留 16 个消息字节。选取两条只在首字节不同的消息，首字节分别为 <code>03</code> 和 <code>07</code>，其余 15 个字节相同。</p>
 <ul>
-<li>29 个校验字节。即使校验字节全都变了，两个码字也至多相差 \(1+29=30\) 个位置。Bob 仍不能保证答案唯一。</li>
-<li>30 个校验字节。现在才有可能相差 \(1+30=31\) 个位置。后面的<a href="#roots">最小距离证明</a>会说明 RS 确实能让任意两个不同码字至少相差 31 个位置。</li>
+<li>29 个校验字节。即使校验字节全都变了，两个 codeword 也至多相差 \(1+29=30\) 个位置。Bob 仍不能保证答案唯一。</li>
+<li>30 个校验字节。现在才有可能相差 \(1+30=31\) 个位置。后面的<a href="#roots">最小距离证明</a>会说明 RS 确实能让任意两个不同的 codeword 至少相差 31 个位置。</li>
 </ul>
 <p>所以 HQC-1 用 16 个消息字节加上 30 个校验字节，共 46 字节。无论错误落在哪里，包括校验字节本身，最多错 15 个都能纠正。</p>
 <details><summary>45 字节的长度限制与编码方式无关</summary>
-<p>即使把消息和校验混在一起，看不出哪些位置是原消息，任意两个不同码字仍须至少相差 31 个位置。</p>
-<p>在所有码字上遮住相同的 30 个位置。每对码字都至少还有一处差异露在外面。因此仅凭可见部分，就必须能区分全部 \(256^{16}\) 条消息。</p>
+<p>即使把消息和校验混在一起，看不出哪些位置是原消息，任意两个不同的 codeword 仍须至少相差 31 个位置。</p>
+<p>在所有 codeword 上遮住相同的 30 个位置。每对 codeword 都至少还有一处差异露在外面。因此仅凭可见部分，就必须能区分全部 \(256^{16}\) 条消息。</p>
 <p>总共 45 字节时，只剩 \(45-30=15\) 字节可见，只有 \(256^{15}\) 种比特序列，不够用。至少要露出 16 字节，所以任何这样的编码都需要 \(30+16=46\) 字节。</p>
 </details>
 <p>确定校验字节的数量后，还需要构造 30 条校验方程。构造这些方程的第一步是定义字节之间的加法和乘法。</p>
 <h4 id="field">在 \(\mathbb F_{256}\) 里做字节运算</h4>
-<p>最简单的校验方式是将所有字节逐个异或，并要求合法码字的异或结果为零。</p>
+<p>最简单的校验方式是将所有字节逐个异或，并要求合法 codeword 的异或结果为零。</p>
 <p>取三个字节 <code>01 02 03</code>，异或结果为零。现在任选一个字节，让它与 <code>02</code> 异或。下面的字节都用十六进制表示。</p>
 <table><caption>异或校验的局限</caption>
 <thead><tr><th>变化的位置</th><th>字节</th><th>异或结果</th></tr></thead>
@@ -120,7 +120,7 @@
 S_0&amp;=r_0+r_1+r_2,\\
 S_1&amp;=w_0r_0+w_1r_1+w_2r_2.
 \end{aligned}\]</div>
-<p>合法码字必须同时满足两项校验。若只有中间字节发生非零变化 \(E\)，原码字对两项校验的贡献仍为零，因此校验结果只取决于这次变化。</p>
+<p>合法 codeword 必须同时满足两项校验。若只有中间字节发生非零变化 \(E\)，原始 codeword 对两项校验的贡献仍为零，因此校验结果只取决于这次变化。</p>
 <div class="eq fit">\[S_0=E,\qquad S_1=w_1E.\]</div>
 <p>用第二项校验结果除以第一项，得到中间位置的标签 \(S_1/S_0=w_1\)。这一计算要求能够对任意非零字节做除法。</p>
 <h4>模 256 乘法的局限</h4>
@@ -140,7 +140,7 @@ S_1&amp;=w_0r_0+w_1r_1+w_2r_2.
 <tr><td><code>03</code></td><td><code>00000011</code></td><td>\(Z+1\)</td></tr>
 <tr><td><code>80</code></td><td><code>10000000</code></td><td>\(Z^7\)</td></tr>
 </tbody></table>
-<p>一般地，\((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\)。用 \(Z\) 表示字节内部的位，用 \(Y\) 表示 RS 码字中的字节位置，\(X\) 则负责 HQC 环里的二元向量旋转。</p>
+<p>一般地，\((b_7\ldots b_0)\longleftrightarrow b_0+b_1Z+\cdots+b_7Z^7\)。用 \(Z\) 表示字节内部的位，用 \(Y\) 表示 RS codeword 中的字节位置，\(X\) 则负责 HQC 环里的二元向量旋转。</p>
 <h4>乘积的约简</h4>
 <p>系数相加后模二就是异或。例如 \(\mathtt{02}+\mathtt{03}=Z+(Z+1)=1=\mathtt{01}\)。每个字节加上自身都为零，所以减法也是异或。</p>
 <p>例如，<code>80</code> 乘以 <code>02</code> 得到 \(Z^7 Z=Z^8\)。一个字节能直接表示的最高次项为 \(Z^7\)，因此需要对乘积进行约简。</p>
@@ -174,12 +174,12 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <p>HQC-1 把码缩短到 46 个符号，仍使用原来 30 次的生成多项式。编码之后再证明<a href="#shortening">为什么缩短</a>不会降低这里的最小距离。</p>
 </div>
 <h4 id="division">系统编码与多项式长除法</h4>
-<p>系统编码保留原消息的所有字节，并选择另外 30 个校验字节，使整个码字多项式能被 \(g(Y)\) 整除。</p>
+<p>系统编码保留原消息的所有字节，并选择另外 30 个校验字节，使整个 codeword 多项式能被 \(g(Y)\) 整除。</p>
 <p>以下 \((N,K,d,t)\) 都按外码符号计。令 \(p=N-K=2t\)。系统编码保留 \(K\) 个消息字节，在前面放 \(p\) 个校验字节。</p>
 <p>消息占据高次项，能改的只有低次项。除以 \(g\) 后剩下的余数，再加一次就会抵消。答案唯一，因为两种填法之差若非零，就得是 \(g\) 的倍数，次数却小于 \(\deg g=p\)，不可能。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">按次数从低到高排列，消息为 <span class="eq">\(M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\)</span>，码字为 <span class="eq">\(C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\)</span>。</p>
+<p class="lead">按次数从低到高排列，消息为 <span class="eq">\(M(Y)=m_0+m_1Y+\cdots+m_{K-1}Y^{K-1}\)</span>，codeword 为 <span class="eq">\(C(Y)=c_0+c_1Y+\cdots+c_{N-1}Y^{N-1}\)</span>。</p>
 </div>
 </div>
 <div class="derivation">
@@ -207,7 +207,7 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <p class="step-note">常数项对应的校验字节为 \(\mathtt{DA}\cdot\mathtt{4A}=\mathtt{19}\)。只有乘积的常数项会影响它。</p>
 </div></div>
 <p>从低次读到高次。第 0–29 位放校验字节，第 30–45 位放原消息。</p>
-<table class="byte-list" id="outer-codeword"><caption>HQC-1 外码字 · 十六进制字节</caption><thead><tr><th>下标</th><th>系数</th></tr></thead><tbody>
+<table class="byte-list" id="outer-codeword"><caption>HQC-1 外码的 codeword · 十六进制字节</caption><thead><tr><th>下标</th><th>系数</th></tr></thead><tbody>
 <tr><td>0–5</td><td><code>19 A3 0B 62 2C 85</code></td></tr>
 <tr><td>6–11</td><td><code>31 D7 94 1C 10 CC</code></td></tr>
 <tr><td>12–17</td><td><code>E1 B7 28 EF 0A 15</code></td></tr>
@@ -218,9 +218,9 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <tr><td>42–45</td><td><code>00 00 00 00</code></td></tr>
 </tbody></table>
 <h4 id="roots">最小距离与缩短码</h4>
-<p>只修改一个消息字节时，全部 30 个校验字节都必须改变。否则两个码字最多相差 30 个位置，就会出现<a href="#budget">前述译码歧义</a>。</p>
-<p>我们已经会生成码字，还要证明任意两个码字至少差 31 个位置。换个说法，它们在 46 个位置中至多有 15 个相同。先把完整码写成求值形式，更容易数出相同的位置。</p>
-<p>要区分两种多项式。\(C(Y)\) 把码字放在系数里，而 \(f\) 把码字放在求值结果里。选 \(N\) 个不同的点 \(\beta_0,\ldots,\beta_{N-1}\)。</p>
+<p>只修改一个消息字节时，全部 30 个校验字节都必须改变。否则两个 codeword 最多相差 30 个位置，就会出现<a href="#budget">前述译码歧义</a>。</p>
+<p>我们已经会生成 codeword，还要证明任意两个 codeword 至少差 31 个位置。换个说法，它们在 46 个位置中至多有 15 个相同。先把完整码写成求值形式，更容易数出相同的位置。</p>
+<p>要区分两种多项式。\(C(Y)\) 把 codeword 放在系数里，而 \(f\) 把 codeword 放在求值结果里。选 \(N\) 个不同的点 \(\beta_0,\ldots,\beta_{N-1}\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">构造求值多项式 <span class="eq">\(f(Y)=\sum_{l=0}^{K-1}a_lY^l\)</span>，逐点代入得到 <span class="eq">\(c=\big(f(\beta_0),\ldots,f(\beta_{N-1})\big)\)</span>。</p>
@@ -233,7 +233,7 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 </div>
 </div>
 <h5>求值表示与生成多项式表示的等价性</h5>
-<p>完整码取 \(N=255\)、\(\beta_j=\alpha^j\)。令 \(c_j=f(\alpha^j)\)。代入码字多项式 \(C\)，把求值多项式的系数记为 \(a_l\)。</p>
+<p>完整码取 \(N=255\)、\(\beta_j=\alpha^j\)。令 \(c_j=f(\alpha^j)\)。代入 codeword 多项式 \(C\)，把求值多项式的系数记为 \(a_l\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">在生成多项式的根处求值得 <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}f(\alpha^j)\alpha^{ij}\)</span>，代入后为 <span class="eq">\(C(\alpha^i)=\sum_{j=0}^{254}\left(\sum_{l=0}^{K-1}a_l\alpha^{jl}\right)\alpha^{ij}\)</span>。交换求和顺序得到 <span class="eq">\(C(\alpha^i)=\sum_{l=0}^{K-1}a_l\sum_{j=0}^{254}(\alpha^{l+i})^j\)</span>。</p>
@@ -246,20 +246,20 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 \end{aligned}\]
 </div>
 <p>因此每个生成多项式的根也是 \(C\) 的根。满足这些约束的 \(C\) 都是 \(g\) 的倍数。两种构造的维数同为 \(K\)，所以得到同一个码。</p>
-<aside id="shortening">求和范围由原码的长度 255 决定。一般来说 \(w^{46}\ne1\)。HQC-1 从 \([255,225,31]\) 码出发，把最高的 209 个消息系数固定为零，再删去这些位置。所有码字在这些位置上都相同，所以距离不会减小。<a href="#budget">前面的计数方法</a>（Singleton 界）又给出 \(d\le46-16+1=31\)，因此缩短后的最小距离仍为 31。</aside>
+<aside id="shortening">求和范围由原码的长度 255 决定。一般来说 \(w^{46}\ne1\)。HQC-1 从 \([255,225,31]\) 码出发，把最高的 209 个消息系数固定为零，再删去这些位置。所有 codeword 在这些位置上都相同，所以距离不会减小。<a href="#budget">前面的计数方法</a>（Singleton 界）又给出 \(d\le46-16+1=31\)，因此缩短后的最小距离仍为 31。</aside>
 <h3 id="locator">接收字与唯一译码</h3>
 <p>回到以 \(\mathtt{03\ 01}\) 开头的消息。假设 <a href="zh-rm.html#hadamard">RM 译码器</a>把首个消息字节判成 \(\mathtt{01}\)，原值其实是 \(\mathtt{03}\)。</p>
 <p>把收到的多项式写成 \(R(Y)=C(Y)+E(Y)\)。在 \(N\) 个位置中，设有 \(\nu\le t\) 个错误，位置为 \(j_1,\ldots,j_\nu\)，相应的非零错误值为 \(E_1,\ldots,E_\nu\)。</p>
 <h5 id="unique-repair">唯一译码的依据</h5>
 <p>假设同一个接收字有两种解释 \(R=C+E=C'+E'\)，两种错误的重量都不超过 \(t\)。移项得 \(C-C'=E'-E\)。</p>
-<p>若 \(C\ne C'\)，差就是非零码字。由<a href="#roots">最小距离</a>可知重量至少为 \(d=2t+1\)。</p>
+<p>若 \(C\ne C'\)，差就是非零 codeword。由<a href="#roots">最小距离</a>可知重量至少为 \(d=2t+1\)。</p>
 <div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
 <p>同一个差不能同时满足这两个界。因此 \(C=C'\)。又因接收字 \(R\) 相同，必有 \(E=E'\)。</p>
 <h4 id="syndromes">伴随式与单错修复</h4>
 <p>知道答案唯一，还得找到它。Bob 可以直接拿接收字做<a href="#generator">编码时的校验</a>。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">每个错误字节贡献一项 <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>。在根处求值得 <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>，原码字的贡献为零，只剩 <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>。</p>
+<p class="lead">每个错误字节贡献一项 <span class="eq">\(E(Y)=\sum_{a=1}^{\nu}E_aY^{j_a}\)</span>。在根处求值得 <span class="eq">\(S_i=R(\alpha^i)=C(\alpha^i)+E(\alpha^i)\)</span>，原始 codeword 的贡献为零，只剩 <span class="eq">\(S_i=E(\alpha^i)=\sum_{a=1}^{\nu}E_a(\alpha^{j_a})^i, \hspace{1em}1\le i\le2t\)</span>。</p>
 <p class="step-note">读 \(E_aY^{j_a}\) 时分两部分看。指数指出位置，系数告诉我们要异或多少才能修回来。</p>
 </div>
 </div>
@@ -274,7 +274,7 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <p class="lead">只有一处错误时 <span class="eq">\(S_1=E\alpha^j\)</span>、<span class="eq">\(S_2=E\alpha^{2j}\)</span>。相除得到位置标签 <span class="eq">\(\alpha^j=\frac{S_2}{S_1}\)</span>，再求出错误值 <span class="eq">\(E=\frac{S_1}{\alpha^j}\)</span>。</p>
 <p class="step-note">单错时 \(S_1\) 的两个因子都非零，所以能做除法。若 \(S_1=0\)，就不能直接套用单错公式。</p>
 </div>
-</div><p>回到损坏的码字，\(S_1=\mathtt{CC}\)、\(S_2=\mathtt{BD}\)。比值 \(\mathtt{66}=\alpha^{30}\) 指向第 30 位，也就是第一个消息字节。用 \(\mathtt{CC}\) 除以 \(\mathtt{66}\) 得到差值 \(\mathtt{02}\)，原字节就是 \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\)。这个捷径假定只有一处错误。</p>
+</div><p>回到损坏的 codeword，\(S_1=\mathtt{CC}\)、\(S_2=\mathtt{BD}\)。比值 \(\mathtt{66}=\alpha^{30}\) 指向第 30 位，也就是第一个消息字节。用 \(\mathtt{CC}\) 除以 \(\mathtt{66}\) 得到差值 \(\mathtt{02}\)，原字节就是 \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\)。这个捷径假定只有一处错误。</p>
 <h4 id="inverse-roots">多个字节同时出错的情形</h4>
 <p>单错时，两个伴随式相除就给出位置。多错时，每一项都混合了几个错误的贡献，比值通常不再对应其中任何一个位置。</p>
 <p>把修复分成三件事。</p>

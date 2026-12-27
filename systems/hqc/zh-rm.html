@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=9"></script>
+<script defer="" src="notes.js?v=10"></script>
 <script defer="" src="decoder.js?v=2"></script>
 <link rel="alternate" hreflang="en" href="rm.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rm.html">
@@ -42,7 +42,7 @@
 <small>HQC · 03 / 06</small>
 <h1>Reed–Muller</h1>
 <h3 id="rm">从一个字节到一个编码块</h3>
-<p>Reed–Muller（RM）是 HQC 使用的内码，负责将外码输出的每个字节编码为一个二元码字。以字节 <code>03</code> 为例，它的二进制表示为 <code>00000011</code>。编码器根据这八个输入位计算 128 个输出位。</p>
+<p>Reed–Muller（RM）是 HQC 使用的内码，负责将外码输出的每个字节编码为一个二元 codeword。以字节 <code>03</code> 为例，它的二进制表示为 <code>00000011</code>。编码器根据这八个输入位计算 128 个输出位。</p>
 <p>前四个输出位的计算可以说明整条编码规则。HQC-1 将完整的 128 位序列重复三次，组成一个 384 位的编码块。</p>
 <p><a href="zh-rs.html#rs">RS</a> 输出的 46 个字节均采用这一规则，包括 30 个校验字节。RM 是编码过程的最后一层，也是译码过程的第一层，因此称为内码。</p>
 <p>每个输出位都以输入字节的最高位为初值，再与其余七位中的若干位异或。参与异或的比特为 1 时，当前结果翻转；为 0 时，当前结果保持不变。</p>
@@ -84,10 +84,10 @@
 &amp;\begin{array}{c|cccccccc}z&amp;0&amp;1&amp;2&amp;3&amp;4&amp;5&amp;6&amp;7\\\hline 1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1&amp;1\\z_2&amp;0&amp;0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\z_1&amp;0&amp;0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\z_0&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1\end{array}
 \end{aligned}\]
 </div>
-<p>把输入中为 1 的各位所对应的矩阵行异或起来，就得到 128 位码字。</p>
+<p>把输入中为 1 的各位所对应的矩阵行异或起来，就得到 128 位 codeword。</p>
 <h4 id="packing">比特在输出字节中的排列</h4>
 <p>序列 <code>0110</code> 按编码器的输出顺序排列。打包时，位置 0 对应第一个输出字节的最高有效位。</p>
-<p>128 个结果组成码字。每八位打包成一个字节，从最高位开始。位置 0–7 从左到右填满首字节，位置 8 开始填第二个字节。</p>
+<p>128 个结果组成 codeword。每八位打包成一个字节，从最高位开始。位置 0–7 从左到右填满首字节，位置 8 开始填第二个字节。</p>
 <p>让 \(q\) 从 0 取到 15。输出字节 \(W[q]\) 包含 \(f(8q+k)\) 这八位，其中 \(0\le k&lt;8\)。第一位的位权为 128，最后一位为 1。这里用的是普通整数加法。</p>
 <div class="eq">\[W[q]=\sum_{k=0}^{7}2^{7-k}f(8q+k).\]</div>
 <details><summary>RM.Encode 的 16 字节输出</summary>
@@ -113,10 +113,10 @@
 <tbody><tr><th>HQC-1</th><td>46</td><td>3</td><td>384</td><td>17,664</td></tr>
 <tr><th>HQC-3</th><td>56</td><td>5</td><td>640</td><td>35,840</td></tr>
 <tr><th>HQC-5</th><td>90</td><td>5</td><td>640</td><td>57,600</td></tr></tbody></table>
-<h4>不同码字之间的距离</h4>
+<h4>不同的 codeword 之间的距离</h4>
 <p>把 <code>03</code> 改成 <code>02</code>。只有末位变了，选到末位的输出才会变化。前四个位置中是 1 和 3，在全部 128 个位置中就是所有奇数下标，共 64 位。</p>
-<p>输入字节之间的差异与编码后序列之间的差异并不成正比。以下通过统计不同位置的数量，确定两个码字之间可能的距离。</p>
-<p>二元字 \(x\) 的 Hamming weight 就是 1 的个数 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。两个等长字的 Hamming distance 是不同位置的个数 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。不同码字间最小的距离叫作最小距离。</p>
+<p>输入字节之间的差异与编码后序列之间的差异并不成正比。以下通过统计不同位置的数量，确定两个 codeword 之间可能的距离。</p>
+<p>二元字 \(x\) 的 Hamming weight 就是 1 的个数 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。两个等长字的 Hamming distance 是不同位置的个数 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。不同的 codeword 间最小的距离叫作最小距离。</p>
 <p>只改最高位会翻转全部 128 位。其他情况，把两个比特序列异或，看看哪些位置留下了 1。</p>
 <p>设两个字节的系数分别为 \((b,a)\) 和 \((\tilde b,\tilde a)\)。将输出逐位异或，常数变成 \(b'=b+\tilde b\)，其余系数为 \(a'=a+\tilde a\)。两字节不同，八个差值不能全为零。得到新的仿射函数 \(h(z)=b'+a'\cdot z\)。如果 \(a'=0\)，则 \(b'=1\)，重量为 128。否则选一个 \(j\) 使 \(a'_j=1\)，固定另外六个输入。</p>
 <div class="derivation">
@@ -142,27 +142,27 @@
 <p>任取一个七位输入，低六位决定行，高位决定列。共 \(64\times2=128\) 个位置，既无遗漏也无重复。</p>
 <p>同一行内 \(u\) 不变。若为 0，两次输出为 \((0,1)\)，否则为 \((1,0)\)。如果 \(a'_6=0\)，改选任意满足 \(a'_j=1\) 的坐标即可。</p>
 </details>
-<p>因此两个不同的 \(\mathrm{RM}(1,7)\) 码字只可能相差 64 或 128 位。</p>
+<p>因此两个不同的 \(\mathrm{RM}(1,7)\) codeword 只可能相差 64 或 128 位。</p>
 <table class="distance">
-<caption>一个 128 位码字中的 Hamming distance</caption>
+<caption>一个 128 位 codeword 中的 Hamming distance</caption>
 <thead><tr><th scope="col">存在差异的输入位</th><th scope="col">条件</th><th scope="col">距离</th></tr></thead>
 <tbody>
 <tr><td>低七位至少有一位不同</td><td>\(a'\ne 0\)</td><td>64</td></tr>
 <tr><td>只有最高位不同</td><td>\(a'=0,\ b'=1\)</td><td>128</td></tr>
 </tbody></table>
-<p>最小距离为 64。把每个码字和全零码字比较，还能得到重量分布。一个重量为零，一个全 1 的重量为 128，其余 \(2\times127=254\) 个重量都是 64。</p>
+<p>最小距离为 64。把每个 codeword 和全零 codeword 比较，还能得到重量分布。一个重量为零，一个全 1 的重量为 128，其余 \(2\times127=254\) 个重量都是 64。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">在 \([n,k,d]\) 中，\(n\) 是编码位数，\(k\) 是独立输入位数，\(d\) 是最小距离。所以 <span class="eq">\(\operatorname{RM}(1,7):\ [128,8,64]\)</span>。重复三次后 <span class="eq">\(d_{\rm repeated}=3\cdot64=192\)</span>，保证纠错半径为 <span class="eq">\(t_{\rm repeated}=\left\lfloor\frac{192-1}{2}\right\rfloor=95\)</span>。</p>
 <p class="step-note">七个变量给出 128 个求值点。再加上常数项，一共能承载八个消息位。重复会放大距离，不改变消息长度。</p>
 </div>
-<p class="takeaway">翻转 95 位时，原码字仍然比其他所有码字都近。</p>
+<p class="takeaway">翻转 95 位时，原始 codeword 仍然比其他所有 codeword 都近。</p>
 </div>
 <h4>95 位纠错保证的来源</h4>
 <p><code>03</code> 和 <code>02</code> 的编码各重复三次后，相差 \(3\times64=192\) 个位置。若仅在这些位置翻转比特，每翻转一位，接收块与 <code>03</code> 的距离增加一位，与 <code>02</code> 的距离减少一位。翻转其中一半时，两个距离相等。</p>
 <p>Bob 选择最近的合法块。若翻了 \(e\) 位，到原块的距离就是 \(e\)。其他块最初至少相距 192 位，每次翻转至多靠近一步，所以距离至少为 \(192-e\)。</p>
-<p>要保证胜出，必须有 \(e&lt;192-e\)，即 \(2e&lt;192\)。翻 95 位，其他候选至少还差 97 位。翻 96 位且全部落在最近两个码字的差异处时，可能平局。其他 96 位错误仍有可能译对。</p>
-<p>有 \(\mu\) 份时，各码字至少相差 \(64\mu\) 位。五份给出 \([640,8,320]\)，每块保证能纠正 159 位。这个界按块分别计算。</p>
+<p>要保证胜出，必须有 \(e&lt;192-e\)，即 \(2e&lt;192\)。翻 95 位，其他候选至少还差 97 位。翻 96 位且全部落在最近两个 codeword 的差异处时，可能平局。其他 96 位错误仍有可能译对。</p>
+<p>有 \(\mu\) 份时，各 codeword 至少相差 \(64\mu\) 位。五份给出 \([640,8,320]\)，每块保证能纠正 159 位。这个界按块分别计算。</p>
 <details id="rm-family"><summary>\(\mathrm{RM}(1,7)\) 中参数 1 和 7 的含义</summary>
 <p>回想我们如何填满 128 个位置。每个位置由七个开关 \(z_6,\ldots,z_0\) 决定。</p>
 <p>7 表示开关数。七个开关给出 \(2^7=128\) 种组合。一般地，\(m\) 个开关给出 \(2^m\) 个位置。</p>
@@ -183,7 +183,7 @@
 <p>继续按集合大小递增。只打开集合 \(S\) 中的开关时，只有包含在 \(S\) 中的单项式有贡献。扣掉所有真子集的贡献，就恢复了 \(S\) 的系数。一直做到次数 \(r\)。</p>
 </details>
 <h5>最小距离</h5>
-<p>仍然可以异或两个码字。差是同类多项式的求值向量，因此只需找最轻的非零码字。</p>
+<p>仍然可以异或两个 codeword。差是同类多项式的求值向量，因此只需找最轻的非零 codeword。</p>
 <p>考虑次数至多 \(r\) 的非零多项式。取 \(r\) 个变量相乘，只有它们全为 1 时才输出 1。剩下 \(m-r\) 个变量任取，共 \(2^{m-r}\) 个 1。</p>
 <details><summary>多个单项式相加对重量的影响</summary>
 <p>有些 1 确实会抵消。要证明不可能少于 \(2^{m-r}\)，对变量数 \(m\) 做归纳。</p>
@@ -197,7 +197,7 @@
 <h5>回到 HQC</h5>
 <p>\([n_3,k_3,d_3]_2\) 依次表示编码位数、消息位数、最小距离。HQC 取 \(r=1\) 和 \(m=7\)。</p>
 <div class="eq">\[\bigl[2^7,\;1+7,\;2^{7-1}\bigr]_2=[128,8,64]_2.\]</div>
-<p>HQC-1 把同一码字放三份，得到 \([384,8,192]_2\)。</p>
+<p>HQC-1 把同一个 codeword 放三份，得到 \([384,8,192]_2\)。</p>
 </details>
 <h3 id="decode-block">从接收块恢复字节</h3>
 <p>Bob 消去掩码后，每个 384 位的接收块对应一个原始字节。噪声可能使三份副本互不相同。译码的目标是找出编码结果与接收块距离最小的字节。</p>

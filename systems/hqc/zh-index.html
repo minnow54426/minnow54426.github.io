@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=9"></script>
+<script defer="" src="notes.js?v=10"></script>
 <script defer="" src="decoder.js?v=2"></script>
 <link rel="alternate" hreflang="en" href="index.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-index.html">
@@ -36,7 +36,7 @@
 <p>加密与解密过程中都出现了 \(hyr_2\) 这一项，分别来自 \(sr_2\) 和 \(uy\)。由于二元加法等价于异或，这两项相加后恰好抵消。下式中的乘法表示循环卷积，\(T\) 表示截取与编码结果等长的前缀。</p>
 <div aria-label="查看 HQC 的计算过程" class="trace">
 <a href="zh-encryption.html#pke"><b>01</b><span>Bob 公布种子和伴随式</span><em>\(s=x+hy\)</em></a>
-<a href="zh-encryption.html#encrypt"><b>02</b><span>Alice 给码字加上掩码</span><em>\(u=r_1+hr_2\)　\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
+<a href="zh-encryption.html#encrypt"><b>02</b><span>Alice 给 codeword 加上掩码</span><em>\(u=r_1+hr_2\)　\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</em></a>
 <a href="zh-encryption.html#decrypt"><b>03</b><span>Bob 消去双方共有的项</span><em>\(v+T(uy)=\operatorname{Encode}(m)+T(xr_2+r_1y+e)\)</em></a>
 <a href="zh-kem.html#kem"><b>04</b><span>Bob 译码并验证</span><em>Bob 用恢复出的消息、公钥哈希和盐值重新派生密钥和随机数。只有译码成功且重新加密的结果一致，他才返回这把密钥。否则，他会返回一把秘密的备用密钥。</em></a>
 </div>

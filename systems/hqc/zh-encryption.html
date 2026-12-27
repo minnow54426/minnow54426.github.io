@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=9"></script>
+<script defer="" src="notes.js?v=10"></script>
 <link rel="alternate" hreflang="en" href="encryption.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-encryption.html">
 </head>
@@ -40,7 +40,7 @@
 <h1>加密与解密</h1>
 <p>HQC 的公钥加密方案利用接收方的公钥为编码后的消息加入噪声。Reed–Muller（<a href="zh-rm.html#hadamard">RM</a>）和 Reed–Solomon（<a href="zh-rs.html#locator">RS</a>）的译码算法都是公开的，单独使用纠错编码无法保护消息的机密性。</p>
 <p>私钥的作用在于消去大部分噪声。当残余错误处于纠错范围内时，Bob 就能通过公开的译码算法恢复消息。</p>
-<p>以三位重复码为例。Alice 将码字 <code>111</code> 与掩码 <code>101</code> 异或，得到 <code>010</code>。Bob 使用的掩码为 <code>111</code>，与 Alice 的掩码只相差一位。</p>
+<p>以三位重复码为例。Alice 将 codeword <code>111</code> 与掩码 <code>101</code> 异或，得到 <code>010</code>。Bob 使用的掩码为 <code>111</code>，与 Alice 的掩码只相差一位。</p>
 <div class="eq fit">\[\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.\]</div>
 <p>两个掩码仅在中间一位不同，因此 Bob 得到的序列也只在中间一位出错。多数表决仍能恢复原始比特 1。HQC 通过公钥和私钥之间的代数关系构造这两个相近的掩码。</p>
 <p>本章以随机消息 \(m\) 为例，介绍公钥加密（PKE）的三个算法。<a href="zh-kem.html#kem">最后一章</a>介绍如何在此基础上构造密钥封装机制（KEM）。</p>
@@ -74,14 +74,14 @@
 <p>公开关系式本身并不能唯一确定秘密向量。任选 \(y\) 均可使 \(x=s+hy\) 成立，但两个秘密向量还需同时满足规定的重量约束。HQC 的安全性建立在相关困难性假设之上。</p>
 <h3 id="encrypt">消息编码与加密</h3>
 <p>Alice 可以直接计算 \(sr_2\)。然而 Bob 并不知道 \(r_2\)，因此还需要额外的信息来消去乘积中的公共项。</p>
-<p>密文包含两个分量。第一个分量 \(u\) 提供经过掩码处理的 \(hr_2\)，供 Bob 与 \(y\) 相乘。第二个分量 \(v\) 则包含经过掩码处理的码字。</p>
+<p>密文包含两个分量。第一个分量 \(u\) 提供经过掩码处理的 \(hr_2\)，供 Bob 与 \(y\) 相乘。第二个分量 \(v\) 则包含经过掩码处理的 codeword。</p>
 <p>输入 Bob 的公钥、16 字节消息和 32 字节随机种子 \(\theta\)。展开 \(\theta\)，依次采样 \(r_2,e,r_1\)，各有 76 个 1。</p>
 <p>把 \(m\) 的 128 位看成 16 个字节。RS 将它们扩展成 46 个符号，RM 再把每个符号编码为 384 位。</p>
-<p>得到 17,664 位的<a href="zh-rs.html#rs">级联码字</a> \(\operatorname{Encode}(m)\)。环有 17,669 个系数，因而 \(T=T_{17\,664}\) 丢弃掩码末尾的五个系数，使长度一致。</p>
+<p>得到 17,664 位的<a href="zh-rs.html#rs">级联码的 codeword</a> \(\operatorname{Encode}(m)\)。环有 17,669 个系数，因而 \(T=T_{17\,664}\) 丢弃掩码末尾的五个系数，使长度一致。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">先由随机向量算出 <span class="eq">\(u=r_1+hr_2\)</span>，再给编码后的消息加上掩码得到 <span class="eq">\(v=\operatorname{Encode}(m)+T(sr_2+e)\)</span>。两者组成密文 <span class="eq">\(c_{\rm PKE}=(u,v)\)</span>。</p>
-<p class="step-note">注意长度不同。Bob 还要拿 \(u\) 做乘法，必须保留全部比特。对 \(v\)，掩码要和码字逐位对齐，所以先截断。两部分按此顺序发送。</p>
+<p class="step-note">注意长度不同。Bob 还要拿 \(u\) 做乘法，必须保留全部比特。对 \(v\)，掩码要和 codeword 逐位对齐，所以先截断。两部分按此顺序发送。</p>
 </div>
 </div>
 <p>第一部分长 \(n\) 位，第二部分与 \(\operatorname{Encode}(m)\) 等长。先做完整乘法再截断，因为高次项也可能绕回开头。</p>
@@ -111,8 +111,8 @@
 </div>
 <div class="derivation">
 <div class="step">
-<p class="lead">Bob 得到带噪码字 <span class="eq">\(w=\operatorname{Encode}(m)+\underbrace{T(xr_2+r_1y+e)}_{\text{remaining errors}}\)</span>，译码后得到候选消息 <span class="eq">\(m'=\operatorname{Decode}(w)\)</span>。</p>
-<p class="step-note">下括号标出了 \(w\) 和原码字的差异。1 表示翻转，0 表示不变。</p>
+<p class="lead">Bob 得到带噪 codeword <span class="eq">\(w=\operatorname{Encode}(m)+\underbrace{T(xr_2+r_1y+e)}_{\text{remaining errors}}\)</span>，译码后得到候选消息 <span class="eq">\(m'=\operatorname{Decode}(w)\)</span>。</p>
+<p class="step-note">下括号标出了 \(w\) 和原始 codeword 的差异。1 表示翻转，0 表示不变。</p>
 </div>
 </div>
 <p>现在可以回答开头的问题了。Bob 用 \(y\) 处理后，送进译码器的内容已经变了。共有项消失，只剩稀疏向量带来的错误，通常在两层码的纠错能力之内。</p>
@@ -138,11 +138,11 @@ s&amp;=1+(1+X)X=1+X+X^2,\\
 u&amp;=X^2+(1+X)=1+X+X^2.
 \end{aligned}\]</div>
 <p>两者都写成 \(\mathtt{111}\)。因为 \(r_2=1\)，所以 \(sr_2\) 也等于 \(\mathtt{111}\)。</p>
-<p>2. 给消息加掩码。将 \(sr_2\) 与错误 \(e\) 异或，得到 \(\mathtt{111}\oplus\mathtt{010}=\mathtt{101}\)。这正是开头 Alice 用的掩码。把它加在码字上：</p>
+<p>2. 给消息加掩码。将 \(sr_2\) 与错误 \(e\) 异或，得到 \(\mathtt{111}\oplus\mathtt{010}=\mathtt{101}\)。这正是开头 Alice 用的掩码。把它加在 codeword 上：</p>
 <div class="eq fit">\[v=\mathtt{111}\oplus\mathtt{111}\oplus\mathtt{010}=\mathtt{010}.\]</div>
 <p>3. 消去共有项。把 \(u\) 乘以 \(y=X\) 相当于让三个 1 循环移位，所以 \(uy=\mathtt{111}\)。Bob 算出</p>
 <div class="eq fit">\[w=v\oplus uy=\mathtt{010}\oplus\mathtt{111}=\mathtt{101}.\]</div>
-<p class="step-note">两个量相等只是巧合。全 1 向量旋转后不变，异或后只有中间一位和原码字不同。</p>
+<p class="step-note">两个量相等只是巧合。全 1 向量旋转后不变，异或后只有中间一位和原始 codeword 不同。</p>
 </div>
 </div>
 <p>4. 检查哪一位变了。残余错误为 \(xr_2+r_1y+e=1+X^3+X=X\)，因为 \(X^3=1\)。翻转的正是<a href="zh-foundations.html#syndrome">开头例子</a>中的中间一位。</p>

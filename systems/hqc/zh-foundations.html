@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=9"></script>
+<script defer="" src="notes.js?v=10"></script>
 <style>
 #five-products {container-type:inline-size}
 #five-products .narrow-products {display:none}
@@ -49,13 +49,13 @@
 <small>HQC · 01 / 06</small>
 <h1>基础</h1>
 <p>纠错码通过在原始消息中加入冗余，使接收方能够发现并纠正一定数量的错误。例如，Alice 只发送一个比特时，Bob 收到的 1 既可能是原来的 1，也可能由 0 翻转而来。单凭这一位无法区分两种情况。</p>
-<p>以三位重复码为例，依次说明码字之间的距离、校验方程的作用，以及纠错能力的来源。</p>
+<p>以三位重复码为例，依次说明 codeword 之间的距离、校验方程的作用，以及纠错能力的来源。</p>
 <h3 id="syndrome"><span id="formal-definitions"></span>1. 最小距离与纠错能力</h3>
 <p>三位重复码将每个消息比特复制三次。只要最多有一位出错，另外两位就能通过多数表决确定原始比特。</p>
-<p>Alice 用 \(\mathtt{000}\) 表示 0，用 \(\mathtt{111}\) 表示 1。这两个合法的比特串称为码字。Bob 收到 \(\mathtt{101}\) 时，多数表决的结果为 1。比较接收串与两个码字之间的差异，也能得到相同的结论。</p>
+<p>Alice 用 \(\mathtt{000}\) 表示 0，用 \(\mathtt{111}\) 表示 1。这两个合法的比特串称为 codeword。Bob 收到 \(\mathtt{101}\) 时，多数表决的结果为 1。比较接收串与两个 codeword 之间的差异，也能得到相同的结论。</p>
 <ul><li>从 \(\mathtt{111}\) 出发，只需翻转中间一位。</li><li>从 \(\mathtt{000}\) 出发，首尾都得翻转。</li></ul>
 <p>如果最多翻转一位，就只有 \(\mathtt{111}\) 符合条件。</p>
-<p>逐位比较接收字与各个码字，统计对应位置上取值不同的次数。这个数称为 Hamming distance。</p>
+<p>逐位比较接收字与各个 codeword，统计对应位置上取值不同的次数。这个数称为 Hamming distance。</p>
 <p>逐位异或可以记录两个比特串的差异。相同的位置得到 0，不同的位置得到 1。例如，\(\mathtt{101}\) 与 \(\mathtt{111}\) 异或得到 \(\mathtt{010}\)。结果中 1 的个数称为该结果的 Hamming weight。</p>
 <p id="spec-notation">这里的 \(\mathtt{101}\) 是一个长为 \(N=3\) 的字，每个位置有 \(q=2\) 种选择。后面讲 RS 码时，一个位置放一整个字节，所以 \(q=256\)。计数方法不变。</p>
 <p>给定整数 \(N\ge 1\) 和素数幂 \(q\)，长度为 \(N\)、定义在有限域 \(\mathbb F_q\) 上的字是元组 \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\)。位置从 0 开始编号，下标集合为 \(I_N=\{0,\ldots,N-1\}\)。用 \(|S|\) 表示有限集 \(S\) 的元素个数。</p>
@@ -73,25 +73,25 @@
 <p class="statement">把两个等长的字 \(a,b\in\mathbb F_q^N\) 逐位比较。每处不同只计一次。</p>
 <div class="step">
 <p class="lead">Hamming distance 就是不同位置的数量 <span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>，也可以写成 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>。二进制下减法就是异或，所以 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\quad(q=2)\)</span>。</p>
-<p class="step-note">\(\mathtt{101}\) 和 \(\mathtt{111}\) 只在下标 \(1\) 处不同，距离为 1。距离的定义域和值域为 <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。两个输入来自同一字母表，不一定是码字。对每个 \(i\)，差 \(a_i-b_i\) 非零当且仅当 \(a_i\ne b_i\)。特别地，\(d_H(a,0)=\operatorname{wt}(a)\)。二进制下 \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\)，结果的重量为 1。</p>
+<p class="step-note">\(\mathtt{101}\) 和 \(\mathtt{111}\) 只在下标 \(1\) 处不同，距离为 1。距离的定义域和值域为 <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。两个输入来自同一字母表，不一定是 codeword。对每个 \(i\)，差 \(a_i-b_i\) 非零当且仅当 \(a_i\ne b_i\)。特别地，\(d_H(a,0)=\operatorname{wt}(a)\)。二进制下 \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\)，结果的重量为 1。</p>
 </div>
 <p class="takeaway">例如 \(\mathtt{101}\) 和 \(\mathtt{111}\) 只有下标 1 处不同。</p>
 </div>
 <p class="brief">从 \(\mathtt{00}\) 变成 \(\mathtt{FF}\)，按字节算错了一个，按比特算错了八个。</p>
 <p class="step-note">同一个变化有两种数法。\(\mathtt{00}\) 和 \(\mathtt{FF}\) 作为 \(\mathbb F_{256}^1\) 中的字只差一个符号，作为 \(\mathbb F_2^8\) 中的字却相差八位。外码统计的是出错字节数。</p>
-<table class="word-table distance"><caption>接收字 \(\mathtt{101}\) 与两个码字的距离</caption>
-<thead><tr><th>码字</th><th>不同的位置</th><th>距离</th></tr></thead>
+<table class="word-table distance"><caption>接收字 \(\mathtt{101}\) 与两个 codeword 的距离</caption>
+<thead><tr><th>codeword</th><th>不同的位置</th><th>距离</th></tr></thead>
 <tbody><tr><td>\(\mathtt{111}\)</td><td>中间</td><td>1</td></tr>
 <tr><td>\(\mathtt{000}\)</td><td>首尾</td><td>2</td></tr></tbody></table>
-<p>只改中间一位就回到 \(\mathtt{111}\)。它是最近的码字。</p>
+<p>只改中间一位就回到 \(\mathtt{111}\)。它是最近的 codeword。</p>
 <aside id="notation">
 <b>符号速查</b>
 <ul style="padding-left:1.25em;margin:.5em 0 0">
-<li>消息与码字。线性码 \(\mathcal C\) 把 \(K\) 个消息符号编码成 \(N\) 个符号。\(K\) 是维数，\(N\) 是码长。</li>
-<li>距离与纠错。两个不同码字至少有 \(d\) 个位置不同。由最小距离可保证纠正 \(t=\lfloor(d-1)/2\rfloor\) 个符号错误，这个数称为纠错半径 \(t\)。</li>
+<li>消息与 codeword。线性码 \(\mathcal C\) 把 \(K\) 个消息符号编码成 \(N\) 个符号。\(K\) 是维数，\(N\) 是码长。</li>
+<li>距离与纠错。两个不同的 codeword 至少有 \(d\) 个位置不同。由最小距离可保证纠正 \(t=\lfloor(d-1)/2\rfloor\) 个符号错误，这个数称为纠错半径 \(t\)。</li>
 <li>重量。\(\operatorname{wt}(a)\) 统计 \(a\) 中非零符号的数量。若规定恰有 \(\omega\) 个，就写成 \(\operatorname{wt}(a)=\omega\)。</li>
 <li>伴随式。检查接收字 \(r\) 时，用校验矩阵 \(H\) 计算伴随式 \(s\)。向量默认按行写，所以 \(s^\top=Hr^\top\)。上标 \(\top\) 把行变成列。</li>
-<li>分块。二元准循环码字有 \(B\) 块，每块 \(n\) 位，总长 \(N=Bn\) 位。</li>
+<li>分块。二元准循环 codeword 有 \(B\) 块，每块 \(n\) 位，总长 \(N=Bn\) 位。</li>
 <li>前缀。保留前 \(L\) 位时，原来 \(n\) 位的块会丢掉最后 \(\ell=n-L\) 位。</li>
 </ul>
 </aside>
@@ -112,71 +112,71 @@
 </div>
 </div>
 <p>同一掩码加两次就会抵消。特别地，\(1+1=0\)，所以加法和减法相同。</p>
-<h4>码与码字的定义</h4>
-<p>三位重复码只包含两个码字，可以逐一列出。对于 128 位消息，码字数量达到 \(2^{128}\)。此时用代数规则描述全部合法码字更为方便。</p>
+<h4>码与 codeword 的定义</h4>
+<p>三位重复码只包含两个 codeword，可以逐一列出。对于 128 位消息，codeword 数量达到 \(2^{128}\)。此时用代数规则描述全部合法 codeword 更为方便。</p>
 <div class="formal-definition" id="code">
-<h5>定义 · 码与码字</h5>
-<p class="statement">长度为 \(N\)、定义在 \(\mathbb F_q\) 上的码是非空子集 \(\mathcal C\subseteq\mathbb F_q^N\)。字 \(c\) 是 \(\mathcal C\) 的码字当且仅当 \(c\in\mathcal C\)。如果该集合是 \(\mathbb F_q\) 上的向量子空间，就称为线性码。</p>
+<h5>定义 · 码与 codeword</h5>
+<p class="statement">长度为 \(N\)、定义在 \(\mathbb F_q\) 上的码是非空子集 \(\mathcal C\subseteq\mathbb F_q^N\)。字 \(c\) 是 \(\mathcal C\) 的 codeword 当且仅当 \(c\in\mathcal C\)。如果该集合是 \(\mathbb F_q\) 上的向量子空间，就称为线性码。</p>
 <div class="step">
-<p class="lead">三次重复码只有两个码字，<span class="eq">\(\mathcal C=\{\mathtt{000},\mathtt{111}\}\)</span>。</p>
-<p class="step-note">在这个重复码里，\(\mathtt{101}\) 是一个字，但只有 \(\mathcal C\) 中的元素才是码字。</p>
+<p class="lead">三次重复码只有两个 codeword，<span class="eq">\(\mathcal C=\{\mathtt{000},\mathtt{111}\}\)</span>。</p>
+<p class="step-note">在这个重复码里，\(\mathtt{101}\) 是一个字，但只有 \(\mathcal C\) 中的元素才是 codeword。</p>
 </div>
 </div>
 <div class="formal-definition" id="def-2-2-1">
-<h5>定义 2.2.1 · 线性码与码字</h5>
-<p class="statement">设整数 \(K\) 满足 \(0\le K\le N\)。一个 \([N,K]\) 二元线性码是子空间 \(\mathcal C\)，其所在空间为 \(\mathbb F_2^N\)，维数为 \(K\)。其中的元素称为码字。</p>
+<h5>定义 2.2.1 · 线性码与 codeword</h5>
+<p class="statement">设整数 \(K\) 满足 \(0\le K\le N\)。一个 \([N,K]\) 二元线性码是子空间 \(\mathcal C\)，其所在空间为 \(\mathbb F_2^N\)，维数为 \(K\)。其中的元素称为 codeword。</p>
 <div class="step">
-<p class="lead">二元线性码是维数为 \(K\) 的子空间，所在空间由所有 \(N\) 位的字组成，即 <span class="eq">\(\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\)</span>。判断码字就是判断成员关系 <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>。</p>
-<p class="step-note">从所有长为 \(N\) 的二进制串中，选出包含零且对异或封闭的集合。取一组基，就有 \(K\) 个基本单元。每个单元可选可不选，每种选法恰好给出一个不同的码字，共 \(2^K\)。</p>
+<p class="lead">二元线性码是维数为 \(K\) 的子空间，所在空间由所有 \(N\) 位的字组成，即 <span class="eq">\(\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\)</span>。判断 codeword 就是判断成员关系 <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>。</p>
+<p class="step-note">从所有长为 \(N\) 的二进制串中，选出包含零且对异或封闭的集合。取一组基，就有 \(K\) 个基本单元。每个单元可选可不选，每种选法恰好给出一个不同的 codeword，共 \(2^K\)。</p>
 </div>
-<p class="takeaway">全集包含所有长为 \(N\) 的字。子空间含零且对异或封闭。基包含 \(K\) 个字，各自独立决定是否参加异或，恰好生成 \(2^K\) 个不同码字。</p>
+<p class="takeaway">全集包含所有长为 \(N\) 的字。子空间含零且对异或封闭。基包含 \(K\) 个字，各自独立决定是否参加异或，恰好生成 \(2^K\) 个不同的 codeword。</p>
 </div>
 <h4>唯一译码的条件</h4>
 <p>接收字 \(\mathtt{101}\) 可能来自 \(\mathtt{111}\) 的中间一位翻转，也可能来自 \(\mathtt{000}\) 的首尾两位翻转。限制允许的错误数，才能排除其中一种情况。</p>
 <div class="formal-definition" id="def-2-2-5">
 <h5>定义 2.2.5 · 最小距离</h5>
-<p class="statement">若码 \(\mathcal C\subseteq\mathbb F_q^N\) 至少含两个码字，最小距离 \(d\) 是 \(d_H(u,v)\) 在所有不同的 \(u,v\in\mathcal C\) 上的最小值。一个 \([N,K,d]\) 码可以纠正所有重量不超过 \(t=\lfloor(d-1)/2\rfloor\) 的错误。</p>
+<p class="statement">若码 \(\mathcal C\subseteq\mathbb F_q^N\) 至少含两个 codeword，最小距离 \(d\) 是 \(d_H(u,v)\) 在所有不同的 \(u,v\in\mathcal C\) 上的最小值。一个 \([N,K,d]\) 码可以纠正所有重量不超过 \(t=\lfloor(d-1)/2\rfloor\) 的错误。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">不同码字间距离的最小值为 <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>。对线性码，它也就是非零码字的最小重量 <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>。保证纠错半径为 <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>。</p>
-<p class="step-note">要分清比较的是谁。接收字离 \(\mathtt{111}\) 只差一位，两个合法码字之间却差三位。后者才决定 \(d=3\)。在线性码中，不同码字的差恰好遍历全部非零码字，因为每个非零码字都可以减去零。</p>
+<p class="lead">不同的 codeword 间距离的最小值为 <span class="eq">\(d:=\min_{\substack{u,v\in\mathcal C\\u\ne v}}d_H(u,v)\)</span>。对线性码，它也就是非零 codeword 的最小重量 <span class="eq">\(d=\min_{\substack{c\in\mathcal C\\c\ne0}}\operatorname{wt}(c)\)</span>。保证纠错半径为 <span class="eq">\(t=\left\lfloor\frac{d-1}{2}\right\rfloor\)</span>。</p>
+<p class="step-note">要分清比较的是谁。接收字离 \(\mathtt{111}\) 只差一位，两个合法 codeword 之间却差三位。后者才决定 \(d=3\)。在线性码中，不同的 codeword 的差恰好遍历全部非零 codeword，因为每个非零 codeword 都可以减去零。</p>
 </div>
-<p>改变少于 \(d\) 个位置不可能变成另一个码字，因此最多可检测 \(d-1\) 个错误。纠错还要找到原码字，所以保证半径只有 \(t\)。</p>
-<p class="takeaway">在线性码中，不同码字之差恰为非零码字。重复码满足 \(d=3\)，虽然接收字离 \(\mathtt{111}\) 只有一位。</p>
+<p>改变少于 \(d\) 个位置不可能变成另一个 codeword，因此最多可检测 \(d-1\) 个错误。纠错还要找到原始 codeword，所以保证半径只有 \(t\)。</p>
+<p class="takeaway">在线性码中，不同的 codeword 之差恰为非零 codeword。重复码满足 \(d=3\)，虽然接收字离 \(\mathtt{111}\) 只有一位。</p>
 </div>
 </div>
 <div class="formal-definition" id="unique-radius">
 <h5>定义 · 唯一译码半径</h5>
-<p class="statement">给定 \(c\in\mathbb F_q^N\) 和整数 \(0\le j\le N\)，半径为 \(j\)、中心为 \(c\) 的闭 Hamming ball 包含与中心距离不超过 \(j\) 的所有字。对至少含两个码字的码，唯一译码半径 \(t\) 是使不同码字为中心的球两两不相交的最大 \(j\)。</p>
+<p class="statement">给定 \(c\in\mathbb F_q^N\) 和整数 \(0\le j\le N\)，半径为 \(j\)、中心为 \(c\) 的闭 Hamming ball 包含与中心距离不超过 \(j\) 的所有字。对至少含两个 codeword 的码，唯一译码半径 \(t\) 是使不同的 codeword 为中心的球两两不相交的最大 \(j\)。</p>
 <div class="step">
 <p class="lead">Hamming ball 收集从中心最多改动 \(j\) 个位置能到达的所有字。<span class="eq">\(\mathcal B_j(c):=\{r\in\mathbb F_q^N:d_H(r,c)\le j\}\)</span></p>
 <p class="step-note">接收字只落在一个球里，就只能选那个球的中心。</p>
 </div>
 </div>
-<p>纠错半径的上界来自三角不等式。若两个不同码字 \(c,c'\) 都在半径 \(t\) 以内，它们与接收字 \(r\) 之间的距离满足</p>
+<p>纠错半径的上界来自三角不等式。若两个不同的 codeword \(c,c'\) 都在半径 \(t\) 以内，它们与接收字 \(r\) 之间的距离满足</p>
 <div class="eq">\[d\le d_H(c,c')\le d_H(c,r)+d_H(r,c')\le 2t.\]</div>
 <p class="brief">要保证唯一，就得有 \(2t\lt d\)。</p>
 <p class="step-note">若 \(2t\lt d\)，两个球不可能相交。由于 \(t\) 和 \(d\) 是整数，\(2t\le d-1\)，从而 \(t=\lfloor(d-1)/2\rfloor\)。当 \(d=3\) 或 \(d=4\) 时，半径为 1。当 \(d=5\) 时，半径为 2。</p>
-<p class="brief">半径再加一，就可能有两个码字都符合条件。</p>
-<p class="step-note">取距离为 \(d\) 的两个码字，把不同的位置尽量平分，一半抄第一个，另一半抄第二个。新串到两者的距离分别是 \(\lfloor d/2\rfloor\) 和 \(\lceil d/2\rceil\)，都不超过 \(t+1\)。此时没有译码器能保证总选对。若各位以相同且小于一半的概率独立翻转，最近邻译码也就是最大似然译码。</p>
-<aside>重复码的半径为 1。收到 \(\mathtt{101}\) 时，只有排除两位及以上翻转，才能断定发的是 \(\mathtt{111}\)。错误足够多时，一个码字甚至会变成另一个码字。</aside>
+<p class="brief">半径再加一，就可能有两个 codeword 都符合条件。</p>
+<p class="step-note">取距离为 \(d\) 的两个 codeword，把不同的位置尽量平分，一半抄第一个，另一半抄第二个。新串到两者的距离分别是 \(\lfloor d/2\rfloor\) 和 \(\lceil d/2\rceil\)，都不超过 \(t+1\)。此时没有译码器能保证总选对。若各位以相同且小于一半的概率独立翻转，最近邻译码也就是最大似然译码。</p>
+<aside>重复码的半径为 1。收到 \(\mathtt{101}\) 时，只有排除两位及以上翻转，才能断定发的是 \(\mathtt{111}\)。错误足够多时，一个 codeword 甚至会变成另一个 codeword。</aside>
 <h3 id="checks">2. 奇偶校验与错误定位</h3>
-<p>对于 \(\mathtt{101}\)，逐一比较两个候选码字即可完成译码。如果消息长度增加到 16 字节，同样的方法需要比较 \(256^{16}\) 个候选码字。</p>
-<p>重复码的结构提供了更直接的判断方法。合法码字的前两位相等，后两位也相等。对 \(\mathtt{101}\) 而言，两项校验都不成立。若仅有一位出错，错误就位于两项校验共有的中间位。</p>
-<p>这两次比较就是奇偶校验。我们用一个矩阵说明 Alice 怎样生成码字，用另一个说明 Bob 怎样检查码字。</p>
+<p>对于 \(\mathtt{101}\)，逐一比较两个候选 codeword 即可完成译码。如果消息长度增加到 16 字节，同样的方法需要比较 \(256^{16}\) 个候选 codeword。</p>
+<p>重复码的结构提供了更直接的判断方法。合法 codeword 的前两位相等，后两位也相等。对 \(\mathtt{101}\) 而言，两项校验都不成立。若仅有一位出错，错误就位于两项校验共有的中间位。</p>
+<p>这两次比较就是奇偶校验。我们用一个矩阵说明 Alice 怎样生成 codeword，用另一个说明 Bob 怎样检查 codeword。</p>
 <div class="formal-definition" id="def-2-2-2">
 <h5>定义 2.2.2 · 生成矩阵</h5>
 <p class="statement">设 \(\mathcal C\) 是一个 \([N,K]\) 码。矩阵 \(G\in\mathbb F_2^{K\times N}\) 是 \(\mathcal C\) 的生成矩阵当且仅当 \(\mathcal C=\{mG:m\in\mathbb F_2^K\}\)。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">每个消息位对应一行，<span class="eq">\(G\in\mathbb F_2^{K\times N}\)</span>。各行线性无关，所以 <span class="eq">\(\operatorname{rank}(G)=K\)</span>。让消息遍历所有取值，就生成整个码 <span class="eq">\(\mathcal C=\{mG:m\in\mathbb F_2^K\}\)</span>。</p>
-<p class="step-note">逐位读消息。1 表示把 \(G\) 的对应行加入异或，0 表示跳过。若某行能由其他行异或得到，不同选法就会产生相同结果。满行秩排除了这种情况。所有 \(K\) 位消息恰好把每个长为 \(N\) 的码字生成一次。</p>
+<p class="step-note">逐位读消息。1 表示把 \(G\) 的对应行加入异或，0 表示跳过。若某行能由其他行异或得到，不同选法就会产生相同结果。满行秩排除了这种情况。所有 \(K\) 位消息恰好把每个长为 \(N\) 的 codeword 生成一次。</p>
 </div>
 </div>
 </div>
 <div class="formal-definition" id="dual-code">
 <h5>定义 · 对偶码</h5>
-<p class="statement">线性码 \(\mathcal C\le\mathbb F_q^N\) 的对偶码 \(\mathcal C^\perp\) 由所有与每个码字正交的向量 \(z\in\mathbb F_q^N\) 组成。对任意 \(c\in\mathcal C\)，正交性由下列双线性型定义。</p>
+<p class="statement">线性码 \(\mathcal C\le\mathbb F_q^N\) 的对偶码 \(\mathcal C^\perp\) 由所有与每个 codeword 正交的向量 \(z\in\mathbb F_q^N\) 组成。对任意 \(c\in\mathcal C\)，正交性由下列双线性型定义。</p>
 <div class="step">
 <p class="lead">内积先逐位相乘，再求和 <span class="eq">\(\langle c,z\rangle:=\sum_{i\in I_N}c_i z_i\)</span>。</p>
 <p class="step-note">求和在 \(\mathbb F_q\) 中进行，正交意味着 \(\langle c,z\rangle=0\)。</p>
@@ -187,14 +187,14 @@
 <p class="statement">对 \([N,K]\) 码 \(\mathcal C\)，若矩阵 \(H\in\mathbb F_2^{(N-K)\times N}\) 的行构成 \(\mathcal C^\perp\) 的一组基，就称它为校验矩阵。等价地，\(\mathcal C=\{r\in\mathbb F_2^N:Hr^\top=0\}\)。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">对偶码包含与所有码字正交的向量 <span class="eq">\(\mathcal C^\perp=\{z\in\mathbb F_2^N:cz^\top=0\ \forall c\in\mathcal C\}\)</span>。校验矩阵有 \(N-K\) 行，<span class="eq">\(H\in\mathbb F_2^{(N-K)\times N}\)</span>，这些行生成对偶码 <span class="eq">\(\mathcal C^\perp=\{uH:u\in\mathbb F_2^{N-K}\}\)</span>。</p>
-<p class="step-note">二元内积 \(cz^\top=\bigoplus_i c_i z_i\) 对所有码字都为零，当且仅当 \(z\) 属于对偶码。每列对应一位，每行对应一次校验。所有对偶码字都可由校验行线性组合得到。</p>
+<p class="lead">对偶码包含与所有 codeword 正交的向量 <span class="eq">\(\mathcal C^\perp=\{z\in\mathbb F_2^N:cz^\top=0\ \forall c\in\mathcal C\}\)</span>。校验矩阵有 \(N-K\) 行，<span class="eq">\(H\in\mathbb F_2^{(N-K)\times N}\)</span>，这些行生成对偶码 <span class="eq">\(\mathcal C^\perp=\{uH:u\in\mathbb F_2^{N-K}\}\)</span>。</p>
+<p class="step-note">二元内积 \(cz^\top=\bigoplus_i c_i z_i\) 对所有 codeword 都为零，当且仅当 \(z\) 属于对偶码。每列对应一位，每行对应一次校验。所有对偶 codeword 都可由校验行线性组合得到。</p>
 </div>
 <div class="step">
 <p class="lead">校验独立给出 <span class="eq">\(\operatorname{rank}(H)=N-K\)</span>。通过全部校验的字组成原码 <span class="eq">\(\mathcal C=\{c\in\mathbb F_2^N:Hc^\top=0\}\)</span>。生成矩阵的每行都与校验矩阵的每行正交，因此 <span class="eq">\(GH^\top=0\ \Longleftrightarrow\ HG^\top=0\)</span>。</p>
 <p class="step-note">校验必须独立，才能恰好留下 \(K\) 个自由坐标。通过全部校验的字组成 \(H\) 的核。乘积的每个元素都是两行的内积，转置后两者交换顺序。</p>
 </div>
-<p class="takeaway">\(cz^\top=\bigoplus_i c_i z_i\) 对所有码字为零当且仅当 \(z\) 在对偶码中。原码就是 \(H\) 的核。</p>
+<p class="takeaway">\(cz^\top=\bigoplus_i c_i z_i\) 对所有 codeword 为零当且仅当 \(z\) 在对偶码中。原码就是 \(H\) 的核。</p>
 </div>
 </div>
 <p class="brief">\(H\) 的每一行都是一次异或校验。秩满足要求时，\(GH^\top=0\) 表明两个矩阵描述同一个码。</p>
@@ -224,7 +224,7 @@
 <div class="derivation">
 <div class="step">
 <p class="lead">按行写伴随式 <span class="eq">\(\operatorname{Syn}_H(r)=(Hr^\top)^\top\)</span>。全零意味着 <span class="eq">\(r\in\mathcal C\iff\operatorname{Syn}_H(r)=0\)</span>。</p>
-<p class="step-note">先按列计算再转成行。伴随式每一位对应一次校验，<span class="eq">\(\operatorname{Syn}_H:\mathbb F_2^N\to\mathbb F_2^{N-K}\)</span>。共 \(N-K\) 个独立约束。全零只能说明收到的是合法码字，变成另一个码字也会通过。</p>
+<p class="step-note">先按列计算再转成行。伴随式每一位对应一次校验，<span class="eq">\(\operatorname{Syn}_H:\mathbb F_2^N\to\mathbb F_2^{N-K}\)</span>。共 \(N-K\) 个独立约束。全零只能说明收到的是合法 codeword，变成另一个 codeword 也会通过。</p>
 </div>
 <p class="takeaway">伴随式全零只保证属于这个码，不能证明传输中没有错误。</p>
 </div>
@@ -232,11 +232,11 @@
 <p>把接收字写成 \(r=c+e\)，其中 \(e\) 标记翻转位置。不知道 \(c\) 也能计算伴随式。把列向量形式 \(s^\top=Hr^\top\) 展开就明白了。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">代入接收字得到 <span class="eq">\(s^\top=H(c+e)^\top\)</span>，原码字通过了所有校验，因此 <span class="eq">\(s^\top=Hc^\top+He^\top=He^\top\)</span>。</p>
-<p class="step-note">可以把校验分成两次，一次检查原码字，一次检查错误。前者全为零，所以最终只看得到错误的贡献。</p>
+<p class="lead">代入接收字得到 <span class="eq">\(s^\top=H(c+e)^\top\)</span>，原始 codeword 通过了所有校验，因此 <span class="eq">\(s^\top=Hc^\top+He^\top=He^\top\)</span>。</p>
+<p class="step-note">可以把校验分成两次，一次检查原始 codeword，一次检查错误。前者全为零，所以最终只看得到错误的贡献。</p>
 </div>
 </div>
-<p>例子中 \(r=\mathtt{101}\)，两项校验为 \(1+0=1\) 和 \(0+1=1\)。伴随式为 \(\mathtt{11}\)，只取决于错误，与发送哪个码字无关。</p>
+<p>例子中 \(r=\mathtt{101}\)，两项校验为 \(1+0=1\) 和 \(0+1=1\)。伴随式为 \(\mathtt{11}\)，只取决于错误，与发送哪个 codeword 无关。</p>
 <p>只有一位翻转时，\(e\) 是单位向量，伴随式就是 \(H\) 的对应列。中间一列为 \(\mathtt{11}\)，所以在至多一位出错的前提下，定位到了中间位。</p>
 <table class="word-table"><caption>从 \(\mathtt{111}\) 出发</caption>
 <thead><tr><th>错误 \(e\)</th><th>接收字 \(r\)</th><th>\(Hr^\top\)</th><th>翻转位置</th></tr></thead>
@@ -334,7 +334,7 @@ w_k&amp;=\sum_{i=0}^{n-1}u_i v_{(k-i)\bmod n}.
 <p>乘法满足交换律。只用一个 \(n\) 位的列就能确定整个 \(n\times n\) 矩阵。若乘数重量为 \(\omega\)，只需选出 \(\omega\) 个移位副本异或。</p>
 <h3 id="qc">4. 准循环码的结构</h3>
 <p>对分块向量 \(\mathtt{001}\mid\mathtt{100}\) 进行准循环移位时，各块分别循环右移一位。每块的末位只回到本块的首位。</p>
-<p>我们希望各块分别旋转，所以它仍留在原块里，结果是 \(\mathtt{100}\mid\mathtt{010}\)。如果同时旋转后，每个码字仍是合法码字，这个码就有了我们想要的性质。</p>
+<p>我们希望各块分别旋转，所以它仍留在原块里，结果是 \(\mathtt{100}\mid\mathtt{010}\)。如果同时旋转后，每个 codeword 仍是合法 codeword，这个码就有了我们想要的性质。</p>
 <div class="formal-definition" id="def-2-2-6">
 <h5>定义 2.2.6 · 准循环码</h5>
 <p class="statement">设 \(R=\mathbb F_2[X]/(X^n-1)\)。一个 \([Bn,K,d]\) 码 \(\mathcal C\subseteq R^B\) 是指数为 \(B\) 的准循环码，当且仅当对任意 \(c=(c_0,\ldots,c_{B-1})\in\mathcal C\)，同时旋转各块得到的 \((Xc_0,\ldots,Xc_{B-1})\) 仍属于 \(\mathcal C\)。</p>
@@ -345,7 +345,7 @@ c\in\mathcal C\Rightarrow (Xc_0,\ldots,Xc_{B-1})\in\mathcal C.
 <p class="brief">乘以 \(X\) 会让各块分别循环右移一位。</p>
 <p class="step-note">乘以 \(X\) 时，各块独立旋转。\(B=1\) 就是普通循环码。每个循环矩阵只需存 \(n\) 位，无需逐个存储 \(n^2\) 个元素。</p>
 <h4>两个分块，消息在前</h4>
-<p>取 \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\)。旋转 \(\mathtt{001}\mid\mathtt{100}\) 得到 \(\mathtt{100}\mid\mathtt{010}\)，仍是码字。这是一个 \([6,3]\) 码。</p>
+<p>取 \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\)。旋转 \(\mathtt{001}\mid\mathtt{100}\) 得到 \(\mathtt{100}\mid\mathtt{010}\)，仍是 codeword。这是一个 \([6,3]\) 码。</p>
 <p class="statement">构造旋转矩阵 P。行向量满足 \(mP=\rho(m)=(m_2,m_0,m_1)\)。观察三个基向量的去向：\(\mathtt{100}\to\mathtt{010}\)、\(\mathtt{010}\to\mathtt{001}\)、\(\mathtt{001}\to\mathtt{100}\)。它们决定 \(P\) 的各行，因此 \(P=\operatorname{rot}(X)^\top\)。</p>
 <div class="eq">\[
 P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
@@ -364,7 +364,7 @@ P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
 <p class="step-note">转置校验矩阵后，每个生成行都与每个校验行做一次内积。</p>
 </div>
 </div>
-<p>乘积的每一项都是生成行和校验行的内积。合法码字都通过校验，因此 \(P\)。</p>
+<p>乘积的每一项都是生成行和校验行的内积。合法 codeword 都通过校验，因此 \(P\)。</p>
 <p id="self-dual">在这个例子中，\(G\) 也可以作为 \(H\)。\(P\) 的每一行恰有一个 \(1\)，所以行与自身的内积是 \(1\)，不同行的内积是 \(0\)。于是 <span class="eq">\(PP^\top=I_3\)</span>。</p>
 <div class="derivation">
 <div class="step">
