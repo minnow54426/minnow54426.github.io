@@ -13,6 +13,13 @@
 <script defer="" src="notes.js?v=11"></script>
 <link rel="alternate" hreflang="en" href="rs.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rs.html">
+<style>
+#note-mode[hidden]{display:none}
+nav a.topic.rs-group{padding-left:.25em;margin-top:.5em;font-weight:700}
+nav a.topic:not(.rs-group){padding-left:1.35em;font-size:.9rem}
+nav a.topic[aria-current="location"]{box-shadow:inset 2px 0 var(--accent);font-weight:700}
+@media(max-width:800px){nav .jumpers{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+</style>
 </head>
 <body id="top">
 <a class="skip-link" href="#correction">跳到正文</a>
@@ -20,12 +27,28 @@
 <main class="layout">
 <nav aria-label="HQC 章节">
 <a href="zh-index.html">HQC · 目录</a>
-<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><button aria-label="显示步骤说明" aria-pressed="false" id="note-mode" type="button">显示步骤说明</button></div>
+<div class="jumpers"><select aria-label="跳转到章节" id="lesson-picker"></select><select aria-label="跳转到定义" id="term-picker"><option value="">定义索引</option></select><span hidden id="note-mode"></span></div>
 <a class="part" href="zh-foundations.html">01 · 基础</a>
 <a aria-current="page" class="part" href="#top">02 · Reed–Solomon</a>
-<a class="topic" href="#rs">如何编码</a>
-<a class="topic" href="#roots">有什么性质</a>
-<a class="topic" href="#locator">如何译码</a>
+<a class="topic rs-group" href="#rs">如何编码</a>
+<a class="topic" href="#division">系统编码与求余</a>
+<a class="topic" href="#generator">生成多项式</a>
+<a class="topic" href="#field">字节与有限域</a>
+<a class="topic" href="#weights">加权校验</a>
+<a class="topic" href="#encoding-example">计算 30 个校验字节</a>
+<a class="topic rs-group" href="#roots">有什么性质</a>
+<a class="topic" href="#budget">最小距离与纠错能力</a>
+<a class="topic" href="#distance-proof">最小距离证明</a>
+<a class="topic" href="#byte-errors">字节错误的计数</a>
+<a class="topic" href="#concatenated">级联码</a>
+<a class="topic rs-group" href="#locator">如何译码</a>
+<a class="topic" href="#syndromes">伴随式与单错修复</a>
+<a class="topic" href="#inverse-roots">多错定位</a>
+<a class="topic" href="#berlekamp-massey">Berlekamp–Massey</a>
+<a class="topic" href="#recurrence-locator">最短递推式与定位多项式</a>
+<a class="topic" href="#evaluator">错误值计算</a>
+<a class="topic" href="#repair">恢复位置 30 的字节</a>
+
 <a class="part" href="zh-rm.html">03 · Reed–Muller</a>
 <a class="part" href="zh-encryption.html">04 · 加密与解密</a>
 <a class="part" href="zh-security.html">05 · 安全性分析</a>
@@ -61,7 +84,7 @@ C(Y)&amp;=B(Y)+Y^{30}M(Y)\\
 <p>这些点取自有限域 \(\mathbb F_{256}\)。取本原元 \(\alpha=\mathtt{03}\)，前两个校验点分别为 \(\alpha=\mathtt{03}\) 和 \(\alpha^2=\mathtt{05}\)。相应的两条校验方程为 \(C(\mathtt{03})=0\) 和 \(C(\mathtt{05})=0\)。</p>
 <p>由因式定理，\(C(Y)\) 含有因子 \(Y+\mathtt{03}\) 和 \(Y+\mathtt{05}\)。这里减法与加法相同。将同样的做法用于全部 30 个互不相同的校验点，就得到</p>
 <div class="eq">\[g_1(Y)=\prod_{i=1}^{30}(Y+\alpha^i).\]</div>
-<details><summary>字节如何相乘？从比特到有限域运算</summary>
+
 <h4 id="field">字节与二元多项式</h4>
 <p>以 <code>03</code> 为例，它的二进制表示为 <code>00000011</code>。把最低位作为常数项，次低位作为一次项的系数，得到 \(1+Z\)。在二元多项式中，\(Z+Z=0\)，因此 \((1+Z)^2=1+Z^2\)，对应的字节为 <code>00000101</code>，即 <code>05</code>。</p>
 <p>从右往左数，最低位是第 0 位。以 <code>03</code> 为例，它的第 0 位和第 1 位都是 1，写成多项式就是 \(1+Z\)。一般来说，第 \(i\) 位为 1，就写下 \(Z^i\)。下表中的字节值都用十六进制表示。</p>
@@ -90,8 +113,8 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <h4>位置标签的构造</h4>
 <p>我们需要互不相同的非零权重。从 <code>01</code> 出发，每次乘以 HQC 指定的本原元 \(\alpha=Z+1=\mathtt{03}\)。前三个标签为 \(\alpha^0=\mathtt{01}\)、\(\alpha^1=\mathtt{03}\) 和 \(\alpha^2=(Z+1)^2=Z^2+1=\mathtt{05}\)。</p>
 <p>取 <code>03</code> 为公比时，\(\alpha^0,\ldots,\alpha^{254}\) 恰好遍历所有非零字节，随后 \(\alpha^{255}=1\)。HQC-1 只需选取其中 46 个互不相同的标签。</p>
-</details>
-<details><summary>为什么不同位置需要不同的权重？三字节示例</summary>
+
+<h4 id="weights">三字节示例 · 为什么要给位置分配权重？</h4>
 <p>先试一条校验，要求所有字节异或后为零。<code>01 02 03</code> 满足这个条件。如果把其中一个字节与 <code>02</code> 异或，能看出改的是哪一个吗？下面的字节都用十六进制表示。</p>
 <table><caption>异或校验的局限</caption>
 <thead><tr><th>变化的位置</th><th>字节</th><th>异或结果</th></tr></thead>
@@ -102,7 +125,7 @@ Z^8+P(Z)&amp;=Z^4+Z^3+Z+1\\
 <tr><td>2</td><td><code>01 02 01</code></td><td><code>02</code></td></tr>
 </tbody></table>
 <p>最后三行的结果都是 <code>02</code>。如果只错了一个字节，我们知道要异或什么才能改回来，却不知道该改哪一个。更糟的是，如果有两个字节都异或了 <code>02</code>，两次变化还会抵消。</p>
-<h4>为不同位置分配不同的权重</h4>
+<h5>为不同位置分配不同的权重</h5>
 <p>仍以三个字节为例，这次要求发送的序列同时通过两项校验。第一项校验保留原来的异或，第二项校验为每个位置分配互不相同的非零权重 \(w_i\)。记接收字节为 \(r_0,r_1,r_2\)，用加号表示异或，两项校验分别为</p>
 <div class="eq fit">\[\begin{aligned}
 S_0&amp;=r_0+r_1+r_2,\\
@@ -117,7 +140,7 @@ S_1&amp;=w_0r_0+w_1r_1+w_2r_2.
 2\times 129&amp;=258\equiv 2\pmod{256}.
 \end{aligned}\]</div>
 <p>这样一来，无论错在哪个位置，Bob 看到的都是 \(S_0=\mathtt{02}\)、\(S_1=\mathtt{02}\)。两个权重原本相差 128，乘以 2 后恰好相差 256，取余时这个差别就消失了。</p>
-<h5>三字节示例 · 从两项校验恢复一个错误</h5>
+<h5>从两项校验恢复一个错误</h5>
 <p>前面的 <code>01 02 03</code> 只用于演示异或校验。给三个位置依次分配权重 <code>01 03 05</code> 后，这个序列的加权结果为 <code>01 ⊕ 06 ⊕ 0F = 08</code>，无法通过第二项校验。改用 <code>03 02 01</code>，两项校验就都为零。</p>
 <table class="word-table"><caption>中间字节从 02 变成 00，其他字节保持不变</caption>
 <thead><tr><th>字节序列</th><th>普通校验 \(S_0\)</th><th>加权校验 \(S_1\)</th></tr></thead>
@@ -128,36 +151,37 @@ S_1&amp;=w_0r_0+w_1r_1+w_2r_2.
 <li>定位错误。用加权结果除以普通校验结果，得到 \(S_1/S_0=\mathtt{06}/\mathtt{02}=\mathtt{03}\)。权重 <code>03</code> 对应下标 1，即中间字节。</li>
 <li>修复字节。将该位置收到的 <code>00</code> 与错误值 <code>02</code> 异或，恢复出 <code>02</code>。</li></ol>
 <p>前例中的 \(S_0\) 不加权，\(S_1\) 采用一次权重。HQC 的前两项校验分别使用一次和二次权重。当只有一个字节出错时，\(S_1=w_iE\)、\(S_2=w_i^2E\)，因此 \(S_2/S_1=w_i\)。两者的比值仍能确定错误位置。</p>
-</details>
+
+<h4>从三字节示例回到 HQC-1 的 30 条校验方程</h4>
 <p>把 \(C(Y)\) 写成 \(\sum_{j=0}^{45}c_jY^j\)，第 \(i\) 条校验方程就是</p>
 <div class="eq">\[C(\alpha^i)=\sum_{j=0}^{45}c_j(\alpha^j)^i=0,\quad 1\le i\le30.\]</div>
 <p>例如，位置 30 的字节在第一条方程中乘以 \(\alpha^{30}\)，在第二条中乘以 \((\alpha^{30})^2\)。一般地，称 \(\alpha^j\) 为位置 \(j\) 的标签。46 个位置的标签互不相同，译码时可以根据标签确定位置。</p>
-<details><summary>把前三个字节展开，比较加权校验与多项式求值</summary>
+<h5>加权校验与多项式求值</h5>
 <p>先取 \(C(Y)=c_0+c_1Y+c_2Y^2\)。三个位置的标签依次为 \(1,\alpha,\alpha^2\)。第一次校验直接用这些标签作权重，第二次则将每个标签平方。</p>
 <div class="eq fit">\[\begin{aligned}
 C(\alpha)&amp;=c_0+c_1\alpha+c_2\alpha^2,\\
 C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 \end{aligned}\]</div>
-<p>例如，位置 2 的标签是 \(\alpha^2\)。第二次校验给它的权重为 \((\alpha^2)^2=\alpha^4\)，正是把 \(Y=\alpha^2\) 代入 \(c_2Y^2\) 得到的系数。扩展到 46 个字节时，每个位置都遵循同一规则。</p></details>
-<details><summary>RS 的一般定义与 HQC-1 的缩短方式</summary>
+<p>例如，位置 2 的标签是 \(\alpha^2\)。第二次校验给它的权重为 \((\alpha^2)^2=\alpha^4\)，正是把 \(Y=\alpha^2\) 代入 \(c_2Y^2\) 得到的系数。扩展到 46 个字节时，每个位置都遵循同一规则。</p>
+<h4>RS 的一般定义与 HQC-1 的缩短方式</h4>
 <div class="formal-definition" id="def-3-5-2">
 <h5>定义 3.5.2 · Reed–Solomon</h5>
 <p class="statement">一般地，取 \(q=2^m\)，令 \(\alpha\) 为 \(\mathbb F_q^\times\) 的生成元。设 \(1\le k_1\lt n_1=q-1\) 且 \(n_1-k_1=2t_1\)。在 \(\mathbb F_q\) 上，由下述生成多项式 \(g(Y)\) 生成的长度为 \(n_1\) 的循环码是参数为 \([n_1,k_1,2t_1+1]_q\) 的 RS 码。</p>
 <div class="derivation">
 <div class="step">
 <p class="lead">选连续的根 \(\alpha,\ldots,\alpha^{2t_1}\)。次数为 \(2t_1\) 的首一生成多项式为 <span class="eq">\(g(Y)=\prod_{i=1}^{2t_1}(Y+\alpha^i)\)</span>。由于特征为二，\(Y-\alpha^i=Y+\alpha^i\)。</p>
-<p class="step-note">连续指数让各次校验构成<a href="#recurrence">有规律的幂序列</a>，后面会用到这个结构。</p>
+<p>连续指数让各次校验构成<a href="#recurrence">有规律的幂序列</a>，后面会用到这个结构。</p>
 </div>
 </div>
 <p>将定义用于 HQC-1，取 \(q=256\)、\(2t_1=30\)。完整的 RS 码长为 \(255\)，其中 \(255-30=225\) 个字节用于消息。HQC-1 只需要 16 个消息字节，因此将多出的 209 个消息字节固定为零并省去，保留全部 30 个校验字节。这样就得到长度为 46 的<a href="#shortening">缩短码</a>，生成多项式保持不变。</p>
 </div>
-</details>
-<h4>算出这条消息的 30 个校验字节</h4>
+
+<h4 id="encoding-example">算出这条消息的 30 个校验字节</h4>
 <p>回到 Alice 的消息。要计算前 30 个字节，先求出除式。前两个校验点对应的因子相乘，得到</p>
 <div class="eq fit">\[(Y+\mathtt{03})(Y+\mathtt{05})=Y^2+\mathtt{06}Y+\mathtt{0F}.\]</div>
 <p>一次项系数是 \(\mathtt{03}\oplus\mathtt{05}=\mathtt{06}\)，常数项是域乘积 \(\mathtt{03}\cdot\mathtt{05}=\mathtt{0F}\)。继续乘入其余 28 个因子，就得到下面的 30 次多项式。次数从 0 到 30，所以共有 31 个系数。</p>
 <div class="eq fit">\[g_1(Y)=Y^{30}+\mathtt{D9}Y^{29}+\mathtt{80}Y^{28}+\cdots+\mathtt{51}Y+\mathtt{4A}\]</div>
-<details><summary>展开全部 31 个生成多项式系数（常数项在前）</summary><p><code>4A 51 E0 72 DD 73 6E 58 5B 97 8B 97 54 B8 15 F2 61 C7 57 71 68 B8 C5 6F 59 51 9C 47 80 D9 01</code></p></details>
+<p>按常数项到最高次项的顺序，31 个系数依次为</p><p><code>4A 51 E0 72 DD 73 6E 58 5B 97 8B 97 54 B8 15 F2 61 C7 57 71 68 B8 C5 6F 59 51 9C 47 80 D9 01</code></p>
 <p>被除式 \(D(Y)=Y^{30}M(Y)=Y^{31}+\mathtt{03}Y^{30}\) 的次数为 31，除式为 30 次，最多两步就能消去高次项。</p>
 <ol>
 <li>加上 \(Yg_1(Y)\)，消去 \(Y^{31}\)。下一项的系数为 \(\mathtt{03}\oplus\mathtt{D9}=\mathtt{DA}\)。
@@ -190,7 +214,7 @@ C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 <h4 id="budget">最小距离与纠错能力</h4>
 <p>假设 Alice 发送第一个 codeword，Bob 收到的 46 个字节中有 15 个出错。即使这 15 个字节全都变成了第二个 codeword 中对应的值，原来不同的 31 个位置中，仍有 \(31-15=16\) 个位置不同。</p>
 <p>因此，距离接收字不超过 15 的 codeword 只有一个。代入<a href="zh-foundations.html#syndrome">基础页中的纠错半径公式</a>，同样得到 \(t=\lfloor(d-1)/2\rfloor=15\)。</p>
-<details><summary>为什么少一个校验字节就不够？</summary>
+<h5>为什么少一个校验字节就不够？</h5>
 <p>假设两个 codeword A 和 B 只在 30 个位置上不同。若 Bob 收到的这 30 个字节中，前 15 个来自 A，后 15 个来自 B，其余位置都没变，他能判断发来的是哪一个吗？</p>
 <p>接收字与 A、B 的距离都是 15，无法唯一译码。若两者相差不足 30 个位置，将这些位置尽量平分，也会出现同样的歧义。若两者至少相差 31 个位置，接收字与 A 的距离不超过 15 时，它与 B 的距离至少为 \(31-15=16\)。因此，保证纠正 15 个字节错误要求最小距离至少为 31。</p>
 <p>HQC-1 原样保留消息字节。选两条只差首字节的消息 \(M_1,M_2\)，看看如果只有 29 个校验字节，它们的 codeword 最多能相差多少。</p>
@@ -200,14 +224,15 @@ C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 <tr><td>\(C_2\)</td><td>\(P_2\)</td><td><code>07</code></td><td><code>00 … 00</code></td></tr>
 <tr><th>不同位置数</th><td>至多 29</td><td>1</td><td>0</td></tr></tbody></table>
 <p>即使 29 个校验字节全都不同，加上消息中的一处差异，也只有 \(29+1=30\) 处。要达到 31，至少得有 30 个校验字节。加上 16 个消息字节，总长至少为 46 字节。</p>
-</details>
-<details><summary>为什么非系统编码也至少需要 46 个字节？</summary><p>一般地，长度为 \(N\)、维数为 \(K\) 的码满足 Singleton 界 \(d\le N-K+1\)。结合纠正 \(t\) 个错误所需的 \(d\ge 2t+1\)，得到 \(N-K\ge 2t\)。以 HQC-1 为例，可以这样理解这个界。</p>
+
+<h5>为什么非系统编码也至少需要 46 个字节？</h5><p>一般地，长度为 \(N\)、维数为 \(K\) 的码满足 Singleton 界 \(d\le N-K+1\)。结合纠正 \(t\) 个错误所需的 \(d\ge 2t+1\)，得到 \(N-K\ge 2t\)。以 HQC-1 为例，可以这样理解这个界。</p>
 <p>即使把消息和校验混在一起，看不出哪些位置是原消息，任意两个不同的 codeword 仍须至少相差 31 个位置。</p>
 <p>在所有 codeword 上遮住相同的 30 个位置。每对 codeword 都至少还有一处差异露在外面。因此仅凭可见部分，就必须能区分全部 \(256^{16}\) 条消息。</p>
 <p>如果总长只有 45 字节，剩下的 \(45-30=15\) 个字节只能表示 \(256^{15}\) 种不同的序列，无法区分全部消息。因此至少要保留 16 个字节，总长度至少为 \(30+16=46\) 字节。</p>
-</details>
+
+<h4>从完整码到缩短码</h4>
 <p>HQC-1 从 \([255,225,31]\) 的完整 RS 码中删去 209 个固定为零的消息字节。删掉的位置从来没有差异，所以距离不会减小。由<a href="#budget">Singleton 上界</a>，\(d\le46-16+1=31\)，缩短后的最小距离恰好还是 31。</p>
-<details><summary>完整 RS 码的最小距离为什么是 255 − 225 + 1？</summary>
+<h4 id="distance-proof">完整 RS 码的最小距离</h4>
 <p>证明的关键是统计两个 codeword 最多有多少个位置相同。为此，先将长度为 \(N\)、维数为 \(K\) 的完整码写成求值形式。本节中 \(N=255\)、\(K=225\)，缩短后才是 \(N=46\)、\(K=16\)。</p>
 <p>在编码时使用的 \(C(Y)\) 中，字节是多项式的系数。在求值表示中，字节是另一个多项式 \(f\) 在 \(N\) 个不同的点 \(\beta_0,\ldots,\beta_{N-1}\) 上的函数值。</p>
 <div class="derivation">
@@ -222,8 +247,8 @@ C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 <p class="lead">最多有 \(K-1\) 个位置相同，因此最小距离 <span class="eq">\(d=N-(K-1)=N-K+1\)</span>，纠错半径 <span class="eq">\(t=\left\lfloor\frac{N-K}{2}\right\rfloor\)</span>。</p>
 </div>
 </div>
-</details>
-<details><summary>为什么求值表示也适用于前面的生成多项式？</summary>
+
+<h5>求值表示与生成多项式表示的等价性</h5>
 <p>上面的根数限制适用于求值表示。要把结论用于刚才的编码器，还需证明由求值得到的字节序列恰好满足生成多项式规定的全部校验。</p>
 <p>完整码取 \(N=255\)、\(\beta_j=\alpha^j\)。令 \(c_j=f(\alpha^j)\)。代入 codeword 多项式 \(C\)，把求值多项式的系数记为 \(a_l\)。</p>
 <div class="derivation">
@@ -240,13 +265,13 @@ C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 <p>因此每个生成多项式的根也是 \(C\) 的根。满足这些约束的 \(C\) 都是 \(g\) 的倍数。两种构造的维数同为 \(K\)，所以得到同一个码。</p>
 <p>求值多项式有 \(K\) 个自由系数。两个不同的多项式不可能在全部 \(N\) 个点取值相同，所以有 \(256^K\) 个不同的求值序列。另一方面，\(C(Y)=Q(Y)g(Y)\) 的次数小于 \(N\)，而 \(g\) 的次数为 \(N-K\)，所以 \(Q\) 的次数小于 \(K\)，同样有 \(256^K\) 种选择。一个有限集合包含另一个大小相同的集合，两者只能相等。</p>
 <aside id="shortening">这里要先证明完整码的距离，再缩短。上面的等比求和用到了全部 255 个非零域元素，直接换成 46 项通常无法抵消。</aside>
-</details>
+
 <h4 id="byte-errors">字节错误的计数方式</h4>
 <p>三位重复码的每个位置是一个比特，RS 码的每个位置是一个字节。HQC-1 用 <a href="zh-rm.html#rm">Reed–Muller（RM）</a> 将每个字节编码成 384 位。接收时，RM 先把每个块译回一个字节，RS 再处理这 46 个字节。</p>
 <table class="word-table"><caption>RM 译码后仍有 7 个比特出错的两种情况</caption><thead><tr><th>出错的字节</th><th>每个字节的变化</th><th>RS 错误数</th></tr></thead>
 <tbody><tr><td>同一个字节</td><td><code>00 → FE</code></td><td>1</td></tr><tr><td>7 个不同字节</td><td><code>00 → 01</code></td><td>7</td></tr></tbody></table>
 <p>消息和校验部分的错误合在一起计算。16 是消息的字节数，15 是整个 codeword 的纠错半径。若有<a href="zh-security.html#rs-failure">至少 16 个块译错</a>，就无法保证恢复原消息。</p>
-<details><summary>级联码的定义与最小距离</summary>
+<h4 id="concatenated">级联码的定义与最小距离</h4>
 <p>在这个例子中，一个外码符号有 256 种取值，恰好对应内码能够接收的 \(2^8\) 种输入。一般地，两层码能逐符号连接，要求外码的每个符号都对应唯一的内码 codeword。</p>
 <div class="formal-definition" id="def-3-5-1">
 <h5>定义 3.5.1 · 级联码</h5>
@@ -254,23 +279,24 @@ C(\alpha^2)&amp;=c_0+c_1\alpha^2+c_2\alpha^4.
 <div class="derivation">
 <div class="step">
 <p class="lead">逐个编码外码符号，得到 <span class="eq">\(\mathcal C=\{(\phi(c_i))_{i=1}^{n_1}:c\in\mathcal C_{\rm out}\}\)</span>。</p>
-<p class="step-note">编码前的消息由 \(k_1\) 个符号组成，每个符号占 \(k_2\) 位，因为 \(q=2^{k_2}\)。逐符号映射可逆，因此编码后的序列虽然更长，携带的消息仍为 \(k_1k_2\) 位。</p>
+<p>编码前的消息由 \(k_1\) 个符号组成，每个符号占 \(k_2\) 位，因为 \(q=2^{k_2}\)。逐符号映射可逆，因此编码后的序列虽然更长，携带的消息仍为 \(k_1k_2\) 位。</p>
 </div>
 </div>
 <p>外码中任意两个不同的 codeword 至少有 \(d_1\) 个符号不同。每个不同的符号经过内码编码后，至少产生 \(d_2\) 个不同的比特。因此级联码的最小距离至少为 \(d_1d_2\)。</p>
 </div>
 <p>在 HQC-1 中，外码的最小距离为 <a href="#roots">31 个字节</a>，重复三次后的内码最小距离为 <a href="zh-rm.html#rm">192 个比特</a>，因此级联码的最小距离满足 \(d\ge 31\times192=5\,952\)。</p>
-</details>
+
 <h3 id="locator">3. 如何译码</h3>
 <p>回到开头的例子。Alice 发送的 codeword 在位置 30 和 31 上分别为 <code>03</code> 和 <code>01</code>，Bob 经 <a href="zh-rm.html#hadamard">RM 译码</a>得到的却是 <code>01 01</code>。假设 46 个字节中只有一处错误，下面从 Bob 收到的字节出发，确定错误的位置和原值。</p>
 <h4 id="syndromes">用校验结果确定错误位置</h4>
 <p>将收到的 46 个字节依次作为多项式 \(R(Y)\) 的系数。编码时要求 \(C(\alpha)=C(\alpha^2)=0\)。把同样的两个值代入 \(R(Y)\)，得到</p>
 <div class="eq">\[S_1=R(\alpha)=\mathtt{CC},\quad S_2=R(\alpha^2)=\mathtt{BD}.\]</div>
 <p>这两个值都不为零，说明接收字没有通过校验。和<a href="zh-foundations.html#checks">用校验矩阵计算伴随式</a>一样，把 30 条方程的校验结果按顺序排列，就得到伴随式 \((S_1,\ldots,S_{30})\)，其中 \(S_i=R(\alpha^i)\)。</p>
-<details><summary>如何直接从接收字算出两个伴随式？</summary>
+<h5>从接收字计算前两项校验结果</h5>
 <p>令 \(x\) 为校验点。从最高次系数开始，令 \(v=0\)，按 \(j=45,44,\ldots,0\) 的顺序更新 \(v\leftarrow vx\oplus r_j\)。每乘一次 \(x\)，已读入的项就升高一次幂。读完最后一个字节 \(r_0\) 时，得到的正是 \(R(x)\)。</p>
 <p>本例中，位置 45 到 32 全为零，位置 31 和 30 都是 <code>01</code>，位置 29 是 <code>9B</code>。以 \(x=\mathtt{03}\) 为例，读到位置 31 时 \(v=\mathtt{01}\)，接着得到 \(\mathtt{01}\cdot\mathtt{03}\oplus\mathtt{01}=\mathtt{02}\)，再得到 \(\mathtt{02}\cdot\mathtt{03}\oplus\mathtt{9B}=\mathtt{9D}\)。</p>
-<p>继续按<a href="#outer-codeword">字节表</a>从位置 28 算到 0，得到 \(R(\mathtt{03})=\mathtt{CC}\)。将校验点换成 \(\alpha^2=\mathtt{05}\)，对同一接收字重复计算，得到 \(R(\mathtt{05})=\mathtt{BD}\)。</p></details>
+<p>继续按<a href="#outer-codeword">字节表</a>从位置 28 算到 0，得到 \(R(\mathtt{03})=\mathtt{CC}\)。将校验点换成 \(\alpha^2=\mathtt{05}\)，对同一接收字重复计算，得到 \(R(\mathtt{05})=\mathtt{BD}\)。</p>
+<h5>由校验结果求位置与错误值</h5>
 <p>设出错的位置为 \(j\)，原字节与接收字节的异或结果为 \(E\)。只有 \(Y^j\) 的系数发生变化，因此 \(R(Y)=C(Y)+EY^j\)。代入前两个校验点，原来 codeword 的贡献都为零，只剩</p>
 <div class="eq">\[\begin{aligned}
 S_1&amp;=E\alpha^j,\\
@@ -283,12 +309,12 @@ S_2&amp;=E\alpha^{2j}.
 <tr><td>错误值 \(E\)</td><td>\(\mathtt{CC}/\mathtt{66}\)</td><td><code>02</code></td></tr>
 <tr><td>原字节</td><td>\(\mathtt{01}\oplus\mathtt{02}\)</td><td><code>03</code></td></tr></tbody></table>
 <p>这里的 <code>66</code> 是位置标签。从 \(\alpha^0=\mathtt{01}\) 开始，每次乘以 \(\alpha=\mathtt{03}\)，乘到第 30 次才得到 <code>66</code>。因此要改的是位置 30，也就是两个 <code>01</code> 中的第一个。</p>
-<details><summary>用已知的错误反向核对 CC 和 BD</summary>
+<h5>用已知的错误反向核对 CC 和 BD</h5>
 <p>原字节和接收字节的异或为 \(\mathtt{03}\oplus\mathtt{01}=\mathtt{02}\)，所以 \(E(Y)=\mathtt{02}Y^{30}\)。原始 codeword 在两个校验点的值都为零，因此只需计算错误多项式的贡献。</p>
 <div class="eq fit">\[\begin{aligned}
 S_1&amp;=\mathtt{02}\cdot\mathtt{66}=\mathtt{CC},\\
 S_2&amp;=S_1\cdot\mathtt{66}=\mathtt{BD}.
-\end{aligned}\]</div></details>
+\end{aligned}\]</div>
 <h4 id="inverse-roots">多个字节同时出错的情形</h4>
 <p>如果位置 \(j_1,j_2\) 同时出错，记相应的标签为 \(\beta_1=\alpha^{j_1}\)、\(\beta_2=\alpha^{j_2}\)。此时 \(S_1=E_1\beta_1+E_2\beta_2\)，\(S_2=E_1\beta_1^2+E_2\beta_2^2\)。两项乘的标签不同，直接相除通常得不到其中任何一个标签。</p>
 <p>一般地，给定长度为 \(N=46\) 的接收字，设有 \(\nu\le t=15\) 处错误。记第 \(a\) 处错误的位置为 \(j_a\)，错误值为 \(E_a\ne0\)，位置标签为 \(\beta_a=\alpha^{j_a}\)。将各处的变化相加，得到</p>
@@ -301,7 +327,7 @@ S_i&amp;=E(\alpha^i)=\sum_{a=1}^{\nu}E_a\beta_a^i,\quad 1\le i\le 2t.
 <li><strong>定位。</strong>第 \(j\) 个字节的标签是 \(\alpha^j\)。把标签的倒数代入定位多项式，若 \(\Lambda(\alpha^{-j})=0\)，这个位置就有错。</li>
 <li><strong>修复。</strong>由伴随式和定位多项式构造错误求值多项式 \(Z(z)\)。在出错的位置取 \(u=\alpha^{-j}\)，算出错误值 \(Z(u)/\Lambda_{\rm odd}(u)\)，其中 \(\Lambda_{\rm odd}\) 只保留奇数次项。把错误值与收到的字节异或即可。</li></ol>
 <p>实际计算伴随式时要用全部 46 个字节。由于最终只需返回消息，HQC-1 只检查和修复位置 30–45。</p>
-<details><summary>从两个错误推导递推式与定位多项式</summary>
+<h4>从两个错误推导递推式与定位多项式</h4>
 <p>只有一处错误时，前一个伴随式乘以固定标签 \(\beta\) 就得到下一项。在特征二的域里，即 \(S_i+\beta S_{i-1}=0\)。若有两个错误，两项各自乘不同的标签，它们的和通常就没有固定比值了。</p>
 <p>为了推导递推式，暂时假设两个错误的位置标签 \(\beta_1,\beta_2\) 已知。先将单错情况下的消元方法应用于 \(\beta_1\)，把消去一项后的结果记为 \(T_i\)。</p>
 <div class="eq fit">\[\begin{aligned}
@@ -332,8 +358,7 @@ T_i&amp;=S_i+\beta_1 S_{i-1}\\
 <div class="eq">\[S_i+\lambda_1S_{i-1}+\cdots+\lambda_\nu S_{i-\nu}=0.\]</div>
 <p>递推关系要求 \(i\) 大于 \(\nu\)。最后一项用到 \(S_{i-\nu}\)，而校验从 \(S_1\) 开始，因此 \(i-\nu\ge1\)。若 \(i=\nu\) 就会用到 \(S_0\)，但接收多项式 \(R\) 在 \(1=\alpha^0\) 处没有相应的校验约束。</p>
 <p>有两个错误时，从下标 3 开始。把 \(S_i\) 移到另一侧，特征二下符号不变。前两个方程为 \(\lambda_1S_2+\lambda_2S_1=S_3\) 和 \(\lambda_1S_3+\lambda_2S_2=S_4\)。</p>
-</details>
-<details><summary>Berlekamp–Massey 如何更新递推式？</summary>
+
 <h4 id="berlekamp-massey">用 Berlekamp–Massey 算法寻找递推式</h4>
 <p>Berlekamp–Massey 从预测值为零开始，逐项读取 \(S_1,\ldots,S_{2t}\)。每读一项，就保留能解释已有数据的最短递推式，记为 \(P(z)=1+p_1z+\cdots+p_Lz^L\)。</p>
 <p>例如，当 \(L=2\) 时，第五项的预测值为 \(p_1S_4+p_2S_3\)。把预测值与实际值 \(S_5\) 异或，得到的差异量为零时，当前递推式成立；否则需要修正系数。</p>
@@ -381,8 +406,8 @@ T_i&amp;=S_i+\beta_1 S_{i-1}\\
 </tbody></table>
 <p>例如，当前长度为 \(L=2\) 时，若第 4 步出现非零差异量，则 \(4=2L\)，只需更新系数。若长度仍为 2，第 5 步出现非零差异量，则 \(5>2L\)，递推长度增加到 \(5-2=3\)。</p>
 <p>修正项不会影响此前通过的校验。对所有 \(L'\lt j\lt i\)，都有 \(\ell\lt j-h\lt s\)，于是 \(\Delta_j(z^hB)=\Delta_{j-h}(B)=0\)。因此移位后的递推式在这些位置上的差异量均为零。</p>
-</details>
-<details id="shortest-recurrence"><summary>递推长度的下界</summary>
+
+<h5 id="shortest-recurrence">递推长度的下界</h5>
 <p>我们已经找到了长度 \(L^\prime=\max(L,i-L)\) 的可行规则。下面说明任何更短的规则都会产生矛盾。</p>
 <p>记原规则为 \(P(z)=\sum_{k=0}^{L}p_kz^k\)。在第 \(i\) 步之前，所有 \(L\lt j\lt i\) 上的校验都通过了，但现在 \(\Delta_i(P)=D_i\ne0\)。</p>
 <p>假设有人拿出另一条规则 \(Q(z)=\sum_{a=0}^{r}q_az^a\)，声称它一直到第 \(i\) 步都成立。两条规则都归一化为 \(p_0=q_0=1\)。</p>
@@ -397,15 +422,15 @@ T_i&amp;=S_i+\beta_1 S_{i-1}\\
 <div class="eq">\[\Delta_i(PQ)=q_0D_i+\sum_{a=1}^{r}q_a\Delta_{i-a}(P)=D_i.\]</div>
 <p>只换了求和顺序，一次算出零，另一次却得到 \(D_i\ne0\)，矛盾。因此不能有 \(r\lt i-L\)。再结合 \(r\ge L\)，就得到 \(r\ge\max(L,i-L)\)。</p>
 <p>所以预测失败时必须改规则，但只有 \(i-L\gt L\)，也就是 \(i\gt2L\)，才需要增加长度。恰好 \(i=2L\) 时只改系数。</p>
-</details>
+
 <p>只有递推长度增加时，才将原 \(P\) 和原长度 \(L\) 分别保存为 \(B\) 和 \(\ell\)，记录 \(s=i\)、\(d_B=D_i\)，并令 \(L=i-\ell\)、\(h=1\)。若长度不变，则保留上次保存的状态，按表中条件更新系数，并将 \(h\) 加一。重复上述步骤，直到处理完 \(S_{2t}\)。</p>
 <p>在 \(\nu\le t\) 的前提下，最终得到的最短规则满足 \(P=\Lambda\)。没有错误时 \(P=1\)。</p>
-<details><summary>用同一个单错示例走完 Berlekamp–Massey 的前两步</summary>
+<h5>单错示例 · Berlekamp–Massey 的前两步</h5>
 <p>算法只读取 \(S_1=\mathtt{CC}\)、\(S_2=\mathtt{BD}\) 和后续伴随式，不需要预先知道错误数量。初始 \(P=B=1\)，\(L=0\)，预测值为零。</p>
 <p><strong>第 1 步。</strong>差异量为 \(D_1=\mathtt{CC}\)。由 \(1>2L\)，长度增加到 1，当前规则变为 \(P(z)=1+\mathtt{CC}z\)。保存原规则 \(B=1\)、\(d_B=\mathtt{CC}\)，下一步的移位量为 \(h=1\)。</p>
 <p><strong>第 2 步。</strong>预测值为 \(\mathtt{CC}\cdot\mathtt{CC}=\mathtt{61}\)，与实际值异或得到 \(D_2=\mathtt{BD}\oplus\mathtt{61}=\mathtt{DC}\)。由于 \(2=2L\)，只需修正系数。修正量为 \(\mathtt{DC}/\mathtt{CC}=\mathtt{AA}\)，新系数为 \(\mathtt{CC}\oplus\mathtt{AA}=\mathtt{66}\)。</p>
-<p>于是 \(P(z)=1+\mathtt{66}z\)。余下 28 项都满足 \(S_i=\mathtt{66}S_{i-1}\)，差异量始终为零。算法最终得到的系数与前面直接计算的 \(S_2/S_1\) 完全一致。</p></details>
-<details id="recurrence-locator"><summary>最短递推式与错误定位多项式的关系</summary>
+<p>于是 \(P(z)=1+\mathtt{66}z\)。余下 28 项都满足 \(S_i=\mathtt{66}S_{i-1}\)，差异量始终为零。算法最终得到的系数与前面直接计算的 \(S_2/S_1\) 完全一致。</p>
+<h4 id="recurrence-locator">最短递推式与错误定位多项式的关系</h4>
 <p><a href="#shortest-recurrence">前面的证明</a>已经确定了递推长度的最小值。下面进一步证明，从 \(2t\) 个伴随式求出的最短递推多项式就是错误定位多项式。</p>
 <p>无错时全部伴随式为零，\(P=\Lambda=1\)。现设 \(1\le\nu\le t\)。<a href="#recurrence">真正的定位多项式</a> \(\Lambda\) 给出长度为 \(\nu\) 的可行规则。设最短规则为 \(P(z)=\sum_{j=0}^L p_jz^j\)，其中 \(p_0=1\)，因此 \(L\le\nu\)。</p>
 <p>从第 \(\nu+1\) 步开始，连续取 \(\nu\) 个校验。因为最长只回看 \(\nu\) 项，所以从 \(i=\nu+1\) 到 \(i=2\nu\) 都有效，且不超过 \(2t\)。最早用到 \(S_{\nu+1-L}\)。</p>
@@ -451,8 +476,7 @@ u_1+u_2+\cdots+u_\nu &amp;=0\\
 <div class="eq">\[\nu\le\deg P\le L\le\nu.\]</div>
 <p>所以前面的不等式全部取等。\(P\) 的每个因子都有形式 \(1+\beta_a z\)。两者常数项同为 1，故 \(P\) 就是定位多项式。</p>
 <div class="eq">\[P(z)=\prod_{a=1}^{\nu}(1+\beta_a z)=\Lambda(z).\]</div>
-</details>
-<details><summary>如何从定位多项式算出错误值？</summary>
+
 <h4 id="evaluator">错误值的计算</h4>
 <p>在位置 30 的例子中，已知位置标签后，用第一项校验结果除以标签就得到了错误值。如果两处同时出错，还要先消去另一处错误对校验结果的影响。</p>
 <p>若只有两个错误，把 \(\beta_2 S_1\) 加到 \(S_2\) 上，就只剩 \(E_1\beta_1(\beta_1+\beta_2)\)。除以已知的非零因子，就能得到第一个错误值。错误求值多项式把这个办法推广到多个错误，在选定的根处让其余项全部归零。</p>
@@ -466,7 +490,7 @@ u_1+u_2+\cdots+u_\nu &amp;=0\\
 <div class="derivation">
 <div class="step">
 <p class="lead">从 <span class="eq">\(D=r+r^2+r^3+\cdots\)</span> 开始，乘以 \(r\) 得到 <span class="eq">\(rD=r^2+r^3+\cdots\)</span>。两式相减只剩 <span class="eq">\((1-r)D=r\)</span>，于是 <span class="eq">\(D=\frac r{1-r}\)</span>。</p>
-<p class="step-note">级数从一次项起，因为第一项是 \(S_1\)。</p>
+<p>级数从一次项起，因为第一项是 \(S_1\)。</p>
 </div>
 </div>
 <p>特征二下 \(1-r=1+r\)，分母正好对应每个位置的定位因子。</p>
@@ -491,7 +515,7 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <div class="step">
 <p class="lead">一次项为 <span class="eq">\(Z_1=\lambda_1+S_1\)</span>，二次项为 <span class="eq">\(Z_2=\lambda_2+\lambda_1S_1+S_2\)</span>。推广到第 \(i\) 项，得到 <span class="eq">\(Z_i=\lambda_i+\sum_{k=1}^{i}\lambda_{i-k}S_k\)</span>。</p>
-<p class="step-note">要得到 \(z^2\) 的系数，除了两边的二次项，还要把两边 \(z\) 的系数相乘。</p>
+<p>要得到 \(z^2\) 的系数，除了两边的二次项，还要把两边 \(z\) 的系数相乘。</p>
 </div>
 </div>
 <p>约定 \(\lambda_0=1\)，当 \(i\gt\nu\) 时令 \(\lambda_i=0\)。为了单独求出 \(E_a\)，将 \(z=\beta_a^{-1}\) 代入展开式。此时 \(\Lambda(z)=0\)，而求和中每个下标不等于 \(a\) 的项都含有因子 \(1+\beta_a\beta_a^{-1}=1+1=0\)。只有下标为 \(a\) 的那一项省去了这个因子，其中的 \(\beta_a z\) 又恰好等于 1。</p>
@@ -500,10 +524,9 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 <p class="lead">剩余一项给出 <span class="eq">\(Z(\beta_a^{-1})=E_a\prod_{b\ne a}(1+\beta_b\beta_a^{-1})\)</span>，相除得到 <span class="eq">\(E_a=\frac{Z(\beta_a^{-1})}{\displaystyle\prod_{b\ne a}(1+\beta_b\beta_a^{-1})}\)</span>。</p>
 </div>
 </div>
-<p class="step-note">位置不同，必有 \(\beta_b\ne\beta_a\)（对 \(b\ne a\)），所以除数非零。v5.1 中 <code>RS.Decode.ComputeErrorPositions</code> 只检查消息位置 \(j=n_1-k_1+i\)，其中 \(0\le i&lt;k_1\)。伴随式仍由整个接收字计算。HQC-1 的位置 0–29 是校验字节，位置 30–45 是消息字节。</p>
-<p class="step-note">取 \(u=\alpha^{-j}\)。若它是定位多项式的根，则奇次部分 \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) 在 \(u\) 处的值恰好等于分母中的乘积。<code>RS.Decode.CorrectErrors</code> 先复制接收消息，仅在位置被标记且分母非零时异或 \(Z(u)/\Lambda_{\rm odd}(u)\)。算法直接返回消息，超出纠错半径时结果可能出错。</p>
-</details>
-<details><summary>用通用算法核对位置 30 的修复结果</summary>
+<p>位置不同，必有 \(\beta_b\ne\beta_a\)（对 \(b\ne a\)），所以除数非零。v5.1 中 <code>RS.Decode.ComputeErrorPositions</code> 只检查消息位置 \(j=n_1-k_1+i\)，其中 \(0\le i&lt;k_1\)。伴随式仍由整个接收字计算。HQC-1 的位置 0–29 是校验字节，位置 30–45 是消息字节。</p>
+<p>取 \(u=\alpha^{-j}\)。若它是定位多项式的根，则奇次部分 \(\Lambda_{\rm odd}(u)=u\Lambda'(u)\) 在 \(u\) 处的值恰好等于分母中的乘积。<code>RS.Decode.CorrectErrors</code> 先复制接收消息，仅在位置被标记且分母非零时异或 \(Z(u)/\Lambda_{\rm odd}(u)\)。算法直接返回消息，超出纠错半径时结果可能出错。</p>
+
 <h4 id="repair">完整示例 · 恢复位置 30 的消息字节</h4>
 <div class="derivation">
 <div class="step">
@@ -515,12 +538,12 @@ S(z)&amp;=\sum_a\frac{E_a\beta_a z}{1+\beta_a z}.
 </div>
 <p>本例只有一个错误，乘积中没有其他位置的因子，因此分母为空乘积，值为 1。错误值就是 \(Z(\mathtt{36})=\mathtt{02}\)。将它与收到的字节异或，得到 \(\mathtt{01}\oplus\mathtt{02}=\mathtt{03}\)。</p>
 <p>修正位置 30 的字节后，第 \(i\) 个伴随式的变化量为 \(\mathtt{02}(\alpha^{30})^i\)，恰好抵消原来的贡献。这也符合前面给出的<a href="#unique-repair">距离保证</a>。</p>
-</details>
-<details id="unique-repair"><summary>为什么纠错范围内的解唯一？</summary>
+
+<h4 id="unique-repair">为什么纠错范围内的解唯一？</h4>
 <p>假设同一个接收字有两种解释 \(R=C+E=C'+E'\)，两种错误的重量都不超过 \(t\)。移项得 \(C-C'=E'-E\)。</p>
 <p>若 \(C\ne C'\)，差就是非零 codeword。由<a href="#roots">最小距离</a>可知重量至少为 \(d=2t+1\)。</p>
 <div class="eq">\[\operatorname{wt}(E'-E)\le \operatorname{wt}(E')+\operatorname{wt}(E)\le 2t.\]</div>
-<p>同一个差不能同时满足这两个界。因此 \(C=C'\)。又因接收字 \(R\) 相同，必有 \(E=E'\)。</p></details>
+<p>同一个差不能同时满足这两个界。因此 \(C=C'\)。又因接收字 \(R\) 相同，必有 \(E=E'\)。</p>
 <p>修正位置 30 后，取位置 30–45 的 16 个字节，得到 <code>03 01</code> 和随后的 14 个 <code>00</code>，与 Alice 编码前的消息一致。</p>
 </section>
 <div class="turn"><a href="zh-foundations.html">← 基础</a><a href="zh-index.html">目录</a><a href="zh-rm.html">下一章 · Reed–Muller →</a></div>
