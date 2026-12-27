@@ -61,13 +61,14 @@
 <p>只改中间一位就回到 \(\mathtt{111}\)。它是最近的 codeword。</p>
 <p>表中的距离就是汉明距离。它统计的是接收字与候选 codeword 中对应元素不同的位置数。</p>
 <p>对于二元向量，逐位异或可以直接标出这些位置。例如，\(\mathtt{101}\) 与 \(\mathtt{111}\) 异或得到 \(\mathtt{010}\)。结果中只有一个 1，因此它的汉明重量为 1，原来两个向量之间的汉明距离也为 1。</p>
-<p id="spec-notation">这里的 \(\mathtt{101}\) 是一个长为 \(N=3\) 的字，每个位置有 \(q=2\) 种选择。后面讲 RS 码时，一个位置放一整个字节，所以 \(q=256\)。计数方法不变。</p>
-<p>给定整数 \(N\ge 1\) 和素数幂 \(q\)，长度为 \(N\)、定义在有限域 \(\mathbb F_q\) 上的字是元组 \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\)。位置从 0 开始编号，下标集合为 \(I_N=\{0,\ldots,N-1\}\)。用 \(|S|\) 表示有限集 \(S\) 的元素个数。</p>
+<p id="spec-notation">为了标出 \(\mathtt{101}\) 中哪些位置非零，可以把它写成向量 \(a=(1,0,1)\)。从左到右按 \(0,1,2\) 编号，非零元素就位于下标 \(0\) 和 \(2\) 处。</p>
+<p>把这个记法推广到任意长度。用 \(N\ge 1\) 表示符号的个数，用 \(q\) 表示每个符号可能的取值数。上例中 \(N=3\)，每个符号是一个比特，\(q=2\)。在 Reed–Solomon 码中，每个符号是一个字节，\(q=256\)。</p>
+<p>当 \(q\) 为素数幂时，可以用有限域 \(\mathbb F_q\) 中的元素表示这些符号。由 \(N\) 个符号组成的序列称为一个字，记为 \(a=(a_0,\ldots,a_{N-1})\in\mathbb F_q^N\)。所有位置的下标组成集合 \(I_N=\{0,\ldots,N-1\}\)。</p>
 <div class="formal-definition" id="hamming-weight">
 <h5>定义 · 汉明重量（Hamming weight）</h5>
 <p class="statement">给定 \(a\in\mathbb F_q^N\)，汉明重量指的是其中非零元素的个数。</p>
 <div class="step">
-<p class="lead">\(a\)  中非零元素的下标组成支撑集 <span class="eq">\(\operatorname{supp}(a):=\{i\in I_N:a_i\ne 0\}\)</span>。因此，<span class="eq">\(\operatorname{wt}(a):=|\operatorname{supp}(a)|\)</span>。</p>
+<p class="lead">\(a\) 中非零元素的下标组成支撑集 <span class="eq">\(\operatorname{supp}(a):=\{i\in I_N:a_i\ne 0\}\)</span>。用 \(|S|\) 表示有限集合 \(S\) 中的元素个数，则 <span class="eq">\(\operatorname{wt}(a):=|\operatorname{supp}(a)|\)</span>。</p>
 <p class="step-note">无论符号的值多大，只要非零就计一次。重量是 0 到 \(N\) 之间的整数，<span class="eq">\(\operatorname{wt}:\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。只有零字的重量为零。</p>
 </div>
 <p class="takeaway">例如 \(\operatorname{supp}(\mathtt{101})=\{0,2\}\)，所以 \(\operatorname{wt}(\mathtt{101})=2\)。</p>
