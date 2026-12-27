@@ -230,7 +230,8 @@
 </div>
 </div>
 <p>例子中 \(r=\mathtt{101}\)，两项校验为 \(1+0=1\) 和 \(0+1=1\)。伴随式为 \(\mathtt{11}\)，只取决于错误，与发送哪个 codeword 无关。</p>
-<p>只有一位翻转时，\(e\) 是单位向量，伴随式就是 \(H\) 的对应列。中间一列为 \(\mathtt{11}\)，所以在至多一位出错的前提下，定位到了中间位。</p>
+<p>若只有下标 \(j\) 处的比特翻转，则 \(e\) 只有第 \(j\) 个分量为 1。矩阵乘法 \(He^\top\) 将 \(H\) 的每一列乘以对应的错误分量再求和，因此只有第 \(j\) 列保留下来。</p>
+<p>例如，翻转中间一位时 \(e=\mathtt{010}\)。将 \(H\) 的三列分别记为 \(H_0,H_1,H_2\)，则 \(He^\top=0H_0+1H_1+0H_2=H_1\)。这一列从上到下是两个 1，正好对应接收字 \(\mathtt{101}\) 的伴随式 \(\mathtt{11}\)。</p>
 <table class="word-table"><caption>从 \(\mathtt{111}\) 出发</caption>
 <thead><tr><th>错误 \(e\)</th><th>接收字 \(r\)</th><th>\(Hr^\top\)</th><th>翻转位置</th></tr></thead>
 <tbody><tr><td>000</td><td>111</td><td>00</td><td>无</td></tr>
@@ -338,7 +339,8 @@ c\in\mathcal C\Rightarrow (Xc_0,\ldots,Xc_{B-1})\in\mathcal C.
 <p class="brief">乘以 \(X\) 会让各块分别循环右移一位。</p>
 <p class="step-note">乘以 \(X\) 时，各块独立旋转。\(B=1\) 就是普通循环码。每个循环矩阵只需存 \(n\) 位，无需逐个存储 \(n^2\) 个元素。</p>
 <h4>两个分块，消息在前</h4>
-<p>取 \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\)。旋转 \(\mathtt{001}\mid\mathtt{100}\) 得到 \(\mathtt{100}\mid\mathtt{010}\)，仍是 codeword。这是一个 \([6,3]\) 码。</p>
+<p>取 \(\mathcal C=\{(m,\rho(m)):m\in\mathbb F_2^3\}\)。例如，消息 \(\mathtt{001}\) 对应 \(\mathtt{001}\mid\mathtt{100}\)。将两块同时右移一位，得到 \(\mathtt{100}\mid\mathtt{010}\)，这正是消息 \(\mathtt{100}\) 对应的 codeword。</p>
+<p>对任意消息 \(m\)，移位结果都是 \((\rho(m),\rho^2(m))\)。令 \(m^\prime=\rho(m)\)，结果就写成了 \((m^\prime,\rho(m^\prime))\)，仍属于原码。两个分块共 6 位，前 3 位可以自由选取，后 3 位由前一块唯一确定，因此这是一个 \([6,3]\) 准循环码。</p>
 <p class="statement">构造旋转矩阵 P。行向量满足 \(mP=\rho(m)=(m_2,m_0,m_1)\)。观察三个基向量的去向：\(\mathtt{100}\to\mathtt{010}\)、\(\mathtt{010}\to\mathtt{001}\)、\(\mathtt{001}\to\mathtt{100}\)。它们决定 \(P\) 的各行，因此 \(P=\operatorname{rot}(X)^\top\)。</p>
 <div class="eq">\[
 P=\begin{bmatrix}0&amp;1&amp;0\\0&amp;0&amp;1\\1&amp;0&amp;0\end{bmatrix}.
@@ -477,11 +479,15 @@ I_n&amp;0&amp;\cdots&amp;0&amp;A_0\\
 <div class="step">
 <p class="lead">两个输入写作 <span class="eq">\(A(T)=A_0+A_1T+A_2T^2\)</span> 和 <span class="eq">\(B(T)=B_0+B_1T+B_2T^2\)</span>。它们的乘积 <span class="eq">\(C(T)=A(T)B(T)\)</span> 展开后是 <span class="eq">\(C(T)=C_0+C_1T+C_2T^2+C_3T^3+C_4T^4\)</span>。</p>
 <p class="step-note">两边按相同位置分块，\(T\) 和 \(T^2\) 分别移动一块、两块。结果最高到 \(T^4\)。</p>
+<p>例如，乘积中 \(T^2\) 的系数来自三对下标和为 2 的项，因此 \(C_2=A_0B_2+A_1B_1+A_2B_0\)。九次乘法分别贡献给五个系数，按次数从低到高，每个系数包含的乘积数依次为 1、2、3、2、1。</p>
 </div>
 </div>
 <h4>从九次乘法减少到五次</h4>
-<p>从 \(T^0\) 到 \(T^4\) 只有五种次数，因此只需确定五个输出块。在五个点分别求值并将对应结果相乘，再通过插值恢复这五个块。</p>
+<p>目标是恢复五个系数 \(C_0,\ldots,C_4\)。与其单独计算九个分块乘积，可以先在选定的点代入 \(A\) 和 \(B\)，每个点只计算一次乘积，再通过插值恢复系数。</p>
 <p>乘积次数至多为四。选取 \(0,1,U,U+1,\infty\)，其中 \(U=X^w\)，例如字长 \(w=64\)。乘以 \(U\) 左移一个机器字，乘以 \(U+1\) 则把移位结果和原数异或。无穷远点取最高次系数。</p>
+<details><summary>为什么四个有限点和一个最高次系数就够了？</summary>
+<p>假设两个次数至多为 4 的多项式符合这五个条件。由于 \(T^4\) 的系数相同，相减后次数至多为 3。它们又在 \(0,1,U,U+1\) 四个不同的点取值相同，因此差多项式有四个不同的根。次数至多为 3 的非零多项式不可能有四个根，所以两者完全相同。</p>
+<p>这里先在普通多项式环 \(\mathbb F_2[X]\) 中计算，\(U=X^w\) 与 0、1 不同。恢复系数并代回 \(T=X^m\) 后，才按环长度约简。</p></details>
 <div class="derivation" id="five-products">
 <p>在零点只留下常数项。在 1 处先把每个输入的三块异或，再相乘。加上 \(U\)、\(U+1\) 和 \(\infty\) 处的值，共五个乘积。</p>
 <div class="eq wide-products">\[\left\{\begin{aligned}

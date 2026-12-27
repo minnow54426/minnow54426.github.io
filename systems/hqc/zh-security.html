@@ -297,17 +297,18 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 <p>均匀且不放回地抽取 \(r\) 个位置，总共 \(n\) 个位置中有 \(w\) 个已标记。对整数 \(0\le w,r\le n\)，抽中的标记数 \(J\) 服从 \(\operatorname{Hypergeom}(n,w,r)\)。</p>
 <div class="eq">\[\Pr[J=j]=\frac{\binom wj\binom{n-w}{r-j}}{\binom nr}\]</div>
 <p>选出 \(j\) 个已标记和 \(r-j\) 个未标记位置，除以所有等可能的选法。</p></div>
+<p>例如，在 5 个位置中标出 2 个，再任选 2 个位置。总共 10 种选法，其中 3 种没有重叠，\(2\times3=6\) 种恰好重叠一次，1 种重叠两次。两次重叠在异或时会抵消，所以乘积的这一位为 1 的概率是 \(6/10\)。如果只问有没有重叠，就会把最后一种也算进去，得到 \(7/10\)。</p>
 <p>在 \(n\) 个位置中，\(x\) 标出 \(\omega\) 个位置，\(r_2\) 对应的 \(\omega_r\) 个位置经下标变换后仍互不重复。因此，一个乘积在给定位置的重叠数服从上述分布，其中 \(w=\omega\)、\(r=\omega_r\)。</p>
 <div class="formal-definition" id="def-6-1-1">
 <h5>定义 6.1.1 · 独立坐标</h5>
 <p class="statement">模型一假设全部 \(n\) 个坐标，即残余错误 \(e'=xr_2+r_1y+e\) 的各位，都是参数为 \(p^\star\) 的独立伯努利变量。秘密向量、临时向量、额外错误的重量依次为 \(\omega,\omega_r,\omega_e\)。记 \(p\) 为一个乘积的重叠数为奇数的概率。</p>
 <div class="derivation">
 <div class="step">
-<p class="lead">对所有奇数重叠量求和得到 <span class="eq">\(p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\)</span>。再把两项乘积和额外错误异或，得到 <span class="eq">\(p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\)</span>，因此 <span class="eq">\(e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\)</span>。</p>
-<p class="step-note">只看一个比特。每个乘积按重叠次数的奇偶性贡献一位，两个乘积再与额外错误异或。</p>
+<p class="lead">两个乘积异或后，结果为 1 有两种情况。第一项为 1、第二项为 0，概率为 \(p(1-p)\)；反过来，概率也是 \(p(1-p)\)。相加得到 \(a=2p(1-p)\)。</p>
+<p class="step-note">额外错误在这一位为 1 的概率是 \(b=\omega_e/n\)。最终的 1 可能来自原本的 1 没有被翻转，也可能来自原本的 0 被翻成了 1。因此 \(p^\star=a(1-b)+(1-a)b\)。</p>
 </div>
 </div>
-<p>两个乘积中恰有一项为 1 的概率是 \(2p(1-p)\)。记 \(a=2p(1-p)\) 和 \(b=\omega_e/n\)，再考虑额外翻转，得到 \(p^\star=a(1-b)+(1-a)b\)。</p>
+<p class="lead">对所有奇数重叠量求和得到 <span class="eq">\(p=\sum_{j\ {\rm odd}}\frac{\binom{\omega}{j}\binom{n-\omega}{\omega_r-j}}{\binom n{\omega_r}}\)</span>。再把两项乘积和额外错误异或，得到 <span class="eq">\(p^\star=2p(1-p)(1-2\omega_e/n)+\omega_e/n\)</span>，在独立坐标假设下， <span class="eq">\(e'\sim\operatorname{Bernoulli}(p^\star)^{\otimes n}\)</span>。</p>
 </div>
 <p>代入 HQC-1 的参数 \(n=17\,669\)、\(\omega=67\)、\(\omega_r=\omega_e=76\)，得到 \(p\approx0.22035\)，进而得到 \(p^\star\approx0.34494\)。截断后保留 17,664 位，平均约有 6,093 位翻转。分到一个 384 位的块中，平均翻转数为 \(384p^\star\approx132.46\)。</p>
 <h4 id="rm-failure">从比特翻转到 RM 译码失败</h4>
@@ -375,6 +376,7 @@ T_{n-\ell}(s_2)))\)</span>。</p>
 </div>
 </div>
 <p>最大值在期望里面。每对密钥都可以有不同的最坏消息。</p>
+<details><summary>为什么不能先求平均？</summary><p>假设只有两对等可能的密钥和两条消息 A、B。第一对密钥下，A 和 B 的失败率分别为 2% 和 0%；第二对密钥下刚好相反。这些数字只用于说明计算顺序。</p><p>分别为每对密钥选失败率最高的消息，选到的是 A 和 B，平均失败率为 2%。如果先固定消息再对密钥求平均，A 和 B 都只有 1%。两种算法的差别在于能否针对每对密钥分别选消息。</p></details>
 </div>
 <h3 id="agreement">密钥一致性与正确性</h3>
 <p>译码器返回候选消息后，Bob 还需要派生密钥并验证密文。正确性实验比较的是 Bob 最终返回的密钥与 Alice 在同一次封装中保留的密钥。</p>
