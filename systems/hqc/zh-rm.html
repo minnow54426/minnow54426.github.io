@@ -11,7 +11,7 @@
 <link href="notes.css?v=10" rel="stylesheet"/>
 <script defer="" src="katex/katex.min.js"></script>
 <script defer="" src="katex/auto-render.min.js"></script>
-<script defer="" src="notes.js?v=10"></script>
+<script defer="" src="notes.js?v=11"></script>
 <script defer="" src="decoder.js?v=2"></script>
 <link rel="alternate" hreflang="en" href="rm.html">
 <link rel="alternate" hreflang="zh-Hans" href="zh-rm.html">
@@ -116,7 +116,7 @@
 <h4>不同的 codeword 之间的距离</h4>
 <p>把 <code>03</code> 改成 <code>02</code>。只有末位变了，选到末位的输出才会变化。前四个位置中是 1 和 3，在全部 128 个位置中就是所有奇数下标，共 64 位。</p>
 <p>输入字节之间的差异与编码后序列之间的差异并不成正比。以下通过统计不同位置的数量，确定两个 codeword 之间可能的距离。</p>
-<p>二元字 \(x\) 的 Hamming weight 就是 1 的个数 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。两个等长字的 Hamming distance 是不同位置的个数 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。不同的 codeword 间最小的距离叫作最小距离。</p>
+<p>给定 \(x\in\mathbb F_2^N\)，汉明重量指的是其中 1 的个数，即 \(\operatorname{wt}(x)=|\{i:x_i=1\}|\)。给定 \(x,y\in\mathbb F_2^N\)，汉明距离指的是两者对应比特不同的位置数，即 \(d_H(x,y)=\operatorname{wt}(x\oplus y)\)。一个码中任意两个不同 codeword 之间的汉明距离的最小值称为该码的最小距离。</p>
 <p>只改最高位会翻转全部 128 位。其他情况，把两个比特序列异或，看看哪些位置留下了 1。</p>
 <p>设两个字节的系数分别为 \((b,a)\) 和 \((\tilde b,\tilde a)\)。将输出逐位异或，常数变成 \(b'=b+\tilde b\)，其余系数为 \(a'=a+\tilde a\)。两字节不同，八个差值不能全为零。得到新的仿射函数 \(h(z)=b'+a'\cdot z\)。如果 \(a'=0\)，则 \(b'=1\)，重量为 128。否则选一个 \(j\) 使 \(a'_j=1\)，固定另外六个输入。</p>
 <div class="derivation">
@@ -144,7 +144,7 @@
 </details>
 <p>因此两个不同的 \(\mathrm{RM}(1,7)\) codeword 只可能相差 64 或 128 位。</p>
 <table class="distance">
-<caption>一个 128 位 codeword 中的 Hamming distance</caption>
+<caption>两个 128 位 codeword 之间的汉明距离</caption>
 <thead><tr><th scope="col">存在差异的输入位</th><th scope="col">条件</th><th scope="col">距离</th></tr></thead>
 <tbody>
 <tr><td>低七位至少有一位不同</td><td>\(a'\ne 0\)</td><td>64</td></tr>

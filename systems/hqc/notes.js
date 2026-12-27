@@ -59,8 +59,8 @@ if (language) {
 
 const definitions = {
   "foundations.html": {
-    "hamming-weight": chinese ? "Hamming weight" : "Hamming weight",
-    "hamming-distance": chinese ? "Hamming distance" : "Hamming distance",
+    "hamming-weight": chinese ? "汉明重量" : "Hamming weight",
+    "hamming-distance": chinese ? "汉明距离" : "Hamming distance",
     "binary-xor": chinese ? "二元加法（异或）" : "Binary addition (XOR)",
     "code": chinese ? "码与 codeword" : "Code and codeword",
     "def-2-2-1": chinese ? "线性码与 codeword" : "Linear code and codeword",
