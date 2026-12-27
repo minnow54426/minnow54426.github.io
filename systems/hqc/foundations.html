@@ -73,7 +73,7 @@
 <h5>Definition · Hamming distance</h5>
 <p class="statement">Compare two words \(a,b\in\mathbb F_q^N\) position by position. Each mismatch counts once.</p>
 <div class="step">
-<p class="lead">The Hamming distance counts the positions where two words differ, <span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>. Equivalently, <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>. For binary words, subtraction is XOR, so <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\quad(q=2)\)</span>.</p>
+<p class="lead">The Hamming distance counts the positions where two words differ, <span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>. Equivalently, <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>. For binary words, subtraction is XOR, so <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\; (q=2)\)</span>.</p>
 <p class="step-note">The words \(\mathtt{101}\) and \(\mathtt{111}\) differ only at index \(1\), so their distance is one. Hamming distance compares two words of the same length. <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span> The inputs are two words over the same alphabet. They need not be codewords. For each \(i\), the difference \(a_i-b_i\) is nonzero exactly when \(a_i\ne b_i\). In particular, \(d_H(a,0)=\operatorname{wt}(a)\). For bits, subtraction is XOR. Here \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\), a word of weight one.</p>
 </div>
 <p class="takeaway">For example, \(\mathtt{101}\) and \(\mathtt{111}\) differ only at index one.</p>
@@ -127,7 +127,7 @@
 <h5>Definition 2.2.1 · Linear code and codeword</h5>
 <p class="statement">Let \(K\) be an integer with \(0\le K\le N\). An \([N,K]\) binary linear code is a subspace \(\mathcal C\) of \(\mathbb F_2^N\) of dimension \(K\). Its elements are called <em>codewords</em>.</p>
 <div class="step">
-<p class="lead">A binary linear code is a \(K\)-dimensional subspace of the space of \(N\)-bit words, <span class="eq">\(\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\)</span>. Membership determines whether a word is a codeword, <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>.</p>
+<p class="lead">A binary linear code is a \(K\)-dimensional subspace of the space of \(N\)-bit words, <span class="eq">\(\mathcal C\le\mathbb F_2^N,\; \dim_{\mathbb F_2}\mathcal C=K\)</span>. Membership determines whether a word is a codeword, <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>.</p>
 <p class="step-note">Start with all binary words of length \(N\). A linear code picks out a collection that includes zero and stays closed under XOR. A basis gives us \(K\) building blocks. For each one, we decide whether to include it in the XOR. Every choice gives a different codeword, and every codeword appears exactly once. That’s where \(2^K\) comes from.</p>
 </div>
 <p class="takeaway">The ambient space contains all binary words of length \(N\). A subspace contains zero and is closed under XOR. A basis is a set of words whose XOR combinations give every codeword exactly once. A basis of the code has exactly \(K\) words. Each basis word is included or omitted independently. This gives \(2^K\) distinct codewords.</p>

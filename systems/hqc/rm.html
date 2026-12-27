@@ -268,7 +268,7 @@
 <p>Bob keeps <em>both</em> results because he’s testing every possible \(a\). Each round doubles the number of original counts in a result. After seven rounds, each result covers all \(2^7=128\) columns.</p>
 <details><summary>Where the sums and differences go in each round</summary>
 <p>Here is the exact order used by <code>Hadamard</code>. Begin with \(T=U\) and a separate array \(S\) of 128 entries. In each round, for \(0\le j&lt;64\), read \(p=T[2j]\) and \(q=T[2j+1]\). Put the sums in the first half and the differences in the second.</p>
-<div class="eq">\[S[j]=p+q,\qquad S[j+64]=p-q.\]</div>
+<div class="eq">\[S[j]=p+q,\; S[j+64]=p-q.\]</div>
 <p>Finish all 64 pairs before using \(S\) as the input for the next round. This keeps unread entries intact. After one round each result covers two positions. The next round combines pairs of those results, covering four. The remaining rounds cover 8, 16, 32, 64 and finally 128 positions. After seven rounds the output at index \(a\) is \(\widehat U(a)\).</p>
 <p>The first round removes the lowest position bit \(z_0\). Choosing the sum or difference puts \(a_0\) at the front of the new index. The remaining position bits stay in order, so the next pair differs in \(z_1\).</p>
 <p>After two rounds the index reads \((a_1,a_0,z_6,\ldots,z_2)\). After seven it reads \((a_6,\ldots,a_0)\). Each original count has acquired one factor \((-1)^{a_i z_i}\) per round. Multiplying those seven signs gives \((-1)^{a\cdot z}\), exactly the sign in the transform definition. No extra reordering or division by 128 is needed.</p>

@@ -105,7 +105,7 @@
 <h5>定义 2.3.4 · B-QCSD 分布</h5>
 <p class="statement">记 \(\mathcal H_B\) 为前面定义的校验矩阵族。\(B\text{-}\mathsf{QCSD}(n,\omega)\) 是如下生成的 \((H,s)\) 的分布：从 \(H\) 所在的 \(\mathcal H_B\) 中均匀抽取矩阵，独立抽取 \(x\)，其分布在 \(R_\omega^B\) 上均匀，并令 \(s^\top=Hx^\top\)。</p><div class="derivation">
 <div class="step">
-<p class="lead">抽取准循环校验矩阵 <span class="eq">\(H\xleftarrow{\$}\mathcal H_B\)</span>。把错误写成 <span class="eq">\(x=(x_0,\ldots,x_{B-1})\)</span>，每一块独立采样 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\quad(0\le i&lt;B)\)</span>。</p>
+<p class="lead">抽取准循环校验矩阵 <span class="eq">\(H\xleftarrow{\$}\mathcal H_B\)</span>。把错误写成 <span class="eq">\(x=(x_0,\ldots,x_{B-1})\)</span>，每一块独立采样 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\; (0\le i&lt;B)\)</span>。</p>
 <p class="step-note">系统准循环矩阵由最后一列循环块确定。分别采样这些块的生成向量即可。</p>
 </div>
 <div class="step">
@@ -220,7 +220,7 @@ h_2\in\mathbb F_{2,b_2}^n
 <h5>定义 2.3.8 · 3-QCSD-PT 分布</h5>
 <p class="statement">固定 \(b_1,b_2\in\{0,1\}\)、\(b_3=(1+b_1)\omega\bmod 2\) 和 \(1\le\ell&lt;n\)。分布 \(3\text{-}\mathsf{QCSD\text{-}PT}(n,\omega,b_1,b_2,b_3,\ell)\) 输出 \((H,(s_1,T_{n-\ell}(s_2)))\)。</p><div class="derivation">
 <div class="step">
-<p class="lead">抽取三分块矩阵 <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n}\)</span> 和独立错误块 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\quad (i=1,2,3)\)</span>，计算 <span class="eq">\((s_1,s_2)^\top=H(x_1,x_2,x_3)^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,(s_1,
+<p class="lead">抽取三分块矩阵 <span class="eq">\(H\xleftarrow{\$}\mathbb F_{2,b_1,b_2}^{2n\times3n}\)</span> 和独立错误块 <span class="eq">\(x_i\xleftarrow{\$} R_\omega\; (i=1,2,3)\)</span>，计算 <span class="eq">\((s_1,s_2)^\top=H(x_1,x_2,x_3)^\top\)</span>，输出 <span class="eq">\(\operatorname{output}\ (H,(s_1,
 T_{n-\ell}(s_2)))\)</span>。</p>
 <p class="step-note">分别从指定奇偶性空间独立抽取两个循环块。前三个输入块的重量分别固定。</p>
 </div>

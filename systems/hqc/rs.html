@@ -120,7 +120,7 @@ S_0&=r_0+r_1+r_2,\\
 S_1&=w_0r_0+w_1r_1+w_2r_2.
 \end{aligned}\]</div>
 <p>Now Alice must choose words that make <em>both</em> checks zero. Suppose only the middle byte changes by a nonzero amount \(E\). All the original contributions still cancel. What’s left?</p>
-<div class="eq fit">\[S_0=E,\qquad S_1=w_1E.\]</div>
+<div class="eq fit">\[S_0=E,\; S_1=w_1E.\]</div>
 <p>Divide the second result by the first and we get \(S_1/S_0=w_1\). That label tells Bob to repair the middle byte. There’s just one missing piece. How do we divide one byte by another?</p>
 <h4>Why ordinary arithmetic modulo 256 fails</h4>
 <p>A byte has 256 possible values. Why not multiply as usual and keep the remainder modulo 256? Try working backwards from a product of zero. In decimal,</p>
@@ -169,7 +169,7 @@ Z^8+P(Z)&=Z^4+Z^3+Z+1\\
 <h4 id="generator">Defining the RS code by its roots</h4>
 <p>In our toy code, \(S_0\) was an unweighted check and \(S_1\) was weighted. HQC starts with the weighted check and then squares each weight for the next one. Does the ratio still work? For one error, \(S_1=w_iE\) and \(S_2=w_i^2E\), so \(S_2/S_1=w_i\). We get the same position label.</p>
 <p>Give position \(j\) the label \(\alpha^j\). The 46 labels are distinct because the powers repeat only after 255 steps. For the first check, multiply each byte by its label and add. For the second, square each label before multiplying. Continue through power 30.</p>
-<div class="eq">\[\sum_{j=0}^{45}c_j(\alpha^j)^i=0,\qquad 1\le i\le30.\]</div>
+<div class="eq">\[\sum_{j=0}^{45}c_j(\alpha^j)^i=0,\; 1\le i\le30.\]</div>
 <p>Pack the bytes into \(C(Y)=\sum_{j=0}^{45}c_jY^j\). Since \((\alpha^j)^i=(\alpha^i)^j\), check \(i\) simply says \(C(\alpha^i)=0\). The same 30 constraints now have a convenient encoding rule. Each root requires a linear factor, and the roots are distinct, so their product must divide \(C\).</p>
 <div class="formal-definition" id="def-3-5-2">
 <h5>Definition 3.5.2 · Reed–Solomon codes</h5>
@@ -406,7 +406,7 @@ T_i&=S_i+\beta_1 S_{i-1}\\
 <div class="eq">\[0=\sum_{a=1}^{\nu}
 \underbrace{E_a\beta_a^{\nu+1}P(\beta_a^{-1})}_{u_a}\,\beta_a^k.\]</div>
 <p>At \(k=0\), error \(a\) contributes \(u_a\). With each new check, we multiply that contribution by \(\beta_a\) once more. So all \(\nu\) checks follow the same rule.</p>
-<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\qquad 0\le k\lt\nu.\]</div>
+<div class="eq">\[\sum_{a=1}^{\nu}\beta_a^k u_a=0,\; 0\le k\lt\nu.\]</div>
 <p><b>Try two errors first.</b> The first check gives \(u_1+u_2=0\). Maybe the two contributions just cancel. For that to happen again, we’d also need \(\beta_1u_1+\beta_2u_2=0\).</p>
 <p>Multiply the first equation by \(\beta_1\) and subtract it from the second. The \(u_1\) terms drop out, leaving \((\beta_2-\beta_1)u_2=0\). The two positions have different labels, so \(u_2=0\). The first equation now tells us \(u_1=0\) too.</p>
 <p><b>What changes with more errors?</b> Let’s write out the checks for \(k=0,1,\ldots,\nu-1\). Follow just the first term down the rows and you’ll see it pick up another factor of \(\beta_1\) each time.</p>

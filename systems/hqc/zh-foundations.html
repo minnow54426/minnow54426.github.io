@@ -77,7 +77,7 @@
 <h5>定义 · 汉明距离（Hamming distance）</h5>
 <p class="statement">给定 \(a,b\in\mathbb F_q^N\)，汉明距离指的是两个向量中对应元素不相等的位置数。</p>
 <div class="step">
-<p class="lead">按定义，<span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>，也可以写成 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>。二进制下减法就是异或，所以 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\quad(q=2)\)</span>。</p>
+<p class="lead">按定义，<span class="eq">\(d_H(a,b):=|\{i\in I_N:a_i\ne b_i\}|\)</span>，也可以写成 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a-b)\)</span>。二进制下减法就是异或，所以 <span class="eq">\(d_H(a,b)=\operatorname{wt}(a\oplus b)\; (q=2)\)</span>。</p>
 <p class="step-note">距离的定义域和值域为 <span class="eq">\(d_H:\mathbb F_q^N\times\mathbb F_q^N\to\{0,\ldots,N\}\)</span>。两个输入来自同一字母表，不一定是 codeword。对每个 \(i\)，差 \(a_i-b_i\) 非零当且仅当 \(a_i\ne b_i\)。特别地，\(d_H(a,0)=\operatorname{wt}(a)\)。二进制下 \(\mathtt{101}\oplus\mathtt{111}=\mathtt{010}\)，结果的重量为 1。</p>
 </div>
 <p class="takeaway">例如 \(\mathtt{101}\) 和 \(\mathtt{111}\) 只在下标 1 处不同，因此汉明距离为 1。</p>
@@ -117,7 +117,7 @@
 <h5>定义 2.2.1 · 线性码与 codeword</h5>
 <p class="statement">给定整数 \(0\le K\le N\)，若 \(\mathcal C\) 是 \(\mathbb F_2^N\) 的一个 \(K\) 维子空间，就称 \(\mathcal C\) 为 \([N,K]\) 二元线性码。这里 \(N\) 表示码长，\(K\) 表示维数。</p>
 <div class="step">
-<p class="lead">用符号表示为 <span class="eq">\(\mathcal C\le\mathbb F_2^N,\qquad\dim_{\mathbb F_2}\mathcal C=K\)</span>。集合中的每个元素都是 codeword，即 <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>。</p>
+<p class="lead">用符号表示为 <span class="eq">\(\mathcal C\le\mathbb F_2^N,\; \dim_{\mathbb F_2}\mathcal C=K\)</span>。集合中的每个元素都是 codeword，即 <span class="eq">\(c\text{ is a codeword}\iff c\in\mathcal C\)</span>。</p>
 <p class="step-note">从所有长为 \(N\) 的二进制串中，选出包含零且对异或封闭的集合。取一组基，就有 \(K\) 个基本单元。每个单元可选可不选，每种选法恰好给出一个不同的 codeword，共 \(2^K\)。</p>
 </div>
 <p class="takeaway">全集包含所有长为 \(N\) 的字。子空间含零且对异或封闭。基包含 \(K\) 个字，各自独立决定是否参加异或，恰好生成 \(2^K\) 个不同的 codeword。</p>
