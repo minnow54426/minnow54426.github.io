@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare kernel and full-call timings on the RTX 4080 SUPER and RTX 4080.">
+<meta name="description" content="See how Shoup multiplication and adjacent reads changed RTX 4080 SUPER timings.">
 <link rel="icon" type="image/svg+xml" href="assets/notebook.svg">
 <link rel="canonical" href="https://minnow54426.github.io/systems/ntt-gpu/paired-ntt-native-analysis.html">
 <title>6. What the GPU tests showed · ntt-gpu</title>
@@ -11,7 +11,7 @@
 
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/sunlit-paper.css">
-<link rel="stylesheet" href="assets/visual-lessons.css?v=7da2c7532a08337fcc1f6094a9a3db4d3cd53066">
+<link rel="stylesheet" href="assets/visual-lessons.css?v=3ad2fc1155d06ee9324effad975f28863bb85ff6">
 
 <script defer src="search-index.js"></script>
 <script defer src="assets/site.js"></script>
@@ -34,9 +34,62 @@
     <button class="site-search-button" type="button" aria-haspopup="dialog"><span>⌕</span> Search documentation <kbd>⌘ K</kbd></button>
   </header>
   <main id="site-main" class="site-main">
-    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/7da2c7532a08337fcc1f6094a9a3db4d3cd53066/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
+    <div class="site-page-meta"><span>Start here</span><a href="https://github.com/minnow54426/ntt-gpu/blob/3ad2fc1155d06ee9324effad975f28863bb85ff6/docs/paired-ntt-native-analysis.md">Detailed notes</a></div>
     <div class="site-reading-layout site-wide">
-      <div class="site-page-content"><article class="site-article"><h1>6. What the GPU tests showed</h1><h2 id="december-5-rtx-4080-super">December 5 · RTX 4080 SUPER<a class="headerlink" href="#december-5-rtx-4080-super" title="Permanent link">¶</a></h2>
+      <div class="site-page-content"><article class="site-article"><h1>6. What the GPU tests showed</h1><h2 id="december-29-rtx-4080-super">December 29 · RTX 4080 SUPER<a class="headerlink" href="#december-29-rtx-4080-super" title="Permanent link">¶</a></h2>
+<p>With 65,536 coefficients and 40 prime towers of 60 bits each, the median
+forward NTT time fell from <strong>366.6 to 140.8 µs</strong>. Each tower holds a copy
+of the polynomial reduced modulo one prime.</p>
+<p>We changed two things. <strong>Shoup multiplication</strong> saves a quotient for each
+twiddle so the GPU can skip division. <strong>Coalescing</strong> lets neighboring threads
+read adjacent coefficients by processing 16 columns together.</p>
+<p>The table shows the speedup with both changes. Each comparison starts
+with data already on the GPU and uses the same one-column reference with
+division. Higher is faster.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Coefficients</th>
+<th style="text-align: right;">Towers</th>
+<th style="text-align: right;">30 bits</th>
+<th style="text-align: right;">60 bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.75×</td>
+<td style="text-align: right;">1.63×</td>
+</tr>
+<tr>
+<td style="text-align: right;">4,096</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5.29×</td>
+<td style="text-align: right;">4.79×</td>
+</tr>
+<tr>
+<td style="text-align: right;">65,536</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.78×</td>
+<td style="text-align: right;">1.73×</td>
+</tr>
+<tr>
+<td style="text-align: right;">65,536</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">2.89×</td>
+<td style="text-align: right;">2.59×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why test both changes separately?</strong> At 65,536 coefficients and three
+60-bit towers, coalescing alone slowed the transform to 0.84×. Shoup alone
+gave 1.58×. Together they reached 1.73×. With 40 towers, combining them
+helped much more.</p>
+<p>All 384 timed outputs matched the CPU answers. Each ratio is the median
+of 12 paired runs. The timer covers both forward passes and excludes
+setup and transfers. Full CKKS operations need their own measurements.</p>
+<h2 id="december-5-rtx-4080-super">December 5 · RTX 4080 SUPER<a class="headerlink" href="#december-5-rtx-4080-super" title="Permanent link">¶</a></h2>
 <p>Both schedules passed 14 native tests each and all 56 sanitizer runs in total.
 The ratios below divide the legacy time by the group-twiddle time. Above 1
 means the group version finished sooner.</p>
@@ -98,22 +151,24 @@ the vertical mark is 1×, where the times are equal.</figcaption></figure>
 <p>Sequential per-tower NativeVector/CRT-FTT; OpenMP and native optimization OFF. Public-call wall time with CPU input and output arrays; transfers and host-facing work included.
 These are different machines and implementations, not a same-host GPU upgrade or
 a comparison with the fastest possible parallel CPU code.</p>
-<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/7da2c7532a08337fcc1f6094a9a3db4d3cd53066/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/7da2c7532a08337fcc1f6094a9a3db4d3cd53066/docs/gpu-cpu-comparison.json">Comparison data</a> ·
-<a href="https://github.com/minnow54426/ntt-gpu/blob/7da2c7532a08337fcc1f6094a9a3db4d3cd53066/src/openfhe_bench.cpp">CPU benchmark code</a>.
+<p>Source: <a href="https://github.com/minnow54426/ntt-gpu/blob/3ad2fc1155d06ee9324effad975f28863bb85ff6/docs/batch40-native-analysis.md#largest-workload">November 14 full-matrix report</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/3ad2fc1155d06ee9324effad975f28863bb85ff6/docs/gpu-cpu-comparison.json">Comparison data</a> ·
+<a href="https://github.com/minnow54426/ntt-gpu/blob/3ad2fc1155d06ee9324effad975f28863bb85ff6/src/openfhe_bench.cpp">CPU benchmark code</a>.
 Ratios are approximate because the published medians are rounded.</p></div>
 
 <p>For the complete multiplication, 65.687 ÷ 12.431 ≈ <strong>5.28×</strong>: the recorded GPU public call took about one fifth of the CPU baseline’s time. Forward and inverse NTT were about <strong>2.61×</strong> and <strong>2.71×</strong> faster. Pointwise multiplication alone was <strong>0.26×</strong>: the CPU was about <strong>3.81× faster</strong> than that GPU public call.</p>
 <p>Why can the GPU lose? A pointwise product does little arithmetic per value, while its public call still moves arrays between CPU and GPU memory and performs host-facing work. Combining several operations gives the GPU more useful work per transfer. Small workloads can favor the CPU too; this largest-case result is not an average across the whole benchmark matrix.</p>
 <p>A smaller timer gives a bigger-looking ratio: with data already on the GPU, the same multiplication took 1.723 ms. Dividing 65.687 by 1.723 gives <strong>38.12×</strong>, but that GPU interval excludes uploads, downloads and output validation. It is not the full-call speedup. The timing difference does not isolate PCIe cost.</p>
 <h2 id="what-comes-next">What comes next<a class="headerlink" href="#what-comes-next" title="Permanent link">¶</a></h2>
-<p>A same-machine CPU/GPU comparison is available when explicitly selected. The <a href="https://github.com/minnow54426/ntt-gpu/blob/7da2c7532a08337fcc1f6094a9a3db4d3cd53066/scripts/same_host_comparison.py">prepared comparison runner</a> uses two passes in reversed CPU/GPU order, with five warmups and 50 samples per operation. It reports full-call speedups separately from device-only ratios and retains cases where the CPU wins. The CPU baseline uses sequential OpenFHE prime towers; it is not a tuned parallel CPU benchmark. This procedure is prepared offline; <strong>no new comparison has been measured yet</strong>.</p>
-<p>On December 9 both schedules shared one table upload across overlapping sessions. We still need to check that changing the root selects a different table and that removing idle tables or lowering the memory limit keeps active results correct.</p>
-<p>Nsight Systems showed when the kernels ran. Nsight Compute still needs permission to count GPU activity and memory traffic before we can tell what slows down the column pass.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="rtx-4080-super.html">Next · 7. RTX 4080 SUPER threads and registers</a></nav></div>
+<p>Both GPU schedules passed all four cache checks. Sessions shared matching
+tables, kept different roots separate and preserved active results while
+idle tables were removed or the memory limit was lowered.</p>
+<p>Next, test smaller column groups for three towers. Nsight Compute denied
+access to hardware counters, so the cause of the slowdown remains open.</p></article><nav class="site-article site-read-next" aria-label="Continue reading"><a href="rtx-4080-super.html">Next · 7. RTX 4080 SUPER threads and registers</a></nav></div>
     </div>
   </main>
   <footer class="site-footer"><span>ntt-gpu · CKKS / CUDA / OpenFHE · <a href="index.html#visual-guides">Beginner visual guides</a></span>
-    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/7da2c7532a08337fcc1f6094a9a3db4d3cd53066">7da2c75</a></span></footer>
+    <span>Source revision <a href="https://github.com/minnow54426/ntt-gpu/tree/3ad2fc1155d06ee9324effad975f28863bb85ff6">3ad2fc1</a></span></footer>
 </div>
 <dialog class="site-search-dialog" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Search the notebook</h2>
